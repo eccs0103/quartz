@@ -78,7 +78,7 @@ public static class Mangler
 			inner = tag[..^1];
 			return true;
 		}
-		if (tag.StartsWith("Nullable<") && tag.EndsWith('>'))
+		if (tag.StartsWith("Nullable<", StringComparison.Ordinal) && tag.EndsWith('>'))
 		{
 			inner = tag[9..^1];
 			return true;

@@ -8,21 +8,21 @@ public delegate Value OperationContent(Value[] arguments, Scope scope, Range<Pos
 public class Operation(string name, IEnumerable<string> parameters, string result, OperationContent content, Scope location)
 {
 	public string Name { get; } = name;
-	public IEnumerable<string> Parameters { get; } = parameters;
+	public string[] Parameters { get; } = [.. parameters];
 	public string Result { get; } = result;
 
-	public Value Invoke(IEnumerable<Value> arguments, Scope scope, Range<Position> range)
+	public Value Invoke(Value[] arguments, Scope scope, Range<Position> range)
 	{
-		List<Value> results = [];
-		using IEnumerator<Value> iterator = arguments.GetEnumerator();
-		foreach (string expected in Parameters)
+		for (int index = 0; index < Parameters.Length; index++)
 		{
-			if (!iterator.MoveNext()) throw new ArgumentCountIssue(Name, Parameters.Count(), results.Count, range);
-			Value provided = iterator.Current;
+			if (index == arguments.Length) throw new ArgumentCountIssue(Name, Parameters.Length, index, range);
+			string expected = Parameters[index];
+			Value provided = arguments[index];
 			if (!TypeHelper.IsCompatible(expected, provided.Tag, scope)) throw new TypeMismatchIssue(expected, provided.Tag, range);
-			results.Add(provided);
 		}
-		Value result = content.Invoke([.. results], scope, range);
+		Value[] results = arguments;
+		if (arguments.Length > Parameters.Length) results = [.. arguments.Take(Parameters.Length)];
+		Value result = content.Invoke(results, scope, range);
 		if (!TypeHelper.IsCompatible(Result, result.Tag, scope)) throw new TypeMismatchIssue(Result, result.Tag, range);
 		return result;
 	}

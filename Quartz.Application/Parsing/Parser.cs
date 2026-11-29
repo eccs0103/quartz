@@ -519,7 +519,7 @@ public class Parser
 		IdentifierNode identifier = new(token.Value, token.RangePosition);
 		walker.Index++;
 
-		if (walker.Attempt(() => ParseTemplate(walker, identifier), out TemplateNode? template)) return template;
+		if (walker.Peek(out Token? next) && next.Represents(Types.Operator, Definitions.Brackets.OpenAngle) && walker.Attempt(() => ParseTemplate(walker, identifier), out TemplateNode? template)) return template;
 
 		return ParseInvocation(walker, identifier);
 	}

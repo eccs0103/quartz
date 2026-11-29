@@ -1,0 +1,25 @@
+# Changelog
+
+All notable changes to this product vision are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## 2026-11-30
+
+### Added
+
+- [0001](decisions/0001-quartz-is-free-and-open-source-under-gpl-3-0.md) Quartz is free and open source under GPL-3.0
+- [0002](decisions/0002-output-goes-through-a-print-keyword.md) Output goes through a print keyword (deprecated)
+- [0003](decisions/0003-a-missing-value-counts-as-null-everywhere.md) A missing value counts as null everywhere (superseded by 0004)
+- [0004](decisions/0004-null-exists-only-where-the-script-writes-or-declares-it.md) Null exists only where the script writes or declares it
+- [0005](decisions/0005-every-value-keeps-its-declared-type-and-built-in-constants-cannot-be-overwritten.md) Every value keeps its declared type, and built-in constants cannot be overwritten
+- [0006](decisions/0006-compound-assignment-operators.md) Compound assignment operators (deprecated)
+- [0007](decisions/0007-every-error-says-where-in-the-script-it-happened.md) Every error says where in the script it happened
+- [0008](decisions/0008-the-import-keyword.md) The import keyword (deprecated)
+- [0009](decisions/0009-run-quartz-interactively-from-files-or-from-the-web.md) Run Quartz interactively, from files or from the web
+- [0010](decisions/0010-one-file-per-platform-nothing-else-to-install.md) One file per platform, nothing else to install
+- [0011](decisions/0011-before-1-0-a-release-may-break-old-scripts.md) Before 1.0, a release may break old scripts
+- [0012](decisions/0012-functions-inside-functions.md) Functions inside functions (rejected)
+- [0013](decisions/0013-each-level-of-a-program-holds-only-its-own-kind-of-thing.md) Each level of a program holds only its own kind of thing
+
+### Changed
+
+- [0013](decisions/0013-each-level-of-a-program-holds-only-its-own-kind-of-thing.md) supersedes [0012](decisions/0012-functions-inside-functions.md): the ban on functions inside functions is now part of a fixed three-level structure (file → types, type → operations and variables, operation → code)

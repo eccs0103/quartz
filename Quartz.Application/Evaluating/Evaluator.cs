@@ -11,7 +11,14 @@ internal class Evaluator : IEvaluator<Value>
 	public Value Evaluate(Scope location, ValueNode node)
 	{
 		object value = node.Value ?? Value.Empty;
-		return new Value<object>(node.Tag, value);
+		switch (value)
+		{
+		case double number: return new Value<double>(node.Tag, number);
+		case bool boolean: return new Value<bool>(node.Tag, boolean);
+		case char character: return new Value<char>(node.Tag, character);
+		case string text: return new Value<string>(node.Tag, text);
+		default: return new Value<object>(node.Tag, value);
+		}
 	}
 
 	public Value Evaluate(Scope location, IdentifierNode node)
@@ -90,7 +97,7 @@ internal class Evaluator : IEvaluator<Value>
 
 	public Value Evaluate(Scope location, InvocationNode node)
 	{
-		IEnumerable<Value> arguments = node.Arguments.Select(argument => TypeHelper.Unwrap(argument.Accept(this, location)));
+		Value[] arguments = [.. node.Arguments.Select(argument => TypeHelper.Unwrap(argument.Accept(this, location)))];
 		if (node.Target is FieldNode nodeField)
 		{
 			Value target = TypeHelper.Unwrap(nodeField.Target.Accept(this, location));
@@ -106,7 +113,7 @@ internal class Evaluator : IEvaluator<Value>
 			}
 			if (location.TryRead(nodeIdentifier.Name, out Class? type))
 			{
-				if (arguments.Count() == 1) return arguments.First();
+				if (arguments.Length == 1) return arguments[0];
 			}
 			throw new SymbolNotFoundIssue(nodeIdentifier.Name, "Operator", nodeIdentifier.RangePosition);
 		}
@@ -128,8 +135,7 @@ internal class Evaluator : IEvaluator<Value>
 		Value target = TypeHelper.Unwrap(nodeTarget.Accept(this, location));
 		if (!location.TryRead(target.Tag, out Class? type)) throw new SymbolNotFoundIssue(target.Tag, "Type class", nodeTarget.RangePosition);
 		if (!type.TryReadOperation($"[{nodeOperator.Name}]", [target.Tag], out Operation? operation)) throw new NoMatchingOverloadIssue($"[{nodeOperator.Name}]", [target.Tag], nodeOperator.RangePosition);
-		Scope scope = location.GetSubscope("Call");
-		return operation.Invoke([target], scope, node.RangePosition);
+		return operation.Invoke([target], location, node.RangePosition);
 	}
 
 	public Value Evaluate(Scope location, BinaryOperatorNode node)
@@ -139,14 +145,17 @@ internal class Evaluator : IEvaluator<Value>
 		Value right = TypeHelper.Unwrap(node.Right.Accept(this, location));
 		if (!location.TryRead(left.Tag, out Class? type)) throw new SymbolNotFoundIssue(left.Tag, "Type class", node.Left.RangePosition);
 		if (!type.TryReadOperation($"[{nodeOperator.Name}]", [left.Tag, right.Tag], out Operation? operation)) throw new NoMatchingOverloadIssue($"[{nodeOperator.Name}]", [left.Tag, right.Tag], nodeOperator.RangePosition);
-		Scope scope = location.GetSubscope("Call");
-		return operation.Invoke([left, right], scope, node.RangePosition);
+		return operation.Invoke([left, right], location, node.RangePosition);
 	}
 
 	public Value Evaluate(Scope location, BlockNode node)
 	{
 		Scope scope = location.GetSubscope("Block");
-		foreach (Node statement in node.Statements) statement.Accept(this, scope);
+		foreach (Node statement in node.Statements)
+		{
+			Value result = statement.Accept(this, scope);
+			if (result is Interruption) return result;
+		}
 		return Value.Null;
 	}
 
@@ -155,7 +164,8 @@ internal class Evaluator : IEvaluator<Value>
 		Value condition = node.Condition.Accept(this, location);
 		if (condition.Tag != Types.Boolean) throw new TypeMismatchIssue(Types.Boolean, condition.Tag, node.Condition.RangePosition);
 		Node? nodeBranch = condition.As<bool>().Content ? node.Then : node.Else;
-		nodeBranch?.Accept(this, location);
+		Value? result = nodeBranch?.Accept(this, location);
+		if (result is Interruption) return result;
 		return Value.Null;
 	}
 
@@ -167,9 +177,11 @@ internal class Evaluator : IEvaluator<Value>
 			if (condition.Tag != Types.Boolean) throw new TypeMismatchIssue(Types.Boolean, condition.Tag, node.Condition.RangePosition);
 			if (!condition.As<bool>().Content) break;
 			Scope scope = location.GetSubscope("While");
-			try { node.Body.Accept(this, scope); }
-			catch (ContinueSignal) { continue; }
-			catch (BreakSignal) { break; }
+			if (node.Body.Accept(this, scope) is Interruption interruption)
+			{
+				if (interruption.Signal is BreakSignal) break;
+				if (interruption.Signal is ReturnSignal) return interruption;
+			}
 		}
 		return Value.Null;
 	}
@@ -188,21 +200,23 @@ internal class Evaluator : IEvaluator<Value>
 			Value current = generator.RunOperation("current", [], location, node.RangePosition);
 			Scope scope = location.GetSubscope("ForIn");
 			scope.TryRegister(node.Identifier.Name, node.Type.Name, current, false);
-			try { node.Body.Accept(this, scope); }
-			catch (ContinueSignal) { continue; }
-			catch (BreakSignal) { break; }
+			if (node.Body.Accept(this, scope) is Interruption interruption)
+			{
+				if (interruption.Signal is BreakSignal) break;
+				if (interruption.Signal is ReturnSignal) return interruption;
+			}
 		}
 		return Value.Null;
 	}
 
 	public Value Evaluate(Scope location, BreakStatementNode node)
 	{
-		throw new BreakSignal(node.RangePosition);
+		return new Interruption(new BreakSignal(node.RangePosition));
 	}
 
 	public Value Evaluate(Scope location, ContinueStatementNode node)
 	{
-		throw new ContinueSignal(node.RangePosition);
+		return new Interruption(new ContinueSignal(node.RangePosition));
 	}
 
 	public Value Evaluate(Scope location, FunctionNode node)
@@ -216,8 +230,11 @@ internal class Evaluator : IEvaluator<Value>
 			{
 				scope.TryRegister(parameter.Identifier.Name, parameter.Type.Name, argument);
 			}
-			try { node.Body.Accept(this, scope); }
-			catch (ReturnSignal signal) { return signal.Value; }
+			if (node.Body.Accept(this, scope) is Interruption interruption)
+			{
+				if (interruption.Signal is ReturnSignal signal) return signal.Value;
+				throw interruption.Signal;
+			}
 			return Value.Null;
 		}, location);
 		if (!RuntimeBuilder.Workspace.TryRead(nodeIdentifier.Name, out Operator? @operator, false))
@@ -237,6 +254,6 @@ internal class Evaluator : IEvaluator<Value>
 	public Value Evaluate(Scope location, ReturnNode node)
 	{
 		Value value = node.Value?.Accept(this, location) ?? Value.Null;
-		throw new ReturnSignal(node.RangePosition, value);
+		return new Interruption(new ReturnSignal(node.RangePosition, value));
 	}
 }

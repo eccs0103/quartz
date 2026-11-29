@@ -21,21 +21,20 @@ public abstract class Value(string tag, object content)
 		throw new InvalidCastException($"Unable to convert '{Content}' from {Content.GetType().Name} to {typeof(T).Name}");
 	}
 
-	public Value RunOperation(string name, IEnumerable<Value> arguments, Scope location, Range<Position> range)
+	public Value RunOperation(string name, Value[] arguments, Scope location, Range<Position> range)
 	{
-		IEnumerable<string> types = arguments.Select(arg => arg.Tag).Prepend(Tag);
+		string[] types = [Tag, .. arguments.Select(arg => arg.Tag)];
 		if (!location.TryRead(Tag, out Class? type)) throw new SymbolNotFoundIssue(Tag, "Type class", range);
 
 		if (Tag == Types.Workspace)
 		{
-			types = arguments.Select(arg => arg.Tag);
+			types = [.. arguments.Select(arg => arg.Tag)];
 			if (!type.TryReadOperation(name, types, out Operation? operation)) throw new NoMatchingOverloadIssue(name, types, range);
 			return operation.Invoke(arguments, location, range);
 		}
 
 		if (!type.TryReadOperation(name, types, out Operation? operation2)) throw new NoMatchingOverloadIssue(name, types, range);
-		arguments = arguments.Prepend(this);
-		return operation2.Invoke(arguments, location, range);
+		return operation2.Invoke([this, .. arguments], location, range);
 	}
 }
 

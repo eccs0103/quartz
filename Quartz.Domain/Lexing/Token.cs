@@ -25,13 +25,13 @@ public class Token(Token.Types type, string value, Range<Position> range)
 		return $"{Type} '{Value}' at {RangePosition.Begin}";
 	}
 
-	public bool Represents(params string[] values)
+	public bool Represents(params ReadOnlySpan<string> values)
 	{
 		if (values.Length == 0) return true;
 		return values.Contains(Value);
 	}
 
-	public bool Represents(Types type, params string[] values)
+	public bool Represents(Types type, params ReadOnlySpan<string> values)
 	{
 		return type == Type && Represents(values);
 	}

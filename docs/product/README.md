@@ -1,0 +1,41 @@
+# Product vision
+
+> For people who want to write small programs in a simple, strictly typed language, Quartz is a custom-built programming language that runs scripts from a prompt, from files or from the web, and catches type and `null` mistakes at the line that causes them.
+
+Updated 2026-11-30 · [Decisions](decisions/README.md) · [Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md) · [Glossary](GLOSSARY.md)
+
+## Target users
+
+- Script authors: they write and run `.qrz` programs: loops, functions, arrays, text.
+- Learners and tinkerers: they try lines one at a time at the interactive prompt.
+
+## Needs
+
+- A small language with few rules to learn.
+- Mistakes reported early and precisely, not silently turned into wrong results.
+- Running a script without installing anything.
+
+## Product
+
+- Built-in types: numbers, text, characters, booleans, arrays, sequences, and nullable `Type?` values.
+- Functions with typed parameters and results; `if`, `while`, `for … in`, `break`, `continue`, `return`.
+- An interactive prompt, script files from disk or a web address, and `--header`, which lists every built-in type.
+
+## Business goals
+
+- Free and open source under GPL-3.0 ([0001](decisions/0001-quartz-is-free-and-open-source-under-gpl-3-0.md)).
+
+## Non-goals
+
+- Free nesting: no function inside a function, no loose code at file level ([0013](decisions/0013-each-level-of-a-program-holds-only-its-own-kind-of-thing.md)).
+
+## Rules in force
+
+1. Quartz is free and open source under GPL-3.0 ([0001](decisions/0001-quartz-is-free-and-open-source-under-gpl-3-0.md)).
+2. `null` exists only where the script writes it or declares `Type?`; any other variable starts with a value ([0004](decisions/0004-null-exists-only-where-the-script-writes-or-declares-it.md)).
+3. Every value keeps its declared type, and built-in constants cannot be overwritten ([0005](decisions/0005-every-value-keeps-its-declared-type-and-built-in-constants-cannot-be-overwritten.md)).
+4. Every error says where in the script it happened ([0007](decisions/0007-every-error-says-where-in-the-script-it-happened.md)).
+5. Quartz runs interactively, from files, or from a web address, and `--header` lists its types ([0009](decisions/0009-run-quartz-interactively-from-files-or-from-the-web.md)).
+6. One file per platform, with nothing else to install ([0010](decisions/0010-one-file-per-platform-nothing-else-to-install.md)).
+7. Before 1.0, a release may break old scripts; upgrading is at the user's own risk ([0011](decisions/0011-before-1-0-a-release-may-break-old-scripts.md)).
+8. Each level holds only its own kind of thing: a file holds types; a type holds operations and variables; an operation holds running code and its local variables ([0013](decisions/0013-each-level-of-a-program-holds-only-its-own-kind-of-thing.md)).

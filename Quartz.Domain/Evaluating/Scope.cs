@@ -9,13 +9,12 @@ public class Scope
 	private Dictionary<string, Variable> Variables { get; } = [];
 	public string Name { get; }
 	private Scope? Parent { get; }
-	private string Path { get; }
+	private string Path => DeterminePath(Parent, Name);
 
 	private Scope(string name, Scope? parent)
 	{
 		Name = name;
 		Parent = parent;
-		Path = DeterminePath(parent, name);
 	}
 
 	public Scope(string name) : this(name, null)
