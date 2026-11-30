@@ -39,10 +39,10 @@ public partial class Lexer
 	[GeneratedRegex(@"\G\d+(\.\d+)?", RegexOptions.Compiled)]
 	private static partial Regex NumberPattern();
 
-	[GeneratedRegex(@"\G""([^""\\]|\\.)*""", RegexOptions.Compiled)]
+	[GeneratedRegex(@"\G""([^""\\\r\n]|\\[^\r\n])*""", RegexOptions.Compiled)]
 	private static partial Regex StringPattern();
 
-	[GeneratedRegex(@"\G'([^'\\]|\\.)'", RegexOptions.Compiled)]
+	[GeneratedRegex(@"\G'([^'\\\r\n]|\\[^\r\n])'", RegexOptions.Compiled)]
 	private static partial Regex CharacterPattern();
 
 	[GeneratedRegex(@"\G(>=?|<=?|!=|=|\+|-|\*|/|%|:|\?|&|\||!|\.)", RegexOptions.Compiled)]

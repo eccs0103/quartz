@@ -40,3 +40,4 @@ Updated 2026-11-30 · [Decisions](decisions/README.md) · [Changelog](CHANGELOG.
 7. Before 1.0, a release may break old scripts; upgrading is at the user's own risk ([0011](decisions/0011-before-1-0-a-release-may-break-old-scripts.md)).
 8. Each level holds only its own kind of thing: a module opens with imports and holds types; a type holds operations and private data; an operation holds running code and its own data ([0014](decisions/0014-a-module-holds-only-types-and-may-open-with-imports.md)).
 9. `Null` is a type that holds only `null`; `Type?` is `Type` or `Null`, the only union ([0017](decisions/0017-null-is-a-type-and-nullable-is-the-only-union.md)).
+10. A text or a character ends with its line ([0019](decisions/0019-a-text-or-a-character-ends-with-its-line.md)).

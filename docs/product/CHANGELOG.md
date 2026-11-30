@@ -24,6 +24,7 @@ All notable changes to this product vision are documented in this file. The form
 - [0016](decisions/0016-quartz-runs-one-script-and-its-main.md) Quartz runs one script and its main
 - [0017](decisions/0017-null-is-a-type-and-nullable-is-the-only-union.md) Null is a type and Nullable is the only union
 - [0018](decisions/0018-and-and-or-stop-when-the-answer-is-known.md) And and or stop when the answer is known (proposed)
+- [0019](decisions/0019-a-text-or-a-character-ends-with-its-line.md) A text or a character ends with its line
 
 ### Changed
 
