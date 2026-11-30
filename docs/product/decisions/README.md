@@ -21,4 +21,4 @@ One record per product decision, in the [MADR 4.0](https://adr.github.io/madr/) 
 | [0015](0015-run-quartz-interactively-from-files-or-from-the-web-and-get-its-types-as-files.md) | 2026-11-30 | Run Quartz interactively, from files or from the web, and get its types as files | superseded by [0016](0016-quartz-runs-one-script-and-its-main.md) | project author |
 | [0016](0016-quartz-runs-one-script-and-its-main.md) | 2026-11-30 | Quartz runs one script and its main | accepted | project author |
 | [0017](0017-null-is-a-type-and-nullable-is-the-only-union.md) | 2026-11-30 | Null is a type and Nullable is the only union | accepted | project author |
-| [0018](0018-and-and-or-stop-when-the-answer-is-known.md) | 2026-11-30 | And and or stop when the answer is known | accepted | project author |
+| [0018](0018-and-and-or-stop-when-the-answer-is-known.md) | 2026-11-30 | And and or stop when the answer is known | proposed | project author |

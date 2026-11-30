@@ -23,11 +23,11 @@ All notable changes to this product vision are documented in this file. The form
 - [0015](decisions/0015-run-quartz-interactively-from-files-or-from-the-web-and-get-its-types-as-files.md) Run Quartz interactively, from files or from the web, and get its types as files
 - [0016](decisions/0016-quartz-runs-one-script-and-its-main.md) Quartz runs one script and its main
 - [0017](decisions/0017-null-is-a-type-and-nullable-is-the-only-union.md) Null is a type and Nullable is the only union
-- [0018](decisions/0018-and-and-or-stop-when-the-answer-is-known.md) And and or stop when the answer is known
+- [0018](decisions/0018-and-and-or-stop-when-the-answer-is-known.md) And and or stop when the answer is known (proposed)
 
 ### Changed
 
-- [0016](decisions/0016-quartz-runs-one-script-and-its-main.md) supersedes [0015](decisions/0015-run-quartz-interactively-from-files-or-from-the-web-and-get-its-types-as-files.md): Quartz starts one script and runs its `main`, and other files join only by import, instead of every given script running
+- [0016](decisions/0016-quartz-runs-one-script-and-its-main.md) supersedes [0015](decisions/0015-run-quartz-interactively-from-files-or-from-the-web-and-get-its-types-as-files.md): Quartz is given one script and runs its `main`, and other files join only by import, instead of every given script running. Anything but one script or `--header` opens the prompt
 - The index of decisions is written without column padding, to stay inside its size budget; no decision changed
 - [0015](decisions/0015-run-quartz-interactively-from-files-or-from-the-web-and-get-its-types-as-files.md) supersedes [0009](decisions/0009-run-quartz-interactively-from-files-or-from-the-web.md): `--header` writes the built-in types as one file per module instead of printing one list
 - [0014](decisions/0014-a-module-holds-only-types-and-may-open-with-imports.md) supersedes [0013](decisions/0013-each-level-of-a-program-holds-only-its-own-kind-of-thing.md): import lines may open a module, the data of a type are always private, and the levels are named module, type, operation and data

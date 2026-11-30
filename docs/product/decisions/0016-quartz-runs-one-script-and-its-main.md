@@ -12,27 +12,29 @@ Quartz could be given several scripts at once. They all shared one workspace, so
 
 ## Considered Options
 
-1. Like JavaScript and Python: the script that is given runs, and it imports the rest
+1. Exactly one script is given, and it imports the rest
 2. Every given script runs, each in its own workspace
 3. Every given script is loaded, then one `main` runs
 
 ## Decision Outcome
 
-Chosen option: "the script that is given runs, and it imports the rest", because a program then has one start, and a script says itself what it uses. Quartz starts the first script it is given and runs the `main` of its workspace. Any other file is part of the program only when a script imports it.
+Chosen option: "exactly one script is given, and it imports the rest", because a program then has one start, and a script says itself what it uses. Any other file is part of the program only when a script imports it. Quartz starts in one of three ways:
 
-The other ways to start stay as they were: an interactive prompt with no arguments, a script from a disk path or a web address, and `--header`, which writes the built-in types into the current folder, one file per module.
+- **One script**, from a disk path or a web address: it runs the `main` of that script's workspace.
+- **`--header`**: it writes the built-in types into the current folder, one file per module.
+- **Anything else**, first of all no arguments: the interactive prompt.
 
 ### Consequences
 
-- Good, because a script means the same whatever else is named beside it.
 - Good, because two files that each have a `main` never collide.
-- Bad, because scripts that count on an earlier one in the same call must import it, and imports of other files do not exist yet.
+- Bad, because a program is one file until imports of other files exist.
+- Bad, because naming two scripts opens the prompt without saying why.
 
 ### Confirmation
 
-Once it ships: with two script paths, only the `main` of the first runs, and the second is not read. Until then, today's release runs every script it is given in one shared workspace.
+One script path runs its `main`, `--header` writes `global.header.qrz` and `system.header.qrz`, and no arguments or two script paths open the prompt.
 
 ## More Information
 
 - Confidence: Stated
-- Evidence: owner decision in conversation (local); `Quartz.Application/Interpreter.cs`, `Quartz.Application/Evaluating/Runtime.cs` (today's behaviour)
+- Evidence: owner decision in conversation (local); `Quartz.Presentation/Program.cs`

@@ -35,9 +35,8 @@ Updated 2026-11-30 · [Decisions](decisions/README.md) · [Changelog](CHANGELOG.
 2. `null` exists only where the script writes it or declares `Type?`; any other data starts with a value ([0004](decisions/0004-null-exists-only-where-the-script-writes-or-declares-it.md)).
 3. Every value keeps its declared type, and built-in constants cannot be overwritten ([0005](decisions/0005-every-value-keeps-its-declared-type-and-built-in-constants-cannot-be-overwritten.md)).
 4. Every error says where in the script it happened ([0007](decisions/0007-every-error-says-where-in-the-script-it-happened.md)).
-5. Quartz runs at a prompt, or runs one script, from a file or a web address, and its `main`; `--header` writes its types as files ([0016](decisions/0016-quartz-runs-one-script-and-its-main.md)).
+5. Quartz is given one script, from a file or a web address, and runs its `main`, or `--header`, and writes its types as files; anything else opens the prompt ([0016](decisions/0016-quartz-runs-one-script-and-its-main.md)).
 6. One file per platform, with nothing else to install ([0010](decisions/0010-one-file-per-platform-nothing-else-to-install.md)).
 7. Before 1.0, a release may break old scripts; upgrading is at the user's own risk ([0011](decisions/0011-before-1-0-a-release-may-break-old-scripts.md)).
 8. Each level holds only its own kind of thing: a module opens with imports and holds types; a type holds operations and private data; an operation holds running code and its own data ([0014](decisions/0014-a-module-holds-only-types-and-may-open-with-imports.md)).
 9. `Null` is a type that holds only `null`; `Type?` is `Type` or `Null`, the only union ([0017](decisions/0017-null-is-a-type-and-nullable-is-the-only-union.md)).
-10. `&` and `|` are *and* and *or*: the right side runs only when needed ([0018](decisions/0018-and-and-or-stop-when-the-answer-is-known.md)).

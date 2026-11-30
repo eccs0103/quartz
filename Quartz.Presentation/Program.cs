@@ -8,7 +8,7 @@ class Program
 	{
 		Interpreter interpreter = new();
 
-		if (arguments.Length < 1)
+		if (arguments.Length != 1)
 		{
 			interpreter.RunInteractiveMode();
 			return;
