@@ -8,7 +8,7 @@ internal delegate void ClassConfigurator(ClassBuilder type, Class[] generics);
 
 internal class ModuleBuilder(Module module, Scope location)
 {
-	public void DeclareClass(string name, string? @base, IEnumerable<string> generics, ClassConfigurator configurator)
+	public void DeclareClass(string name, IEnumerable<string> generics, string? @base, ClassConfigurator configurator)
 	{
 		if (generics.Any())
 		{

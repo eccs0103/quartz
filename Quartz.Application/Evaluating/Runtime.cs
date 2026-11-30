@@ -17,7 +17,7 @@ public class Runtime
 	{
 		Builder.DeclareModule(Modules.Global, static (module) =>
 		{
-			module.DeclareClass(Types.Any, null, [], static (type, _) =>
+			module.DeclareClass(Types.Any, [], null, static (type, _) =>
 			{
 				type.DeclareOperation($"[{Operators.Equal}]", [Types.Any], Types.Boolean, static (@this, arguments, scope, range) =>
 				{
@@ -45,14 +45,14 @@ public class Runtime
 					return new Value<string>(Types.String, $"[instance {@this.Tag}]");
 				});
 			});
-			module.DeclareClass(Types.Null, Types.Any, [], static (type, _) =>
+			module.DeclareClass(Types.Null, [], Types.Any, static (type, _) =>
 			{
 				type.DeclareOperation("to_string", [], Types.String, static (@this, arguments, scope, range) =>
 				{
 					return new Value<string>(Types.String, Keywords.Null);
 				});
 			});
-			module.DeclareClass(Types.Nullable, Types.Any, ["Content"], static (type, generics) =>
+			module.DeclareClass(Types.Nullable, ["Content"], Types.Any, static (type, generics) =>
 			{
 				type.DeclareOperation("to_string", [], Types.String, static (@this, arguments, scope, range) =>
 				{
@@ -63,7 +63,7 @@ public class Runtime
 					return TypeHelper.Unwrap(@this);
 				});
 			});
-			module.DeclareClass(Types.Number, Types.Any, [], static (type, _) =>
+			module.DeclareClass(Types.Number, [], Types.Any, static (type, _) =>
 			{
 				type.DeclareOperation($"[{Operators.Plus}]", [], Types.Number, static (@this, arguments, scope, range) =>
 				{
@@ -139,7 +139,7 @@ public class Runtime
 					return new Value<string>(Types.String, result);
 				});
 			});
-			module.DeclareClass(Types.Boolean, Types.Any, [], static (type, _) =>
+			module.DeclareClass(Types.Boolean, [], Types.Any, static (type, _) =>
 			{
 				type.DeclareOperation($"[{Operators.Not}]", [], Types.Boolean, static (@this, arguments, scope, range) =>
 				{
@@ -164,7 +164,7 @@ public class Runtime
 					return new Value<string>(Types.String, result ? Keywords.True : Keywords.False);
 				});
 			});
-			module.DeclareClass(Types.Character, Types.Any, [], static (type, _) =>
+			module.DeclareClass(Types.Character, [], Types.Any, static (type, _) =>
 			{
 				type.DeclareOperation($"[{Operators.Less}]", [Types.Character], Types.Boolean, static (@this, arguments, scope, range) =>
 				{
@@ -201,7 +201,7 @@ public class Runtime
 					return new Value<double>(Types.Number, (double) @this.As<char>().Content);
 				});
 			});
-			module.DeclareClass(Types.String, $"{Types.Array}<{Types.Character}>", [], static (type, _) =>
+			module.DeclareClass(Types.String, [], $"{Types.Array}<{Types.Character}>", static (type, _) =>
 			{
 				type.DeclareOperation($"[{Operators.Spread}]", [], $"{Types.Sequence}<{Types.Character}>", (@this, arguments, scope, range) =>
 				{
@@ -242,10 +242,10 @@ public class Runtime
 					return new Value<double>(Types.Number, text.Length);
 				});
 			});
-			module.DeclareClass(Types.Function, Types.Any, [], static (type, _) =>
+			module.DeclareClass(Types.Function, [], Types.Any, static (type, _) =>
 			{
 			});
-			module.DeclareClass(Types.Type, Types.Any, [], static (type, _) =>
+			module.DeclareClass(Types.Type, [], Types.Any, static (type, _) =>
 			{
 				type.DeclareOperation("to_string", [], Types.String, static (@this, arguments, scope, range) =>
 				{
@@ -253,7 +253,7 @@ public class Runtime
 					return new Value<string>(Types.String, value.Name);
 				});
 			});
-			module.DeclareClass(Types.Template, Types.Any, [], static (type, _) =>
+			module.DeclareClass(Types.Template, [], Types.Any, static (type, _) =>
 			{
 				type.DeclareOperation("to_string", [], Types.String, static (@this, arguments, scope, range) =>
 				{
@@ -261,7 +261,7 @@ public class Runtime
 					return new Value<string>(Types.String, value.Name);
 				});
 			});
-			module.DeclareClass(Types.Sequence, Types.Any, ["Content"], static (type, generics) =>
+			module.DeclareClass(Types.Sequence, ["Content"], Types.Any, static (type, generics) =>
 			{
 				type.DeclareOperation("next", [], Types.Boolean, static (@this, arguments, scope, range) =>
 				{
@@ -274,7 +274,7 @@ public class Runtime
 					return enumerator.Current;
 				});
 			});
-			module.DeclareClass(Types.Array, Types.Any, ["Content"], static (type, generics) =>
+			module.DeclareClass(Types.Array, ["Content"], Types.Any, static (type, generics) =>
 			{
 				type.DeclareOperation($"[{Operators.Spread}]", [], $"{Types.Sequence}<{generics[0].Name}>", (@this, arguments, scope, range) =>
 				{
@@ -313,7 +313,7 @@ public class Runtime
 		});
 		Builder.DeclareModule(Modules.System, static (module) =>
 		{
-			module.DeclareClass("Console", Types.Any, [], static (type, _) =>
+			module.DeclareClass("Console", [], Types.Any, static (type, _) =>
 			{
 				type.DeclareStatic("read", [Types.String], Types.String, static (arguments, scope, range) =>
 				{
@@ -331,7 +331,7 @@ public class Runtime
 					return Value.Null;
 				});
 			});
-			module.DeclareClass("Iterator", Types.Any, [], static (type, _) =>
+			module.DeclareClass("Iterator", [], Types.Any, static (type, _) =>
 			{
 				type.DeclareStatic("range", [Types.Number], $"{Types.Sequence}<{Types.Number}>", static (arguments, scope, range) =>
 				{
@@ -345,7 +345,7 @@ public class Runtime
 					return CreateRange(min, max);
 				});
 			});
-			module.DeclareClass("Math", Types.Any, [], static (type, _) =>
+			module.DeclareClass("Math", [], Types.Any, static (type, _) =>
 			{
 				type.DeclareStatic("pi", [], Types.Number, static (arguments, scope, range) =>
 				{
