@@ -38,8 +38,9 @@ public static class Definitions
 		public const string Workspace = "@Workspace";
 	}
 
-	public static class Libraries
+	public static class Modules
 	{
+		public const string Global = "@";
 		public const string System = "system";
 	}
 

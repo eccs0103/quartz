@@ -79,14 +79,14 @@ public class Scope
 		return false;
 	}
 
-	public IEnumerable<T> Scan<T>()
+	public IEnumerable<T> Scan<T>(bool deep = true)
 		where T : notnull
 	{
 		foreach (Variable variable in Variables.Values)
 		{
 			if (variable.Value is Value<T> typed) yield return typed.Content;
 		}
-		if (Parent == null) yield break;
+		if (!deep || Parent == null) yield break;
 		foreach (T result in Parent.Scan<T>())
 		{
 			yield return result;

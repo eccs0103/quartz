@@ -4,6 +4,7 @@ using System.Reflection;
 using System.Text;
 using Quartz.Application.Evaluating;
 using Quartz.Domain.Evaluating;
+using Module = Quartz.Domain.Evaluating.Module;
 using Quartz.Shared.Helpers;
 using static Quartz.Domain.Definitions;
 
@@ -13,27 +14,13 @@ public static class Reflection
 {
 	public static string Generate(Runtime runtime)
 	{
-		StringBuilder builder = new();
-
-		List<Class> types = RuntimeBuilder.Workspace.Scan<Class>().ToList();
-		List<Template> templates = RuntimeBuilder.Workspace.Scan<Template>().ToList();
-		List<Class> library = RuntimeBuilder.System.Scan<Class>().Except(types).ToList();
-
-		foreach (Class type in types)
+		List<string> blocks = [];
+		foreach (Module module in RuntimeBuilder.ReadModules())
 		{
-			builder.AppendLine(FormatClass(type));
-			builder.AppendLine();
+			foreach (Class type in module.ReadClasses().ToList()) blocks.Add(FormatClass(type));
+			foreach (Template template in module.ReadTemplates().ToList()) blocks.Add(FormatTemplate(template));
 		}
-
-		foreach (Template template in templates)
-		{
-			builder.AppendLine(FormatTemplate(template));
-			builder.AppendLine();
-		}
-
-		builder.Append(string.Join($"{Environment.NewLine}{Environment.NewLine}", library.Select(type => FormatClass(type))));
-
-		return builder.ToString();
+		return string.Join($"{Environment.NewLine}{Environment.NewLine}", blocks);
 	}
 
 	private static string FormatClass(Class type, string? alias = null)

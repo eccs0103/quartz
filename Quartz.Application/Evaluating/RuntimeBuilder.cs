@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using Quartz.Domain.Evaluating;
 using static Quartz.Domain.Definitions;
 
@@ -7,21 +8,29 @@ internal delegate void ModuleConfigurator(ModuleBuilder module);
 
 internal class RuntimeBuilder
 {
-	private const string NameGlobal = "@";
-	private static Scope Location { get; } = new(NameGlobal);
-	private Module Global { get; } = new(NameGlobal, Location);
-	private Module Library { get; } = new(Libraries.System, System);
+	private static Scope Location { get; } = new(Modules.Global);
+	private static Dictionary<string, Module> Registry { get; } = [];
 
 	public static Scope Workspace { get; } = Location.GetSubscope(Types.Workspace);
-	public static Scope System { get; } = Location.GetSubscope(Libraries.System);
 
-	public void DeclareModule(ModuleConfigurator configurator)
+	public void DeclareModule(string name, ModuleConfigurator configurator)
 	{
-		configurator.Invoke(new ModuleBuilder(Global, Location));
+		Scope scope = Location;
+		if (name != Modules.Global) scope = Location.GetSubscope(name);
+		Module module = new(name, scope);
+		Registry.Add(name, module);
+		configurator.Invoke(new ModuleBuilder(module, scope));
 	}
 
-	public void DeclareLibrary(ModuleConfigurator configurator)
+	public static bool TryReadModule(string name, [NotNullWhen(true)] out Module? module)
 	{
-		configurator.Invoke(new ModuleBuilder(Library, System));
+		if (name != Modules.Global) return Registry.TryGetValue(name, out module);
+		module = null;
+		return false;
+	}
+
+	public static IEnumerable<Module> ReadModules()
+	{
+		return Registry.Values;
 	}
 }

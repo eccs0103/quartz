@@ -23,5 +23,6 @@ All notable changes to this product vision are documented in this file. The form
 
 ### Changed
 
-- [0014](decisions/0014-a-module-holds-only-types-and-may-open-with-imports.md) supersedes [0013](decisions/0013-each-level-of-a-program-holds-only-its-own-kind-of-thing.md): import lines may open a module, the data of a type are always private, and the levels are named module, type, operation and datum
+- [0014](decisions/0014-a-module-holds-only-types-and-may-open-with-imports.md) supersedes [0013](decisions/0013-each-level-of-a-program-holds-only-its-own-kind-of-thing.md): import lines may open a module, the data of a type are always private, and the levels are named module, type, operation and data
+- [0014](decisions/0014-a-module-holds-only-types-and-may-open-with-imports.md): wording corrected in place, at the owner's request. It says "module" where it said "library" and "data" where it said "datum"; the decision is unchanged
 - [0013](decisions/0013-each-level-of-a-program-holds-only-its-own-kind-of-thing.md) supersedes [0012](decisions/0012-functions-inside-functions.md): the ban on functions inside functions is now part of a fixed three-level structure (file → types, type → operations and variables, operation → code)

@@ -261,10 +261,10 @@ internal class Evaluator : IEvaluator<Value>
 	public Value Evaluate(Scope location, ImportNode node)
 	{
 		IdentifierNode source = node.Source;
-		if (source.Name != Libraries.System) throw new SymbolNotFoundIssue(source.Name, "Library", source.RangePosition);
+		if (!RuntimeBuilder.TryReadModule(source.Name, out Module? module)) throw new SymbolNotFoundIssue(source.Name, "Module", source.RangePosition);
 		foreach (IdentifierNode member in node.Members)
 		{
-			if (!RuntimeBuilder.System.TryRead(member.Name, out Class? type, false)) throw new SymbolNotFoundIssue(member.Name, Types.Type, member.RangePosition);
+			if (!module.TryReadClass(member.Name, out Class? type, false)) throw new SymbolNotFoundIssue(member.Name, Types.Type, member.RangePosition);
 			if (location.TryRead(member.Name, out Class? known, false) && known == type) continue;
 			if (!location.TryRegister(member.Name, Types.Type, new Value<Class>(Types.Type, type))) throw new SymbolAlreadyDeclaredIssue(member.Name, member.RangePosition);
 		}

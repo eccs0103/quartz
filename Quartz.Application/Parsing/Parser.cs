@@ -49,7 +49,7 @@ public class Parser
 		if (!walker.Peek(out Token? token1) || !token1.Represents(Types.Keyword, Definitions.Keywords.From)) throw new ExpectedIssue(Definitions.Keywords.From, walker.RangePosition);
 		walker.Index++;
 
-		if (!walker.Peek(out Token? token2) || !token2.Represents(Types.String)) throw new ExpectedIssue("library name", ~token1.RangePosition.End);
+		if (!walker.Peek(out Token? token2) || !token2.Represents(Types.String)) throw new ExpectedIssue("module name", ~token1.RangePosition.End);
 		IdentifierNode source = new(Regex.Unescape(token2.Value.Substring(1, token2.Value.Length - 2)), token2.RangePosition);
 		walker.Index++;
 

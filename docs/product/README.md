@@ -6,7 +6,7 @@ Updated 2026-11-30 · [Decisions](decisions/README.md) · [Changelog](CHANGELOG.
 
 ## Target users
 
-- Script authors: they write and run `.qrz` programs: loops, functions, arrays, text.
+- Script authors: they write and run `.qrz` programs: loops, operations, arrays, text.
 - Learners and tinkerers: they try lines one at a time at the interactive prompt.
 
 ## Needs
@@ -18,7 +18,7 @@ Updated 2026-11-30 · [Decisions](decisions/README.md) · [Changelog](CHANGELOG.
 ## Product
 
 - Built-in types: numbers, text, characters, booleans, arrays, sequences, and nullable `Type?` values.
-- Functions with typed parameters and results; `if`, `while`, `for … in`, `break`, `continue`, `return`.
+- Operations with typed data in and out; `if`, `while`, `for … in`, `break`, `continue`, `return`.
 - An interactive prompt, script files from disk or a web address, and `--header`, which lists every built-in type.
 
 ## Business goals
@@ -27,12 +27,12 @@ Updated 2026-11-30 · [Decisions](decisions/README.md) · [Changelog](CHANGELOG.
 
 ## Non-goals
 
-- Free nesting: no function inside a function, no loose code at file level ([0014](decisions/0014-a-module-holds-only-types-and-may-open-with-imports.md)).
+- Free nesting: no operation inside an operation, no loose code in a module ([0014](decisions/0014-a-module-holds-only-types-and-may-open-with-imports.md)).
 
 ## Rules in force
 
 1. Quartz is free and open source under GPL-3.0 ([0001](decisions/0001-quartz-is-free-and-open-source-under-gpl-3-0.md)).
-2. `null` exists only where the script writes it or declares `Type?`; any other variable starts with a value ([0004](decisions/0004-null-exists-only-where-the-script-writes-or-declares-it.md)).
+2. `null` exists only where the script writes it or declares `Type?`; any other data starts with a value ([0004](decisions/0004-null-exists-only-where-the-script-writes-or-declares-it.md)).
 3. Every value keeps its declared type, and built-in constants cannot be overwritten ([0005](decisions/0005-every-value-keeps-its-declared-type-and-built-in-constants-cannot-be-overwritten.md)).
 4. Every error says where in the script it happened ([0007](decisions/0007-every-error-says-where-in-the-script-it-happened.md)).
 5. Quartz runs interactively, from files, or from a web address, and `--header` lists its types ([0009](decisions/0009-run-quartz-interactively-from-files-or-from-the-web.md)).

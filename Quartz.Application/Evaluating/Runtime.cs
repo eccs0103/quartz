@@ -15,7 +15,7 @@ public class Runtime
 
 	public Runtime()
 	{
-		Builder.DeclareModule(static (module) =>
+		Builder.DeclareModule(Modules.Global, static (module) =>
 		{
 			module.DeclareClass(Types.Any, null, [], static (type, _) =>
 			{
@@ -311,7 +311,7 @@ public class Runtime
 				});
 			});
 		});
-		Builder.DeclareLibrary(static (module) =>
+		Builder.DeclareModule(Modules.System, static (module) =>
 		{
 			module.DeclareClass("Console", Types.Any, [], static (type, _) =>
 			{

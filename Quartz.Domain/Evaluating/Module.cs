@@ -20,8 +20,18 @@ public class Module(string name, Scope location) : Container(name, location)
 		return Location.TryRegister(type.Name, Types.Type, new Value<Class>(Types.Type, type));
 	}
 
-	public bool TryReadClass(string name, [NotNullWhen(true)] out Class? type)
+	public bool TryReadClass(string name, [NotNullWhen(true)] out Class? type, bool deep = true)
 	{
-		return Location.TryRead(name, out type);
+		return Location.TryRead(name, out type, deep);
+	}
+
+	public IEnumerable<Class> ReadClasses()
+	{
+		return Location.Scan<Class>(false);
+	}
+
+	public IEnumerable<Template> ReadTemplates()
+	{
+		return Location.Scan<Template>(false);
 	}
 }
