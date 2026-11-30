@@ -1,3 +1,18 @@
+## 0.8.0 (30.11.2026)
+- Added imports: `from "system" use { Console, Iterator, Math };` at the top of a script names the types it uses.
+- Added `system` module with the types `Console` (`read`, `write`), `Iterator` (`range`) and `Math` (`pi`, `e`).
+- Types can now have operations called on the type itself, such as `Console.write("Hello")`.
+- `--header` output now lists `Console`, `Iterator` and `Math` in place of `@Workspace`.
+- **Breaking:** Removed the built-in `read(message)` and `write(value)`. Import `Console` and use `Console.read(message)` and `Console.write(value)` instead.
+- **Breaking:** Removed the built-in `range(max)` and `range(min, max)`. Import `Iterator` and use `Iterator.range(...)` instead.
+- **Breaking:** Removed the built-in constants `pi` and `e`. Import `Math` and use `Math.pi()` and `Math.e()` instead.
+- **Breaking:** `from` and `use` are now keywords. Rename any data, parameters or operations with these names.
+
+## 0.7.2 (30.11.2026)
+- Fixed operation calls evaluating their arguments more than once: each argument now runs exactly once.
+- Improved execution speed, most of all for operation calls, `break` and `continue`.
+- **Breaking:** `break` and `continue` inside an operation no longer affect a loop in its caller and now report an error. Return a `Boolean` and test it in the caller's loop instead.
+
 ## 0.7.1 (06.05.2026)
 - Added modulo operator `%` for `Number`. Operator precedence is equal to `*` and `/`.
 - Function bodies now accept any single statement, not just a block `{ ... }`. Braces remain optional for multi-statement bodies.
