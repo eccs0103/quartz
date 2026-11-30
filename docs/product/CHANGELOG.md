@@ -20,9 +20,11 @@ All notable changes to this product vision are documented in this file. The form
 - [0012](decisions/0012-functions-inside-functions.md) Functions inside functions (rejected)
 - [0013](decisions/0013-each-level-of-a-program-holds-only-its-own-kind-of-thing.md) Each level of a program holds only its own kind of thing
 - [0014](decisions/0014-a-module-holds-only-types-and-may-open-with-imports.md) A module holds only types and may open with imports
+- [0015](decisions/0015-run-quartz-interactively-from-files-or-from-the-web-and-get-its-types-as-files.md) Run Quartz interactively, from files or from the web, and get its types as files
 
 ### Changed
 
+- [0015](decisions/0015-run-quartz-interactively-from-files-or-from-the-web-and-get-its-types-as-files.md) supersedes [0009](decisions/0009-run-quartz-interactively-from-files-or-from-the-web.md): `--header` writes the built-in types as one file per module instead of printing one list
 - [0014](decisions/0014-a-module-holds-only-types-and-may-open-with-imports.md) supersedes [0013](decisions/0013-each-level-of-a-program-holds-only-its-own-kind-of-thing.md): import lines may open a module, the data of a type are always private, and the levels are named module, type, operation and data
 - [0014](decisions/0014-a-module-holds-only-types-and-may-open-with-imports.md): wording corrected in place, at the owner's request. It says "module" where it said "library" and "data" where it said "datum"; the decision is unchanged
 - [0013](decisions/0013-each-level-of-a-program-holds-only-its-own-kind-of-thing.md) supersedes [0012](decisions/0012-functions-inside-functions.md): the ban on functions inside functions is now part of a fixed three-level structure (file → types, type → operations and variables, operation → code)

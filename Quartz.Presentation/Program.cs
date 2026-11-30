@@ -14,7 +14,7 @@ class Program
 			return;
 		}
 
-		if (arguments.SingleOrDefault() == "--header")
+		if (arguments.FirstOrDefault() == "--header")
 		{
 			interpreter.WriteHeader();
 			return;

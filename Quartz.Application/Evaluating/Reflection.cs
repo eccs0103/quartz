@@ -12,15 +12,23 @@ namespace Quartz.Application.Metadata;
 
 public static class Reflection
 {
-	public static string Generate(Runtime runtime)
+	public static IEnumerable<(string Name, string Content)> Generate(Runtime runtime)
 	{
-		List<string> blocks = [];
 		foreach (Module module in RuntimeBuilder.ReadModules())
 		{
+			List<string> blocks = [];
 			foreach (Class type in module.ReadClasses().ToList()) blocks.Add(FormatClass(type));
 			foreach (Template template in module.ReadTemplates().ToList()) blocks.Add(FormatTemplate(template));
+			string content = string.Join("\n\n", blocks).ReplaceLineEndings("\n");
+			yield return (GetFileName(module), $"{content}\n");
 		}
-		return string.Join($"{Environment.NewLine}{Environment.NewLine}", blocks);
+	}
+
+	private static string GetFileName(Module module)
+	{
+		string name = module.Name;
+		if (name == Modules.Global) name = Headers.Global;
+		return $"{name}{Headers.Extension}";
 	}
 
 	private static string FormatClass(Class type, string? alias = null)

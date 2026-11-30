@@ -48,7 +48,7 @@ public partial class Lexer
 	[GeneratedRegex(@"\G(>=?|<=?|!=|=|\+|-|\*|/|%|:|\?|&|\||!|\.)", RegexOptions.Compiled)]
 	private static partial Regex OperatorPattern();
 
-	[GeneratedRegex(@"\G[A-Za-z]\w*", RegexOptions.Compiled)]
+	[GeneratedRegex(@"\G[A-Za-z_]\w*", RegexOptions.Compiled)]
 	private static partial Regex IdentifierPattern();
 
 	[GeneratedRegex(@"\G[(){}[\]]", RegexOptions.Compiled)]

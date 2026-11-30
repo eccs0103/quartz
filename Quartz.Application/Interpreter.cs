@@ -57,7 +57,11 @@ public class Interpreter(Interpreter.Options options)
 
 	public void WriteHeader()
 	{
-		Console.WriteLine(Reflection.Generate(Runtime));
+		foreach ((string name, string content) in Reflection.Generate(Runtime))
+		{
+			File.WriteAllText(name, content);
+			Console.WriteLine(Path.GetFullPath(name));
+		}
 	}
 
 	public void RunInteractiveMode()

@@ -44,6 +44,12 @@ public static class Definitions
 		public const string System = "system";
 	}
 
+	public static class Headers
+	{
+		public const string Global = "global";
+		public const string Extension = ".header.qrz";
+	}
+
 	public static class Operators
 	{
 		public const string Equal = "=";
