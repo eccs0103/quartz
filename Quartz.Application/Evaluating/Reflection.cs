@@ -17,8 +17,7 @@ public static class Reflection
 
 		List<Class> types = RuntimeBuilder.Workspace.Scan<Class>().ToList();
 		List<Template> templates = RuntimeBuilder.Workspace.Scan<Template>().ToList();
-		Class workspace = types.FirstOrDefault(type => type.Name == Types.Workspace) ?? throw new InvalidOperationException($"Class '{Types.Workspace}' not found.");
-		types.Remove(workspace);
+		List<Class> library = RuntimeBuilder.System.Scan<Class>().Except(types).ToList();
 
 		foreach (Class type in types)
 		{
@@ -32,7 +31,7 @@ public static class Reflection
 			builder.AppendLine();
 		}
 
-		builder.Append(FormatClass(workspace));
+		builder.Append(string.Join($"{Environment.NewLine}{Environment.NewLine}", library.Select(type => FormatClass(type))));
 
 		return builder.ToString();
 	}
@@ -57,25 +56,29 @@ public static class Reflection
 		{
 			if (IsOperator(variable, out Operator? @operator))
 			{
-				AppendOperatorSignatures(builder, @operator, type.Name);
+				AppendOperatorSignatures(builder, @operator, 1);
 				continue;
 			}
 			if (variable.Tag is Types.Type or Types.Template) continue;
 			builder.AppendLine($"\t{variable.Name} {variable.Tag};");
+		}
+		foreach (Variable variable in GetVariables(GetPropertyValue<Scope>(type, typeof(Class), "Statics")))
+		{
+			if (IsOperator(variable, out Operator? @operator)) AppendOperatorSignatures(builder, @operator, 0);
 		}
 
 		builder.Append('}');
 		return builder.ToString();
 	}
 
-	private static void AppendOperatorSignatures(StringBuilder builder, Operator @operator, string tag)
+	private static void AppendOperatorSignatures(StringBuilder builder, Operator @operator, int skip)
 	{
 		HashSet<string> signatures = [];
 		Scope scope = GetScope(@operator);
 		foreach (Variable variable in GetVariables(scope))
 		{
 			if (!IsOperation(variable, out Operation? operation)) continue;
-			string formatted = FormatOperation(@operator.Name, operation, tag);
+			string formatted = FormatOperation(@operator.Name, operation, skip);
 			if (!signatures.Add(formatted)) continue;
 			builder.AppendLine($"\t{formatted};");
 		}
@@ -95,10 +98,9 @@ public static class Reflection
 		return FormatClass(assembled, name);
 	}
 
-	private static string FormatOperation(string name, Operation operation, string type)
+	private static string FormatOperation(string name, Operation operation, int skip)
 	{
-		List<string> parameters = operation.Parameters.ToList();
-		if (type != Types.Workspace && parameters.Count > 0) parameters.RemoveAt(0);
+		IEnumerable<string> parameters = operation.Parameters.Skip(skip);
 		return $"{name}{Mangler.Parameters(parameters.Select(FormatParameter))} {operation.Result}";
 	}
 

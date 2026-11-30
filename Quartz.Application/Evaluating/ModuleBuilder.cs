@@ -1,7 +1,6 @@
 using Quartz.Domain.Evaluating;
 using Quartz.Domain.Exceptions.Semantic;
 using Quartz.Shared.Helpers;
-using static Quartz.Domain.Definitions;
 
 namespace Quartz.Application.Evaluating;
 
@@ -22,9 +21,7 @@ internal class ModuleBuilder(Module module, Scope location)
 			return;
 		}
 
-		Scope scope = name.Equals(Types.Workspace)
-			? RuntimeBuilder.Workspace
-			: location.GetSubscope(name);
+		Scope scope = location.GetSubscope(name);
 		Class type = new(name, scope, @base);
 		if (!module.TryRegisterClass(type)) throw new SymbolAlreadyDeclaredIssue(name, ~Position.Zero);
 		configurator.Invoke(new ClassBuilder(type, scope), []);

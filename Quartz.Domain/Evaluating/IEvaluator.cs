@@ -24,4 +24,5 @@ public interface IEvaluator<out TReturn>
 	public TReturn Evaluate(Scope location, FunctionNode node);
 	public TReturn Evaluate(Scope location, ParameterNode node);
 	public TReturn Evaluate(Scope location, ReturnNode node);
+	public TReturn Evaluate(Scope location, ImportNode node);
 }

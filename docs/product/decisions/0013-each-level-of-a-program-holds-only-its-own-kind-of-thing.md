@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: superseded by 0014
 date: 2026-11-30
 decision-makers: project author
 ---

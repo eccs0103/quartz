@@ -310,11 +310,12 @@ public class Runtime
 					return new Value<double>(Types.Number, elements.Length);
 				});
 			});
-			module.DeclareClass(Types.Workspace, Types.Any, [], static (type, _) =>
+		});
+		Builder.DeclareLibrary(static (module) =>
+		{
+			module.DeclareClass("Console", Types.Any, [], static (type, _) =>
 			{
-				type.DeclareConstant("pi", Types.Number, PI);
-				type.DeclareConstant("e", Types.Number, E);
-				type.DeclareOperation("read", [Types.String], Types.String, static (@this, arguments, scope, range) =>
+				type.DeclareStatic("read", [Types.String], Types.String, static (arguments, scope, range) =>
 				{
 					Value<string> message = arguments[0].As<string>();
 					Console.Write(message.Content);
@@ -322,32 +323,50 @@ public class Runtime
 					ArgumentNullException.ThrowIfNull(input);
 					return new Value<string>(Types.String, input);
 				});
-				type.DeclareOperation("write", [Types.Any], Types.Null, static (@this, arguments, scope, range) =>
+				type.DeclareStatic("write", [Types.Any], Types.Null, static (arguments, scope, range) =>
 				{
 					Value value = arguments[0];
 					Value text = value.RunOperation("to_string", [], scope, range).As<string>();
 					Console.WriteLine(text.Content);
 					return Value.Null;
 				});
-				type.DeclareOperation("range", [Types.Number], $"{Types.Sequence}<{Types.Number}>", static (@this, arguments, scope, range) =>
+			});
+			module.DeclareClass("Iterator", Types.Any, [], static (type, _) =>
+			{
+				type.DeclareStatic("range", [Types.Number], $"{Types.Sequence}<{Types.Number}>", static (arguments, scope, range) =>
 				{
-					Value<double> start = new(Types.Number, 0);
-					Value end = arguments[0];
-					return @this.RunOperation("range", [start, end], scope, range);
+					double max = arguments[0].As<double>().Content;
+					return CreateRange(0, max);
 				});
-				type.DeclareOperation("range", [Types.Number, Types.Number], $"{Types.Sequence}<{Types.Number}>", static (@this, arguments, scope, range) =>
+				type.DeclareStatic("range", [Types.Number, Types.Number], $"{Types.Sequence}<{Types.Number}>", static (arguments, scope, range) =>
 				{
 					double min = arguments[0].As<double>().Content;
 					double max = arguments[1].As<double>().Content;
-					static IEnumerator<Value> Generate(double start, double end)
-					{
-						for (double index = start; index < end; index++) yield return new Value<double>(Types.Number, index);
-					}
-					IEnumerator<Value> enumerator = Generate(min, max);
-					return new Value<IEnumerator<Value>>($"{Types.Sequence}<{Types.Number}>", enumerator);
+					return CreateRange(min, max);
+				});
+			});
+			module.DeclareClass("Math", Types.Any, [], static (type, _) =>
+			{
+				type.DeclareStatic("pi", [], Types.Number, static (arguments, scope, range) =>
+				{
+					return new Value<double>(Types.Number, PI);
+				});
+				type.DeclareStatic("e", [], Types.Number, static (arguments, scope, range) =>
+				{
+					return new Value<double>(Types.Number, E);
 				});
 			});
 		});
+	}
+
+	private static Value CreateRange(double min, double max)
+	{
+		static IEnumerator<Value> Generate(double start, double end)
+		{
+			for (double index = start; index < end; index++) yield return new Value<double>(Types.Number, index);
+		}
+		IEnumerator<Value> enumerator = Generate(min, max);
+		return new Value<IEnumerator<Value>>($"{Types.Sequence}<{Types.Number}>", enumerator);
 	}
 
 	public void Evaluate(IEnumerable<Node> nodes)

@@ -15,8 +15,10 @@ public static class Definitions
 		public const string Continue = "continue";
 		public const string Break = "break";
 		public const string Return = "return";
+		public const string From = "from";
+		public const string Use = "use";
 
-		public static readonly string[] All = [True, False, Null, If, Else, While, For, In, Continue, Break, Return];
+		public static readonly string[] All = [True, False, Null, If, Else, While, For, In, Continue, Break, Return, From, Use];
 	}
 
 	public static class Types
@@ -34,6 +36,11 @@ public static class Definitions
 		public const string Array = "Array";
 		public const string Function = "Function";
 		public const string Workspace = "@Workspace";
+	}
+
+	public static class Libraries
+	{
+		public const string System = "system";
 	}
 
 	public static class Operators

@@ -1,6 +1,7 @@
 // ============================================================
 // QUARTZ LANGUAGE COMPREHENSIVE TEST SUITE
 // ============================================================
+from "system" use { Console, Iterator };
 
 // ------------------------------------------------------------
 // [SECTION 1] Arithmetic & Precedence
@@ -14,21 +15,21 @@ test_arithmetic_and_precedence() Null {
 	quotient_result Number : first_number / second_number;
 	modulo_result Number : first_number % second_number;
 
-	write("10 + 3 = " + sum_result.to_string());
-	write("10 - 3 = " + difference_result.to_string());
-	write("10 * 3 = " + product_result.to_string());
-	write("10 / 3 = " + quotient_result.to_string());
-	write("10 % 3 = " + modulo_result.to_string());
+	Console.write("10 + 3 = " + sum_result.to_string());
+	Console.write("10 - 3 = " + difference_result.to_string());
+	Console.write("10 * 3 = " + product_result.to_string());
+	Console.write("10 / 3 = " + quotient_result.to_string());
+	Console.write("10 % 3 = " + modulo_result.to_string());
 
 	operator_precedence_one Number : 2 + 3 * 4;
-	write("2 + 3 * 4 (expect 14) = " + operator_precedence_one.to_string());
+	Console.write("2 + 3 * 4 (expect 14) = " + operator_precedence_one.to_string());
 
 	operator_precedence_parentheses Number : (2 + 3) * 4;
-	write("(2 + 3) * 4 (expect 20) = " + operator_precedence_parentheses.to_string());
+	Console.write("(2 + 3) * 4 (expect 20) = " + operator_precedence_parentheses.to_string());
 
 	operator_precedence_unary Number : -3 * 2;
-	write("-3 * 2 (expect -6) = " + operator_precedence_unary.to_string());
-	write("-(3 * 2) (expect -6) = " + (-(3 * 2)).to_string());
+	Console.write("-3 * 2 (expect -6) = " + operator_precedence_unary.to_string());
+	Console.write("-(3 * 2) (expect -6) = " + (-(3 * 2)).to_string());
 }
 
 // ------------------------------------------------------------
@@ -38,30 +39,30 @@ test_boolean_logic() Null {
 	boolean_true Boolean : true;
 	boolean_false Boolean : false;
 
-	write("true & true = " + (boolean_true & boolean_true).to_string());
-	write("true & false = " + (boolean_true & boolean_false).to_string());
-	write("false & true = " + (boolean_false & boolean_true).to_string());
-	write("false & false = " + (boolean_false & boolean_false).to_string());
+	Console.write("true & true = " + (boolean_true & boolean_true).to_string());
+	Console.write("true & false = " + (boolean_true & boolean_false).to_string());
+	Console.write("false & true = " + (boolean_false & boolean_true).to_string());
+	Console.write("false & false = " + (boolean_false & boolean_false).to_string());
 
-	write("true | true = " + (boolean_true | boolean_true).to_string());
-	write("true | false = " + (boolean_true | boolean_false).to_string());
-	write("false | true = " + (boolean_false | boolean_true).to_string());
-	write("false | false = " + (boolean_false | boolean_false).to_string());
+	Console.write("true | true = " + (boolean_true | boolean_true).to_string());
+	Console.write("true | false = " + (boolean_true | boolean_false).to_string());
+	Console.write("false | true = " + (boolean_false | boolean_true).to_string());
+	Console.write("false | false = " + (boolean_false | boolean_false).to_string());
 
-	write("!true = " + (!boolean_true).to_string());
-	write("!false = " + (!boolean_false).to_string());
+	Console.write("!true = " + (!boolean_true).to_string());
+	Console.write("!false = " + (!boolean_false).to_string());
 
 	comparison_left Number : 5;
 	comparison_right Number : 10;
-	write("5 < 10 = " + (comparison_left < comparison_right).to_string());
-	write("5 > 10 = " + (comparison_left > comparison_right).to_string());
-	write("5 <= 5 = " + (comparison_left <= 5).to_string());
-	write("5 >= 5 = " + (comparison_left >= 5).to_string());
-	write("5 = 5 = " + (comparison_left = 5).to_string());
-	write("5 != 10 = " + (comparison_left != comparison_right).to_string());
+	Console.write("5 < 10 = " + (comparison_left < comparison_right).to_string());
+	Console.write("5 > 10 = " + (comparison_left > comparison_right).to_string());
+	Console.write("5 <= 5 = " + (comparison_left <= 5).to_string());
+	Console.write("5 >= 5 = " + (comparison_left >= 5).to_string());
+	Console.write("5 = 5 = " + (comparison_left = 5).to_string());
+	Console.write("5 != 10 = " + (comparison_left != comparison_right).to_string());
 
 	logic_combination_result Boolean : (5 < 10) & (10 > 5);
-	write("(5 < 10) & (10 > 5) = " + logic_combination_result.to_string());
+	Console.write("(5 < 10) & (10 > 5) = " + logic_combination_result.to_string());
 }
 
 // ------------------------------------------------------------
@@ -69,21 +70,21 @@ test_boolean_logic() Null {
 // ------------------------------------------------------------
 test_types_and_polymorphism() Null {
 	polymorphic_value Any : 123;
-	write("Any holds Number: " + polymorphic_value.to_string());
+	Console.write("Any holds Number: " + polymorphic_value.to_string());
 
 	polymorphic_value : "String value";
-	write("Any holds String: " + polymorphic_value.to_string());
+	Console.write("Any holds String: " + polymorphic_value.to_string());
 
 	polymorphic_value : true;
-	write("Any holds Boolean: " + polymorphic_value.to_string());
+	Console.write("Any holds Boolean: " + polymorphic_value.to_string());
 
 	polymorphic_value : null;
-	write("Any holds Null: " + polymorphic_value.to_string());
+	Console.write("Any holds Null: " + polymorphic_value.to_string());
 
 	optional_number Number?;
-	write("Uninitialized Number? is: " + optional_number.to_string());
+	Console.write("Uninitialized Number? is: " + optional_number.to_string());
 	optional_number : 100;
-	write("Initialized Number? is: " + optional_number.to_string());
+	Console.write("Initialized Number? is: " + optional_number.to_string());
 }
 
 // ------------------------------------------------------------
@@ -93,16 +94,16 @@ test_strings() Null {
 	greeting_part String : "Hello";
 	subject_part String : "World";
 	full_sentence String : greeting_part + " " + subject_part + "!";
-	write("Concatenation: " + full_sentence);
-	write("String length: " + full_sentence.length().to_string());
+	Console.write("Concatenation: " + full_sentence);
+	Console.write("String length: " + full_sentence.length().to_string());
 
-	write("String element access:");
-	write("full_sentence[0] = " + full_sentence[0].to_string());
-	write("full_sentence[6] = " + full_sentence[6].to_string());
+	Console.write("String element access:");
+	Console.write("full_sentence[0] = " + full_sentence[0].to_string());
+	Console.write("full_sentence[6] = " + full_sentence[6].to_string());
 
-	write("String characters iteration:");
+	Console.write("String characters iteration:");
 	for (char Character in greeting_part) {
-		write(char.to_string());
+		Console.write(char.to_string());
 	}
 }
 
@@ -112,15 +113,15 @@ test_strings() Null {
 test_control_flow_conditions() Null {
 	condition_check_value Number : 10;
 	if (condition_check_value > 5) {
-		write("condition_check_value > 5 (Correct)");
+		Console.write("condition_check_value > 5 (Correct)");
 	} else {
-		write("condition_check_value <= 5 (Incorrect)");
+		Console.write("condition_check_value <= 5 (Incorrect)");
 	}
 
 	if (condition_check_value < 5) {
-		write("condition_check_value < 5 (Incorrect)");
+		Console.write("condition_check_value < 5 (Incorrect)");
 	} else {
-		write("condition_check_value >= 5 (Correct)");
+		Console.write("condition_check_value >= 5 (Correct)");
 	}
 }
 
@@ -129,32 +130,32 @@ test_control_flow_conditions() Null {
 // ------------------------------------------------------------
 test_control_flow_loops() Null {
 	loop_counter Number : 0;
-	write("Counting to 5:");
+	Console.write("Counting to 5:");
 	while (loop_counter < 5) {
 		loop_counter : loop_counter + 1;
-		write("Count: " + loop_counter.to_string());
+		Console.write("Count: " + loop_counter.to_string());
 	}
 
-	write("Loop with break (stop at 3):");
+	Console.write("Loop with break (stop at 3):");
 	loop_counter : 0;
 	while (loop_counter < 10) {
 		loop_counter : loop_counter + 1;
 		if (loop_counter = 3) {
-			write("Breaking at 3");
+			Console.write("Breaking at 3");
 			break;
 		}
-		write(loop_counter.to_string());
+		Console.write(loop_counter.to_string());
 	}
 
-	write("Loop with continue (skip 2):");
+	Console.write("Loop with continue (skip 2):");
 	loop_counter : 0;
 	while (loop_counter < 4) {
 		loop_counter : loop_counter + 1;
 		if (loop_counter = 2) {
-			write("Skipping 2");
+			Console.write("Skipping 2");
 			continue;
 		}
-		write("Value: " + loop_counter.to_string());
+		Console.write("Value: " + loop_counter.to_string());
 	}
 }
 
@@ -165,14 +166,14 @@ test_scopes_and_blocks() Null {
 	outer_scope_value Number : 100;
 	{
 		inner_scope_value Number : 200;
-		write("Inside block: outer=" + outer_scope_value.to_string() + ", inner=" + inner_scope_value.to_string());
+		Console.write("Inside block: outer=" + outer_scope_value.to_string() + ", inner=" + inner_scope_value.to_string());
 		outer_scope_value : 101;
 
 		shadowed_variable Number : 999;
-		write("Block shadow: " + shadowed_variable.to_string());
+		Console.write("Block shadow: " + shadowed_variable.to_string());
 	}
 	shadowed_variable Number : 1;
-	write("Outside block: outer=" + outer_scope_value.to_string() + " (modified), shadow=" + shadowed_variable.to_string() + " (new var)");
+	Console.write("Outside block: outer=" + outer_scope_value.to_string() + " (modified), shadow=" + shadowed_variable.to_string() + " (new var)");
 }
 
 // ------------------------------------------------------------
@@ -186,7 +187,7 @@ test_algorithms_factorial() Null {
 		factorial_accumulator : factorial_accumulator * iteration_index;
 		iteration_index : iteration_index + 1;
 	}
-	write("Factorial of 5 is: " + factorial_accumulator.to_string());
+	Console.write("Factorial of 5 is: " + factorial_accumulator.to_string());
 }
 
 // ------------------------------------------------------------
@@ -198,9 +199,9 @@ test_algorithms_fibonacci() Null {
 	fibonacci_current Number : 1;
 	fibonacci_swap_temp Number : 0;
 	iteration_index Number : 0;
-	write("Fibonacci first 10:");
+	Console.write("Fibonacci first 10:");
 	while (iteration_index < fibonacci_limit) {
-		write(fibonacci_previous.to_string());
+		Console.write(fibonacci_previous.to_string());
 		fibonacci_swap_temp : fibonacci_previous + fibonacci_current;
 		fibonacci_previous : fibonacci_current;
 		fibonacci_current : fibonacci_swap_temp;
@@ -212,43 +213,43 @@ test_algorithms_fibonacci() Null {
 // [SECTION 10] Templates & Ambiguity
 // ------------------------------------------------------------
 test_templates_and_ambiguity() Null {
-	write("Nullable (bare type): " + Nullable.to_string());
+	Console.write("Nullable (bare type): " + Nullable.to_string());
 
-	write("Nullable<Number> (type): " + Nullable<Number>.to_string());
+	Console.write("Nullable<Number> (type): " + Nullable<Number>.to_string());
 	explicit_nullable Nullable<Number> : 42;
-	write("Nullable<Number>(42): " + explicit_nullable.to_string());
+	Console.write("Nullable<Number>(42): " + explicit_nullable.to_string());
 
 	explicit_nullable : null;
-	write("Assigned null: " + explicit_nullable.to_string());
+	Console.write("Assigned null: " + explicit_nullable.to_string());
 
 	explicit_nullable : 7;
-	write("Re-assigned 7: " + explicit_nullable.to_string());
+	Console.write("Re-assigned 7: " + explicit_nullable.to_string());
 
-	write("Nullable<Boolean> (type): " + Nullable<Boolean>.to_string());
+	Console.write("Nullable<Boolean> (type): " + Nullable<Boolean>.to_string());
 	generic_bool Nullable<Boolean> : true;
-	write("Nullable<Boolean>(true): " + generic_bool.to_string());
+	Console.write("Nullable<Boolean>(true): " + generic_bool.to_string());
 
-	write("Nullable<String> (type): " + Nullable<String>.to_string());
+	Console.write("Nullable<String> (type): " + Nullable<String>.to_string());
 	generic_string Nullable<String> : "Templates work!";
-	write("Nullable<String>: " + generic_string.to_string());
+	Console.write("Nullable<String>: " + generic_string.to_string());
 
 	optional_with_sugar Number?;
-	write("Number? (uninitialized): " + optional_with_sugar.to_string());
+	Console.write("Number? (uninitialized): " + optional_with_sugar.to_string());
 	optional_with_sugar : 99;
-	write("Number? (assigned 99): " + optional_with_sugar.to_string());
+	Console.write("Number? (assigned 99): " + optional_with_sugar.to_string());
 
-	write("Ambiguity check (Identifier < Identifier):");
+	Console.write("Ambiguity check (Identifier < Identifier):");
 	ambiguity_a Number : 10;
 	ambiguity_b Number : 20;
 	ambiguity_left_result Boolean : ambiguity_a < ambiguity_b;
-	write("10 < 20: " + ambiguity_left_result.to_string());
+	Console.write("10 < 20: " + ambiguity_left_result.to_string());
 }
 
 // ------------------------------------------------------------
 // [SECTION 11] Complex Expression Casting
 // ------------------------------------------------------------
 test_complex_expressions() Null {
-	write("Complex Calc: " + ((10 + 2) * 5 - 20 / 4).to_string());
+	Console.write("Complex Calc: " + ((10 + 2) * 5 - 20 / 4).to_string());
 }
 
 // ------------------------------------------------------------
@@ -259,45 +260,45 @@ test_characters() Null {
 	character_second Character : 'b';
 	character_symbol Character : '!';
 
-	write("Char 'a': " + character_first.to_string());
-	write("Char 'b': " + character_second.to_string());
-	write("Char '!': " + character_symbol.to_string());
+	Console.write("Char 'a': " + character_first.to_string());
+	Console.write("Char 'b': " + character_second.to_string());
+	Console.write("Char '!': " + character_symbol.to_string());
 
-	write("Char 'a' to number: " + character_first.to_number().to_string());
-	write("Char 'b' to number: " + character_second.to_number().to_string());
+	Console.write("Char 'a' to number: " + character_first.to_number().to_string());
+	Console.write("Char 'b' to number: " + character_second.to_number().to_string());
 
-	write("'a' < 'b': " + (character_first < character_second).to_string());
-	write("'a' <= 'b': " + (character_first <= character_second).to_string());
-	write("'a' > 'b': " + (character_first > character_second).to_string());
-	write("'a' >= 'b': " + (character_first >= character_second).to_string());
+	Console.write("'a' < 'b': " + (character_first < character_second).to_string());
+	Console.write("'a' <= 'b': " + (character_first <= character_second).to_string());
+	Console.write("'a' > 'b': " + (character_first > character_second).to_string());
+	Console.write("'a' >= 'b': " + (character_first >= character_second).to_string());
 
 	concatenation_string_char String : "Start " + character_first;
-	write("String + Char: " + concatenation_string_char);
+	Console.write("String + Char: " + concatenation_string_char);
 
 	concatenation_char_string String : character_second + " End";
-	write("Char + String: " + concatenation_char_string);
+	Console.write("Char + String: " + concatenation_char_string);
 }
 
 // ------------------------------------------------------------
 // [SECTION 13] Sequences & For Loop
 // ------------------------------------------------------------
 test_sequences_and_for_loop() Null {
-	sequence_range Sequence<Number> : range(5);
-	write("Sequence Range 0-5:");
+	sequence_range Sequence<Number> : Iterator.range(5);
+	Console.write("Sequence Range 0-5:");
 	for (item Number in sequence_range) {
-		write(item.to_string());
+		Console.write(item.to_string());
 	}
 
-	write("Sequence Range 3-7:");
-	for (number Number in range(3, 7)) {
-		write(number.to_string());
+	Console.write("Sequence Range 3-7:");
+	for (number Number in Iterator.range(3, 7)) {
+		Console.write(number.to_string());
 	}
 
-	write("Manual sequence iteration:");
-	manual_sequence Sequence<Number> : range(1, 4);
+	Console.write("Manual sequence iteration:");
+	manual_sequence Sequence<Number> : Iterator.range(1, 4);
 	while (manual_sequence.next()) {
 		manual_value Number : manual_sequence.current();
-		write("Manual: " + manual_value.to_string());
+		Console.write("Manual: " + manual_value.to_string());
 	}
 }
 
@@ -306,34 +307,34 @@ test_sequences_and_for_loop() Null {
 // ------------------------------------------------------------
 test_arrays() Null {
 	numbers Array<Number> : [10, 20, 30];
-	write("Array created: " + numbers.to_string());
-	write("Length: " + numbers.length().to_string());
+	Console.write("Array created: " + numbers.to_string());
+	Console.write("Length: " + numbers.length().to_string());
 
-	write("Element access:");
-	write("numbers[0] = " + numbers[0].to_string());
-	write("numbers[2] = " + numbers[2].to_string());
+	Console.write("Element access:");
+	Console.write("numbers[0] = " + numbers[0].to_string());
+	Console.write("numbers[2] = " + numbers[2].to_string());
 
 	numbers[1] : 99;
-	write("After numbers[1] is 99: " + numbers.to_string());
+	Console.write("After numbers[1] is 99: " + numbers.to_string());
 
-	write("For-each iteration:");
+	Console.write("For-each iteration:");
 	for (item Number in numbers) {
-		write(item.to_string());
+		Console.write(item.to_string());
 	}
 
-	write("Algorithms: Bubble Sort");
+	Console.write("Algorithms: Bubble Sort");
 	unsorted Array<Number> : [5, 1, 4, 2, 8];
-	write("Before: " + unsorted.to_string());
+	Console.write("Before: " + unsorted.to_string());
 	count Number : unsorted.length();
-	for (index Number in range(0, count)) {
-		for (index_2 Number in range(index, count)) {
+	for (index Number in Iterator.range(0, count)) {
+		for (index_2 Number in Iterator.range(index, count)) {
 			if (unsorted[index] <= unsorted[index_2]) continue;
 			temporary Number : unsorted[index];
 			unsorted[index] : unsorted[index_2];
 			unsorted[index_2] : temporary;
 		}
 	}
-	write("After: " + unsorted.to_string());
+	Console.write("After: " + unsorted.to_string());
 }
 
 // ============================================================
@@ -354,5 +355,5 @@ main() Null {
 	test_characters();
 	test_sequences_and_for_loop();
 	test_arrays();
-	write("=== TEST COMPLETE ===");
+	Console.write("=== TEST COMPLETE ===");
 }

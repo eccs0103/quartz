@@ -1,7 +1,6 @@
 using Quartz.Domain.Evaluating;
 using Quartz.Domain.Exceptions.Semantic;
 using Quartz.Shared.Helpers;
-using static Quartz.Domain.Definitions;
 
 namespace Quartz.Application.Evaluating;
 
@@ -30,18 +29,6 @@ internal class ClassBuilder(Class type, Scope location)
 			if (!type.TryRegisterOperator(@operator)) throw new SymbolAlreadyDeclaredIssue(name, ~Position.Zero);
 		}
 
-		if (type.Name == Types.Workspace)
-		{
-			Value OperationWrapper(Value[] arguments, Scope scopeCall, Range<Position> range)
-			{
-				Value workspace = new Value<object>(Types.Workspace, Value.Empty);
-				return configurator.Invoke(workspace, arguments, scopeCall, range);
-			}
-			Operation operation = new(Mangler.Parameters(parameters), parameters, result, OperationWrapper, scope);
-			if (!type.TryRegisterOperation(name, operation)) throw new SymbolAlreadyDeclaredIssue($"{name}{operation.Name}", ~Position.Zero);
-			return;
-		}
-
 		parameters = parameters.Prepend(type.Name);
 		Value SelfOperationWrapper(Value[] arguments, Scope scopeCall, Range<Position> range)
 		{
@@ -49,5 +36,11 @@ internal class ClassBuilder(Class type, Scope location)
 		}
 		Operation selfOperation = new(Mangler.Parameters(parameters), parameters, result, SelfOperationWrapper, scope);
 		if (!type.TryRegisterOperation(name, selfOperation)) throw new SymbolAlreadyDeclaredIssue($"{name}{selfOperation.Name}", ~Position.Zero);
+	}
+
+	public void DeclareStatic(string name, IEnumerable<string> parameters, string result, OperationContent content)
+	{
+		Operation operation = new(Mangler.Parameters(parameters), parameters, result, content, location.GetSubscope(name));
+		if (!type.TryRegisterStatic(name, operation)) throw new SymbolAlreadyDeclaredIssue($"{name}{operation.Name}", ~Position.Zero);
 	}
 }

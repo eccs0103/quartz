@@ -27,7 +27,7 @@ Updated 2026-11-30 · [Decisions](decisions/README.md) · [Changelog](CHANGELOG.
 
 ## Non-goals
 
-- Free nesting: no function inside a function, no loose code at file level ([0013](decisions/0013-each-level-of-a-program-holds-only-its-own-kind-of-thing.md)).
+- Free nesting: no function inside a function, no loose code at file level ([0014](decisions/0014-a-module-holds-only-types-and-may-open-with-imports.md)).
 
 ## Rules in force
 
@@ -38,4 +38,4 @@ Updated 2026-11-30 · [Decisions](decisions/README.md) · [Changelog](CHANGELOG.
 5. Quartz runs interactively, from files, or from a web address, and `--header` lists its types ([0009](decisions/0009-run-quartz-interactively-from-files-or-from-the-web.md)).
 6. One file per platform, with nothing else to install ([0010](decisions/0010-one-file-per-platform-nothing-else-to-install.md)).
 7. Before 1.0, a release may break old scripts; upgrading is at the user's own risk ([0011](decisions/0011-before-1-0-a-release-may-break-old-scripts.md)).
-8. Each level holds only its own kind of thing: a file holds types; a type holds operations and variables; an operation holds running code and its local variables ([0013](decisions/0013-each-level-of-a-program-holds-only-its-own-kind-of-thing.md)).
+8. Each level holds only its own kind of thing: a module opens with imports and holds types; a type holds operations and private data; an operation holds running code and its own data ([0014](decisions/0014-a-module-holds-only-types-and-may-open-with-imports.md)).

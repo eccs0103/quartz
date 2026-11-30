@@ -7,6 +7,7 @@ public class Class(string name, Scope location, string? @base) : Container(name,
 {
 	private bool HierarchyInitialized { get; set; } = false;
 	private (int Depth, int[] Display) Hierarchy { get; set; } = (0, []);
+	private Scope Statics { get; } = location.GetSubscope("static");
 	private static int NextTypeId = 0;
 	public int Id { get; } = Interlocked.Increment(ref NextTypeId);
 	public int Depth => EnsureHierarchy().Depth;
@@ -64,6 +65,23 @@ public class Class(string name, Scope location, string? @base) : Container(name,
 	{
 		if (TryReadOperator(name, out Operator? @operator) && @operator.TryReadOperation(parameters, out operation)) return true;
 		if (TryGetBase(out Class? baseClass)) return baseClass.TryReadOperation(name, parameters, out operation);
+		operation = null;
+		return false;
+	}
+
+	public bool TryRegisterStatic(string name, Operation operation)
+	{
+		if (!Statics.TryRead(name, out Operator? @operator, false))
+		{
+			@operator = new Operator(name, Statics.GetSubscope(name));
+			if (!Statics.TryRegister(name, Types.Function, new Value<Operator>(Types.Function, @operator))) return false;
+		}
+		return @operator.TryRegisterOperation(operation);
+	}
+
+	public bool TryReadStatic(string name, IEnumerable<string> parameters, [NotNullWhen(true)] out Operation? operation)
+	{
+		if (Statics.TryRead(name, out Operator? @operator, false)) return @operator.TryReadOperation(parameters, out operation);
 		operation = null;
 		return false;
 	}

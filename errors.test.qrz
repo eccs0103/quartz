@@ -1,6 +1,7 @@
 // ============================================================
 // QUARTZ LANGUAGE ERROR SUITE
 // ============================================================
+from "system" use { Console };
 
 // ------------------------------------------------------------
 // [SECTION 1] Lexing Errors
@@ -39,7 +40,7 @@ test_expected_rparen_in_if() Null {
 }
 
 test_expected_lbrace() Null {
-	// if (true) write("no block");
+	// if (true) Console.write("no block");
 }
 
 test_unmatched_bracket() Null {
@@ -59,7 +60,7 @@ test_unexpected_token() Null {
 // ------------------------------------------------------------
 
 test_symbol_not_found() Null {
-	// write(undefined_variable);
+	// Console.write(undefined_variable);
 }
 
 test_symbol_already_declared() Null {
@@ -102,7 +103,7 @@ test_not_callable() Null {
 }
 
 test_no_matching_overload_count() Null {
-	// write("a", "b");
+	// Console.write("a", "b");
 }
 
 test_no_matching_overload_types() Null {
@@ -145,5 +146,5 @@ main() Null {
 	// test_no_matching_overload_types();
 	// test_invalid_operand_unary();
 	// test_invalid_cast();
-	write("No error thrown. Uncomment one error above to test errors.");
+	Console.write("No error thrown. Uncomment one error above to test errors.");
 }

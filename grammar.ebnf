@@ -1,6 +1,9 @@
 Program
-	= { Function
+	= { Import }, { Function
 	| Declaration, ";" };
+
+Import
+	= "from", String, "use", "{", Identifier, { ",", Identifier }, "}", ";";
 
 Function
 	= Identifier, "(", [ Parameters ], ")", Type, Statement;

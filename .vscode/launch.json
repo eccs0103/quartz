@@ -2,13 +2,23 @@
 	"version": "0.2.0",
 	"configurations": [
 		{
-			"name": "Launch",
+			"name": "Run",
 			"type": "coreclr",
 			"request": "launch",
 			"preLaunchTask": "Build",
 			"program": "${workspaceFolder}/Quartz.Presentation/bin/Debug/net10.0/Quartz.Presentation.dll",
 			"args": [ "runtime.test.qrz" ],
-			// "args": [ "--header" ],
+			"cwd": "${workspaceFolder}",
+			"internalConsoleOptions": "neverOpen",
+			"console": "integratedTerminal"
+		},
+		{
+			"name": "Reflect",
+			"type": "coreclr",
+			"request": "launch",
+			"preLaunchTask": "Build",
+			"program": "${workspaceFolder}/Quartz.Presentation/bin/Debug/net10.0/Quartz.Presentation.dll",
+			"args": [ "--header" ],
 			"cwd": "${workspaceFolder}",
 			"internalConsoleOptions": "neverOpen",
 			"console": "integratedTerminal"

@@ -26,6 +26,8 @@ public class Parser
 
 	private IEnumerable<Node> ParseProgram(Walker walker)
 	{
+		while (walker.Peek(out Token? token) && token.Represents(Types.Keyword, Definitions.Keywords.From)) yield return ParseImport(walker);
+
 		while (walker.InRange)
 		{
 			if (walker.Peek(out Token? token1, 1) && token1.Represents(Types.Bracket, Definitions.Brackets.OpenParen))
@@ -39,6 +41,43 @@ public class Parser
 			if (!token2.Represents(Types.Separator, Definitions.Separators.Semicolon)) throw new ExpectedIssue(Definitions.Separators.Semicolon, token2.RangePosition);
 			walker.Index++;
 			yield return declaration;
+		}
+	}
+
+	private ImportNode ParseImport(Walker walker)
+	{
+		if (!walker.Peek(out Token? token1) || !token1.Represents(Types.Keyword, Definitions.Keywords.From)) throw new ExpectedIssue(Definitions.Keywords.From, walker.RangePosition);
+		walker.Index++;
+
+		if (!walker.Peek(out Token? token2) || !token2.Represents(Types.String)) throw new ExpectedIssue("library name", ~token1.RangePosition.End);
+		IdentifierNode source = new(Regex.Unescape(token2.Value.Substring(1, token2.Value.Length - 2)), token2.RangePosition);
+		walker.Index++;
+
+		if (!walker.Peek(out Token? token3) || !token3.Represents(Types.Keyword, Definitions.Keywords.Use)) throw new ExpectedIssue(Definitions.Keywords.Use, ~token2.RangePosition.End);
+		walker.Index++;
+
+		if (!walker.Peek(out Token? token4) || !token4.Represents(Types.Bracket, Definitions.Brackets.OpenBrace)) throw new ExpectedIssue(Definitions.Brackets.OpenBrace, ~token3.RangePosition.End);
+		string open = token4.Value;
+		if (!Brackets.TryGetValue(open, out string? close)) throw new UnmatchedBracketIssue(open, token4.RangePosition);
+		IEnumerable<IdentifierNode> members = [.. ParseMembers(walker.GetSubwalker(open, close))];
+		if (!walker.Peek(out Token? token5) || !token5.Represents(Types.Bracket, close)) throw new ExpectedIssue(close, ~token4.RangePosition.End);
+		walker.Index++;
+
+		if (!walker.Peek(out Token? token6) || !token6.Represents(Types.Separator, Definitions.Separators.Semicolon)) throw new ExpectedIssue(Definitions.Separators.Semicolon, ~token5.RangePosition.End);
+		walker.Index++;
+
+		return new ImportNode(source, members, token1.RangePosition >> token6.RangePosition);
+	}
+
+	private IEnumerable<IdentifierNode> ParseMembers(Walker walker)
+	{
+		while (true)
+		{
+			if (!walker.Peek(out Token? token1) || !token1.Represents(Types.Identifier)) throw new ExpectedIssue("type name", ~walker.RangePosition.Begin);
+			yield return new IdentifierNode(token1.Value, token1.RangePosition);
+			walker.Index++;
+			if (!walker.Peek(out Token? token2) || !token2.Represents(Types.Separator, Definitions.Separators.Comma)) break;
+			walker.Index++;
 		}
 	}
 

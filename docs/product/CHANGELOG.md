@@ -19,7 +19,9 @@ All notable changes to this product vision are documented in this file. The form
 - [0011](decisions/0011-before-1-0-a-release-may-break-old-scripts.md) Before 1.0, a release may break old scripts
 - [0012](decisions/0012-functions-inside-functions.md) Functions inside functions (rejected)
 - [0013](decisions/0013-each-level-of-a-program-holds-only-its-own-kind-of-thing.md) Each level of a program holds only its own kind of thing
+- [0014](decisions/0014-a-module-holds-only-types-and-may-open-with-imports.md) A module holds only types and may open with imports
 
 ### Changed
 
+- [0014](decisions/0014-a-module-holds-only-types-and-may-open-with-imports.md) supersedes [0013](decisions/0013-each-level-of-a-program-holds-only-its-own-kind-of-thing.md): import lines may open a module, the data of a type are always private, and the levels are named module, type, operation and datum
 - [0013](decisions/0013-each-level-of-a-program-holds-only-its-own-kind-of-thing.md) supersedes [0012](decisions/0012-functions-inside-functions.md): the ban on functions inside functions is now part of a fixed three-level structure (file → types, type → operations and variables, operation → code)

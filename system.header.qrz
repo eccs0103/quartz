@@ -72,11 +72,17 @@ Array<Content> from Any {
 	length() Number;
 }
 
-@Workspace from Any {
-	pi Number;
-	e Number;
+Console from Any {
 	read(arg_1 String) String;
 	write(arg_1 Any) Null;
+}
+
+Iterator from Any {
 	range(arg_1 Number) Sequence<Number>;
 	range(arg_1 Number, arg_2 Number) Sequence<Number>;
+}
+
+Math from Any {
+	pi() Number;
+	e() Number;
 }

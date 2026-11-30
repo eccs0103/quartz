@@ -26,13 +26,6 @@ public abstract class Value(string tag, object content)
 		string[] types = [Tag, .. arguments.Select(arg => arg.Tag)];
 		if (!location.TryRead(Tag, out Class? type)) throw new SymbolNotFoundIssue(Tag, "Type class", range);
 
-		if (Tag == Types.Workspace)
-		{
-			types = [.. arguments.Select(arg => arg.Tag)];
-			if (!type.TryReadOperation(name, types, out Operation? operation)) throw new NoMatchingOverloadIssue(name, types, range);
-			return operation.Invoke(arguments, location, range);
-		}
-
 		if (!type.TryReadOperation(name, types, out Operation? operation2)) throw new NoMatchingOverloadIssue(name, types, range);
 		return operation2.Invoke([this, .. arguments], location, range);
 	}

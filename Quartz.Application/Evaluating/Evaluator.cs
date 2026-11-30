@@ -101,6 +101,7 @@ internal class Evaluator : IEvaluator<Value>
 		if (node.Target is FieldNode nodeField)
 		{
 			Value target = TypeHelper.Unwrap(nodeField.Target.Accept(this, location));
+			if (target.Content is Class owner && owner.TryReadStatic(nodeField.Member.Name, arguments.Select(argument => argument.Tag), out Operation? member)) return member.Invoke(arguments, location, node.RangePosition);
 			return target.RunOperation(nodeField.Member.Name, arguments, location, node.RangePosition);
 		}
 		if (node.Target is IdentifierNode nodeIdentifier)
@@ -255,5 +256,18 @@ internal class Evaluator : IEvaluator<Value>
 	{
 		Value value = node.Value?.Accept(this, location) ?? Value.Null;
 		return new Interruption(new ReturnSignal(node.RangePosition, value));
+	}
+
+	public Value Evaluate(Scope location, ImportNode node)
+	{
+		IdentifierNode source = node.Source;
+		if (source.Name != Libraries.System) throw new SymbolNotFoundIssue(source.Name, "Library", source.RangePosition);
+		foreach (IdentifierNode member in node.Members)
+		{
+			if (!RuntimeBuilder.System.TryRead(member.Name, out Class? type, false)) throw new SymbolNotFoundIssue(member.Name, Types.Type, member.RangePosition);
+			if (location.TryRead(member.Name, out Class? known, false) && known == type) continue;
+			if (!location.TryRegister(member.Name, Types.Type, new Value<Class>(Types.Type, type))) throw new SymbolAlreadyDeclaredIssue(member.Name, member.RangePosition);
+		}
+		return Value.Null;
 	}
 }
