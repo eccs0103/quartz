@@ -1,3 +1,9 @@
+## 0.8.1 (02.12.2026)
+- Names can now start with `_`, such as `_value`.
+- Starting Quartz with more than one argument now opens the interactive prompt. Previously it stopped with an unhandled error.
+- **Breaking:** `--header` now writes one file per module into the current folder, `global.header.qrz` and `system.header.qrz`, and prints their paths. It replaces files with these names. Read the files instead of the printed output.
+- **Breaking:** A text or a character now ends with its line. Write `\n` instead of a line break inside the quotes.
+
 ## 0.8.0 (30.11.2026)
 - Added imports: `from "system" use { Console, Iterator, Math };` at the top of a script names the types it uses.
 - Added `system` module with the types `Console` (`read`, `write`), `Iterator` (`range`) and `Math` (`pi`, `e`).

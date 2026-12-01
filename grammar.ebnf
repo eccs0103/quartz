@@ -128,10 +128,10 @@ Identifier
 	| Digit };
 
 String
-	= '"', { Any - '"' }, '"';
+	= '"', { Any - ( '"' | LineBreak ) }, '"';
 
 Character
-	= "'", Any - "'", "'";
+	= "'", Any - ( "'" | LineBreak ), "'";
 
 Letter
 	= "a"
@@ -209,6 +209,9 @@ Digit
 	| "7"
 	| "8"
 	| "9";
+
+LineBreak
+	= ? carriage return or line feed ?;
 
 Any
 	= ? any valid source character ?;
