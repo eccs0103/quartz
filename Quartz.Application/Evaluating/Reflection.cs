@@ -98,13 +98,8 @@ public static class Reflection
 
 	private static string FormatOperation(string name, Operation operation, int skip)
 	{
-		IEnumerable<string> parameters = operation.Parameters.Skip(skip);
-		return $"{name}{Mangler.Parameters(parameters.Select(FormatParameter))} {operation.Result}";
-	}
-
-	private static string FormatParameter(string type, int index)
-	{
-		return $"arg_{index + 1} {type}";
+		IEnumerable<Parameter> parameters = operation.Parameters.Skip(skip);
+		return $"{name}{Mangler.Parameters(parameters)} {operation.Result}";
 	}
 
 	private static Scope GetScope(Container container)

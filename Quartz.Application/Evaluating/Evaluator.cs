@@ -224,8 +224,8 @@ internal class Evaluator : IEvaluator<Value>
 	{
 		IdentifierNode nodeIdentifier = node.Identifier;
 		IEnumerable<ParameterNode> nodeParameters = node.Parameters;
-		IEnumerable<string> parameters = nodeParameters.Select(parameter => parameter.Type.Name);
-		Operation operation = new(Mangler.Parameters(parameters), parameters, node.Result.Name, (arguments, scope, range) =>
+		IEnumerable<Parameter> parameters = nodeParameters.Select(parameter => new Parameter(parameter.Identifier.Name, parameter.Type.Name));
+		Operation operation = new(parameters, node.Result.Name, (arguments, scope, range) =>
 		{
 			foreach ((ParameterNode parameter, Value argument) in nodeParameters.Zip(arguments))
 			{

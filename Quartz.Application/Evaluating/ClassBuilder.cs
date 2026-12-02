@@ -20,7 +20,7 @@ internal class ClassBuilder(Class type, Scope location)
 		if (!type.TryRegisterConstant(name, tag, constant)) throw new SymbolAlreadyDeclaredIssue(name, ~Position.Zero);
 	}
 
-	public void DeclareOperation(string name, IEnumerable<string> parameters, string result, OperationConfigurator configurator)
+	public void DeclareOperation(string name, IEnumerable<Parameter> parameters, string result, OperationConfigurator configurator)
 	{
 		Scope scope = location.GetSubscope(name);
 		if (!type.TryReadOperator(name, out Operator? @operator))
@@ -29,18 +29,18 @@ internal class ClassBuilder(Class type, Scope location)
 			if (!type.TryRegisterOperator(@operator)) throw new SymbolAlreadyDeclaredIssue(name, ~Position.Zero);
 		}
 
-		parameters = parameters.Prepend(type.Name);
+		parameters = parameters.Prepend(new Parameter("this", type.Name));
 		Value SelfOperationWrapper(Value[] arguments, Scope scopeCall, Range<Position> range)
 		{
 			return configurator.Invoke(arguments[0], [.. arguments.Skip(1)], scopeCall, range);
 		}
-		Operation selfOperation = new(Mangler.Parameters(parameters), parameters, result, SelfOperationWrapper, scope);
+		Operation selfOperation = new(parameters, result, SelfOperationWrapper, scope);
 		if (!type.TryRegisterOperation(name, selfOperation)) throw new SymbolAlreadyDeclaredIssue($"{name}{selfOperation.Name}", ~Position.Zero);
 	}
 
-	public void DeclareStatic(string name, IEnumerable<string> parameters, string result, OperationContent content)
+	public void DeclareStatic(string name, IEnumerable<Parameter> parameters, string result, OperationContent content)
 	{
-		Operation operation = new(Mangler.Parameters(parameters), parameters, result, content, location.GetSubscope(name));
+		Operation operation = new(parameters, result, content, location.GetSubscope(name));
 		if (!type.TryRegisterStatic(name, operation)) throw new SymbolAlreadyDeclaredIssue($"{name}{operation.Name}", ~Position.Zero);
 	}
 }
