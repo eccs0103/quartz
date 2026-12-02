@@ -75,7 +75,7 @@ main() Null {
 ### 5. Loops
 Repeating a block of code and iterating over a sequence.
 ```quartz
-from "system" use { Console, Iterator };
+from "system" use { Console };
 
 main() Null {
 	// While loop
@@ -137,7 +137,7 @@ main() Null {
 ### 8. Bubble sort
 A classic programming task demonstrating loops, conditionals, and a custom function to sort arrays.
 ```quartz
-from "system" use { Console, Iterator };
+from "system" use { Console };
 
 swap(array Array<Number>, index_1 Number, index_2 Number) Null {
 	temporary Number : array[index_1];
@@ -158,5 +158,26 @@ main() Null {
 	Console.write(array);
 	bubble_sort(array);
 	Console.write(array);
+}
+```
+
+### 9. Standard library
+Math, Random, and everyday operations on texts and arrays. A search that finds nothing gives `null`.
+```quartz
+from "system" use { Console, Math, Random };
+
+main() Null {
+	parts Array<String> : "Ada, Linus, Grace".split(", ");
+	Console.write(parts.join(" | ").to_upper()); // ADA | LINUS | GRACE
+
+	numbers Array<Number> : [8, 15, 32, 4, 0, -5];
+	numbers.sort();
+	Console.write(numbers); // [-5, 0, 4, 8, 15, 32]
+	Console.write(Math.mean(numbers).to_fixed(2)); // 9.00
+	Console.write(numbers.index_of(32)); // 5
+	Console.write(numbers.index_of(7)); // null
+
+	Console.write(Math.sqrt(2).to_fixed(3)); // 1.414
+	Console.write(Random.integer(1, 6)); // 1 to 6
 }
 ```

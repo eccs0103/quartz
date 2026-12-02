@@ -1,0 +1,127 @@
+Any {
+	[=](arg_1 Any) Boolean;
+	[!=](arg_1 Any) Boolean;
+	is_equal(arg_1 Any) Boolean;
+	to_string() String;
+}
+
+Null from Any {
+}
+
+Number from Any {
+	[+]() Number;
+	[+](arg_1 Number) Number;
+	[-]() Number;
+	[-](arg_1 Number) Number;
+	[*](arg_1 Number) Number;
+	[/](arg_1 Number) Number;
+	[%](arg_1 Number) Number;
+	[<](arg_1 Number) Boolean;
+	[<=](arg_1 Number) Boolean;
+	[>](arg_1 Number) Boolean;
+	[>=](arg_1 Number) Boolean;
+	is_integer() Boolean;
+	is_finite() Boolean;
+	is_nan() Boolean;
+	to_fixed(arg_1 Number) String;
+	clamp(arg_1 Number, arg_2 Number) Number;
+	snap(arg_1 Number) Number;
+	mod(arg_1 Number) Number;
+	max_value() Number;
+	min_value() Number;
+	epsilon() Number;
+	infinity() Number;
+	nan() Number;
+}
+
+Boolean from Any {
+	[!]() Boolean;
+	[&](arg_1 Boolean) Boolean;
+	[|](arg_1 Boolean) Boolean;
+}
+
+Character from Any {
+	[<](arg_1 Character) Boolean;
+	[<=](arg_1 Character) Boolean;
+	[>](arg_1 Character) Boolean;
+	[>=](arg_1 Character) Boolean;
+	[+](arg_1 String) String;
+	to_number() Number;
+	is_digit() Boolean;
+	is_letter() Boolean;
+	is_letter_or_digit() Boolean;
+	is_whitespace() Boolean;
+	is_upper() Boolean;
+	is_lower() Boolean;
+	to_upper() Character;
+	to_lower() Character;
+}
+
+String from Array<Character> {
+	[...]() Sequence<Character>;
+	[](arg_1 Number) Character;
+	[](arg_1 Number, arg_2 Character) Null;
+	[+](arg_1 Character) String;
+	[+](arg_1 String) String;
+	to_string() String;
+	length() Number;
+	is_empty() Boolean;
+	is_whitespace() Boolean;
+	to_upper() String;
+	to_lower() String;
+	trim() String;
+	trim_start() String;
+	trim_end() String;
+	contains(arg_1 String) Boolean;
+	starts_with(arg_1 String) Boolean;
+	ends_with(arg_1 String) Boolean;
+	index_of(arg_1 String) Number?;
+	last_index_of(arg_1 String) Number?;
+	slice(arg_1 Number) String;
+	slice(arg_1 Number, arg_2 Number) String;
+	replace(arg_1 String, arg_2 String) String;
+	repeat(arg_1 Number) String;
+	pad_start(arg_1 Number, arg_2 Character) String;
+	pad_end(arg_1 Number, arg_2 Character) String;
+	split(arg_1 String) Array<String>;
+	to_number() Number;
+	reverse() Null;
+	sort() Null;
+	fill(arg_1 Character) Null;
+	swap(arg_1 Number, arg_2 Number) Null;
+}
+
+Function from Any {
+}
+
+Type from Any {
+}
+
+Template from Any {
+}
+
+Nullable<Content> from Any {
+	get_value() Content;
+}
+
+Sequence<Content> from Any {
+	next() Boolean;
+	current() Content;
+}
+
+Array<Content> from Any {
+	[...]() Sequence<Content>;
+	[](arg_1 Number) Content;
+	[](arg_1 Number, arg_2 Content) Null;
+	length() Number;
+	contains(arg_1 Content) Boolean;
+	index_of(arg_1 Content) Number?;
+	reverse() Null;
+	sort() Null;
+	fill(arg_1 Content) Null;
+	swap(arg_1 Number, arg_2 Number) Null;
+	slice(arg_1 Number) Array<Content>;
+	slice(arg_1 Number, arg_2 Number) Array<Content>;
+	join(arg_1 String) String;
+	[+](arg_1 Array<Content>) Array<Content>;
+}

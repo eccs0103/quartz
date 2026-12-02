@@ -2,6 +2,12 @@
 
 All notable changes to this product vision are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 2026-12-02
+
+### Added
+
+- [0020](decisions/0020-a-search-that-finds-nothing-gives-null.md) A search that finds nothing gives null
+
 ## 2026-11-30
 
 ### Added

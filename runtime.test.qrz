@@ -1,7 +1,7 @@
 // ============================================================
 // QUARTZ LANGUAGE COMPREHENSIVE TEST SUITE
 // ============================================================
-from "system" use { Console, Iterator };
+from "system" use { Console, Math, Random };
 
 // ------------------------------------------------------------
 // [SECTION 1] Arithmetic & Precedence
@@ -337,6 +337,145 @@ test_arrays() Null {
 	Console.write("After: " + unsorted.to_string());
 }
 
+
+// ------------------------------------------------------------
+// [SECTION 15] Math
+// ------------------------------------------------------------
+test_math() Null {
+	Console.write("Math.abs(-3) (expect 3) = " + Math.abs(-3).to_string());
+	Console.write("Math.sign(-8) (expect -1) = " + Math.sign(-8).to_string());
+	Console.write("Math.floor(2.7) (expect 2) = " + Math.floor(2.7).to_string());
+	Console.write("Math.ceiling(2.1) (expect 3) = " + Math.ceiling(2.1).to_string());
+	Console.write("Math.round(2.5) (expect 3) = " + Math.round(2.5).to_string());
+	Console.write("Math.round(3.14159, 2) (expect 3.14) = " + Math.round(3.14159, 2).to_string());
+	Console.write("Math.truncate(-2.7) (expect -2) = " + Math.truncate(-2.7).to_string());
+	Console.write("Math.sqrt(16) (expect 4) = " + Math.sqrt(16).to_string());
+	Console.write("Math.cbrt(27) (expect 3) = " + Math.cbrt(27).to_string());
+	Console.write("Math.pow(2, 10) (expect 1024) = " + Math.pow(2, 10).to_string());
+	Console.write("Math.log(Math.e()) (expect 1) = " + Math.log(Math.e()).to_string());
+	Console.write("Math.log(8, 2) (expect 3) = " + Math.log(8, 2).to_string());
+	Console.write("Math.log2(8) (expect 3) = " + Math.log2(8).to_string());
+	Console.write("Math.log10(1000) (expect 3) = " + Math.log10(1000).to_string());
+	Console.write("Math.sin(0) (expect 0) = " + Math.sin(0).to_string());
+	Console.write("Math.cos(0) (expect 1) = " + Math.cos(0).to_string());
+	Console.write("Math.atan2(1, 1) * 4 (expect pi) = " + (Math.atan2(1, 1) * 4).to_string());
+	Console.write("Math.to_degrees(Math.pi()) (expect 180) = " + Math.to_degrees(Math.pi()).to_string());
+	Console.write("Math.tau() / 2 (expect pi) = " + (Math.tau() / 2).to_string());
+	Console.write("Math.min(3, 7) (expect 3) = " + Math.min(3, 7).to_string());
+	Console.write("Math.max(3, 7) (expect 7) = " + Math.max(3, 7).to_string());
+	Console.write("Math.clamp(15, 0, 10) (expect 10) = " + Math.clamp(15, 0, 10).to_string());
+	values Array<Number> : [4, 8, 15, 16, 23, 42];
+	Console.write("Math.min(values) (expect 4) = " + Math.min(values).to_string());
+	Console.write("Math.max(values) (expect 42) = " + Math.max(values).to_string());
+	Console.write("Math.sum(values) (expect 108) = " + Math.sum(values).to_string());
+	Console.write("Math.mean(values) (expect 18) = " + Math.mean(values).to_string());
+}
+
+// ------------------------------------------------------------
+// [SECTION 16] Number and Character operations
+// ------------------------------------------------------------
+test_number_and_character() Null {
+	Console.write("(2.5).is_integer() (expect false) = " + (2.5).is_integer().to_string());
+	Console.write("(4).is_integer() (expect true) = " + (4).is_integer().to_string());
+	Console.write("Number.nan().is_nan() (expect true) = " + Number.nan().is_nan().to_string());
+	Console.write("Number.infinity().is_finite() (expect false) = " + Number.infinity().is_finite().to_string());
+	Console.write("(3.14159).to_fixed(2) (expect 3.14) = " + (3.14159).to_fixed(2));
+	Console.write("(15).clamp(0, 10) (expect 10) = " + (15).clamp(0, 10).to_string());
+	Console.write("(7).snap(5) (expect 5) = " + (7).snap(5).to_string());
+	Console.write("(-1).mod(5) (expect 4) = " + (-1).mod(5).to_string());
+	Console.write("Number.max_value() > 1000000 (expect true) = " + (Number.max_value() > 1000000).to_string());
+	Console.write("Number.epsilon() > 0 (expect true) = " + (Number.epsilon() > 0).to_string());
+	Console.write("'7'.is_digit() (expect true) = " + '7'.is_digit().to_string());
+	Console.write("'q'.is_letter() (expect true) = " + 'q'.is_letter().to_string());
+	Console.write("' '.is_whitespace() (expect true) = " + ' '.is_whitespace().to_string());
+	Console.write("'A'.is_upper() (expect true) = " + 'A'.is_upper().to_string());
+	Console.write("'a'.to_upper() (expect A) = " + 'a'.to_upper().to_string());
+	Console.write("'A'.to_lower() (expect a) = " + 'A'.to_lower().to_string());
+}
+
+// ------------------------------------------------------------
+// [SECTION 17] String operations
+// ------------------------------------------------------------
+test_string_operations() Null {
+	text String : "  Hello, Quartz  ";
+	Console.write("trim (expect [Hello, Quartz]) = [" + text.trim() + "]");
+	Console.write("trim_start (expect [Hello, Quartz  ]) = [" + text.trim_start() + "]");
+	Console.write("trim_end (expect [  Hello, Quartz]) = [" + text.trim_end() + "]");
+	word String : text.trim();
+	Console.write("to_upper (expect HELLO, QUARTZ) = " + word.to_upper());
+	Console.write("to_lower (expect hello, quartz) = " + word.to_lower());
+	Console.write("is_empty (expect false) = " + word.is_empty().to_string());
+	Console.write("empty is_empty (expect true) = " + "".is_empty().to_string());
+	Console.write("spaces is_whitespace (expect true) = " + "  ".is_whitespace().to_string());
+	Console.write("contains Quartz (expect true) = " + word.contains("Quartz").to_string());
+	Console.write("contains 'Q' (expect true) = " + word.contains('Q').to_string());
+	Console.write("starts_with Hello (expect true) = " + word.starts_with("Hello").to_string());
+	Console.write("ends_with Hello (expect false) = " + word.ends_with("Hello").to_string());
+	Console.write("index_of Quartz (expect 7) = " + word.index_of("Quartz").to_string());
+	Console.write("index_of missing (expect null) = " + word.index_of("Ruby").to_string());
+	Console.write("index_of 'l' (expect 2) = " + word.index_of('l').to_string());
+	Console.write("last_index_of l (expect 3) = " + word.last_index_of("l").to_string());
+	Console.write("slice(7) (expect Quartz) = " + word.slice(7));
+	Console.write("slice(0, 5) (expect Hello) = " + word.slice(0, 5));
+	Console.write("replace (expect Hello, World) = " + word.replace("Quartz", "World"));
+	Console.write("repeat (expect ababab) = " + "ab".repeat(3));
+	Console.write("pad_start (expect 007) = " + "7".pad_start(3, '0'));
+	Console.write("pad_end (expect 7..) = " + "7".pad_end(3, '.'));
+	parts Array<String> : "1, 2, 3".split(", ");
+	Console.write("split (expect [1, 2, 3]) = " + parts.to_string());
+	Console.write("split length (expect 3) = " + parts.length().to_string());
+	Console.write("to_number + 1 (expect 43.5) = " + ("42.5".to_number() + 1).to_string());
+	Console.write("join on String (expect a-b-c) = " + "abc".join("-"));
+}
+
+// ------------------------------------------------------------
+// [SECTION 18] Array operations
+// ------------------------------------------------------------
+test_array_operations() Null {
+	numbers Array<Number> : [5, 1, 4, 2, 8];
+	Console.write("contains 4 (expect true) = " + numbers.contains(4).to_string());
+	Console.write("contains 9 (expect false) = " + numbers.contains(9).to_string());
+	Console.write("index_of 2 (expect 3) = " + numbers.index_of(2).to_string());
+	Console.write("index_of 9 (expect null) = " + numbers.index_of(9).to_string());
+	Console.write("slice(1, 3) (expect [1, 4]) = " + numbers.slice(1, 3).to_string());
+	Console.write("slice(3) (expect [2, 8]) = " + numbers.slice(3).to_string());
+	Console.write("join (expect 5;1;4;2;8) = " + numbers.join(";"));
+	Console.write("+ (expect [5, 1, 4, 2, 8, 0]) = " + (numbers + [0]).to_string());
+	numbers.sort();
+	Console.write("sort (expect [1, 2, 4, 5, 8]) = " + numbers.to_string());
+	numbers.reverse();
+	Console.write("reverse (expect [8, 5, 4, 2, 1]) = " + numbers.to_string());
+	numbers.swap(0, 4);
+	Console.write("swap(0, 4) (expect [1, 5, 4, 2, 8]) = " + numbers.to_string());
+	numbers.fill(7);
+	Console.write("fill(7) (expect [7, 7, 7, 7, 7]) = " + numbers.to_string());
+	letters Array<Character> : ['c', 'a', 'b'];
+	letters.sort();
+	Console.write("sort characters (expect [a, b, c]) = " + letters.to_string());
+	words Array<String> : ["x", "y"];
+	Console.write("String array index_of y (expect 1) = " + words.index_of("y").to_string());
+}
+
+// ------------------------------------------------------------
+// [SECTION 19] Random
+// ------------------------------------------------------------
+test_random() Null {
+	inside Boolean : true;
+	integers_inside Boolean : true;
+	for (index Number in Iterator.range(0, 1000)) {
+		number Number : Random.number(2, 5);
+		if ((number < 2) | (number >= 5)) inside : false;
+		integer Number : Random.integer(1, 6);
+		if ((integer < 1) | (integer > 6) | !integer.is_integer()) integers_inside : false;
+		fraction Number : Random.number();
+		if ((fraction < 0) | (fraction >= 1)) inside : false;
+	}
+	Console.write("Random.number in range (expect true) = " + inside.to_string());
+	Console.write("Random.integer in range (expect true) = " + integers_inside.to_string());
+	Console.write("Random.boolean(1) (expect true) = " + Random.boolean(1).to_string());
+	Console.write("Random.boolean(0) (expect false) = " + Random.boolean(0).to_string());
+	Console.write("Random.integer(0) (expect 0) = " + Random.integer(0).to_string());
+}
 // ============================================================
 // ENTRY POINT
 // ============================================================
@@ -355,5 +494,10 @@ main() Null {
 	test_characters();
 	test_sequences_and_for_loop();
 	test_arrays();
+	test_math();
+	test_number_and_character();
+	test_string_operations();
+	test_array_operations();
+	test_random();
 	Console.write("=== TEST COMPLETE ===");
 }

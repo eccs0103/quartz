@@ -2,7 +2,7 @@
 
 > For people who want to write small programs in a simple, strictly typed language, Quartz is a custom-built programming language that runs scripts from a prompt, from files or from the web, and catches type and `null` mistakes at the line that causes them.
 
-Updated 2026-11-30 · [Decisions](decisions/README.md) · [Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md) · [Glossary](GLOSSARY.md)
+Updated 2026-12-02 · [Decisions](decisions/README.md) · [Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md) · [Glossary](GLOSSARY.md)
 
 ## Target users
 
@@ -19,6 +19,7 @@ Updated 2026-11-30 · [Decisions](decisions/README.md) · [Changelog](CHANGELOG.
 
 - Built-in types: numbers, text, characters, booleans, arrays, sequences, and nullable `Type?` values.
 - Operations with typed data in and out; `if`, `while`, `for … in`, `break`, `continue`, `return`.
+- A `system` module with `Console`, `Iterator`, `Math` and `Random`, and everyday operations on numbers, characters, texts and arrays (search, slice, sort, split, trim and more).
 - An interactive prompt, a script from disk or a web address, and `--header`, which writes every built-in type to files.
 
 ## Business goals
@@ -41,3 +42,4 @@ Updated 2026-11-30 · [Decisions](decisions/README.md) · [Changelog](CHANGELOG.
 8. Each level holds only its own kind of thing: a module opens with imports and holds types; a type holds operations and private data; an operation holds running code and its own data ([0014](decisions/0014-a-module-holds-only-types-and-may-open-with-imports.md)).
 9. `Null` is a type that holds only `null`; `Type?` is `Type` or `Null`, the only union ([0017](decisions/0017-null-is-a-type-and-nullable-is-the-only-union.md)).
 10. A text or a character ends with its line ([0019](decisions/0019-a-text-or-a-character-ends-with-its-line.md)).
+11. A search that finds nothing gives `null` ([0020](decisions/0020-a-search-that-finds-nothing-gives-null.md)).

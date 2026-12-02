@@ -1,10 +1,9 @@
 # Roadmap
 
-Updated 2026-11-30
+Updated 2026-12-02
 
 ## Next
 
-- The `system` module: the types `Console`, `Iterator` and `Math`, brought in by `from "system" use { Console };`. It takes the place of the built-in `read`, `write`, `range`, `pi` and `e` ([0014](decisions/0014-a-module-holds-only-types-and-may-open-with-imports.md)).
 - Scripts hold only types; operations move into types ([0014](decisions/0014-a-module-holds-only-types-and-may-open-with-imports.md)).
 
 ## Later
@@ -20,3 +19,6 @@ Updated 2026-11-30
 - Extension operations: add an operation to an existing type, such as `array.bubble_sort()` (`.drafts/oop-bubble-sort.qrz`, proposed).
 - Inline operations passed as values, such as `map((part) return part to Number)` (`.drafts/oop-bubble-sort.qrz`, proposed).
 - Conversions written as `value to Type`, and an `Integer` type (`.drafts/oop-bubble-sort.qrz`, proposed).
+- Case changes on texts, as in Adaptive Extender: `to_title_case`, `to_camel_case`, `to_snake_case`, `to_kebab_case` and others (owner decision in conversation, local).
+- `Random.item` and `Random.shuffle` for arrays of any type, once operations can take a type (owner decision in conversation, local).
+- A `Random` with a seed, which gives the same numbers every run, once scripts can make instances (owner decision in conversation, local).

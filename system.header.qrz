@@ -1,0 +1,59 @@
+Console from Any {
+	read(arg_1 String) String;
+	write(arg_1 Any) Null;
+}
+
+Iterator from Any {
+	range(arg_1 Number) Sequence<Number>;
+	range(arg_1 Number, arg_2 Number) Sequence<Number>;
+}
+
+Math from Any {
+	pi() Number;
+	e() Number;
+	tau() Number;
+	abs(arg_1 Number) Number;
+	sign(arg_1 Number) Number;
+	floor(arg_1 Number) Number;
+	ceiling(arg_1 Number) Number;
+	round(arg_1 Number) Number;
+	round(arg_1 Number, arg_2 Number) Number;
+	truncate(arg_1 Number) Number;
+	sqrt(arg_1 Number) Number;
+	cbrt(arg_1 Number) Number;
+	exp(arg_1 Number) Number;
+	log(arg_1 Number) Number;
+	log(arg_1 Number, arg_2 Number) Number;
+	log2(arg_1 Number) Number;
+	log10(arg_1 Number) Number;
+	sin(arg_1 Number) Number;
+	cos(arg_1 Number) Number;
+	tan(arg_1 Number) Number;
+	asin(arg_1 Number) Number;
+	acos(arg_1 Number) Number;
+	atan(arg_1 Number) Number;
+	sinh(arg_1 Number) Number;
+	cosh(arg_1 Number) Number;
+	tanh(arg_1 Number) Number;
+	to_degrees(arg_1 Number) Number;
+	to_radians(arg_1 Number) Number;
+	pow(arg_1 Number, arg_2 Number) Number;
+	atan2(arg_1 Number, arg_2 Number) Number;
+	min(arg_1 Number, arg_2 Number) Number;
+	min(arg_1 Array<Number>) Number;
+	max(arg_1 Number, arg_2 Number) Number;
+	max(arg_1 Array<Number>) Number;
+	clamp(arg_1 Number, arg_2 Number, arg_3 Number) Number;
+	mean(arg_1 Array<Number>) Number;
+	sum(arg_1 Array<Number>) Number;
+}
+
+Random from Any {
+	boolean() Boolean;
+	boolean(arg_1 Number) Boolean;
+	number() Number;
+	number(arg_1 Number) Number;
+	number(arg_1 Number, arg_2 Number) Number;
+	integer(arg_1 Number) Number;
+	integer(arg_1 Number, arg_2 Number) Number;
+}
