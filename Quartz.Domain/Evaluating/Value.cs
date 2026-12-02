@@ -13,6 +13,25 @@ public abstract class Value(string tag, object content)
 	public string Tag { get; } = tag;
 	public object Content { get; } = content;
 
+	public static Value Boolean(bool condition)
+	{
+		if (condition) return True;
+		return False;
+	}
+
+	public static Value Character(double code, Range<Position> range)
+	{
+		int value = (int) code;
+		if (value < char.MinValue || value > char.MaxValue) throw new OutOfRangeIssue($"Code {value}", char.MinValue, char.MaxValue + 1, range);
+		return new Value<char>(Types.Character, (char) value);
+	}
+
+	public Value[] Elements()
+	{
+		if (Content is string text) return [.. text.Select(character => new Value<char>(Types.Character, character))];
+		return As<Value[]>().Content;
+	}
+
 	public Value<T> As<T>()
 		where T : notnull
 	{

@@ -6,9 +6,9 @@ using static Quartz.Domain.Definitions;
 
 namespace Quartz.Application.Evaluating;
 
-public partial class Runtime
+internal static class SystemModule
 {
-	private static void DeclareSystem(ModuleBuilder module)
+	public static void Declare(ModuleBuilder module)
 	{
 		module.DeclareClass("Console", [], Types.Any, static (type, _) =>
 		{
@@ -162,13 +162,13 @@ public partial class Runtime
 		{
 			type.DeclareStatic("boolean", [], Types.Boolean, static (arguments, scope, range) =>
 			{
-				return CreateBoolean(Random.Shared.NextDouble() < 0.5);
+				return Value.Boolean(Random.Shared.NextDouble() < 0.5);
 			});
 			type.DeclareStatic("boolean", [new("factor", Types.Number)], Types.Boolean, static (arguments, scope, range) =>
 			{
 				double factor = arguments[0].As<double>().Content;
 				if (!(factor >= 0 && factor <= 1)) throw new InvalidArgumentIssue("factor", "must be between 0 and 1", range);
-				return CreateBoolean(Random.Shared.NextDouble() < factor);
+				return Value.Boolean(Random.Shared.NextDouble() < factor);
 			});
 			type.DeclareStatic("number", [], Types.Number, static (arguments, scope, range) =>
 			{
@@ -204,13 +204,13 @@ public partial class Runtime
 			{
 				char min = arguments[0].As<char>().Content;
 				char max = arguments[1].As<char>().Content;
-				return CreateCharacter(Floor(CreateNumber(min, max + 1)), range);
+				return Value.Character(Floor(CreateNumber(min, max + 1)), range);
 			});
 			type.DeclareStatic("range", [new("min", Types.Number), new("max", Types.Number)], $"{Types.Array}<{Types.Number}>", static (arguments, scope, range) =>
 			{
 				double min = arguments[0].As<double>().Content;
 				double max = arguments[1].As<double>().Content;
-				Value[] elements = [.. Count(min, max, 1, range).Select(number => new Value<double>(Types.Number, number))];
+				Value[] elements = [.. GlobalModule.Count(min, max, 1, range).Select(number => new Value<double>(Types.Number, number))];
 				Random.Shared.Shuffle(elements);
 				return new Value<Value[]>($"{Types.Array}<{Types.Number}>", elements);
 			});
@@ -270,7 +270,7 @@ public partial class Runtime
 
 	private static Value[] RequireElements(Value array, Range<Position> range)
 	{
-		Value[] elements = ReadElements(array);
+		Value[] elements = array.Elements();
 		if (elements.Length == 0) throw new OutOfRangeIssue(0, 0, range);
 		return elements;
 	}
