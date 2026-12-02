@@ -25,13 +25,8 @@ public class Module(string name, Scope location) : Container(name, location)
 		return Location.TryRead(name, out type, deep);
 	}
 
-	public IEnumerable<Class> ReadClasses()
+	public IEnumerable<Container> ReadTypes()
 	{
-		return Location.Scan<Class>(false);
-	}
-
-	public IEnumerable<Template> ReadTemplates()
-	{
-		return Location.Scan<Template>(false);
+		return Location.Scan<Container>(false);
 	}
 }

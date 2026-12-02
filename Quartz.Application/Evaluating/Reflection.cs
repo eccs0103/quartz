@@ -17,8 +17,11 @@ public static class Reflection
 		foreach (Module module in RuntimeBuilder.ReadModules())
 		{
 			List<string> blocks = [];
-			foreach (Class type in module.ReadClasses().ToList()) blocks.Add(FormatClass(type));
-			foreach (Template template in module.ReadTemplates().ToList()) blocks.Add(FormatTemplate(template));
+			foreach (Container container in module.ReadTypes())
+			{
+				if (container is Class type) blocks.Add(FormatClass(type));
+				if (container is Template template) blocks.Add(FormatTemplate(template));
+			}
 			string content = string.Join("\n\n", blocks).ReplaceLineEndings("\n");
 			yield return (GetFileName(module), $"{content}\n");
 		}

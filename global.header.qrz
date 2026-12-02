@@ -8,6 +8,16 @@ Any {
 Null from Any {
 }
 
+Nullable<Content> from Any {
+	get_value() Content;
+}
+
+Boolean from Any {
+	[!]() Boolean;
+	[&](arg_1 Boolean) Boolean;
+	[|](arg_1 Boolean) Boolean;
+}
+
 Number from Any {
 	[+]() Number;
 	[+](arg_1 Number) Number;
@@ -27,6 +37,10 @@ Number from Any {
 	clamp(arg_1 Number, arg_2 Number) Number;
 	snap(arg_1 Number) Number;
 	mod(arg_1 Number) Number;
+	mod(arg_1 Number, arg_2 Number) Number;
+	lerp(arg_1 Number, arg_2 Number) Number;
+	lerp(arg_1 Number, arg_2 Number, arg_3 Number, arg_4 Number) Number;
+	to_character() Character;
 	max_value() Number;
 	min_value() Number;
 	epsilon() Number;
@@ -34,18 +48,16 @@ Number from Any {
 	nan() Number;
 }
 
-Boolean from Any {
-	[!]() Boolean;
-	[&](arg_1 Boolean) Boolean;
-	[|](arg_1 Boolean) Boolean;
-}
-
 Character from Any {
+	[+](arg_1 Number) Character;
+	[+](arg_1 Character) String;
+	[+](arg_1 String) String;
+	[-](arg_1 Number) Character;
+	[-](arg_1 Character) Number;
 	[<](arg_1 Character) Boolean;
 	[<=](arg_1 Character) Boolean;
 	[>](arg_1 Character) Boolean;
 	[>=](arg_1 Character) Boolean;
-	[+](arg_1 String) String;
 	to_number() Number;
 	is_digit() Boolean;
 	is_letter() Boolean;
@@ -55,6 +67,7 @@ Character from Any {
 	is_lower() Boolean;
 	to_upper() Character;
 	to_lower() Character;
+	repeat(arg_1 Number) String;
 }
 
 String from Array<Character> {
@@ -63,6 +76,10 @@ String from Array<Character> {
 	[](arg_1 Number, arg_2 Character) Null;
 	[+](arg_1 Character) String;
 	[+](arg_1 String) String;
+	[<](arg_1 String) Boolean;
+	[<=](arg_1 String) Boolean;
+	[>](arg_1 String) Boolean;
+	[>=](arg_1 String) Boolean;
 	to_string() String;
 	length() Number;
 	is_empty() Boolean;
@@ -70,38 +87,34 @@ String from Array<Character> {
 	to_upper() String;
 	to_lower() String;
 	trim() String;
+	trim(arg_1 Character) String;
 	trim_start() String;
+	trim_start(arg_1 Character) String;
 	trim_end() String;
+	trim_end(arg_1 Character) String;
 	contains(arg_1 String) Boolean;
+	starts_with(arg_1 Character) Boolean;
 	starts_with(arg_1 String) Boolean;
+	ends_with(arg_1 Character) Boolean;
 	ends_with(arg_1 String) Boolean;
 	index_of(arg_1 String) Number?;
+	index_of(arg_1 String, arg_2 Number) Number?;
 	last_index_of(arg_1 String) Number?;
+	last_index_of(arg_1 String, arg_2 Number) Number?;
 	slice(arg_1 Number) String;
 	slice(arg_1 Number, arg_2 Number) String;
+	replace(arg_1 Character, arg_2 Character) String;
 	replace(arg_1 String, arg_2 String) String;
 	repeat(arg_1 Number) String;
+	pad_start(arg_1 Number) String;
 	pad_start(arg_1 Number, arg_2 Character) String;
+	pad_end(arg_1 Number) String;
 	pad_end(arg_1 Number, arg_2 Character) String;
+	split(arg_1 Character) Array<String>;
 	split(arg_1 String) Array<String>;
+	split(arg_1 Character, arg_2 Number) Array<String>;
+	split(arg_1 String, arg_2 Number) Array<String>;
 	to_number() Number;
-	reverse() Null;
-	sort() Null;
-	fill(arg_1 Character) Null;
-	swap(arg_1 Number, arg_2 Number) Null;
-}
-
-Function from Any {
-}
-
-Type from Any {
-}
-
-Template from Any {
-}
-
-Nullable<Content> from Any {
-	get_value() Content;
 }
 
 Sequence<Content> from Any {
@@ -113,15 +126,41 @@ Array<Content> from Any {
 	[...]() Sequence<Content>;
 	[](arg_1 Number) Content;
 	[](arg_1 Number, arg_2 Content) Null;
+	[+](arg_1 Content) Array<Content>;
+	[+](arg_1 Array<Content>) Array<Content>;
 	length() Number;
 	contains(arg_1 Content) Boolean;
 	index_of(arg_1 Content) Number?;
+	index_of(arg_1 Content, arg_2 Number) Number?;
+	last_index_of(arg_1 Content) Number?;
+	last_index_of(arg_1 Content, arg_2 Number) Number?;
 	reverse() Null;
 	sort() Null;
 	fill(arg_1 Content) Null;
+	fill(arg_1 Content, arg_2 Number) Null;
+	fill(arg_1 Content, arg_2 Number, arg_3 Number) Null;
 	swap(arg_1 Number, arg_2 Number) Null;
 	slice(arg_1 Number) Array<Content>;
 	slice(arg_1 Number, arg_2 Number) Array<Content>;
+	join() String;
+	join(arg_1 Character) String;
 	join(arg_1 String) String;
-	[+](arg_1 Array<Content>) Array<Content>;
+	resize(arg_1 Number, arg_2 Content) Array<Content>;
+}
+
+Function from Any {
+}
+
+Type from Any {
+}
+
+Template from Any {
+}
+
+Iterator from Any {
+	range(arg_1 Number) Sequence<Number>;
+	range(arg_1 Number, arg_2 Number) Sequence<Number>;
+	range(arg_1 Character, arg_2 Character) Sequence<Character>;
+	range(arg_1 Number, arg_2 Number, arg_3 Number) Sequence<Number>;
+	range(arg_1 Character, arg_2 Character, arg_3 Number) Sequence<Character>;
 }

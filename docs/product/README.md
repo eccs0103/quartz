@@ -19,7 +19,7 @@ Updated 2026-12-02 · [Decisions](decisions/README.md) · [Changelog](CHANGELOG.
 
 - Built-in types: numbers, text, characters, booleans, arrays, sequences, and nullable `Type?` values.
 - Operations with typed data in and out; `if`, `while`, `for … in`, `break`, `continue`, `return`.
-- A `system` module with `Console`, `Iterator`, `Math` and `Random`, and everyday operations on numbers, characters, texts and arrays (search, slice, sort, split, trim and more).
+- A built-in `Iterator` for counting (numbers or characters, any step), a `system` module with `Console`, `Math` and `Random`, and everyday operations on numbers, characters, texts and arrays (search, slice, sort, split, trim and more), each in every shape that makes sense.
 - An interactive prompt, a script from disk or a web address, and `--header`, which writes every built-in type to files.
 
 ## Business goals
@@ -43,3 +43,4 @@ Updated 2026-12-02 · [Decisions](decisions/README.md) · [Changelog](CHANGELOG.
 9. `Null` is a type that holds only `null`; `Type?` is `Type` or `Null`, the only union ([0017](decisions/0017-null-is-a-type-and-nullable-is-the-only-union.md)).
 10. A text or a character ends with its line ([0019](decisions/0019-a-text-or-a-character-ends-with-its-line.md)).
 11. A search that finds nothing gives `null` ([0020](decisions/0020-a-search-that-finds-nothing-gives-null.md)).
+12. Built-in types and their overloads follow one standard order: simple to complex, fewer arguments first ([0021](decisions/0021-built-in-types-and-their-overloads-follow-one-standard-order.md)).

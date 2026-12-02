@@ -1,11 +1,8 @@
 Console from Any {
+	read() String;
 	read(arg_1 String) String;
+	write() Null;
 	write(arg_1 Any) Null;
-}
-
-Iterator from Any {
-	range(arg_1 Number) Sequence<Number>;
-	range(arg_1 Number, arg_2 Number) Sequence<Number>;
 }
 
 Math from Any {
@@ -21,6 +18,7 @@ Math from Any {
 	truncate(arg_1 Number) Number;
 	sqrt(arg_1 Number) Number;
 	cbrt(arg_1 Number) Number;
+	pow(arg_1 Number, arg_2 Number) Number;
 	exp(arg_1 Number) Number;
 	log(arg_1 Number) Number;
 	log(arg_1 Number, arg_2 Number) Number;
@@ -32,20 +30,26 @@ Math from Any {
 	asin(arg_1 Number) Number;
 	acos(arg_1 Number) Number;
 	atan(arg_1 Number) Number;
+	atan2(arg_1 Number, arg_2 Number) Number;
 	sinh(arg_1 Number) Number;
 	cosh(arg_1 Number) Number;
 	tanh(arg_1 Number) Number;
 	to_degrees(arg_1 Number) Number;
 	to_radians(arg_1 Number) Number;
-	pow(arg_1 Number, arg_2 Number) Number;
-	atan2(arg_1 Number, arg_2 Number) Number;
-	min(arg_1 Number, arg_2 Number) Number;
+	min(arg_1 Sequence<Number>) Number;
 	min(arg_1 Array<Number>) Number;
-	max(arg_1 Number, arg_2 Number) Number;
+	min(arg_1 Number, arg_2 Number) Number;
+	min(arg_1 Character, arg_2 Character) Character;
+	max(arg_1 Sequence<Number>) Number;
 	max(arg_1 Array<Number>) Number;
+	max(arg_1 Number, arg_2 Number) Number;
+	max(arg_1 Character, arg_2 Character) Character;
 	clamp(arg_1 Number, arg_2 Number, arg_3 Number) Number;
-	mean(arg_1 Array<Number>) Number;
+	clamp(arg_1 Character, arg_2 Character, arg_3 Character) Character;
+	sum(arg_1 Sequence<Number>) Number;
 	sum(arg_1 Array<Number>) Number;
+	mean(arg_1 Sequence<Number>) Number;
+	mean(arg_1 Array<Number>) Number;
 }
 
 Random from Any {
@@ -54,6 +58,18 @@ Random from Any {
 	number() Number;
 	number(arg_1 Number) Number;
 	number(arg_1 Number, arg_2 Number) Number;
+	integer() Number;
 	integer(arg_1 Number) Number;
 	integer(arg_1 Number, arg_2 Number) Number;
+	character(arg_1 Character, arg_2 Character) Character;
+	range(arg_1 Number, arg_2 Number) Array<Number>;
+	item(arg_1 String) Character;
+	item(arg_1 Array<Boolean>) Boolean;
+	item(arg_1 Array<Number>) Number;
+	item(arg_1 Array<Character>) Character;
+	item(arg_1 Array<String>) String;
+	shuffle(arg_1 Array<Boolean>) Null;
+	shuffle(arg_1 Array<Number>) Null;
+	shuffle(arg_1 Array<Character>) Null;
+	shuffle(arg_1 Array<String>) Null;
 }

@@ -84,7 +84,7 @@ public class Scope
 	{
 		foreach (Variable variable in Variables.Values)
 		{
-			if (variable.Value is Value<T> typed) yield return typed.Content;
+			if (variable.Value.Content is T content) yield return content;
 		}
 		if (!deep || Parent == null) yield break;
 		foreach (T result in Parent.Scan<T>())

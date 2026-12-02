@@ -7,6 +7,7 @@ All notable changes to this product vision are documented in this file. The form
 ### Added
 
 - [0020](decisions/0020-a-search-that-finds-nothing-gives-null.md) A search that finds nothing gives null
+- [0021](decisions/0021-built-in-types-and-their-overloads-follow-one-standard-order.md) Built-in types and their overloads follow one standard order
 
 ## 2026-11-30
 

@@ -59,6 +59,31 @@ public partial class Runtime
 				return TypeHelper.Unwrap(@this);
 			});
 		});
+		module.DeclareClass(Types.Boolean, [], Types.Any, static (type, _) =>
+		{
+			type.DeclareOperation($"[{Operators.Not}]", [], Types.Boolean, static (@this, arguments, scope, range) =>
+			{
+				bool result = !@this.As<bool>().Content;
+				return result ? Value.True : Value.False;
+			});
+			type.DeclareOperation($"[{Operators.And}]", [Types.Boolean], Types.Boolean, static (@this, arguments, scope, range) =>
+			{
+				Value<bool> other = arguments[0].As<bool>();
+				bool result = @this.As<bool>().Content && other.Content;
+				return result ? Value.True : Value.False;
+			});
+			type.DeclareOperation($"[{Operators.Or}]", [Types.Boolean], Types.Boolean, static (@this, arguments, scope, range) =>
+			{
+				Value<bool> other = arguments[0].As<bool>();
+				bool result = @this.As<bool>().Content || other.Content;
+				return result ? Value.True : Value.False;
+			});
+			type.DeclareOperation("to_string", [], Types.String, static (@this, arguments, scope, range) =>
+			{
+				bool result = @this.As<bool>().Content;
+				return new Value<string>(Types.String, result ? Keywords.True : Keywords.False);
+			});
+		});
 		module.DeclareClass(Types.Number, [], Types.Any, static (type, _) =>
 		{
 			type.DeclareOperation($"[{Operators.Plus}]", [], Types.Number, static (@this, arguments, scope, range) =>
@@ -167,7 +192,30 @@ public partial class Runtime
 			type.DeclareOperation("mod", [Types.Number], Types.Number, static (@this, arguments, scope, range) =>
 			{
 				double length = arguments[0].As<double>().Content;
-				return new Value<double>(Types.Number, (@this.As<double>().Content % length + length) % length);
+				return new Value<double>(Types.Number, Wrap(@this.As<double>().Content, length));
+			});
+			type.DeclareOperation("mod", [Types.Number, Types.Number], Types.Number, static (@this, arguments, scope, range) =>
+			{
+				double start = arguments[0].As<double>().Content;
+				double length = arguments[1].As<double>().Content;
+				return new Value<double>(Types.Number, Wrap(@this.As<double>().Content - start, length) + start);
+			});
+			type.DeclareOperation("lerp", [Types.Number, Types.Number], Types.Number, static (@this, arguments, scope, range) =>
+			{
+				double min = arguments[0].As<double>().Content;
+				double max = arguments[1].As<double>().Content;
+				return new Value<double>(Types.Number, (@this.As<double>().Content - min) / (max - min));
+			});
+			type.DeclareOperation("lerp", [Types.Number, Types.Number, Types.Number, Types.Number], Types.Number, static (@this, arguments, scope, range) =>
+			{
+				double ratio = @this.RunOperation("lerp", [arguments[0], arguments[1]], scope, range).As<double>().Content;
+				double min = arguments[2].As<double>().Content;
+				double max = arguments[3].As<double>().Content;
+				return new Value<double>(Types.Number, min + (max - min) * ratio);
+			});
+			type.DeclareOperation("to_character", [], Types.Character, static (@this, arguments, scope, range) =>
+			{
+				return CreateCharacter(@this.As<double>().Content, range);
 			});
 			type.DeclareStatic("max_value", [], Types.Number, static (arguments, scope, range) =>
 			{
@@ -190,33 +238,31 @@ public partial class Runtime
 				return new Value<double>(Types.Number, double.NaN);
 			});
 		});
-		module.DeclareClass(Types.Boolean, [], Types.Any, static (type, _) =>
-		{
-			type.DeclareOperation($"[{Operators.Not}]", [], Types.Boolean, static (@this, arguments, scope, range) =>
-			{
-				bool result = !@this.As<bool>().Content;
-				return result ? Value.True : Value.False;
-			});
-			type.DeclareOperation($"[{Operators.And}]", [Types.Boolean], Types.Boolean, static (@this, arguments, scope, range) =>
-			{
-				Value<bool> other = arguments[0].As<bool>();
-				bool result = @this.As<bool>().Content && other.Content;
-				return result ? Value.True : Value.False;
-			});
-			type.DeclareOperation($"[{Operators.Or}]", [Types.Boolean], Types.Boolean, static (@this, arguments, scope, range) =>
-			{
-				Value<bool> other = arguments[0].As<bool>();
-				bool result = @this.As<bool>().Content || other.Content;
-				return result ? Value.True : Value.False;
-			});
-			type.DeclareOperation("to_string", [], Types.String, static (@this, arguments, scope, range) =>
-			{
-				bool result = @this.As<bool>().Content;
-				return new Value<string>(Types.String, result ? Keywords.True : Keywords.False);
-			});
-		});
 		module.DeclareClass(Types.Character, [], Types.Any, static (type, _) =>
 		{
+			type.DeclareOperation($"[{Operators.Plus}]", [Types.Number], Types.Character, static (@this, arguments, scope, range) =>
+			{
+				return CreateCharacter(@this.As<char>().Content + arguments[0].As<double>().Content, range);
+			});
+			type.DeclareOperation($"[{Operators.Plus}]", [Types.Character], Types.String, static (@this, arguments, scope, range) =>
+			{
+				string result = string.Concat(@this.As<char>().Content, arguments[0].As<char>().Content);
+				return new Value<string>(Types.String, result);
+			});
+			type.DeclareOperation($"[{Operators.Plus}]", [Types.String], Types.String, static (@this, arguments, scope, range) =>
+			{
+				Value<string> other = arguments[0].As<string>();
+				string result = @this.As<char>().Content.ToString() + other.Content;
+				return new Value<string>(Types.String, result);
+			});
+			type.DeclareOperation($"[{Operators.Minus}]", [Types.Number], Types.Character, static (@this, arguments, scope, range) =>
+			{
+				return CreateCharacter(@this.As<char>().Content - arguments[0].As<double>().Content, range);
+			});
+			type.DeclareOperation($"[{Operators.Minus}]", [Types.Character], Types.Number, static (@this, arguments, scope, range) =>
+			{
+				return new Value<double>(Types.Number, @this.As<char>().Content - arguments[0].As<char>().Content);
+			});
 			type.DeclareOperation($"[{Operators.Less}]", [Types.Character], Types.Boolean, static (@this, arguments, scope, range) =>
 			{
 				char other = arguments[0].As<char>().Content;
@@ -236,12 +282,6 @@ public partial class Runtime
 			{
 				char other = arguments[0].As<char>().Content;
 				return @this.As<char>().Content >= other ? Value.True : Value.False;
-			});
-			type.DeclareOperation($"[{Operators.Plus}]", [Types.String], Types.String, static (@this, arguments, scope, range) =>
-			{
-				Value<string> other = arguments[0].As<string>();
-				string result = @this.As<char>().Content.ToString() + other.Content;
-				return new Value<string>(Types.String, result);
 			});
 			type.DeclareOperation("to_string", [], Types.String, static (@this, arguments, scope, range) =>
 			{
@@ -283,6 +323,12 @@ public partial class Runtime
 			{
 				return new Value<char>(Types.Character, char.ToLowerInvariant(@this.As<char>().Content));
 			});
+			type.DeclareOperation("repeat", [Types.Number], Types.String, static (@this, arguments, scope, range) =>
+			{
+				int count = (int) arguments[0].As<double>().Content;
+				if (count < 0) throw new OutOfRangeIssue($"Count {count}", 0, int.MaxValue, range);
+				return new Value<string>(Types.String, new string(@this.As<char>().Content, count));
+			});
 		});
 		module.DeclareClass(Types.String, [], $"{Types.Array}<{Types.Character}>", static (type, _) =>
 		{
@@ -315,6 +361,22 @@ public partial class Runtime
 				string result = @this.As<string>().Content + other.Content;
 				return new Value<string>(Types.String, result);
 			});
+			type.DeclareOperation($"[{Operators.Less}]", [Types.String], Types.Boolean, static (@this, arguments, scope, range) =>
+			{
+				return CreateBoolean(string.CompareOrdinal(@this.As<string>().Content, arguments[0].As<string>().Content) < 0);
+			});
+			type.DeclareOperation($"[{Operators.LessOrEqual}]", [Types.String], Types.Boolean, static (@this, arguments, scope, range) =>
+			{
+				return CreateBoolean(string.CompareOrdinal(@this.As<string>().Content, arguments[0].As<string>().Content) <= 0);
+			});
+			type.DeclareOperation($"[{Operators.Greater}]", [Types.String], Types.Boolean, static (@this, arguments, scope, range) =>
+			{
+				return CreateBoolean(string.CompareOrdinal(@this.As<string>().Content, arguments[0].As<string>().Content) > 0);
+			});
+			type.DeclareOperation($"[{Operators.GreaterOrEqual}]", [Types.String], Types.Boolean, static (@this, arguments, scope, range) =>
+			{
+				return CreateBoolean(string.CompareOrdinal(@this.As<string>().Content, arguments[0].As<string>().Content) >= 0);
+			});
 			type.DeclareOperation("to_string", [], Types.String, static (@this, arguments, scope, range) =>
 			{
 				return @this;
@@ -344,21 +406,41 @@ public partial class Runtime
 			{
 				return new Value<string>(Types.String, @this.As<string>().Content.Trim());
 			});
+			type.DeclareOperation("trim", [Types.Character], Types.String, static (@this, arguments, scope, range) =>
+			{
+				return new Value<string>(Types.String, @this.As<string>().Content.Trim(arguments[0].As<char>().Content));
+			});
 			type.DeclareOperation("trim_start", [], Types.String, static (@this, arguments, scope, range) =>
 			{
 				return new Value<string>(Types.String, @this.As<string>().Content.TrimStart());
+			});
+			type.DeclareOperation("trim_start", [Types.Character], Types.String, static (@this, arguments, scope, range) =>
+			{
+				return new Value<string>(Types.String, @this.As<string>().Content.TrimStart(arguments[0].As<char>().Content));
 			});
 			type.DeclareOperation("trim_end", [], Types.String, static (@this, arguments, scope, range) =>
 			{
 				return new Value<string>(Types.String, @this.As<string>().Content.TrimEnd());
 			});
+			type.DeclareOperation("trim_end", [Types.Character], Types.String, static (@this, arguments, scope, range) =>
+			{
+				return new Value<string>(Types.String, @this.As<string>().Content.TrimEnd(arguments[0].As<char>().Content));
+			});
 			type.DeclareOperation("contains", [Types.String], Types.Boolean, static (@this, arguments, scope, range) =>
 			{
 				return CreateBoolean(@this.As<string>().Content.Contains(arguments[0].As<string>().Content, StringComparison.Ordinal));
 			});
+			type.DeclareOperation("starts_with", [Types.Character], Types.Boolean, static (@this, arguments, scope, range) =>
+			{
+				return CreateBoolean(@this.As<string>().Content.StartsWith(arguments[0].As<char>().Content));
+			});
 			type.DeclareOperation("starts_with", [Types.String], Types.Boolean, static (@this, arguments, scope, range) =>
 			{
 				return CreateBoolean(@this.As<string>().Content.StartsWith(arguments[0].As<string>().Content, StringComparison.Ordinal));
+			});
+			type.DeclareOperation("ends_with", [Types.Character], Types.Boolean, static (@this, arguments, scope, range) =>
+			{
+				return CreateBoolean(@this.As<string>().Content.EndsWith(arguments[0].As<char>().Content));
 			});
 			type.DeclareOperation("ends_with", [Types.String], Types.Boolean, static (@this, arguments, scope, range) =>
 			{
@@ -368,9 +450,25 @@ public partial class Runtime
 			{
 				return CreateIndex(@this.As<string>().Content.IndexOf(arguments[0].As<string>().Content, StringComparison.Ordinal));
 			});
+			type.DeclareOperation("index_of", [Types.String, Types.Number], $"{Types.Number}?", static (@this, arguments, scope, range) =>
+			{
+				string text = @this.As<string>().Content;
+				int start = (int) arguments[1].As<double>().Content;
+				if (start < 0 || start > text.Length) throw new OutOfRangeIssue(start, text.Length + 1, range);
+				return CreateIndex(text.IndexOf(arguments[0].As<string>().Content, start, StringComparison.Ordinal));
+			});
 			type.DeclareOperation("last_index_of", [Types.String], $"{Types.Number}?", static (@this, arguments, scope, range) =>
 			{
 				return CreateIndex(@this.As<string>().Content.LastIndexOf(arguments[0].As<string>().Content, StringComparison.Ordinal));
+			});
+			type.DeclareOperation("last_index_of", [Types.String, Types.Number], $"{Types.Number}?", static (@this, arguments, scope, range) =>
+			{
+				string text = @this.As<string>().Content;
+				string value = arguments[0].As<string>().Content;
+				int start = (int) arguments[1].As<double>().Content;
+				if (start < 0 || start > text.Length) throw new OutOfRangeIssue(start, text.Length + 1, range);
+				string head = text.Substring(0, Math.Min(start + value.Length, text.Length));
+				return CreateIndex(head.LastIndexOf(value, StringComparison.Ordinal));
 			});
 			type.DeclareOperation("slice", [Types.Number], Types.String, static (@this, arguments, scope, range) =>
 			{
@@ -387,11 +485,16 @@ public partial class Runtime
 				ValidateSlice(start, end, text.Length, range);
 				return new Value<string>(Types.String, text.Substring(start, end - start));
 			});
+			type.DeclareOperation("replace", [Types.Character, Types.Character], Types.String, static (@this, arguments, scope, range) =>
+			{
+				string result = @this.As<string>().Content.Replace(arguments[0].As<char>().Content, arguments[1].As<char>().Content);
+				return new Value<string>(Types.String, result);
+			});
 			type.DeclareOperation("replace", [Types.String, Types.String], Types.String, static (@this, arguments, scope, range) =>
 			{
 				string pattern = arguments[0].As<string>().Content;
 				string replacement = arguments[1].As<string>().Content;
-				if (pattern.Length == 0) throw new OutOfRangeIssue("Length 0", 1, int.MaxValue, range);
+				if (pattern.Length == 0) throw new InvalidArgumentIssue("pattern", "must not be empty", range);
 				return new Value<string>(Types.String, @this.As<string>().Content.Replace(pattern, replacement, StringComparison.Ordinal));
 			});
 			type.DeclareOperation("repeat", [Types.Number], Types.String, static (@this, arguments, scope, range) =>
@@ -400,11 +503,19 @@ public partial class Runtime
 				if (count < 0) throw new OutOfRangeIssue($"Count {count}", 0, int.MaxValue, range);
 				return new Value<string>(Types.String, string.Concat(Enumerable.Repeat(@this.As<string>().Content, count)));
 			});
+			type.DeclareOperation("pad_start", [Types.Number], Types.String, static (@this, arguments, scope, range) =>
+			{
+				return @this.RunOperation("pad_start", [arguments[0], new Value<char>(Types.Character, ' ')], scope, range);
+			});
 			type.DeclareOperation("pad_start", [Types.Number, Types.Character], Types.String, static (@this, arguments, scope, range) =>
 			{
 				int length = (int) arguments[0].As<double>().Content;
 				if (length < 0) throw new OutOfRangeIssue($"Length {length}", 0, int.MaxValue, range);
 				return new Value<string>(Types.String, @this.As<string>().Content.PadLeft(length, arguments[1].As<char>().Content));
+			});
+			type.DeclareOperation("pad_end", [Types.Number], Types.String, static (@this, arguments, scope, range) =>
+			{
+				return @this.RunOperation("pad_end", [arguments[0], new Value<char>(Types.Character, ' ')], scope, range);
 			});
 			type.DeclareOperation("pad_end", [Types.Number, Types.Character], Types.String, static (@this, arguments, scope, range) =>
 			{
@@ -412,51 +523,28 @@ public partial class Runtime
 				if (length < 0) throw new OutOfRangeIssue($"Length {length}", 0, int.MaxValue, range);
 				return new Value<string>(Types.String, @this.As<string>().Content.PadRight(length, arguments[1].As<char>().Content));
 			});
+			type.DeclareOperation("split", [Types.Character], $"{Types.Array}<{Types.String}>", static (@this, arguments, scope, range) =>
+			{
+				return CreateTexts(@this.As<string>().Content.Split(arguments[0].As<char>().Content));
+			});
 			type.DeclareOperation("split", [Types.String], $"{Types.Array}<{Types.String}>", static (@this, arguments, scope, range) =>
 			{
-				string[] parts = @this.As<string>().Content.Split(arguments[0].As<string>().Content);
-				Value[] elements = [.. parts.Select(part => new Value<string>(Types.String, part))];
-				return new Value<Value[]>($"{Types.Array}<{Types.String}>", elements);
+				return CreateTexts(@this.As<string>().Content.Split(arguments[0].As<string>().Content));
+			});
+			type.DeclareOperation("split", [Types.Character, Types.Number], $"{Types.Array}<{Types.String}>", static (@this, arguments, scope, range) =>
+			{
+				int count = ReadCount(arguments[1], range);
+				return CreateTexts(@this.As<string>().Content.Split(arguments[0].As<char>().Content, count));
+			});
+			type.DeclareOperation("split", [Types.String, Types.Number], $"{Types.Array}<{Types.String}>", static (@this, arguments, scope, range) =>
+			{
+				int count = ReadCount(arguments[1], range);
+				return CreateTexts(@this.As<string>().Content.Split(arguments[0].As<string>().Content, count));
 			});
 			type.DeclareOperation("to_number", [], Types.Number, static (@this, arguments, scope, range) =>
 			{
 				if (!double.TryParse(@this.As<string>().Content, NumberStyles.Float, CultureInfo.InvariantCulture, out double result)) throw new InvalidCastIssue(Types.String, Types.Number, range);
 				return new Value<double>(Types.Number, result);
-			});
-			type.DeclareOperation("reverse", [], Types.Null, static (@this, arguments, scope, range) =>
-			{
-				throw new ImmutableAssignmentIssue(Types.String, range);
-			});
-			type.DeclareOperation("sort", [], Types.Null, static (@this, arguments, scope, range) =>
-			{
-				throw new ImmutableAssignmentIssue(Types.String, range);
-			});
-			type.DeclareOperation("fill", [Types.Character], Types.Null, static (@this, arguments, scope, range) =>
-			{
-				throw new ImmutableAssignmentIssue(Types.String, range);
-			});
-			type.DeclareOperation("swap", [Types.Number, Types.Number], Types.Null, static (@this, arguments, scope, range) =>
-			{
-				throw new ImmutableAssignmentIssue(Types.String, range);
-			});
-		});
-		module.DeclareClass(Types.Function, [], Types.Any, static (type, _) =>
-		{
-		});
-		module.DeclareClass(Types.Type, [], Types.Any, static (type, _) =>
-		{
-			type.DeclareOperation("to_string", [], Types.String, static (@this, arguments, scope, range) =>
-			{
-				Class value = @this.As<Class>().Content;
-				return new Value<string>(Types.String, value.Name);
-			});
-		});
-		module.DeclareClass(Types.Template, [], Types.Any, static (type, _) =>
-		{
-			type.DeclareOperation("to_string", [], Types.String, static (@this, arguments, scope, range) =>
-			{
-				Template value = @this.As<Template>().Content;
-				return new Value<string>(Types.String, value.Name);
 			});
 		});
 		module.DeclareClass(Types.Sequence, ["Content"], Types.Any, static (type, generics) =>
@@ -470,20 +558,6 @@ public partial class Runtime
 			{
 				IEnumerator<Value> enumerator = @this.As<IEnumerator<Value>>().Content;
 				return enumerator.Current;
-			});
-		});
-		module.DeclareClass("Iterator", [], Types.Any, static (type, _) =>
-		{
-			type.DeclareStatic("range", [Types.Number], $"{Types.Sequence}<{Types.Number}>", static (arguments, scope, range) =>
-			{
-				double max = arguments[0].As<double>().Content;
-				return CreateRange(0, max);
-			});
-			type.DeclareStatic("range", [Types.Number, Types.Number], $"{Types.Sequence}<{Types.Number}>", static (arguments, scope, range) =>
-			{
-				double min = arguments[0].As<double>().Content;
-				double max = arguments[1].As<double>().Content;
-				return CreateRange(min, max);
 			});
 		});
 		module.DeclareClass(Types.Array, ["Content"], Types.Any, static (type, generics) =>
@@ -510,6 +584,16 @@ public partial class Runtime
 				elements[index] = value;
 				return Value.Null;
 			});
+			type.DeclareOperation($"[{Operators.Plus}]", [generics[0].Name], $"{Types.Array}<{generics[0].Name}>", (@this, arguments, scope, range) =>
+			{
+				Value[] elements = [.. ReadElements(@this), arguments[0]];
+				return new Value<Value[]>($"{Types.Array}<{generics[0].Name}>", elements);
+			});
+			type.DeclareOperation($"[{Operators.Plus}]", [$"{Types.Array}<{generics[0].Name}>"], $"{Types.Array}<{generics[0].Name}>", (@this, arguments, scope, range) =>
+			{
+				Value[] elements = [.. ReadElements(@this), .. ReadElements(arguments[0])];
+				return new Value<Value[]>($"{Types.Array}<{generics[0].Name}>", elements);
+			});
 			type.DeclareOperation("to_string", [], Types.String, static (@this, arguments, scope, range) =>
 			{
 				Value[] elements = @this.As<Value[]>().Content;
@@ -531,13 +615,33 @@ public partial class Runtime
 				Value[] elements = ReadElements(@this);
 				return CreateIndex(Array.FindIndex(elements, element => IsEqual(element, arguments[0], scope, range)));
 			});
+			type.DeclareOperation("index_of", [generics[0].Name, Types.Number], $"{Types.Number}?", static (@this, arguments, scope, range) =>
+			{
+				Value[] elements = ReadElements(@this);
+				int start = (int) arguments[1].As<double>().Content;
+				if (start < 0 || start > elements.Length) throw new OutOfRangeIssue(start, elements.Length + 1, range);
+				return CreateIndex(Array.FindIndex(elements, start, element => IsEqual(element, arguments[0], scope, range)));
+			});
+			type.DeclareOperation("last_index_of", [generics[0].Name], $"{Types.Number}?", static (@this, arguments, scope, range) =>
+			{
+				Value[] elements = ReadElements(@this);
+				return CreateIndex(Array.FindLastIndex(elements, element => IsEqual(element, arguments[0], scope, range)));
+			});
+			type.DeclareOperation("last_index_of", [generics[0].Name, Types.Number], $"{Types.Number}?", static (@this, arguments, scope, range) =>
+			{
+				Value[] elements = ReadElements(@this);
+				int start = (int) arguments[1].As<double>().Content;
+				if (start < 0 || start >= elements.Length) throw new OutOfRangeIssue(start, elements.Length, range);
+				return CreateIndex(Array.FindLastIndex(elements, start, element => IsEqual(element, arguments[0], scope, range)));
+			});
 			type.DeclareOperation("reverse", [], Types.Null, static (@this, arguments, scope, range) =>
 			{
-				Array.Reverse(@this.As<Value[]>().Content);
+				Array.Reverse(ReadMutable(@this, range));
 				return Value.Null;
 			});
 			type.DeclareOperation("sort", [], Types.Null, static (@this, arguments, scope, range) =>
 			{
+				Value[] elements = ReadMutable(@this, range);
 				int Compare(Value left, Value right)
 				{
 					if (IsLess(left, right, scope, range)) return -1;
@@ -547,7 +651,7 @@ public partial class Runtime
 				// Array.Sort wraps every exception of the comparison in InvalidOperationException.
 				try
 				{
-					Array.Sort(@this.As<Value[]>().Content, Compare);
+					Array.Sort(elements, Compare);
 				}
 				catch (InvalidOperationException exception) when (exception.InnerException is Issue issue)
 				{
@@ -557,12 +661,26 @@ public partial class Runtime
 			});
 			type.DeclareOperation("fill", [generics[0].Name], Types.Null, static (@this, arguments, scope, range) =>
 			{
-				Array.Fill(@this.As<Value[]>().Content, arguments[0]);
+				Array.Fill(ReadMutable(@this, range), arguments[0]);
+				return Value.Null;
+			});
+			type.DeclareOperation("fill", [generics[0].Name, Types.Number], Types.Null, static (@this, arguments, scope, range) =>
+			{
+				Value[] elements = ReadMutable(@this, range);
+				return @this.RunOperation("fill", [arguments[0], arguments[1], new Value<double>(Types.Number, elements.Length)], scope, range);
+			});
+			type.DeclareOperation("fill", [generics[0].Name, Types.Number, Types.Number], Types.Null, static (@this, arguments, scope, range) =>
+			{
+				Value[] elements = ReadMutable(@this, range);
+				int start = (int) arguments[1].As<double>().Content;
+				int end = (int) arguments[2].As<double>().Content;
+				ValidateSlice(start, end, elements.Length, range);
+				Array.Fill(elements, arguments[0], start, end - start);
 				return Value.Null;
 			});
 			type.DeclareOperation("swap", [Types.Number, Types.Number], Types.Null, static (@this, arguments, scope, range) =>
 			{
-				Value[] elements = @this.As<Value[]>().Content;
+				Value[] elements = ReadMutable(@this, range);
 				int first = (int) arguments[0].As<double>().Content;
 				int second = (int) arguments[1].As<double>().Content;
 				if (first < 0 || first >= elements.Length) throw new OutOfRangeIssue(first, elements.Length, range);
@@ -585,27 +703,134 @@ public partial class Runtime
 				ValidateSlice(start, end, elements.Length, range);
 				return new Value<Value[]>($"{Types.Array}<{generics[0].Name}>", [.. elements.Skip(start).Take(end - start)]);
 			});
+			type.DeclareOperation("join", [], Types.String, static (@this, arguments, scope, range) =>
+			{
+				return @this.RunOperation("join", [new Value<string>(Types.String, ",")], scope, range);
+			});
+			type.DeclareOperation("join", [Types.Character], Types.String, static (@this, arguments, scope, range) =>
+			{
+				return @this.RunOperation("join", [new Value<string>(Types.String, arguments[0].As<char>().Content.ToString())], scope, range);
+			});
 			type.DeclareOperation("join", [Types.String], Types.String, static (@this, arguments, scope, range) =>
 			{
 				IEnumerable<string> strings = ReadElements(@this).Select(value => value.RunOperation("to_string", [], scope, range).As<string>().Content);
 				return new Value<string>(Types.String, string.Join(arguments[0].As<string>().Content, strings));
 			});
-			type.DeclareOperation($"[{Operators.Plus}]", [$"{Types.Array}<{generics[0].Name}>"], $"{Types.Array}<{generics[0].Name}>", (@this, arguments, scope, range) =>
+			type.DeclareOperation("resize", [Types.Number, generics[0].Name], $"{Types.Array}<{generics[0].Name}>", (@this, arguments, scope, range) =>
 			{
-				Value[] elements = [.. ReadElements(@this), .. ReadElements(arguments[0])];
-				return new Value<Value[]>($"{Types.Array}<{generics[0].Name}>", elements);
+				Value[] elements = ReadElements(@this);
+				int length = (int) arguments[0].As<double>().Content;
+				if (length < 0) throw new OutOfRangeIssue($"Length {length}", 0, int.MaxValue, range);
+				Value[] result = [.. elements.Take(length), .. Enumerable.Repeat(arguments[1], Math.Max(length - elements.Length, 0))];
+				return new Value<Value[]>($"{Types.Array}<{generics[0].Name}>", result);
+			});
+		});
+		module.DeclareClass(Types.Function, [], Types.Any, static (type, _) =>
+		{
+		});
+		module.DeclareClass(Types.Type, [], Types.Any, static (type, _) =>
+		{
+			type.DeclareOperation("to_string", [], Types.String, static (@this, arguments, scope, range) =>
+			{
+				Class value = @this.As<Class>().Content;
+				return new Value<string>(Types.String, value.Name);
+			});
+		});
+		module.DeclareClass(Types.Template, [], Types.Any, static (type, _) =>
+		{
+			type.DeclareOperation("to_string", [], Types.String, static (@this, arguments, scope, range) =>
+			{
+				Template value = @this.As<Template>().Content;
+				return new Value<string>(Types.String, value.Name);
+			});
+		});
+		module.DeclareClass(Types.Iterator, [], Types.Any, static (type, _) =>
+		{
+			type.DeclareStatic("range", [Types.Number], $"{Types.Sequence}<{Types.Number}>", static (arguments, scope, range) =>
+			{
+				double max = arguments[0].As<double>().Content;
+				return CreateRange(0, max, 1, range);
+			});
+			type.DeclareStatic("range", [Types.Number, Types.Number], $"{Types.Sequence}<{Types.Number}>", static (arguments, scope, range) =>
+			{
+				double min = arguments[0].As<double>().Content;
+				double max = arguments[1].As<double>().Content;
+				return CreateRange(min, max, 1, range);
+			});
+			type.DeclareStatic("range", [Types.Character, Types.Character], $"{Types.Sequence}<{Types.Character}>", static (arguments, scope, range) =>
+			{
+				char min = arguments[0].As<char>().Content;
+				char max = arguments[1].As<char>().Content;
+				return CreateCharacters(min, max, 1, range);
+			});
+			type.DeclareStatic("range", [Types.Number, Types.Number, Types.Number], $"{Types.Sequence}<{Types.Number}>", static (arguments, scope, range) =>
+			{
+				double min = arguments[0].As<double>().Content;
+				double max = arguments[1].As<double>().Content;
+				double step = arguments[2].As<double>().Content;
+				return CreateRange(min, max, step, range);
+			});
+			type.DeclareStatic("range", [Types.Character, Types.Character, Types.Number], $"{Types.Sequence}<{Types.Character}>", static (arguments, scope, range) =>
+			{
+				char min = arguments[0].As<char>().Content;
+				char max = arguments[1].As<char>().Content;
+				double step = arguments[2].As<double>().Content;
+				return CreateCharacters(min, max, step, range);
 			});
 		});
 	}
 
-	private static Value CreateRange(double min, double max)
+	private static Value CreateRange(double min, double max, double step, Range<Position> range)
 	{
-		static IEnumerator<Value> Generate(double start, double end)
-		{
-			for (double index = start; index < end; index++) yield return new Value<double>(Types.Number, index);
-		}
-		IEnumerator<Value> enumerator = Generate(min, max);
+		IEnumerator<Value> enumerator = Count(min, max, step, range).Select(number => (Value) new Value<double>(Types.Number, number)).GetEnumerator();
 		return new Value<IEnumerator<Value>>($"{Types.Sequence}<{Types.Number}>", enumerator);
+	}
+
+	private static Value CreateCharacters(char min, char max, double step, Range<Position> range)
+	{
+		IEnumerator<Value> enumerator = Count(min, max, step, range).Select(number => (Value) new Value<char>(Types.Character, (char) number)).GetEnumerator();
+		return new Value<IEnumerator<Value>>($"{Types.Sequence}<{Types.Character}>", enumerator);
+	}
+
+	private static IEnumerable<double> Count(double min, double max, double step, Range<Position> range)
+	{
+		static IEnumerable<double> Generate(double start, double end, double size)
+		{
+			for (double index = start; (size > 0 && index < end) || (size < 0 && index > end); index += size) yield return index;
+		}
+		if (step == 0 || !double.IsFinite(step)) throw new InvalidArgumentIssue("step", "must be a finite number other than 0", range);
+		return Generate(min, max, step);
+	}
+
+	private static Value CreateCharacter(double code, Range<Position> range)
+	{
+		int value = (int) code;
+		if (value < char.MinValue || value > char.MaxValue) throw new OutOfRangeIssue($"Code {value}", char.MinValue, char.MaxValue + 1, range);
+		return new Value<char>(Types.Character, (char) value);
+	}
+
+	private static Value CreateTexts(string[] parts)
+	{
+		Value[] elements = [.. parts.Select(part => new Value<string>(Types.String, part))];
+		return new Value<Value[]>($"{Types.Array}<{Types.String}>", elements);
+	}
+
+	private static int ReadCount(Value value, Range<Position> range)
+	{
+		int count = (int) value.As<double>().Content;
+		if (count < 0) throw new OutOfRangeIssue($"Count {count}", 0, int.MaxValue, range);
+		return count;
+	}
+
+	private static double Wrap(double value, double length)
+	{
+		return (value % length + length) % length;
+	}
+
+	private static Value[] ReadMutable(Value value, Range<Position> range)
+	{
+		if (value.Content is string) throw new ImmutableAssignmentIssue(Types.String, range);
+		return value.As<Value[]>().Content;
 	}
 
 	private static Value CreateIndex(int found)
