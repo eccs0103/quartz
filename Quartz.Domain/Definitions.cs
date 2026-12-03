@@ -84,6 +84,7 @@ public static class Definitions
 		public const string CloseAngle = ">";
 		public const string OpenBracket = "[";
 		public const string CloseBracket = "]";
+		public const string Quote = "\"";
 	}
 
 	public static class Separators

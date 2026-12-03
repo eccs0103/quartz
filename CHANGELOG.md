@@ -1,3 +1,23 @@
+## 0.9.0 (03.12.2026)
+- Added data inside texts: `"Hello {name}, you are {age}"` writes each value in braces as text, any expression included, such as `{age + 1}` or `{numbers.join(", ")}`. Empty braces `{}` add nothing.
+- Added `Random` to the `system` module: `boolean`, `number`, `integer`, `character`, `range`, `item` and `shuffle`.
+- Added to `Math`: `tau`, `abs`, `sign`, `floor`, `ceiling`, `round`, `truncate`, `sqrt`, `cbrt`, `pow`, `exp`, `log`, `log2`, `log10`, trigonometry (`sin` … `atan2`, `sinh`, `cosh`, `tanh`), `to_degrees`, `to_radians`, `min`, `max`, `clamp`, `sum` and `mean`.
+- Added to `Number`: `is_integer`, `is_finite`, `is_nan`, `to_fixed`, `clamp`, `snap`, `mod`, `lerp`, `to_character`, `max_value`, `min_value`, `epsilon`, `infinity` and `nan`.
+- Added to `Character`: `+` and `-` with a number, `-` between characters, `to_number`, `is_digit`, `is_letter`, `is_letter_or_digit`, `is_whitespace`, `is_upper`, `is_lower`, `to_upper`, `to_lower` and `repeat`.
+- Added to `String`: comparison with `<`, `<=`, `>`, `>=`, `is_empty`, `is_whitespace`, `to_upper`, `to_lower`, `trim`, `trim_start`, `trim_end`, `contains`, `starts_with`, `ends_with`, `index_of`, `last_index_of`, `slice`, `replace`, `repeat`, `pad_start`, `pad_end`, `split` and `to_number`.
+- Added to `Array`: `+` with a value or an array, `contains`, `index_of`, `last_index_of`, `reverse`, `sort`, `fill`, `swap`, `slice`, `join` and `resize`.
+- Added `Iterator.range` with characters and with a step, such as `Iterator.range('a', 'z', 2)`.
+- Added `Console.read()` without a message and `Console.write()` without a value.
+- A search that finds nothing, such as `index_of`, gives `null`.
+- `--header` now names every parameter, such as `[+](other Number)`, instead of `arg_1`.
+- [Grammar](./grammar.ebnf) now matches the parser rule for rule: it adds `%`, the `;` after `return`, escapes in texts and characters, data in braces, keywords, comments and whitespace.
+- An extra token inside brackets, such as the `2` in `(1 2)` or `f(1 2)`, is now reported where it stands, and a missing name is reported at the token that stands in its place instead of at the start of the block.
+- Fixed a type such as `Array<Number]` being accepted without its closing `>`; it is now refused at the wrong bracket.
+- **Breaking:** `Iterator` is now built in and no longer part of the `system` module. Remove it from `from "system" use { … }`.
+- **Breaking:** A `{` inside a text now starts data. Write `\{` for a real brace.
+- **Breaking:** A text or a character knows only the escapes `\n`, `\t`, `\r`, `\0`, `\\`, `\"`, `\'`, `\{` and `\}`. Any other `\`, such as `\q` or `A`, is refused with its line and column. Previously `\q` stopped Quartz without a position, and `A` wrote `A`.
+- **Breaking:** Names, numbers and the space between them use only the characters the [grammar](./grammar.ebnf) lists. A name such as `café`, a digit such as `١` or a non-breaking space is refused with its line and column. Previously `café` ran, and `١٢` stopped Quartz without a position.
+
 ## 0.8.1 (02.12.2026)
 - Names can now start with `_`, such as `_value`.
 - Starting Quartz with more than one argument now opens the interactive prompt. Previously it stopped with an unhandled error.

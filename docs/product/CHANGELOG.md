@@ -2,6 +2,13 @@
 
 All notable changes to this product vision are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 2026-12-03
+
+### Added
+
+- [0022](decisions/0022-a-text-takes-data-in-braces.md) A text takes data in braces
+- [0023](decisions/0023-a-text-or-a-character-knows-nine-escapes.md) A text or a character knows nine escapes
+
 ## 2026-12-02
 
 ### Added

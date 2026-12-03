@@ -41,17 +41,18 @@ main() Null {
 }
 ```
 
-### 3. String concatenation
-Combining strings to create new ones.
+### 3. Data inside texts
+Any data written in `{}` inside a text becomes part of it; `\{` writes a real brace.
 ```quartz
 from "system" use { Console };
 
 main() Null {
 	first_name String : "John";
 	last_name String : "Doe";
-	full_name String : first_name + " " + last_name;
+	full_name String : "{first_name} {last_name}";
 
-	Console.write("Full name: " + full_name);
+	Console.write("Full name: {full_name}"); // Full name: John Doe
+	Console.write("{first_name} has {full_name.length()} characters"); // John has 8 characters
 }
 ```
 
@@ -81,7 +82,7 @@ main() Null {
 	// While loop
 	counter Number : 1;
 	while (counter <= 5) {
-		Console.write(counter.to_string());
+		Console.write(counter);
 		counter : counter + 1;
 	}
 
@@ -90,7 +91,7 @@ main() Null {
 	for (i Number in Iterator.range(1, 11)) {
 		sum : sum + i;
 	}
-	Console.write("Sum of 1 to 10 is: " + sum.to_string()); // 55
+	Console.write("Sum of 1 to 10 is: {sum}"); // 55
 }
 ```
 
@@ -106,13 +107,13 @@ add(a Number, b Number) Number {
 
 // Example of a null function
 greet(name String) Null {
-	Console.write("Hello, " + name + "!");
+	Console.write("Hello, {name}!");
 }
 
 main() Null {
 	greet("Alice");
 	result Number : add(5, 3);
-	Console.write("5 + 3 = " + result.to_string()); // 8
+	Console.write("5 + 3 = {result}"); // 8
 }
 ```
 
@@ -126,11 +127,11 @@ main() Null {
 	numbers Array<Number> : [10, 20, 30, 40, 50];
 
 	// Access an element by its zero-based index
-	Console.write("Element at index 2: " + numbers[2].to_string()); // 30
+	Console.write("Element at index 2: {numbers[2]}"); // 30
 
 	// Modify an element
 	numbers[2] : 35;
-	Console.write("New element at index 2: " + numbers[2].to_string()); // 35
+	Console.write("New element at index 2: {numbers[2]}"); // 35
 }
 ```
 

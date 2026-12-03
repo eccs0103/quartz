@@ -8,7 +8,7 @@ public class Token(Token.Types type, string value, Range<Position> range)
 	{
 		Number,
 		Character,
-		String,
+		Literal,
 		Identifier,
 		Keyword,
 		Operator,

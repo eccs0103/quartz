@@ -25,3 +25,5 @@ One record per product decision, in the [MADR 4.0](https://adr.github.io/madr/) 
 | [0019](0019-a-text-or-a-character-ends-with-its-line.md) | 2026-11-30 | A text or a character ends with its line | accepted | project author |
 | [0020](0020-a-search-that-finds-nothing-gives-null.md) | 2026-12-02 | A search that finds nothing gives null | accepted | project author |
 | [0021](0021-built-in-types-and-their-overloads-follow-one-standard-order.md) | 2026-12-02 | Built-in types and their overloads follow one standard order | accepted | project author |
+| [0022](0022-a-text-takes-data-in-braces.md) | 2026-12-03 | A text takes data in braces | accepted | project author |
+| [0023](0023-a-text-or-a-character-knows-nine-escapes.md) | 2026-12-03 | A text or a character knows nine escapes | accepted | project author |

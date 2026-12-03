@@ -5,6 +5,7 @@ namespace Quartz.Domain.Evaluating;
 public interface IEvaluator<out TReturn>
 {
 	public TReturn Evaluate(Scope location, ValueNode node);
+	public TReturn Evaluate(Scope location, StringNode node);
 	public TReturn Evaluate(Scope location, IdentifierNode node);
 	public TReturn Evaluate(Scope location, TemplateNode node);
 	public TReturn Evaluate(Scope location, DeclarationNode node);

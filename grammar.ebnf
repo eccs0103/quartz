@@ -3,7 +3,10 @@ Program
 	| Declaration, ";" };
 
 Import
-	= "from", String, "use", "{", Identifier, { ",", Identifier }, "}", ";";
+	= "from", '"', Literal, '"', "use", "{", Members, "}", ";";
+
+Members
+	= Identifier, { ",", Identifier };
 
 Function
 	= Identifier, "(", [ Parameters ], ")", Type, Statement;
@@ -22,21 +25,12 @@ Statement
 	| ForStatement
 	| ReturnStatement;
 
-ReturnStatement
-	= "return", [ Expression ];
-
 SimpleStatement
-	= Declaration
+	= BreakStatement
+	| ContinueStatement
+	| Declaration
 	| Assignment
-	| Expression
-	| BreakStatement
-	| ContinueStatement;
-
-WhileStatement
-	= "while", "(", Expression, ")", Statement;
-
-ForStatement
-	= "for", "(", Identifier, Type, "in", Expression, ")", Statement;
+	| Expression;
 
 BreakStatement
 	= "break";
@@ -44,26 +38,29 @@ BreakStatement
 ContinueStatement
 	= "continue";
 
-IfStatement
-	= "if", "(", Expression, ")", Statement, [ "else", Statement ];
+Declaration
+	= Identifier, Type, [ ":", Expression ];
+
+Assignment
+	= Primary, ":", Expression;
 
 Block
 	= "{", { Statement }, "}";
 
-Declaration
-	= Identifier, Type, [ ":", Expression ];
+IfStatement
+	= "if", "(", Expression, ")", Statement, [ "else", Statement ];
+
+WhileStatement
+	= "while", "(", Expression, ")", Statement;
+
+ForStatement
+	= "for", "(", Identifier, Type, "in", Expression, ")", Statement;
 
 Type
 	= Identifier, [ Template ], [ "?" ];
 
-Template
-	= "<", Generics, ">";
-
-Generics
-	= Type, { ",", Type };
-
-Assignment
-	= Primary, ":", Expression;
+ReturnStatement
+	= "return", [ Expression ], ";";
 
 Expression
 	= Disjunction;
@@ -75,12 +72,12 @@ Conjunction
 	= Relation, { "&", Relation };
 
 Relation
-	= Additive, { ( "<"
-	| ">"
+	= Additive, { ( "!="
+	| "="
 	| "<="
 	| ">="
-	| "!="
-	| "=" ), Additive };
+	| "<"
+	| ">" ), Additive };
 
 Additive
 	= Multiplicative, { ( "+"
@@ -88,7 +85,8 @@ Additive
 
 Multiplicative
 	= Prefix, { ( "*"
-	| "/" ), Prefix };
+	| "/"
+	| "%" ), Prefix };
 
 Prefix
 	= [ ( "+"
@@ -98,40 +96,75 @@ Prefix
 Primary
 	= Atomic, { Postfix };
 
-Postfix
-	= ".", Identifier
-	| "(", [ Arguments ], ")"
-	| "[", Expression, "]";
-
 Atomic
-	= "null"
-	| Number
-	| Boolean
-	| Character
+	= Number
 	| String
+	| Character
 	| Designator
+	| Boolean
+	| "null"
 	| "(", Expression, ")"
 	| "[", [ Arguments ], "]";
 
-Designator
-	= Identifier, [ Template
-	| Invocation ];
+Number
+	= Integer, [ ".", Integer ];
 
-Invocation
-	= "(", [ Arguments ], ")";
-
-Arguments
-	= Expression, { ",", Expression };
-
-Identifier
-	= Letter, { Letter
-	| Digit };
+Integer
+	= Digit, { Digit };
 
 String
-	= '"', { Any - ( '"' | LineBreak ) }, '"';
+	= '"', { Literal
+	| Hole }, '"';
+
+Literal
+	= { Any - ( '"' | Backslash | "{" | LineBreak )
+	| Escape }-;
+
+Hole
+	= "{", [ Expression ], "}";
 
 Character
-	= "'", Any - ( "'" | LineBreak ), "'";
+	= "'", ( Any - ( "'" | Backslash | LineBreak )
+	| Escape ), "'";
+
+Escape
+	= Backslash, ( "n"
+	| "t"
+	| "r"
+	| "0"
+	| Backslash
+	| '"'
+	| "'"
+	| "{"
+	| "}" );
+
+Backslash
+	= ? backslash ?;
+
+Designator
+	= Identifier, [ Template ];
+
+Template
+	= "<", Generics, ">";
+
+Generics
+	= Type, { ",", Type };
+
+Boolean
+	= "true"
+	| "false";
+
+Postfix
+	= ".", Identifier
+	| Invocation
+	| "[", Expression, "]";
+
+Identifier
+	= Name - Keyword;
+
+Name
+	= Letter, { Letter
+	| Digit };
 
 Letter
 	= "a"
@@ -188,16 +221,6 @@ Letter
 	| "Z"
 	| "_";
 
-Boolean
-	= "true"
-	| "false";
-
-Number
-	= Integer, [ ".", Integer ];
-
-Integer
-	= Digit, { Digit };
-
 Digit
 	= "0"
 	| "1"
@@ -210,8 +233,38 @@ Digit
 	| "8"
 	| "9";
 
-LineBreak
-	= ? carriage return or line feed ?;
+Keyword
+	= "true"
+	| "false"
+	| "null"
+	| "if"
+	| "else"
+	| "while"
+	| "for"
+	| "in"
+	| "continue"
+	| "break"
+	| "return"
+	| "from"
+	| "use";
+
+Invocation
+	= "(", [ Arguments ], ")";
+
+Arguments
+	= Expression, { ",", Expression };
+
+(* Whitespace and comments may stand between any two tokens. *)
+Comment
+	= "//", { Any - LineBreak };
 
 Any
 	= ? any valid source character ?;
+
+Whitespace
+	= { " "
+	| ? horizontal tab ?
+	| LineBreak }-;
+
+LineBreak
+	= ? carriage return or line feed ?;

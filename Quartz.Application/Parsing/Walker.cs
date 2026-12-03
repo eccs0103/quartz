@@ -114,4 +114,12 @@ internal class Walker(Token[] tokens, Range<uint> range)
 		}
 		throw new ExpectedIssue(pair, ~RangePosition.End);
 	}
+
+	public Token Leave()
+	{
+		if (Peek(out Token? token)) throw new UnexpectedIssue(token.Value, token.RangePosition);
+		Token closing = Tokens[RangeIndex.End];
+		Index++;
+		return closing;
+	}
 }

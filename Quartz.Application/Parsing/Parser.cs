@@ -14,7 +14,6 @@ public class Parser
 	{
 		{ Definitions.Brackets.OpenParen, Definitions.Brackets.CloseParen },
 		{ Definitions.Brackets.OpenBrace, Definitions.Brackets.CloseBrace },
-		{ Definitions.Brackets.OpenAngle, Definitions.Brackets.CloseAngle },
 		{ Definitions.Brackets.OpenBracket, Definitions.Brackets.CloseBracket },
 	};
 
@@ -49,51 +48,53 @@ public class Parser
 		if (!walker.Peek(out Token? token1) || !token1.Represents(Types.Keyword, Definitions.Keywords.From)) throw new ExpectedIssue(Definitions.Keywords.From, walker.RangePosition);
 		walker.Index++;
 
-		if (!walker.Peek(out Token? token2) || !token2.Represents(Types.String)) throw new ExpectedIssue("module name", ~token1.RangePosition.End);
-		IdentifierNode source = new(Regex.Unescape(token2.Value.Substring(1, token2.Value.Length - 2)), token2.RangePosition);
+		if (!walker.Peek(out Token? token2) || !token2.Represents(Types.Bracket, Definitions.Brackets.Quote)) throw new ExpectedIssue("module name", ~token1.RangePosition.End);
 		walker.Index++;
 
-		if (!walker.Peek(out Token? token3) || !token3.Represents(Types.Keyword, Definitions.Keywords.Use)) throw new ExpectedIssue(Definitions.Keywords.Use, ~token2.RangePosition.End);
+		if (!walker.Peek(out Token? token3) || !token3.Represents(Types.Literal)) throw new ExpectedIssue("module name", token2.RangePosition);
+		ValueNode literal = ParseLiteral(walker);
+
+		if (!walker.Peek(out Token? token4) || !token4.Represents(Types.Bracket, Definitions.Brackets.Quote)) throw new ExpectedIssue("module name", token2.RangePosition);
+		ValueNode source = new(literal.Tag, literal.Value, token2.RangePosition >> token4.RangePosition);
 		walker.Index++;
 
-		if (!walker.Peek(out Token? token4) || !token4.Represents(Types.Bracket, Definitions.Brackets.OpenBrace)) throw new ExpectedIssue(Definitions.Brackets.OpenBrace, ~token3.RangePosition.End);
-		string open = token4.Value;
-		if (!Brackets.TryGetValue(open, out string? close)) throw new UnmatchedBracketIssue(open, token4.RangePosition);
-		IEnumerable<IdentifierNode> members = [.. ParseMembers(walker.GetSubwalker(open, close))];
-		if (!walker.Peek(out Token? token5) || !token5.Represents(Types.Bracket, close)) throw new ExpectedIssue(close, ~token4.RangePosition.End);
+		if (!walker.Peek(out Token? token5) || !token5.Represents(Types.Keyword, Definitions.Keywords.Use)) throw new ExpectedIssue(Definitions.Keywords.Use, ~token4.RangePosition.End);
 		walker.Index++;
 
-		if (!walker.Peek(out Token? token6) || !token6.Represents(Types.Separator, Definitions.Separators.Semicolon)) throw new ExpectedIssue(Definitions.Separators.Semicolon, ~token5.RangePosition.End);
+		if (!walker.Peek(out Token? token6) || !token6.Represents(Types.Bracket, Definitions.Brackets.OpenBrace)) throw new ExpectedIssue(Definitions.Brackets.OpenBrace, ~token5.RangePosition.End);
+		string open = token6.Value;
+		if (!Brackets.TryGetValue(open, out string? close)) throw new UnmatchedBracketIssue(open, token6.RangePosition);
+		Walker subwalker = walker.GetSubwalker(open, close);
+		IEnumerable<IdentifierNode> members = [.. ParseMembers(subwalker)];
+		Token token7 = subwalker.Leave();
+
+		if (!walker.Peek(out Token? token8) || !token8.Represents(Types.Separator, Definitions.Separators.Semicolon)) throw new ExpectedIssue(Definitions.Separators.Semicolon, ~token7.RangePosition.End);
 		walker.Index++;
 
-		return new ImportNode(source, members, token1.RangePosition >> token6.RangePosition);
+		return new ImportNode(source, members, token1.RangePosition >> token8.RangePosition);
 	}
 
 	private IEnumerable<IdentifierNode> ParseMembers(Walker walker)
 	{
 		while (true)
 		{
-			if (!walker.Peek(out Token? token1) || !token1.Represents(Types.Identifier)) throw new ExpectedIssue("type name", ~walker.RangePosition.Begin);
-			yield return new IdentifierNode(token1.Value, token1.RangePosition);
-			walker.Index++;
-			if (!walker.Peek(out Token? token2) || !token2.Represents(Types.Separator, Definitions.Separators.Comma)) break;
+			yield return ParseIdentifier(walker, "type name");
+			if (!walker.Peek(out Token? token) || !token.Represents(Types.Separator, Definitions.Separators.Comma)) break;
 			walker.Index++;
 		}
 	}
 
 	private FunctionNode ParseFunction(Walker walker)
 	{
-		if (!walker.Peek(out Token? token1) || !token1.Represents(Types.Identifier)) throw new ExpectedIssue("identifier", ~walker.RangePosition.Begin);
-		IdentifierNode identifier = new(token1.Value, token1.RangePosition);
-		walker.Index++;
+		IdentifierNode identifier = ParseIdentifier(walker, "identifier");
 
-		if (!walker.Peek(out Token? token2) || !token2.Represents(Types.Bracket, Definitions.Brackets.OpenParen)) throw new ExpectedIssue(Definitions.Brackets.OpenParen, ~identifier.RangePosition.End);
-		string open = token2.Value;
-		if (!Brackets.TryGetValue(open, out string? close)) throw new UnmatchedBracketIssue(open, token2.RangePosition);
+		if (!walker.Peek(out Token? token) || !token.Represents(Types.Bracket, Definitions.Brackets.OpenParen)) throw new ExpectedIssue(Definitions.Brackets.OpenParen, ~identifier.RangePosition.End);
+		string open = token.Value;
+		if (!Brackets.TryGetValue(open, out string? close)) throw new UnmatchedBracketIssue(open, token.RangePosition);
 		Walker subwalker = walker.GetSubwalker(open, close);
-		IEnumerable<ParameterNode> parameters = [.. ParseParameters(subwalker)];
-		if (!walker.Peek(out Token? token3) || !token3.Represents(Types.Bracket, close)) throw new ExpectedIssue(close, ~identifier.RangePosition.End);
-		walker.Index++;
+		IEnumerable<ParameterNode> parameters = [];
+		if (subwalker.InRange) parameters = [.. ParseParameters(subwalker)];
+		subwalker.Leave();
 
 		IdentifierNode result = ParseType(walker);
 
@@ -104,7 +105,6 @@ public class Parser
 
 	private IEnumerable<ParameterNode> ParseParameters(Walker walker)
 	{
-		if (!walker.InRange) yield break;
 		while (true)
 		{
 			yield return ParseParameter(walker);
@@ -115,9 +115,7 @@ public class Parser
 
 	private ParameterNode ParseParameter(Walker walker)
 	{
-		if (!walker.Peek(out Token? token1) || !token1.Represents(Types.Identifier)) throw new ExpectedIssue("identifier", ~walker.RangePosition.Begin);
-		IdentifierNode identifier = new(token1.Value, token1.RangePosition);
-		walker.Index++;
+		IdentifierNode identifier = ParseIdentifier(walker, "identifier");
 
 		IdentifierNode type = ParseType(walker);
 
@@ -164,6 +162,34 @@ public class Parser
 		return ParseExpression(walker);
 	}
 
+	private BreakStatementNode ParseBreakStatement(Walker walker)
+	{
+		if (!walker.Peek(out Token? token) || !token.Represents(Types.Keyword, Definitions.Keywords.Break)) throw new ExpectedIssue(Definitions.Keywords.Break, walker.RangePosition);
+		walker.Index++;
+
+		return new BreakStatementNode(token.RangePosition);
+	}
+
+	private ContinueStatementNode ParseContinueStatement(Walker walker)
+	{
+		if (!walker.Peek(out Token? token) || !token.Represents(Types.Keyword, Definitions.Keywords.Continue)) throw new ExpectedIssue(Definitions.Keywords.Continue, walker.RangePosition);
+		walker.Index++;
+
+		return new ContinueStatementNode(token.RangePosition);
+	}
+
+	private DeclarationNode ParseDeclaration(Walker walker)
+	{
+		IdentifierNode identifier = ParseIdentifier(walker, "identifier for variable name");
+
+		IdentifierNode type = ParseType(walker);
+		if (!walker.Peek(out Token? token) || !token.Represents(Types.Operator, Definitions.Operators.Colon)) return new DeclarationNode(type, identifier, null, identifier.RangePosition >> type.RangePosition);
+		walker.Index++;
+
+		Node value = ParseExpression(walker);
+		return new DeclarationNode(type, identifier, value, identifier.RangePosition >> value.RangePosition);
+	}
+
 	private AssignmentNode ParseAssignment(Walker walker)
 	{
 		Node target = ParsePrimary(walker);
@@ -174,6 +200,41 @@ public class Parser
 		return new AssignmentNode(target, value, target.RangePosition >> value.RangePosition);
 	}
 
+	private BlockNode ParseBlock(Walker walker)
+	{
+		if (!walker.Peek(out Token? token1) || !token1.Represents(Types.Bracket, Definitions.Brackets.OpenBrace)) throw new ExpectedIssue(Definitions.Brackets.OpenBrace, walker.RangePosition);
+		string open = token1.Value;
+		if (!Brackets.TryGetValue(open, out string? close)) throw new UnmatchedBracketIssue(open, token1.RangePosition);
+		Walker subwalker = walker.GetSubwalker(open, close);
+
+		List<Node> statements = [];
+		while (subwalker.InRange) statements.Add(ParseStatement(subwalker));
+
+		Token token2 = subwalker.Leave();
+
+		return new BlockNode(statements, token1.RangePosition >> token2.RangePosition);
+	}
+
+	private IfStatementNode ParseIfStatement(Walker walker)
+	{
+		if (!walker.Peek(out Token? token1) || !token1.Represents(Types.Keyword, Definitions.Keywords.If)) throw new ExpectedIssue(Definitions.Keywords.If, walker.RangePosition);
+		walker.Index++;
+
+		if (!walker.Peek(out Token? token2) || !token2.Represents(Types.Bracket, Definitions.Brackets.OpenParen)) throw new ExpectedIssue(Definitions.Brackets.OpenParen, ~token1.RangePosition.End);
+		string open = token2.Value;
+		if (!Brackets.TryGetValue(open, out string? close)) throw new UnmatchedBracketIssue(open, token2.RangePosition);
+		Walker subwalker = walker.GetSubwalker(open, close);
+		Node condition = ParseExpression(subwalker);
+		subwalker.Leave();
+
+		Node then = ParseStatement(walker);
+		if (!walker.Peek(out Token? token3) || !token3.Represents(Types.Keyword, Definitions.Keywords.Else)) return new IfStatementNode(condition, then, null, token1.RangePosition >> then.RangePosition);
+		walker.Index++;
+
+		Node @else = ParseStatement(walker);
+		return new IfStatementNode(condition, then, @else, token1.RangePosition >> @else.RangePosition);
+	}
+
 	private WhileStatementNode ParseWhileStatement(Walker walker)
 	{
 		if (!walker.Peek(out Token? token1) || !token1.Represents(Types.Keyword, Definitions.Keywords.While)) throw new ExpectedIssue(Definitions.Keywords.While, walker.RangePosition);
@@ -182,8 +243,9 @@ public class Parser
 		if (!walker.Peek(out Token? token2) || !token2.Represents(Types.Bracket, Definitions.Brackets.OpenParen)) throw new ExpectedIssue(Definitions.Brackets.OpenParen, ~token1.RangePosition.End);
 		string open = token2.Value;
 		if (!Brackets.TryGetValue(open, out string? close)) throw new UnmatchedBracketIssue(open, token2.RangePosition);
-		Node condition = ParseExpression(walker.GetSubwalker(open, close));
-		walker.Index++;
+		Walker subwalker = walker.GetSubwalker(open, close);
+		Node condition = ParseExpression(subwalker);
+		subwalker.Leave();
 
 		Node body = ParseStatement(walker);
 		return new WhileStatementNode(condition, body, token1.RangePosition >> body.RangePosition);
@@ -198,20 +260,32 @@ public class Parser
 		string open = token2.Value;
 		if (!Brackets.TryGetValue(open, out string? close)) throw new UnmatchedBracketIssue(open, token2.RangePosition);
 		Walker subwalker = walker.GetSubwalker(open, close);
-		if (!subwalker.Peek(out Token? token3) || !token3.Represents(Types.Identifier)) throw new ExpectedIssue("variable for for-loop", ~subwalker.RangePosition.Begin);
-		IdentifierNode item = new(token3.Value, token3.RangePosition);
-		subwalker.Index++;
+		IdentifierNode item = ParseIdentifier(subwalker, "variable for for-loop");
 
 		IdentifierNode type = ParseType(subwalker);
-		if (!subwalker.Peek(out Token? token4) || !token4.Represents(Types.Keyword, Definitions.Keywords.In)) throw new ExpectedIssue(Definitions.Keywords.In, ~type.RangePosition.End);
+		if (!subwalker.Peek(out Token? token3) || !token3.Represents(Types.Keyword, Definitions.Keywords.In)) throw new ExpectedIssue(Definitions.Keywords.In, ~type.RangePosition.End);
 		subwalker.Index++;
 
 		Node iterator = ParseExpression(subwalker);
-		// if (subwalker.InRange) throw new UnexpectedIssue("extra tokens in for-loop header", subwalker.RangePosition);
-		walker.Index++;
+		subwalker.Leave();
 
 		Node body = ParseStatement(walker);
 		return new ForStatementNode(item, type, iterator, body, token1.RangePosition >> body.RangePosition);
+	}
+
+	private IdentifierNode ParseType(Walker walker)
+	{
+		IdentifierNode type = ParseIdentifier(walker, "identifier for type");
+
+		if (walker.Peek(out Token? token2) && token2.Represents(Types.Operator, Definitions.Brackets.OpenAngle)) type = ParseTemplate(walker, type);
+
+		if (walker.Peek(out Token? token4) && token4.Represents(Types.Operator, Definitions.Operators.Question))
+		{
+			type = new TemplateNode(new IdentifierNode(Definitions.Types.Nullable, type.RangePosition), [type], type.RangePosition >> token4.RangePosition);
+			walker.Index++;
+		}
+
+		return type;
 	}
 
 	private ReturnNode ParseReturnStatement(Walker walker)
@@ -232,125 +306,6 @@ public class Parser
 		walker.Index++;
 
 		return new ReturnNode(expression, token1.RangePosition >> token3.RangePosition);
-	}
-
-	private BreakStatementNode ParseBreakStatement(Walker walker)
-	{
-		if (!walker.Peek(out Token? token) || !token.Represents(Types.Keyword, Definitions.Keywords.Break)) throw new ExpectedIssue(Definitions.Keywords.Break, walker.RangePosition);
-		walker.Index++;
-
-		return new BreakStatementNode(token.RangePosition);
-	}
-
-	private ContinueStatementNode ParseContinueStatement(Walker walker)
-	{
-		if (!walker.Peek(out Token? token) || !token.Represents(Types.Keyword, Definitions.Keywords.Continue)) throw new ExpectedIssue(Definitions.Keywords.Continue, walker.RangePosition);
-		walker.Index++;
-
-		return new ContinueStatementNode(token.RangePosition);
-	}
-
-	private IfStatementNode ParseIfStatement(Walker walker)
-	{
-		if (!walker.Peek(out Token? token1) || !token1.Represents(Types.Keyword, Definitions.Keywords.If)) throw new ExpectedIssue(Definitions.Keywords.If, walker.RangePosition);
-		walker.Index++;
-
-		if (!walker.Peek(out Token? token2) || !token2.Represents(Types.Bracket, Definitions.Brackets.OpenParen)) throw new ExpectedIssue(Definitions.Brackets.OpenParen, ~token1.RangePosition.End);
-		string open = token2.Value;
-		if (!Brackets.TryGetValue(open, out string? close)) throw new UnmatchedBracketIssue(open, token2.RangePosition);
-		Node condition = ParseExpression(walker.GetSubwalker(open, close));
-		walker.Index++;
-
-		Node then = ParseStatement(walker);
-		if (!walker.Peek(out Token? token3) || !token3.Represents(Types.Keyword, Definitions.Keywords.Else)) return new IfStatementNode(condition, then, null, token1.RangePosition >> then.RangePosition);
-		walker.Index++;
-
-		Node @else = ParseStatement(walker);
-		return new IfStatementNode(condition, then, @else, token1.RangePosition >> @else.RangePosition);
-	}
-
-	private BlockNode ParseBlock(Walker walker)
-	{
-		if (!walker.Peek(out Token? token1) || !token1.Represents(Types.Bracket, Definitions.Brackets.OpenBrace)) throw new ExpectedIssue(Definitions.Brackets.OpenBrace, walker.RangePosition);
-		string open = token1.Value;
-		if (!Brackets.TryGetValue(open, out string? close)) throw new UnmatchedBracketIssue(open, token1.RangePosition);
-		Walker subwalker = walker.GetSubwalker(open, close);
-
-		IEnumerable<Node> ParseStatements()
-		{
-			while (subwalker.InRange) yield return ParseStatement(subwalker);
-		}
-		IEnumerable<Node> statements = [.. ParseStatements()];
-
-		if (!walker.Peek(out Token? token2) || !token2.Represents(Types.Bracket, close)) throw new ExpectedIssue(close, ~subwalker.RangePosition.End);
-		walker.Index++;
-
-		return new BlockNode(statements, token1.RangePosition >> token2.RangePosition);
-	}
-
-	private DeclarationNode ParseDeclaration(Walker walker)
-	{
-		if (!walker.Peek(out Token? token1) || !token1.Represents(Types.Identifier)) throw new ExpectedIssue("identifier for variable name", ~walker.RangePosition.Begin);
-		IdentifierNode identifier = new(token1.Value, token1.RangePosition);
-		walker.Index++;
-
-		IdentifierNode type = ParseType(walker);
-		if (!walker.Peek(out Token? token2) || !token2.Represents(Types.Operator, Definitions.Operators.Colon)) return new DeclarationNode(type, identifier, null, identifier.RangePosition >> type.RangePosition);
-		walker.Index++;
-
-		Node value = ParseExpression(walker);
-		return new DeclarationNode(type, identifier, value, identifier.RangePosition >> value.RangePosition);
-	}
-
-	private IdentifierNode ParseType(Walker walker)
-	{
-		if (!walker.Peek(out Token? token1) || !token1.Represents(Types.Identifier)) throw new ExpectedIssue("identifier for type", walker.RangePosition);
-		IdentifierNode type = new(token1.Value, token1.RangePosition);
-		walker.Index++;
-
-		if (walker.Peek(out Token? token2) && token2.Represents(Types.Operator, Definitions.Brackets.OpenAngle))
-		{
-			string open = token2.Value;
-			if (!Brackets.TryGetValue(open, out string? close)) throw new UnmatchedBracketIssue(open, token2.RangePosition);
-			walker.Index++;
-
-			IEnumerable<IdentifierNode> generics = [.. ParseGenerics(walker)];
-			if (!walker.Peek(out Token? token3)) throw new ExpectedIssue(close, ~type.RangePosition.End);
-			walker.Index++;
-
-			type = new TemplateNode(type, generics, type.RangePosition >> token3.RangePosition);
-		}
-
-		if (walker.Peek(out Token? token4) && token4.Represents(Types.Operator, Definitions.Operators.Question))
-		{
-			type = new TemplateNode(new IdentifierNode(Definitions.Types.Nullable, type.RangePosition), [type], type.RangePosition >> token4.RangePosition);
-			walker.Index++;
-		}
-
-		return type;
-	}
-
-	private TemplateNode ParseTemplate(Walker walker, IdentifierNode identifier)
-	{
-		if (!walker.Peek(out Token? token1) || !token1.Represents(Types.Operator, Definitions.Brackets.OpenAngle)) throw new ExpectedIssue(Definitions.Brackets.OpenAngle, walker.RangePosition);
-		walker.Index++;
-
-		IEnumerable<IdentifierNode> generics = [.. ParseGenerics(walker)];
-		if (!walker.Peek(out Token? token2) || !token2.Represents(Types.Operator, Definitions.Brackets.CloseAngle)) throw new ExpectedIssue(Definitions.Brackets.CloseAngle, ~walker.RangePosition.End);
-		walker.Index++;
-
-		return new TemplateNode(identifier, generics, identifier.RangePosition >> token2.RangePosition);
-	}
-
-	private IEnumerable<IdentifierNode> ParseGenerics(Walker walker)
-	{
-		if (!walker.InRange) yield break;
-		while (true)
-		{
-			yield return ParseType(walker);
-			if (!walker.Peek(out Token? token) || !token.Represents(Types.Separator, Definitions.Separators.Comma)) break;
-			walker.Index++;
-		}
 	}
 
 	private Node ParseExpression(Walker walker)
@@ -438,43 +393,25 @@ public class Parser
 		return new UnaryOperatorNode(@operator, target, token.RangePosition >> target.RangePosition);
 	}
 
+	private Node ParsePrimary(Walker walker)
+	{
+		Node node = ParseAtomic(walker);
+		while (walker.Peek(out Token? token) && (token.Represents(Types.Operator, Definitions.Operators.Dot) || token.Represents(Types.Bracket, Definitions.Brackets.OpenParen) || token.Represents(Types.Bracket, Definitions.Brackets.OpenBracket)))
+			node = ParsePostfix(walker, node);
+		return node;
+	}
+
 	private Node ParseAtomic(Walker walker)
 	{
 		if (!walker.Peek(out Token? token)) throw new ExpectedIssue("expression", ~walker.RangePosition.Begin);
 		switch (token.Type)
 		{
-		case Types.Number:
-		{
-			double value = double.Parse(token.Value, CultureInfo.InvariantCulture);
-			ValueNode number = new(Definitions.Types.Number, value, token.RangePosition);
-			walker.Index++;
-
-			return number;
-		}
-		case Types.String:
-		{
-			string value = Regex.Unescape(token.Value[1..^1]);
-			ValueNode @string = new(Definitions.Types.String, value, token.RangePosition);
-			walker.Index++;
-
-			return @string;
-		}
-		case Types.Character:
-		{
-			char value = Regex.Unescape(token.Value[1..^1]).Single();
-			ValueNode character = new(Definitions.Types.Character, value, token.RangePosition);
-			walker.Index++;
-
-			return character;
-		}
+		case Types.Number: return ParseNumber(walker);
+		case Types.Character: return ParseCharacter(walker);
 		case Types.Identifier: return ParseDesignator(walker);
 		case Types.Keyword:
 		{
-			if (token.Represents(Definitions.Keywords.True, Definitions.Keywords.False))
-			{
-				walker.Index++;
-				return new ValueNode(Definitions.Types.Boolean, bool.Parse(token.Value), token.RangePosition);
-			}
+			if (token.Represents(Definitions.Keywords.True, Definitions.Keywords.False)) return ParseBoolean(walker);
 			if (token.Represents(Definitions.Keywords.Null))
 			{
 				walker.Index++;
@@ -484,12 +421,14 @@ public class Parser
 		}
 		case Types.Bracket:
 		{
+			if (token.Represents(Definitions.Brackets.Quote)) return ParseString(walker);
 			if (token.Represents(Definitions.Brackets.OpenParen))
 			{
 				string open = token.Value;
 				if (!Brackets.TryGetValue(open, out string? close)) throw new UnmatchedBracketIssue(open, token.RangePosition);
-				Node expression = ParseExpression(walker.GetSubwalker(open, close));
-				walker.Index++;
+				Walker subwalker = walker.GetSubwalker(open, close);
+				Node expression = ParseExpression(subwalker);
+				subwalker.Leave();
 
 				return expression;
 			}
@@ -497,11 +436,12 @@ public class Parser
 			{
 				string open = token.Value;
 				if (!Brackets.TryGetValue(open, out string? close)) throw new UnmatchedBracketIssue(open, token.RangePosition);
-				IEnumerable<Node> elements = [.. ParseArguments(walker.GetSubwalker(open, close))];
-				if (!walker.Peek(out Token? closeToken)) throw new ExpectedIssue(close, ~token.RangePosition.End);
-				walker.Index++;
+				Walker subwalker = walker.GetSubwalker(open, close);
+				IEnumerable<Node> elements = [];
+				if (subwalker.InRange) elements = [.. ParseArguments(subwalker)];
+				Token closing = subwalker.Leave();
 
-				return new ArrayNode(elements, token.RangePosition >> closeToken.RangePosition);
+				return new ArrayNode(elements, token.RangePosition >> closing.RangePosition);
 			}
 			throw new UnexpectedIssue(token.Value, token.RangePosition);
 		}
@@ -509,75 +449,157 @@ public class Parser
 		}
 	}
 
-	private Node ParsePrimary(Walker walker)
+	private ValueNode ParseNumber(Walker walker)
 	{
-		Node node = ParseAtomic(walker);
-		while (walker.Peek(out Token? token) && (token.Represents(Types.Operator, Definitions.Operators.Dot) || token.Represents(Types.Bracket, Definitions.Brackets.OpenParen) || token.Represents(Types.Bracket, Definitions.Brackets.OpenBracket)))
-			node = ParsePostfix(walker, node);
-		return node;
+		if (!walker.Peek(out Token? token) || !token.Represents(Types.Number)) throw new ExpectedIssue("number", walker.RangePosition);
+		ValueNode number = new(Definitions.Types.Number, double.Parse(token.Value, CultureInfo.InvariantCulture), token.RangePosition);
+		walker.Index++;
+
+		return number;
 	}
 
-	private Node ParsePostfix(Walker walker, Node node)
+	private StringNode ParseString(Walker walker)
 	{
-		if (!walker.Peek(out Token? token)) return node;
-		if (token.Represents(Types.Operator, Definitions.Operators.Dot))
-		{
-			walker.Index++;
-			if (!walker.Peek(out Token? idToken) || !idToken.Represents(Types.Identifier)) throw new ExpectedIssue("member name", ~token.RangePosition.End);
-			IdentifierNode member = new(idToken.Value, idToken.RangePosition);
-			walker.Index++;
+		if (!walker.Peek(out Token? token1) || !token1.Represents(Types.Bracket, Definitions.Brackets.Quote)) throw new ExpectedIssue(Definitions.Brackets.Quote, walker.RangePosition);
+		walker.Index++;
 
-			return new FieldNode(node, member, node.RangePosition >> member.RangePosition);
-		}
-		if (token.Represents(Types.Bracket, Definitions.Brackets.OpenParen))
+		List<Node> parts = [];
+		while (walker.Peek(out Token? token2) && !token2.Represents(Types.Bracket, Definitions.Brackets.Quote))
 		{
-			string open = token.Value;
-			if (!Brackets.TryGetValue(open, out string? close)) throw new UnmatchedBracketIssue(open, token.RangePosition);
-			IEnumerable<Node> arguments = [.. ParseArguments(walker.GetSubwalker(open, close))];
-			if (!walker.Peek(out Token? closeToken)) throw new ExpectedIssue(close, ~node.RangePosition.End);
-			walker.Index++;
-
-			return new InvocationNode(node, arguments, node.RangePosition >> closeToken.RangePosition);
+			if (token2.Represents(Types.Literal))
+			{
+				parts.Add(ParseLiteral(walker));
+				continue;
+			}
+			Node? hole = ParseHole(walker);
+			if (hole != null) parts.Add(hole);
 		}
-		if (token.Represents(Types.Bracket, Definitions.Brackets.OpenBracket))
-		{
-			string open = token.Value;
-			if (!Brackets.TryGetValue(open, out string? close)) throw new UnmatchedBracketIssue(open, token.RangePosition);
-			Node index = ParseExpression(walker.GetSubwalker(open, close));
-			if (!walker.Peek(out Token? closeToken)) throw new ExpectedIssue(close, ~node.RangePosition.End);
-			walker.Index++;
+		if (!walker.Peek(out Token? token3)) throw new ExpectedIssue(Definitions.Brackets.Quote, ~walker.RangePosition.End);
+		walker.Index++;
 
-			return new IndexNode(node, index, node.RangePosition >> closeToken.RangePosition);
-		}
-		return node;
+		return new StringNode(parts, token1.RangePosition >> token3.RangePosition);
+	}
+
+	private ValueNode ParseLiteral(Walker walker)
+	{
+		if (!walker.Peek(out Token? token) || !token.Represents(Types.Literal)) throw new ExpectedIssue("text", walker.RangePosition);
+		ValueNode literal = new(Definitions.Types.String, Regex.Unescape(token.Value), token.RangePosition);
+		walker.Index++;
+
+		return literal;
+	}
+
+	private Node? ParseHole(Walker walker)
+	{
+		if (!walker.Peek(out Token? token) || !token.Represents(Types.Bracket, Definitions.Brackets.OpenBrace)) throw new ExpectedIssue(Definitions.Brackets.OpenBrace, walker.RangePosition);
+		string open = token.Value;
+		if (!Brackets.TryGetValue(open, out string? close)) throw new UnmatchedBracketIssue(open, token.RangePosition);
+		Walker subwalker = walker.GetSubwalker(open, close);
+		Node? expression = null;
+		if (subwalker.InRange) expression = ParseExpression(subwalker);
+		subwalker.Leave();
+
+		return expression;
+	}
+
+	private ValueNode ParseCharacter(Walker walker)
+	{
+		if (!walker.Peek(out Token? token) || !token.Represents(Types.Character)) throw new ExpectedIssue("character", walker.RangePosition);
+		ValueNode character = new(Definitions.Types.Character, Regex.Unescape(token.Value.Substring(1, token.Value.Length - 2)).Single(), token.RangePosition);
+		walker.Index++;
+
+		return character;
 	}
 
 	private Node ParseDesignator(Walker walker)
 	{
-		if (!walker.Peek(out Token? token)) throw new ExpectedIssue("identifier expression", ~walker.RangePosition.Begin);
-		IdentifierNode identifier = new(token.Value, token.RangePosition);
-		walker.Index++;
+		IdentifierNode identifier = ParseIdentifier(walker, "identifier expression");
 
 		if (walker.Peek(out Token? next) && next.Represents(Types.Operator, Definitions.Brackets.OpenAngle) && walker.Attempt(() => ParseTemplate(walker, identifier), out TemplateNode? template)) return template;
 
-		return ParseInvocation(walker, identifier);
+		return identifier;
 	}
 
-	private Node ParseInvocation(Walker walker, IdentifierNode identifier)
+	private TemplateNode ParseTemplate(Walker walker, IdentifierNode identifier)
 	{
-		if (!walker.Peek(out Token? token1) || !token1.Represents(Types.Bracket, Definitions.Brackets.OpenParen)) return identifier;
-		string open = token1.Value;
-		if (!Brackets.TryGetValue(open, out string? close)) throw new UnmatchedBracketIssue(open, token1.RangePosition);
-		IEnumerable<Node> arguments = [.. ParseArguments(walker.GetSubwalker(open, close))];
-		if (!walker.Peek(out Token? token2)) throw new ExpectedIssue(close, ~identifier.RangePosition.End);
+		if (!walker.Peek(out Token? token1) || !token1.Represents(Types.Operator, Definitions.Brackets.OpenAngle)) throw new ExpectedIssue(Definitions.Brackets.OpenAngle, walker.RangePosition);
 		walker.Index++;
 
-		return new InvocationNode(identifier, arguments, identifier.RangePosition >> token2.RangePosition);
+		IEnumerable<IdentifierNode> generics = [.. ParseGenerics(walker)];
+		if (!walker.Peek(out Token? token2) || !token2.Represents(Types.Operator, Definitions.Brackets.CloseAngle)) throw new ExpectedIssue(Definitions.Brackets.CloseAngle, ~walker.RangePosition.End);
+		walker.Index++;
+
+		return new TemplateNode(identifier, generics, identifier.RangePosition >> token2.RangePosition);
+	}
+
+	private IEnumerable<IdentifierNode> ParseGenerics(Walker walker)
+	{
+		while (true)
+		{
+			yield return ParseType(walker);
+			if (!walker.Peek(out Token? token) || !token.Represents(Types.Separator, Definitions.Separators.Comma)) break;
+			walker.Index++;
+		}
+	}
+
+	private ValueNode ParseBoolean(Walker walker)
+	{
+		if (!walker.Peek(out Token? token) || !token.Represents(Types.Keyword, Definitions.Keywords.True, Definitions.Keywords.False)) throw new ExpectedIssue("boolean", walker.RangePosition);
+		ValueNode boolean = new(Definitions.Types.Boolean, bool.Parse(token.Value), token.RangePosition);
+		walker.Index++;
+
+		return boolean;
+	}
+
+	private Node ParsePostfix(Walker walker, Node node)
+	{
+		if (!walker.Peek(out Token? token)) throw new ExpectedIssue("postfix", ~node.RangePosition.End);
+		if (token.Represents(Types.Operator, Definitions.Operators.Dot))
+		{
+			walker.Index++;
+			IdentifierNode member = ParseIdentifier(walker, "member name");
+
+			return new FieldNode(node, member, node.RangePosition >> member.RangePosition);
+		}
+		if (token.Represents(Types.Bracket, Definitions.Brackets.OpenParen)) return ParseInvocation(walker, node);
+		if (token.Represents(Types.Bracket, Definitions.Brackets.OpenBracket))
+		{
+			string open = token.Value;
+			if (!Brackets.TryGetValue(open, out string? close)) throw new UnmatchedBracketIssue(open, token.RangePosition);
+			Walker subwalker = walker.GetSubwalker(open, close);
+			Node index = ParseExpression(subwalker);
+			Token closing = subwalker.Leave();
+
+			return new IndexNode(node, index, node.RangePosition >> closing.RangePosition);
+		}
+		throw new UnexpectedIssue(token.Value, token.RangePosition);
+	}
+
+	private IdentifierNode ParseIdentifier(Walker walker, string expected)
+	{
+		if (!walker.Peek(out Token? token)) throw new ExpectedIssue(expected, ~walker.RangePosition.End);
+		if (!token.Represents(Types.Identifier)) throw new ExpectedIssue(expected, token.RangePosition);
+		IdentifierNode identifier = new(token.Value, token.RangePosition);
+		walker.Index++;
+
+		return identifier;
+	}
+
+	private InvocationNode ParseInvocation(Walker walker, Node target)
+	{
+		if (!walker.Peek(out Token? token1) || !token1.Represents(Types.Bracket, Definitions.Brackets.OpenParen)) throw new ExpectedIssue(Definitions.Brackets.OpenParen, ~target.RangePosition.End);
+		string open = token1.Value;
+		if (!Brackets.TryGetValue(open, out string? close)) throw new UnmatchedBracketIssue(open, token1.RangePosition);
+		Walker subwalker = walker.GetSubwalker(open, close);
+		IEnumerable<Node> arguments = [];
+		if (subwalker.InRange) arguments = [.. ParseArguments(subwalker)];
+		Token token2 = subwalker.Leave();
+
+		return new InvocationNode(target, arguments, target.RangePosition >> token2.RangePosition);
 	}
 
 	private IEnumerable<Node> ParseArguments(Walker walker)
 	{
-		if (!walker.InRange) yield break;
 		while (true)
 		{
 			yield return ParseExpression(walker);

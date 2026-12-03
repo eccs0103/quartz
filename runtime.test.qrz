@@ -15,21 +15,21 @@ test_arithmetic_and_precedence() Null {
 	quotient_result Number : first_number / second_number;
 	modulo_result Number : first_number % second_number;
 
-	Console.write("10 + 3 = " + sum_result.to_string());
-	Console.write("10 - 3 = " + difference_result.to_string());
-	Console.write("10 * 3 = " + product_result.to_string());
-	Console.write("10 / 3 = " + quotient_result.to_string());
-	Console.write("10 % 3 = " + modulo_result.to_string());
+	Console.write("10 + 3 = {sum_result}");
+	Console.write("10 - 3 = {difference_result}");
+	Console.write("10 * 3 = {product_result}");
+	Console.write("10 / 3 = {quotient_result}");
+	Console.write("10 % 3 = {modulo_result}");
 
 	operator_precedence_one Number : 2 + 3 * 4;
-	Console.write("2 + 3 * 4 (expect 14) = " + operator_precedence_one.to_string());
+	Console.write("2 + 3 * 4 (expect 14) = {operator_precedence_one}");
 
 	operator_precedence_parentheses Number : (2 + 3) * 4;
-	Console.write("(2 + 3) * 4 (expect 20) = " + operator_precedence_parentheses.to_string());
+	Console.write("(2 + 3) * 4 (expect 20) = {operator_precedence_parentheses}");
 
 	operator_precedence_unary Number : -3 * 2;
-	Console.write("-3 * 2 (expect -6) = " + operator_precedence_unary.to_string());
-	Console.write("-(3 * 2) (expect -6) = " + (-(3 * 2)).to_string());
+	Console.write("-3 * 2 (expect -6) = {operator_precedence_unary}");
+	Console.write("-(3 * 2) (expect -6) = {-(3 * 2)}");
 }
 
 // ------------------------------------------------------------
@@ -39,30 +39,30 @@ test_boolean_logic() Null {
 	boolean_true Boolean : true;
 	boolean_false Boolean : false;
 
-	Console.write("true & true = " + (boolean_true & boolean_true).to_string());
-	Console.write("true & false = " + (boolean_true & boolean_false).to_string());
-	Console.write("false & true = " + (boolean_false & boolean_true).to_string());
-	Console.write("false & false = " + (boolean_false & boolean_false).to_string());
+	Console.write("true & true = {boolean_true & boolean_true}");
+	Console.write("true & false = {boolean_true & boolean_false}");
+	Console.write("false & true = {boolean_false & boolean_true}");
+	Console.write("false & false = {boolean_false & boolean_false}");
 
-	Console.write("true | true = " + (boolean_true | boolean_true).to_string());
-	Console.write("true | false = " + (boolean_true | boolean_false).to_string());
-	Console.write("false | true = " + (boolean_false | boolean_true).to_string());
-	Console.write("false | false = " + (boolean_false | boolean_false).to_string());
+	Console.write("true | true = {boolean_true | boolean_true}");
+	Console.write("true | false = {boolean_true | boolean_false}");
+	Console.write("false | true = {boolean_false | boolean_true}");
+	Console.write("false | false = {boolean_false | boolean_false}");
 
-	Console.write("!true = " + (!boolean_true).to_string());
-	Console.write("!false = " + (!boolean_false).to_string());
+	Console.write("!true = {!boolean_true}");
+	Console.write("!false = {!boolean_false}");
 
 	comparison_left Number : 5;
 	comparison_right Number : 10;
-	Console.write("5 < 10 = " + (comparison_left < comparison_right).to_string());
-	Console.write("5 > 10 = " + (comparison_left > comparison_right).to_string());
-	Console.write("5 <= 5 = " + (comparison_left <= 5).to_string());
-	Console.write("5 >= 5 = " + (comparison_left >= 5).to_string());
-	Console.write("5 = 5 = " + (comparison_left = 5).to_string());
-	Console.write("5 != 10 = " + (comparison_left != comparison_right).to_string());
+	Console.write("5 < 10 = {comparison_left < comparison_right}");
+	Console.write("5 > 10 = {comparison_left > comparison_right}");
+	Console.write("5 <= 5 = {comparison_left <= 5}");
+	Console.write("5 >= 5 = {comparison_left >= 5}");
+	Console.write("5 = 5 = {comparison_left = 5}");
+	Console.write("5 != 10 = {comparison_left != comparison_right}");
 
 	logic_combination_result Boolean : (5 < 10) & (10 > 5);
-	Console.write("(5 < 10) & (10 > 5) = " + logic_combination_result.to_string());
+	Console.write("(5 < 10) & (10 > 5) = {logic_combination_result}");
 }
 
 // ------------------------------------------------------------
@@ -70,21 +70,21 @@ test_boolean_logic() Null {
 // ------------------------------------------------------------
 test_types_and_polymorphism() Null {
 	polymorphic_value Any : 123;
-	Console.write("Any holds Number: " + polymorphic_value.to_string());
+	Console.write("Any holds Number: {polymorphic_value}");
 
 	polymorphic_value : "String value";
-	Console.write("Any holds String: " + polymorphic_value.to_string());
+	Console.write("Any holds String: {polymorphic_value}");
 
 	polymorphic_value : true;
-	Console.write("Any holds Boolean: " + polymorphic_value.to_string());
+	Console.write("Any holds Boolean: {polymorphic_value}");
 
 	polymorphic_value : null;
-	Console.write("Any holds Null: " + polymorphic_value.to_string());
+	Console.write("Any holds Null: {polymorphic_value}");
 
 	optional_number Number?;
-	Console.write("Uninitialized Number? is: " + optional_number.to_string());
+	Console.write("Uninitialized Number? is: {optional_number}");
 	optional_number : 100;
-	Console.write("Initialized Number? is: " + optional_number.to_string());
+	Console.write("Initialized Number? is: {optional_number}");
 }
 
 // ------------------------------------------------------------
@@ -94,17 +94,25 @@ test_strings() Null {
 	greeting_part String : "Hello";
 	subject_part String : "World";
 	full_sentence String : greeting_part + " " + subject_part + "!";
-	Console.write("Concatenation: " + full_sentence);
-	Console.write("String length: " + full_sentence.length().to_string());
+	Console.write("Concatenation: {full_sentence}");
+	Console.write("String length: {full_sentence.length()}");
 
 	Console.write("String element access:");
-	Console.write("full_sentence[0] = " + full_sentence[0].to_string());
-	Console.write("full_sentence[6] = " + full_sentence[6].to_string());
+	Console.write("full_sentence[0] = {full_sentence[0]}");
+	Console.write("full_sentence[6] = {full_sentence[6]}");
 
 	Console.write("String characters iteration:");
 	for (char Character in greeting_part) {
-		Console.write(char.to_string());
+		Console.write(char);
 	}
+
+	Console.write("Data side by side (expect HelloWorld) = {greeting_part}{subject_part}");
+	Console.write("Escaped brace (expect \{greeting_part}) = \{greeting_part}");
+	Console.write("Empty braces (expect []) = [{}]");
+	Console.write("Braces inside braces (expect Hello-World) = {"{greeting_part}-{subject_part}"}");
+	Console.write("Escapes (expect \" \\ \' \{\}) = \" \\ \' \{\}");
+	Console.write("Character escapes (expect ' \\) = {'\''} {'\\'}");
+	Console.write("Control escapes (expect 4) = {"\n\t\r\0".length()}");
 }
 
 // ------------------------------------------------------------
@@ -133,7 +141,7 @@ test_control_flow_loops() Null {
 	Console.write("Counting to 5:");
 	while (loop_counter < 5) {
 		loop_counter : loop_counter + 1;
-		Console.write("Count: " + loop_counter.to_string());
+		Console.write("Count: {loop_counter}");
 	}
 
 	Console.write("Loop with break (stop at 3):");
@@ -144,7 +152,7 @@ test_control_flow_loops() Null {
 			Console.write("Breaking at 3");
 			break;
 		}
-		Console.write(loop_counter.to_string());
+		Console.write(loop_counter);
 	}
 
 	Console.write("Loop with continue (skip 2):");
@@ -155,7 +163,7 @@ test_control_flow_loops() Null {
 			Console.write("Skipping 2");
 			continue;
 		}
-		Console.write("Value: " + loop_counter.to_string());
+		Console.write("Value: {loop_counter}");
 	}
 }
 
@@ -166,14 +174,14 @@ test_scopes_and_blocks() Null {
 	outer_scope_value Number : 100;
 	{
 		inner_scope_value Number : 200;
-		Console.write("Inside block: outer=" + outer_scope_value.to_string() + ", inner=" + inner_scope_value.to_string());
+		Console.write("Inside block: outer={outer_scope_value}, inner={inner_scope_value}");
 		outer_scope_value : 101;
 
 		shadowed_variable Number : 999;
-		Console.write("Block shadow: " + shadowed_variable.to_string());
+		Console.write("Block shadow: {shadowed_variable}");
 	}
 	shadowed_variable Number : 1;
-	Console.write("Outside block: outer=" + outer_scope_value.to_string() + " (modified), shadow=" + shadowed_variable.to_string() + " (new var)");
+	Console.write("Outside block: outer={outer_scope_value} (modified), shadow={shadowed_variable} (new var)");
 }
 
 // ------------------------------------------------------------
@@ -187,7 +195,7 @@ test_algorithms_factorial() Null {
 		factorial_accumulator : factorial_accumulator * iteration_index;
 		iteration_index : iteration_index + 1;
 	}
-	Console.write("Factorial of 5 is: " + factorial_accumulator.to_string());
+	Console.write("Factorial of 5 is: {factorial_accumulator}");
 }
 
 // ------------------------------------------------------------
@@ -201,7 +209,7 @@ test_algorithms_fibonacci() Null {
 	iteration_index Number : 0;
 	Console.write("Fibonacci first 10:");
 	while (iteration_index < fibonacci_limit) {
-		Console.write(fibonacci_previous.to_string());
+		Console.write(fibonacci_previous);
 		fibonacci_swap_temp : fibonacci_previous + fibonacci_current;
 		fibonacci_previous : fibonacci_current;
 		fibonacci_current : fibonacci_swap_temp;
@@ -213,43 +221,43 @@ test_algorithms_fibonacci() Null {
 // [SECTION 10] Templates & Ambiguity
 // ------------------------------------------------------------
 test_templates_and_ambiguity() Null {
-	Console.write("Nullable (bare type): " + Nullable.to_string());
+	Console.write("Nullable (bare type): {Nullable}");
 
-	Console.write("Nullable<Number> (type): " + Nullable<Number>.to_string());
+	Console.write("Nullable<Number> (type): {Nullable<Number>}");
 	explicit_nullable Nullable<Number> : 42;
-	Console.write("Nullable<Number>(42): " + explicit_nullable.to_string());
+	Console.write("Nullable<Number>(42): {explicit_nullable}");
 
 	explicit_nullable : null;
-	Console.write("Assigned null: " + explicit_nullable.to_string());
+	Console.write("Assigned null: {explicit_nullable}");
 
 	explicit_nullable : 7;
-	Console.write("Re-assigned 7: " + explicit_nullable.to_string());
+	Console.write("Re-assigned 7: {explicit_nullable}");
 
-	Console.write("Nullable<Boolean> (type): " + Nullable<Boolean>.to_string());
+	Console.write("Nullable<Boolean> (type): {Nullable<Boolean>}");
 	generic_bool Nullable<Boolean> : true;
-	Console.write("Nullable<Boolean>(true): " + generic_bool.to_string());
+	Console.write("Nullable<Boolean>(true): {generic_bool}");
 
-	Console.write("Nullable<String> (type): " + Nullable<String>.to_string());
+	Console.write("Nullable<String> (type): {Nullable<String>}");
 	generic_string Nullable<String> : "Templates work!";
-	Console.write("Nullable<String>: " + generic_string.to_string());
+	Console.write("Nullable<String>: {generic_string}");
 
 	optional_with_sugar Number?;
-	Console.write("Number? (uninitialized): " + optional_with_sugar.to_string());
+	Console.write("Number? (uninitialized): {optional_with_sugar}");
 	optional_with_sugar : 99;
-	Console.write("Number? (assigned 99): " + optional_with_sugar.to_string());
+	Console.write("Number? (assigned 99): {optional_with_sugar}");
 
 	Console.write("Ambiguity check (Identifier < Identifier):");
 	ambiguity_a Number : 10;
 	ambiguity_b Number : 20;
 	ambiguity_left_result Boolean : ambiguity_a < ambiguity_b;
-	Console.write("10 < 20: " + ambiguity_left_result.to_string());
+	Console.write("10 < 20: {ambiguity_left_result}");
 }
 
 // ------------------------------------------------------------
 // [SECTION 11] Complex Expression Casting
 // ------------------------------------------------------------
 test_complex_expressions() Null {
-	Console.write("Complex Calc: " + ((10 + 2) * 5 - 20 / 4).to_string());
+	Console.write("Complex Calc: {(10 + 2) * 5 - 20 / 4}");
 }
 
 // ------------------------------------------------------------
@@ -260,23 +268,23 @@ test_characters() Null {
 	character_second Character : 'b';
 	character_symbol Character : '!';
 
-	Console.write("Char 'a': " + character_first.to_string());
-	Console.write("Char 'b': " + character_second.to_string());
-	Console.write("Char '!': " + character_symbol.to_string());
+	Console.write("Char 'a': {character_first}");
+	Console.write("Char 'b': {character_second}");
+	Console.write("Char '!': {character_symbol}");
 
-	Console.write("Char 'a' to number: " + character_first.to_number().to_string());
-	Console.write("Char 'b' to number: " + character_second.to_number().to_string());
+	Console.write("Char 'a' to number: {character_first.to_number()}");
+	Console.write("Char 'b' to number: {character_second.to_number()}");
 
-	Console.write("'a' < 'b': " + (character_first < character_second).to_string());
-	Console.write("'a' <= 'b': " + (character_first <= character_second).to_string());
-	Console.write("'a' > 'b': " + (character_first > character_second).to_string());
-	Console.write("'a' >= 'b': " + (character_first >= character_second).to_string());
+	Console.write("'a' < 'b': {character_first < character_second}");
+	Console.write("'a' <= 'b': {character_first <= character_second}");
+	Console.write("'a' > 'b': {character_first > character_second}");
+	Console.write("'a' >= 'b': {character_first >= character_second}");
 
 	concatenation_string_char String : "Start " + character_first;
-	Console.write("String + Char: " + concatenation_string_char);
+	Console.write("String + Char: {concatenation_string_char}");
 
 	concatenation_char_string String : character_second + " End";
-	Console.write("Char + String: " + concatenation_char_string);
+	Console.write("Char + String: {concatenation_char_string}");
 }
 
 // ------------------------------------------------------------
@@ -286,19 +294,19 @@ test_sequences_and_for_loop() Null {
 	sequence_range Sequence<Number> : Iterator.range(5);
 	Console.write("Sequence Range 0-5:");
 	for (item Number in sequence_range) {
-		Console.write(item.to_string());
+		Console.write(item);
 	}
 
 	Console.write("Sequence Range 3-7:");
 	for (number Number in Iterator.range(3, 7)) {
-		Console.write(number.to_string());
+		Console.write(number);
 	}
 
 	Console.write("Manual sequence iteration:");
 	manual_sequence Sequence<Number> : Iterator.range(1, 4);
 	while (manual_sequence.next()) {
 		manual_value Number : manual_sequence.current();
-		Console.write("Manual: " + manual_value.to_string());
+		Console.write("Manual: {manual_value}");
 	}
 
 	Console.write("Iterator.range(0, 10, 3) (expect 0 3 6 9):");
@@ -316,24 +324,24 @@ test_sequences_and_for_loop() Null {
 // ------------------------------------------------------------
 test_arrays() Null {
 	numbers Array<Number> : [10, 20, 30];
-	Console.write("Array created: " + numbers.to_string());
-	Console.write("Length: " + numbers.length().to_string());
+	Console.write("Array created: {numbers}");
+	Console.write("Length: {numbers.length()}");
 
 	Console.write("Element access:");
-	Console.write("numbers[0] = " + numbers[0].to_string());
-	Console.write("numbers[2] = " + numbers[2].to_string());
+	Console.write("numbers[0] = {numbers[0]}");
+	Console.write("numbers[2] = {numbers[2]}");
 
 	numbers[1] : 99;
-	Console.write("After numbers[1] is 99: " + numbers.to_string());
+	Console.write("After numbers[1] is 99: {numbers}");
 
 	Console.write("For-each iteration:");
 	for (item Number in numbers) {
-		Console.write(item.to_string());
+		Console.write(item);
 	}
 
 	Console.write("Algorithms: Bubble Sort");
 	unsorted Array<Number> : [5, 1, 4, 2, 8];
-	Console.write("Before: " + unsorted.to_string());
+	Console.write("Before: {unsorted}");
 	count Number : unsorted.length();
 	for (index Number in Iterator.range(0, count)) {
 		for (index_2 Number in Iterator.range(index, count)) {
@@ -343,7 +351,7 @@ test_arrays() Null {
 			unsorted[index_2] : temporary;
 		}
 	}
-	Console.write("After: " + unsorted.to_string());
+	Console.write("After: {unsorted}");
 }
 
 
@@ -351,71 +359,71 @@ test_arrays() Null {
 // [SECTION 15] Math
 // ------------------------------------------------------------
 test_math() Null {
-	Console.write("Math.abs(-3) (expect 3) = " + Math.abs(-3).to_string());
-	Console.write("Math.sign(-8) (expect -1) = " + Math.sign(-8).to_string());
-	Console.write("Math.floor(2.7) (expect 2) = " + Math.floor(2.7).to_string());
-	Console.write("Math.ceiling(2.1) (expect 3) = " + Math.ceiling(2.1).to_string());
-	Console.write("Math.round(2.5) (expect 3) = " + Math.round(2.5).to_string());
-	Console.write("Math.round(3.14159, 2) (expect 3.14) = " + Math.round(3.14159, 2).to_string());
-	Console.write("Math.truncate(-2.7) (expect -2) = " + Math.truncate(-2.7).to_string());
-	Console.write("Math.sqrt(16) (expect 4) = " + Math.sqrt(16).to_string());
-	Console.write("Math.cbrt(27) (expect 3) = " + Math.cbrt(27).to_string());
-	Console.write("Math.pow(2, 10) (expect 1024) = " + Math.pow(2, 10).to_string());
-	Console.write("Math.log(Math.e()) (expect 1) = " + Math.log(Math.e()).to_string());
-	Console.write("Math.log(8, 2) (expect 3) = " + Math.log(8, 2).to_string());
-	Console.write("Math.log2(8) (expect 3) = " + Math.log2(8).to_string());
-	Console.write("Math.log10(1000) (expect 3) = " + Math.log10(1000).to_string());
-	Console.write("Math.sin(0) (expect 0) = " + Math.sin(0).to_string());
-	Console.write("Math.cos(0) (expect 1) = " + Math.cos(0).to_string());
-	Console.write("Math.atan2(1, 1) * 4 (expect pi) = " + (Math.atan2(1, 1) * 4).to_string());
-	Console.write("Math.to_degrees(Math.pi()) (expect 180) = " + Math.to_degrees(Math.pi()).to_string());
-	Console.write("Math.tau() / 2 (expect pi) = " + (Math.tau() / 2).to_string());
-	Console.write("Math.min(3, 7) (expect 3) = " + Math.min(3, 7).to_string());
-	Console.write("Math.max(3, 7) (expect 7) = " + Math.max(3, 7).to_string());
-	Console.write("Math.clamp(15, 0, 10) (expect 10) = " + Math.clamp(15, 0, 10).to_string());
+	Console.write("Math.abs(-3) (expect 3) = {Math.abs(-3)}");
+	Console.write("Math.sign(-8) (expect -1) = {Math.sign(-8)}");
+	Console.write("Math.floor(2.7) (expect 2) = {Math.floor(2.7)}");
+	Console.write("Math.ceiling(2.1) (expect 3) = {Math.ceiling(2.1)}");
+	Console.write("Math.round(2.5) (expect 3) = {Math.round(2.5)}");
+	Console.write("Math.round(3.14159, 2) (expect 3.14) = {Math.round(3.14159, 2)}");
+	Console.write("Math.truncate(-2.7) (expect -2) = {Math.truncate(-2.7)}");
+	Console.write("Math.sqrt(16) (expect 4) = {Math.sqrt(16)}");
+	Console.write("Math.cbrt(27) (expect 3) = {Math.cbrt(27)}");
+	Console.write("Math.pow(2, 10) (expect 1024) = {Math.pow(2, 10)}");
+	Console.write("Math.log(Math.e()) (expect 1) = {Math.log(Math.e())}");
+	Console.write("Math.log(8, 2) (expect 3) = {Math.log(8, 2)}");
+	Console.write("Math.log2(8) (expect 3) = {Math.log2(8)}");
+	Console.write("Math.log10(1000) (expect 3) = {Math.log10(1000)}");
+	Console.write("Math.sin(0) (expect 0) = {Math.sin(0)}");
+	Console.write("Math.cos(0) (expect 1) = {Math.cos(0)}");
+	Console.write("Math.atan2(1, 1) * 4 (expect pi) = {Math.atan2(1, 1) * 4}");
+	Console.write("Math.to_degrees(Math.pi()) (expect 180) = {Math.to_degrees(Math.pi())}");
+	Console.write("Math.tau() / 2 (expect pi) = {Math.tau() / 2}");
+	Console.write("Math.min(3, 7) (expect 3) = {Math.min(3, 7)}");
+	Console.write("Math.max(3, 7) (expect 7) = {Math.max(3, 7)}");
+	Console.write("Math.clamp(15, 0, 10) (expect 10) = {Math.clamp(15, 0, 10)}");
 	values Array<Number> : [4, 8, 15, 16, 23, 42];
-	Console.write("Math.min(values) (expect 4) = " + Math.min(values).to_string());
-	Console.write("Math.max(values) (expect 42) = " + Math.max(values).to_string());
-	Console.write("Math.sum(values) (expect 108) = " + Math.sum(values).to_string());
-	Console.write("Math.mean(values) (expect 18) = " + Math.mean(values).to_string());
-	Console.write("Math.min('q', 'c') (expect c) = " + Math.min('q', 'c').to_string());
-	Console.write("Math.max('q', 'c') (expect q) = " + Math.max('q', 'c').to_string());
-	Console.write("Math.clamp('z', 'a', 'f') (expect f) = " + Math.clamp('z', 'a', 'f').to_string());
-	Console.write("Math.sum(Iterator.range(1, 11)) (expect 55) = " + Math.sum(Iterator.range(1, 11)).to_string());
-	Console.write("Math.mean(Iterator.range(1, 4)) (expect 2) = " + Math.mean(Iterator.range(1, 4)).to_string());
-	Console.write("Math.min(Iterator.range(3, 9)) (expect 3) = " + Math.min(Iterator.range(3, 9)).to_string());
-	Console.write("Math.max(Iterator.range(3, 9)) (expect 8) = " + Math.max(Iterator.range(3, 9)).to_string());
+	Console.write("Math.min(values) (expect 4) = {Math.min(values)}");
+	Console.write("Math.max(values) (expect 42) = {Math.max(values)}");
+	Console.write("Math.sum(values) (expect 108) = {Math.sum(values)}");
+	Console.write("Math.mean(values) (expect 18) = {Math.mean(values)}");
+	Console.write("Math.min('q', 'c') (expect c) = {Math.min('q', 'c')}");
+	Console.write("Math.max('q', 'c') (expect q) = {Math.max('q', 'c')}");
+	Console.write("Math.clamp('z', 'a', 'f') (expect f) = {Math.clamp('z', 'a', 'f')}");
+	Console.write("Math.sum(Iterator.range(1, 11)) (expect 55) = {Math.sum(Iterator.range(1, 11))}");
+	Console.write("Math.mean(Iterator.range(1, 4)) (expect 2) = {Math.mean(Iterator.range(1, 4))}");
+	Console.write("Math.min(Iterator.range(3, 9)) (expect 3) = {Math.min(Iterator.range(3, 9))}");
+	Console.write("Math.max(Iterator.range(3, 9)) (expect 8) = {Math.max(Iterator.range(3, 9))}");
 }
 
 // ------------------------------------------------------------
 // [SECTION 16] Number and Character operations
 // ------------------------------------------------------------
 test_number_and_character() Null {
-	Console.write("(2.5).is_integer() (expect false) = " + (2.5).is_integer().to_string());
-	Console.write("(4).is_integer() (expect true) = " + (4).is_integer().to_string());
-	Console.write("Number.nan().is_nan() (expect true) = " + Number.nan().is_nan().to_string());
-	Console.write("Number.infinity().is_finite() (expect false) = " + Number.infinity().is_finite().to_string());
-	Console.write("(3.14159).to_fixed(2) (expect 3.14) = " + (3.14159).to_fixed(2));
-	Console.write("(15).clamp(0, 10) (expect 10) = " + (15).clamp(0, 10).to_string());
-	Console.write("(7).snap(5) (expect 5) = " + (7).snap(5).to_string());
-	Console.write("(-1).mod(5) (expect 4) = " + (-1).mod(5).to_string());
-	Console.write("Number.max_value() > 1000000 (expect true) = " + (Number.max_value() > 1000000).to_string());
-	Console.write("Number.epsilon() > 0 (expect true) = " + (Number.epsilon() > 0).to_string());
-	Console.write("'7'.is_digit() (expect true) = " + '7'.is_digit().to_string());
-	Console.write("'q'.is_letter() (expect true) = " + 'q'.is_letter().to_string());
-	Console.write("' '.is_whitespace() (expect true) = " + ' '.is_whitespace().to_string());
-	Console.write("'A'.is_upper() (expect true) = " + 'A'.is_upper().to_string());
-	Console.write("'a'.to_upper() (expect A) = " + 'a'.to_upper().to_string());
-	Console.write("'A'.to_lower() (expect a) = " + 'A'.to_lower().to_string());
-	Console.write("(12).mod(5, 5) (expect 7) = " + (12).mod(5, 5).to_string());
-	Console.write("(5).lerp(0, 10) (expect 0.5) = " + (5).lerp(0, 10).to_string());
-	Console.write("(5).lerp(0, 10, 100, 200) (expect 150) = " + (5).lerp(0, 10, 100, 200).to_string());
-	Console.write("(65).to_character() (expect A) = " + (65).to_character().to_string());
-	Console.write("'a' + 'b' (expect ab) = " + ('a' + 'b'));
-	Console.write("'a' + 1 (expect b) = " + ('a' + 1).to_string());
-	Console.write("'c' - 2 (expect a) = " + ('c' - 2).to_string());
-	Console.write("'c' - 'a' (expect 2) = " + ('c' - 'a').to_string());
-	Console.write("'x'.repeat(3) (expect xxx) = " + 'x'.repeat(3));
+	Console.write("(2.5).is_integer() (expect false) = {(2.5).is_integer()}");
+	Console.write("(4).is_integer() (expect true) = {(4).is_integer()}");
+	Console.write("Number.nan().is_nan() (expect true) = {Number.nan().is_nan()}");
+	Console.write("Number.infinity().is_finite() (expect false) = {Number.infinity().is_finite()}");
+	Console.write("(3.14159).to_fixed(2) (expect 3.14) = {(3.14159).to_fixed(2)}");
+	Console.write("(15).clamp(0, 10) (expect 10) = {(15).clamp(0, 10)}");
+	Console.write("(7).snap(5) (expect 5) = {(7).snap(5)}");
+	Console.write("(-1).mod(5) (expect 4) = {(-1).mod(5)}");
+	Console.write("Number.max_value() > 1000000 (expect true) = {Number.max_value() > 1000000}");
+	Console.write("Number.epsilon() > 0 (expect true) = {Number.epsilon() > 0}");
+	Console.write("'7'.is_digit() (expect true) = {'7'.is_digit()}");
+	Console.write("'q'.is_letter() (expect true) = {'q'.is_letter()}");
+	Console.write("' '.is_whitespace() (expect true) = {' '.is_whitespace()}");
+	Console.write("'A'.is_upper() (expect true) = {'A'.is_upper()}");
+	Console.write("'a'.to_upper() (expect A) = {'a'.to_upper()}");
+	Console.write("'A'.to_lower() (expect a) = {'A'.to_lower()}");
+	Console.write("(12).mod(5, 5) (expect 7) = {(12).mod(5, 5)}");
+	Console.write("(5).lerp(0, 10) (expect 0.5) = {(5).lerp(0, 10)}");
+	Console.write("(5).lerp(0, 10, 100, 200) (expect 150) = {(5).lerp(0, 10, 100, 200)}");
+	Console.write("(65).to_character() (expect A) = {(65).to_character()}");
+	Console.write("'a' + 'b' (expect ab) = {'a' + 'b'}");
+	Console.write("'a' + 1 (expect b) = {'a' + 1}");
+	Console.write("'c' - 2 (expect a) = {'c' - 2}");
+	Console.write("'c' - 'a' (expect 2) = {'c' - 'a'}");
+	Console.write("'x'.repeat(3) (expect xxx) = {'x'.repeat(3)}");
 }
 
 // ------------------------------------------------------------
@@ -423,55 +431,55 @@ test_number_and_character() Null {
 // ------------------------------------------------------------
 test_string_operations() Null {
 	text String : "  Hello, Quartz  ";
-	Console.write("trim (expect [Hello, Quartz]) = [" + text.trim() + "]");
-	Console.write("trim_start (expect [Hello, Quartz  ]) = [" + text.trim_start() + "]");
-	Console.write("trim_end (expect [  Hello, Quartz]) = [" + text.trim_end() + "]");
+	Console.write("trim (expect [Hello, Quartz]) = [{text.trim()}]");
+	Console.write("trim_start (expect [Hello, Quartz  ]) = [{text.trim_start()}]");
+	Console.write("trim_end (expect [  Hello, Quartz]) = [{text.trim_end()}]");
 	word String : text.trim();
-	Console.write("to_upper (expect HELLO, QUARTZ) = " + word.to_upper());
-	Console.write("to_lower (expect hello, quartz) = " + word.to_lower());
-	Console.write("is_empty (expect false) = " + word.is_empty().to_string());
-	Console.write("empty is_empty (expect true) = " + "".is_empty().to_string());
-	Console.write("spaces is_whitespace (expect true) = " + "  ".is_whitespace().to_string());
-	Console.write("contains Quartz (expect true) = " + word.contains("Quartz").to_string());
-	Console.write("contains 'Q' (expect true) = " + word.contains('Q').to_string());
-	Console.write("starts_with Hello (expect true) = " + word.starts_with("Hello").to_string());
-	Console.write("ends_with Hello (expect false) = " + word.ends_with("Hello").to_string());
-	Console.write("index_of Quartz (expect 7) = " + word.index_of("Quartz").to_string());
-	Console.write("index_of missing (expect null) = " + word.index_of("Ruby").to_string());
-	Console.write("index_of 'l' (expect 2) = " + word.index_of('l').to_string());
-	Console.write("last_index_of l (expect 3) = " + word.last_index_of("l").to_string());
-	Console.write("slice(7) (expect Quartz) = " + word.slice(7));
-	Console.write("slice(0, 5) (expect Hello) = " + word.slice(0, 5));
-	Console.write("replace (expect Hello, World) = " + word.replace("Quartz", "World"));
-	Console.write("repeat (expect ababab) = " + "ab".repeat(3));
-	Console.write("pad_start (expect 007) = " + "7".pad_start(3, '0'));
-	Console.write("pad_end (expect 7..) = " + "7".pad_end(3, '.'));
+	Console.write("to_upper (expect HELLO, QUARTZ) = {word.to_upper()}");
+	Console.write("to_lower (expect hello, quartz) = {word.to_lower()}");
+	Console.write("is_empty (expect false) = {word.is_empty()}");
+	Console.write("empty is_empty (expect true) = {"".is_empty()}");
+	Console.write("spaces is_whitespace (expect true) = {"  ".is_whitespace()}");
+	Console.write("contains Quartz (expect true) = {word.contains("Quartz")}");
+	Console.write("contains 'Q' (expect true) = {word.contains('Q')}");
+	Console.write("starts_with Hello (expect true) = {word.starts_with("Hello")}");
+	Console.write("ends_with Hello (expect false) = {word.ends_with("Hello")}");
+	Console.write("index_of Quartz (expect 7) = {word.index_of("Quartz")}");
+	Console.write("index_of missing (expect null) = {word.index_of("Ruby")}");
+	Console.write("index_of 'l' (expect 2) = {word.index_of('l')}");
+	Console.write("last_index_of l (expect 3) = {word.last_index_of("l")}");
+	Console.write("slice(7) (expect Quartz) = {word.slice(7)}");
+	Console.write("slice(0, 5) (expect Hello) = {word.slice(0, 5)}");
+	Console.write("replace (expect Hello, World) = {word.replace("Quartz", "World")}");
+	Console.write("repeat (expect ababab) = {"ab".repeat(3)}");
+	Console.write("pad_start (expect 007) = {"7".pad_start(3, '0')}");
+	Console.write("pad_end (expect 7..) = {"7".pad_end(3, '.')}");
 	parts Array<String> : "1, 2, 3".split(", ");
-	Console.write("split (expect [1, 2, 3]) = " + parts.to_string());
-	Console.write("split length (expect 3) = " + parts.length().to_string());
-	Console.write("to_number + 1 (expect 43.5) = " + ("42.5".to_number() + 1).to_string());
-	Console.write("join on String (expect a-b-c) = " + "abc".join("-"));
-	Console.write("starts_with 'H' (expect true) = " + word.starts_with('H').to_string());
-	Console.write("ends_with 'z' (expect true) = " + word.ends_with('z').to_string());
-	Console.write("index_of(\"l\", 3) (expect 3) = " + word.index_of("l", 3).to_string());
-	Console.write("index_of('l', 4) (expect null) = " + word.index_of('l', 4).to_string());
-	Console.write("last_index_of('l') (expect 3) = " + word.last_index_of('l').to_string());
-	Console.write("last_index_of(\"l\", 2) (expect 2) = " + word.last_index_of("l", 2).to_string());
-	Console.write("last_index_of('l', 2) (expect 2) = " + word.last_index_of('l', 2).to_string());
-	Console.write("replace('l', 'L') (expect HeLLo, Quartz) = " + word.replace('l', 'L'));
-	Console.write("split(',') (expect [Hello,  Quartz]) = " + word.split(',').to_string());
-	Console.write("split(\", \", 1) (expect [Hello, Quartz]) = " + word.split(", ", 1).to_string());
-	Console.write("split('-', 2) (expect [a, b-c]) = " + "a-b-c".split('-', 2).to_string());
-	Console.write("trim('*') (expect hi) = " + "**hi**".trim('*'));
-	Console.write("trim_start('*') (expect hi**) = " + "**hi**".trim_start('*'));
-	Console.write("trim_end('*') (expect **hi) = " + "**hi**".trim_end('*'));
-	Console.write("pad_start(3) (expect [  7]) = [" + "7".pad_start(3) + "]");
-	Console.write("pad_end(3) (expect [7  ]) = [" + "7".pad_end(3) + "]");
-	Console.write("\"apple\" < \"banana\" (expect true) = " + ("apple" < "banana").to_string());
-	Console.write("\"b\" >= \"b\" (expect true) = " + ("b" >= "b").to_string());
+	Console.write("split (expect [1, 2, 3]) = {parts}");
+	Console.write("split length (expect 3) = {parts.length()}");
+	Console.write("to_number + 1 (expect 43.5) = {"42.5".to_number() + 1}");
+	Console.write("join on String (expect a-b-c) = {"abc".join("-")}");
+	Console.write("starts_with 'H' (expect true) = {word.starts_with('H')}");
+	Console.write("ends_with 'z' (expect true) = {word.ends_with('z')}");
+	Console.write("index_of(\"l\", 3) (expect 3) = {word.index_of("l", 3)}");
+	Console.write("index_of('l', 4) (expect null) = {word.index_of('l', 4)}");
+	Console.write("last_index_of('l') (expect 3) = {word.last_index_of('l')}");
+	Console.write("last_index_of(\"l\", 2) (expect 2) = {word.last_index_of("l", 2)}");
+	Console.write("last_index_of('l', 2) (expect 2) = {word.last_index_of('l', 2)}");
+	Console.write("replace('l', 'L') (expect HeLLo, Quartz) = {word.replace('l', 'L')}");
+	Console.write("split(',') (expect [Hello,  Quartz]) = {word.split(',')}");
+	Console.write("split(\", \", 1) (expect [Hello, Quartz]) = {word.split(", ", 1)}");
+	Console.write("split('-', 2) (expect [a, b-c]) = {"a-b-c".split('-', 2)}");
+	Console.write("trim('*') (expect hi) = {"**hi**".trim('*')}");
+	Console.write("trim_start('*') (expect hi**) = {"**hi**".trim_start('*')}");
+	Console.write("trim_end('*') (expect **hi) = {"**hi**".trim_end('*')}");
+	Console.write("pad_start(3) (expect [  7]) = [{"7".pad_start(3)}]");
+	Console.write("pad_end(3) (expect [7  ]) = [{"7".pad_end(3)}]");
+	Console.write("\"apple\" < \"banana\" (expect true) = {"apple" < "banana"}");
+	Console.write("\"b\" >= \"b\" (expect true) = {"b" >= "b"}");
 	names Array<String> : ["Linus", "Ada", "Grace"];
 	names.sort();
-	Console.write("sort texts (expect [Ada, Grace, Linus]) = " + names.to_string());
+	Console.write("sort texts (expect [Ada, Grace, Linus]) = {names}");
 }
 
 // ------------------------------------------------------------
@@ -479,41 +487,41 @@ test_string_operations() Null {
 // ------------------------------------------------------------
 test_array_operations() Null {
 	numbers Array<Number> : [5, 1, 4, 2, 8];
-	Console.write("contains 4 (expect true) = " + numbers.contains(4).to_string());
-	Console.write("contains 9 (expect false) = " + numbers.contains(9).to_string());
-	Console.write("index_of 2 (expect 3) = " + numbers.index_of(2).to_string());
-	Console.write("index_of 9 (expect null) = " + numbers.index_of(9).to_string());
-	Console.write("slice(1, 3) (expect [1, 4]) = " + numbers.slice(1, 3).to_string());
-	Console.write("slice(3) (expect [2, 8]) = " + numbers.slice(3).to_string());
-	Console.write("join (expect 5;1;4;2;8) = " + numbers.join(";"));
-	Console.write("+ (expect [5, 1, 4, 2, 8, 0]) = " + (numbers + [0]).to_string());
+	Console.write("contains 4 (expect true) = {numbers.contains(4)}");
+	Console.write("contains 9 (expect false) = {numbers.contains(9)}");
+	Console.write("index_of 2 (expect 3) = {numbers.index_of(2)}");
+	Console.write("index_of 9 (expect null) = {numbers.index_of(9)}");
+	Console.write("slice(1, 3) (expect [1, 4]) = {numbers.slice(1, 3)}");
+	Console.write("slice(3) (expect [2, 8]) = {numbers.slice(3)}");
+	Console.write("join (expect 5;1;4;2;8) = {numbers.join(";")}");
+	Console.write("+ (expect [5, 1, 4, 2, 8, 0]) = {numbers + [0]}");
 	numbers.sort();
-	Console.write("sort (expect [1, 2, 4, 5, 8]) = " + numbers.to_string());
+	Console.write("sort (expect [1, 2, 4, 5, 8]) = {numbers}");
 	numbers.reverse();
-	Console.write("reverse (expect [8, 5, 4, 2, 1]) = " + numbers.to_string());
+	Console.write("reverse (expect [8, 5, 4, 2, 1]) = {numbers}");
 	numbers.swap(0, 4);
-	Console.write("swap(0, 4) (expect [1, 5, 4, 2, 8]) = " + numbers.to_string());
+	Console.write("swap(0, 4) (expect [1, 5, 4, 2, 8]) = {numbers}");
 	numbers.fill(7);
-	Console.write("fill(7) (expect [7, 7, 7, 7, 7]) = " + numbers.to_string());
+	Console.write("fill(7) (expect [7, 7, 7, 7, 7]) = {numbers}");
 	letters Array<Character> : ['c', 'a', 'b'];
 	letters.sort();
-	Console.write("sort characters (expect [a, b, c]) = " + letters.to_string());
+	Console.write("sort characters (expect [a, b, c]) = {letters}");
 	words Array<String> : ["x", "y"];
-	Console.write("String array index_of y (expect 1) = " + words.index_of("y").to_string());
+	Console.write("String array index_of y (expect 1) = {words.index_of("y")}");
 	repeated Array<Number> : [1, 2, 1, 2];
-	Console.write("index_of(1, 1) (expect 2) = " + repeated.index_of(1, 1).to_string());
-	Console.write("last_index_of(2) (expect 3) = " + repeated.last_index_of(2).to_string());
-	Console.write("last_index_of(2, 2) (expect 1) = " + repeated.last_index_of(2, 2).to_string());
-	Console.write("last_index_of(9) (expect null) = " + repeated.last_index_of(9).to_string());
-	Console.write("join() (expect 1,2,1,2) = " + repeated.join());
-	Console.write("join('-') (expect 1-2-1-2) = " + repeated.join('-'));
-	Console.write("+ 5 (expect [1, 2, 1, 2, 5]) = " + (repeated + 5).to_string());
-	Console.write("resize(2, 0) (expect [1, 2]) = " + repeated.resize(2, 0).to_string());
-	Console.write("resize(6, 0) (expect [1, 2, 1, 2, 0, 0]) = " + repeated.resize(6, 0).to_string());
+	Console.write("index_of(1, 1) (expect 2) = {repeated.index_of(1, 1)}");
+	Console.write("last_index_of(2) (expect 3) = {repeated.last_index_of(2)}");
+	Console.write("last_index_of(2, 2) (expect 1) = {repeated.last_index_of(2, 2)}");
+	Console.write("last_index_of(9) (expect null) = {repeated.last_index_of(9)}");
+	Console.write("join() (expect 1,2,1,2) = {repeated.join()}");
+	Console.write("join('-') (expect 1-2-1-2) = {repeated.join('-')}");
+	Console.write("+ 5 (expect [1, 2, 1, 2, 5]) = {repeated + 5}");
+	Console.write("resize(2, 0) (expect [1, 2]) = {repeated.resize(2, 0)}");
+	Console.write("resize(6, 0) (expect [1, 2, 1, 2, 0, 0]) = {repeated.resize(6, 0)}");
 	repeated.fill(0, 2);
-	Console.write("fill(0, 2) (expect [1, 2, 0, 0]) = " + repeated.to_string());
+	Console.write("fill(0, 2) (expect [1, 2, 0, 0]) = {repeated}");
 	repeated.fill(9, 0, 1);
-	Console.write("fill(9, 0, 1) (expect [9, 2, 0, 0]) = " + repeated.to_string());
+	Console.write("fill(9, 0, 1) (expect [9, 2, 0, 0]) = {repeated}");
 }
 
 // ------------------------------------------------------------
@@ -530,25 +538,26 @@ test_random() Null {
 		fraction Number : Random.number();
 		if ((fraction < 0) | (fraction >= 1)) inside : false;
 	}
-	Console.write("Random.number in range (expect true) = " + inside.to_string());
-	Console.write("Random.integer in range (expect true) = " + integers_inside.to_string());
-	Console.write("Random.boolean(1) (expect true) = " + Random.boolean(1).to_string());
-	Console.write("Random.boolean(0) (expect false) = " + Random.boolean(0).to_string());
-	Console.write("Random.integer(0) (expect 0) = " + Random.integer(0).to_string());
-	Console.write("Random.integer() is integer (expect true) = " + Random.integer().is_integer().to_string());
+	Console.write("Random.number in range (expect true) = {inside}");
+	Console.write("Random.integer in range (expect true) = {integers_inside}");
+	Console.write("Random.boolean(1) (expect true) = {Random.boolean(1)}");
+	Console.write("Random.boolean(0) (expect false) = {Random.boolean(0)}");
+	Console.write("Random.integer(0) (expect 0) = {Random.integer(0)}");
+	Console.write("Random.integer() is integer (expect true) = {Random.integer().is_integer()}");
 	picked Character : Random.character('a', 'c');
-	Console.write("Random.character('a', 'c') in range (expect true) = " + ((picked >= 'a') & (picked <= 'c')).to_string());
-	Console.write("Random.item([7]) (expect 7) = " + Random.item([7]).to_string());
-	Console.write("Random.item([\"only\"]) (expect only) = " + Random.item(["only"]));
-	Console.write("Random.item(['z']) (expect z) = " + Random.item(['z']).to_string());
-	Console.write("Random.item([true]) (expect true) = " + Random.item([true]).to_string());
-	Console.write("Random.item(\"q\") (expect q) = " + Random.item("q").to_string());
+	Console.write("Random.character('a', 'c') in range (expect true) = {(picked >= 'a') & (picked <= 'c')}");
+	Console.write("Random.item([7]) (expect 7) = {Random.item([7])}");
+	Console.write("Random.item([\"only\"]) (expect only) = {Random.item(["only"])}");
+	Console.write("Random.item(['z']) (expect z) = {Random.item(['z'])}");
+	Console.write("Random.item([true]) (expect true) = {Random.item([true])}");
+	Console.write("Random.item(\"q\") (expect q) = {Random.item("q")}");
 	shuffled Array<Number> : Random.range(0, 5);
 	shuffled.sort();
-	Console.write("Random.range(0, 5) sorted (expect [0, 1, 2, 3, 4]) = " + shuffled.to_string());
+	Console.write("Random.range(0, 5) sorted (expect [0, 1, 2, 3, 4]) = {shuffled}");
 	Random.shuffle(shuffled);
-	Console.write("Random.shuffle keeps the sum (expect 10) = " + Math.sum(shuffled).to_string());
+	Console.write("Random.shuffle keeps the sum (expect 10) = {Math.sum(shuffled)}");
 }
+
 // ============================================================
 // ENTRY POINT
 // ============================================================

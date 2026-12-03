@@ -55,6 +55,18 @@ test_unexpected_token() Null {
 	// 10 + if;
 }
 
+test_unclosed_text_brace() Null {
+	// Console.write("a {name b");
+}
+
+test_unknown_escape() Null {
+	// Console.write("a\qb");
+}
+
+test_extra_token_in_brackets() Null {
+	// extra Number : (1 2);
+}
+
 // ------------------------------------------------------------
 // [SECTION 3] Semantic Errors: Symbols & Scope
 // ------------------------------------------------------------
@@ -134,6 +146,9 @@ main() Null {
 	// test_unmatched_bracket();
 	// test_assignment_target_valid();
 	// test_unexpected_token();
+	// test_unclosed_text_brace();
+	// test_unknown_escape();
+	// test_extra_token_in_brackets();
 	// test_symbol_not_found();
 	// test_symbol_already_declared();
 	// test_type_mismatch_decl();

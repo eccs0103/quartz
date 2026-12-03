@@ -1,3 +1,4 @@
+using System.Text;
 using Quartz.Domain.Evaluating;
 using Quartz.Domain.Exceptions.Flow;
 using Quartz.Domain.Exceptions.Semantic;
@@ -19,6 +20,18 @@ internal class Evaluator : IEvaluator<Value>
 		case string text: return new Value<string>(node.Tag, text);
 		default: return new Value<object>(node.Tag, value);
 		}
+	}
+
+	public Value Evaluate(Scope location, StringNode node)
+	{
+		StringBuilder builder = new();
+		foreach (Node part in node.Parts)
+		{
+			Value value = TypeHelper.Unwrap(part.Accept(this, location));
+			if (value.Tag != Types.String) value = value.RunOperation("to_string", [], location, part.RangePosition);
+			builder.Append(value.As<string>().Content);
+		}
+		return new Value<string>(Types.String, builder.ToString());
 	}
 
 	public Value Evaluate(Scope location, IdentifierNode node)
@@ -260,8 +273,9 @@ internal class Evaluator : IEvaluator<Value>
 
 	public Value Evaluate(Scope location, ImportNode node)
 	{
-		IdentifierNode source = node.Source;
-		if (!RuntimeBuilder.TryReadModule(source.Name, out Module? module)) throw new SymbolNotFoundIssue(source.Name, "Module", source.RangePosition);
+		ValueNode source = node.Source;
+		string name = source.Accept(this, location).As<string>().Content;
+		if (!RuntimeBuilder.TryReadModule(name, out Module? module)) throw new SymbolNotFoundIssue(name, "Module", source.RangePosition);
 		foreach (IdentifierNode member in node.Members)
 		{
 			if (!module.TryReadClass(member.Name, out Class? type, false)) throw new SymbolNotFoundIssue(member.Name, Types.Type, member.RangePosition);
