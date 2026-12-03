@@ -66,10 +66,10 @@ Expression
 	= Disjunction;
 
 Disjunction
-	= Conjunction, { "|", Conjunction };
+	= Conjunction, { "or", Conjunction };
 
 Conjunction
-	= Relation, { "&", Relation };
+	= Relation, { "and", Relation };
 
 Relation
 	= Additive, { ( "!="
@@ -241,6 +241,8 @@ Keyword
 	| "null"
 	| "nan"
 	| "infinity"
+	| "and"
+	| "or"
 	| "if"
 	| "else"
 	| "while"

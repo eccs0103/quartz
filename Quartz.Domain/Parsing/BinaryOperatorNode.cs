@@ -14,7 +14,9 @@ public class BinaryOperatorNode(IdentifierNode @operator, Node left, Node right,
 		{ Operators.Multiply, 3 }, { Operators.Divide, 3 }, { Operators.Modulo, 3 },
 		{ Operators.Plus, 2 }, { Operators.Minus, 2 },
 		{ Operators.Greater, 1 }, { Operators.Less, 1 }, { Operators.GreaterOrEqual, 1 }, { Operators.LessOrEqual, 1 },
-		{ Operators.Equal, 0 }, { Operators.NotEqual, 0 }
+		{ Operators.Equal, 0 }, { Operators.NotEqual, 0 },
+		{ Keywords.And, -1 },
+		{ Keywords.Or, -2 }
 	};
 
 	public override string ToString()

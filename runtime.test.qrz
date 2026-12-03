@@ -35,19 +35,24 @@ test_arithmetic_and_precedence() Null {
 // ------------------------------------------------------------
 // [SECTION 2] Boolean Logic & Comparisons
 // ------------------------------------------------------------
+report_right_side() Boolean {
+	Console.write("right side ran");
+	return true;
+}
+
 test_boolean_logic() Null {
 	boolean_true Boolean : true;
 	boolean_false Boolean : false;
 
-	Console.write("true & true = {boolean_true & boolean_true}");
-	Console.write("true & false = {boolean_true & boolean_false}");
-	Console.write("false & true = {boolean_false & boolean_true}");
-	Console.write("false & false = {boolean_false & boolean_false}");
+	Console.write("true and true = {boolean_true and boolean_true}");
+	Console.write("true and false = {boolean_true and boolean_false}");
+	Console.write("false and true = {boolean_false and boolean_true}");
+	Console.write("false and false = {boolean_false and boolean_false}");
 
-	Console.write("true | true = {boolean_true | boolean_true}");
-	Console.write("true | false = {boolean_true | boolean_false}");
-	Console.write("false | true = {boolean_false | boolean_true}");
-	Console.write("false | false = {boolean_false | boolean_false}");
+	Console.write("true or true = {boolean_true or boolean_true}");
+	Console.write("true or false = {boolean_true or boolean_false}");
+	Console.write("false or true = {boolean_false or boolean_true}");
+	Console.write("false or false = {boolean_false or boolean_false}");
 
 	Console.write("!true = {!boolean_true}");
 	Console.write("!false = {!boolean_false}");
@@ -61,8 +66,16 @@ test_boolean_logic() Null {
 	Console.write("5 = 5 = {comparison_left = 5}");
 	Console.write("5 != 10 = {comparison_left != comparison_right}");
 
-	logic_combination_result Boolean : (5 < 10) & (10 > 5);
-	Console.write("(5 < 10) & (10 > 5) = {logic_combination_result}");
+	logic_combination_result Boolean : (5 < 10) and (10 > 5);
+	Console.write("(5 < 10) and (10 > 5) = {logic_combination_result}");
+
+	Console.write("false and right side (expect false, no line above) = {boolean_false and report_right_side()}");
+	Console.write("true or right side (expect true, no line above) = {boolean_true or report_right_side()}");
+	Console.write("true and right side (expect true, after one line above) = {boolean_true and report_right_side()}");
+	Console.write("true or false and false (expect true) = {true or false and false}");
+	Console.write("5 < 10 and 10 > 5 (expect true) = {5 < 10 and 10 > 5}");
+	guarded_values Array<Number> : [7];
+	Console.write("guarded index (expect false) = {guarded_values.length() > 1 and guarded_values[1] = 1}");
 }
 
 // ------------------------------------------------------------
@@ -539,11 +552,11 @@ test_random() Null {
 	integers_inside Boolean : true;
 	for (index Number in Iterator.range(0, 1000)) {
 		number Number : Random.number(2, 5);
-		if ((number < 2) | (number >= 5)) inside : false;
+		if ((number < 2) or (number >= 5)) inside : false;
 		integer Number : Random.integer(1, 6);
-		if ((integer < 1) | (integer > 6) | !integer.is_integer()) integers_inside : false;
+		if ((integer < 1) or (integer > 6) or !integer.is_integer()) integers_inside : false;
 		fraction Number : Random.number();
-		if ((fraction < 0) | (fraction >= 1)) inside : false;
+		if ((fraction < 0) or (fraction >= 1)) inside : false;
 	}
 	Console.write("Random.number in range (expect true) = {inside}");
 	Console.write("Random.integer in range (expect true) = {integers_inside}");
@@ -552,7 +565,7 @@ test_random() Null {
 	Console.write("Random.integer(0) (expect 0) = {Random.integer(0)}");
 	Console.write("Random.integer() is integer (expect true) = {Random.integer().is_integer()}");
 	picked Character : Random.character('a', 'c');
-	Console.write("Random.character('a', 'c') in range (expect true) = {(picked >= 'a') & (picked <= 'c')}");
+	Console.write("Random.character('a', 'c') in range (expect true) = {(picked >= 'a') and (picked <= 'c')}");
 	Console.write("Random.item([7]) (expect 7) = {Random.item([7])}");
 	Console.write("Random.item([\"only\"]) (expect only) = {Random.item(["only"])}");
 	Console.write("Random.item(['z']) (expect z) = {Random.item(['z'])}");

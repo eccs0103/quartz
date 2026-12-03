@@ -50,4 +50,4 @@ Updated 2026-12-03 · [Decisions](decisions/README.md) · [Changelog](CHANGELOG.
 16. `nan` and `infinity` are words of the language, and `nan = nan` is `true` ([0025](decisions/0025-nan-and-infinity-are-words-of-the-language-and-nan-equals-nan.md)).
 17. The prompt runs a whole program when an empty line ends it ([0026](decisions/0026-the-prompt-runs-a-whole-program-when-an-empty-line-ends-it.md)).
 18. Every built-in operation is declared one by one, as a script would; only its body is written outside Quartz ([0028](decisions/0028-the-built-in-types-are-written-as-quartz-types.md)).
-19. `and` and `or` always stop when the answer is known and are never overloaded directly; a type takes part through `&` and `|` ([0029](decisions/0029-and-and-or-stop-early-and-a-type-takes-part-through-and-and-or-symbols.md)).
+19. `and` and `or` are the only logic operators; they always stop when the answer is known and are never overloaded directly ([0030](decisions/0030-and-and-or-are-the-only-logic-operators.md)).

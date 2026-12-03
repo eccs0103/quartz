@@ -162,6 +162,17 @@ internal class Evaluator : IEvaluator<Value>
 		return operation.Invoke([left, right], location, node.RangePosition);
 	}
 
+	public Value Evaluate(Scope location, LogicalOperatorNode node)
+	{
+		IdentifierNode nodeOperator = node.Operator;
+		Value left = TypeHelper.Unwrap(node.Left.Accept(this, location));
+		if (node.IsDecidedBy(left)) return left;
+		Value right = TypeHelper.Unwrap(node.Right.Accept(this, location));
+		if (!location.TryRead(left.Tag, out Class? type)) throw new SymbolNotFoundIssue(left.Tag, "Type class", node.Left.RangePosition);
+		if (!type.TryReadOperation($"[{node.Symbol}]", [left.Tag, right.Tag], out Operation? operation)) throw new NoMatchingOverloadIssue($"[{node.Symbol}]", [left.Tag, right.Tag], nodeOperator.RangePosition);
+		return operation.Invoke([left, right], location, node.RangePosition);
+	}
+
 	public Value Evaluate(Scope location, BlockNode node)
 	{
 		Scope scope = location.GetSubscope("Block");

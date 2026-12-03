@@ -16,6 +16,7 @@ public interface IEvaluator<out TReturn>
 	public TReturn Evaluate(Scope location, FieldNode node);
 	public TReturn Evaluate(Scope location, UnaryOperatorNode node);
 	public TReturn Evaluate(Scope location, BinaryOperatorNode node);
+	public TReturn Evaluate(Scope location, LogicalOperatorNode node);
 	public TReturn Evaluate(Scope location, BlockNode node);
 	public TReturn Evaluate(Scope location, IfStatementNode node);
 	public TReturn Evaluate(Scope location, WhileStatementNode node);

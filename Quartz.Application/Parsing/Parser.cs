@@ -316,13 +316,13 @@ public class Parser
 	private Node ParseDisjunction(Walker walker)
 	{
 		Node left = ParseConjunction(walker);
-		while (walker.Peek(out Token? token) && token.Represents(Types.Operator, Definitions.Operators.Or))
+		while (walker.Peek(out Token? token) && token.Represents(Types.Keyword, Definitions.Keywords.Or))
 		{
 			IdentifierNode @operator = new(token.Value, token.RangePosition);
 			walker.Index++;
 
 			Node right = ParseConjunction(walker);
-			left = new BinaryOperatorNode(@operator, left, right, left.RangePosition >> right.RangePosition);
+			left = new DisjunctionNode(@operator, left, right, left.RangePosition >> right.RangePosition);
 		}
 		return left;
 	}
@@ -330,13 +330,13 @@ public class Parser
 	private Node ParseConjunction(Walker walker)
 	{
 		Node left = ParseRelation(walker);
-		while (walker.Peek(out Token? token) && token.Represents(Types.Operator, Definitions.Operators.And))
+		while (walker.Peek(out Token? token) && token.Represents(Types.Keyword, Definitions.Keywords.And))
 		{
 			IdentifierNode @operator = new(token.Value, token.RangePosition);
 			walker.Index++;
 
 			Node right = ParseRelation(walker);
-			left = new BinaryOperatorNode(@operator, left, right, left.RangePosition >> right.RangePosition);
+			left = new ConjunctionNode(@operator, left, right, left.RangePosition >> right.RangePosition);
 		}
 		return left;
 	}

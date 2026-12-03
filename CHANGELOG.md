@@ -1,18 +1,28 @@
 ## 0.9.0 (03.12.2026)
-- Added data inside texts: `"Hello {name}, you are {age}"` writes each value in braces as text, any expression included, such as `{age + 1}` or `{numbers.join(", ")}`. Empty braces `{}` add nothing.
-- Added `Random` to the `system` module: `boolean`, `number`, `integer`, `character`, `range`, `item` and `shuffle`.
-- Added to `Math`: `tau`, `abs`, `sign`, `floor`, `ceiling`, `round`, `truncate`, `sqrt`, `cbrt`, `pow`, `exp`, `log`, `log2`, `log10`, trigonometry (`sin` … `atan2`, `sinh`, `cosh`, `tanh`), `to_degrees`, `to_radians`, `min`, `max`, `clamp`, `sum` and `mean`.
-- Added to `Number`: `is_integer`, `is_finite`, `is_nan`, `to_fixed`, `clamp`, `snap`, `mod`, `lerp`, `to_character`, `max_value`, `min_value`, `epsilon`, `infinity` and `nan`.
+- Added data inside texts: `"Hello {name}, you are {age}"` writes each value in braces as text, any expression included, such as `{age + 1}` or `{String.join(", ", numbers)}`. Empty braces `{}` add nothing.
+- Added `nan` and `infinity` as words of the language. `nan = nan` is `true`, so `value = nan` checks for not-a-number; `-infinity` is written with a minus.
+- Added `Random` to the `system` module: `boolean`, `number`, `integer`, `character`, `range`, `item` and `shuffle`. `Random.range` gives a `Sequence<Number>`, like `Iterator.range`.
+- Added to `Math`: `tau`, `absolute`, `sign`, `floor`, `ceiling`, `round`, `truncate`, `snap`, `square_root`, `cube_root`, `power`, `exponential`, `logarithm`, trigonometry (`sine` … `arctangent`, `hyperbolic_sine`, `hyperbolic_cosine`, `hyperbolic_tangent`), `to_degrees`, `to_radians`, `minimum`, `maximum`, `clamp`, `wrap`, `interpolate`, `ratio`, `rescale`, `sum` and `mean`.
+- Added to `Number`: `is_integer`, `is_finite`, `to_character`, `maximum_value`, `minimum_value` and `epsilon`.
+- Added `to_string(digits)` to every value, such as `Math.mean(numbers).to_string(2)`.
+- Added `String.empty()`, `String.new_line()` and `String.join(separator, values)`, such as `String.join("-", [1, 2])`.
 - Added to `Character`: `+` and `-` with a number, `-` between characters, `to_number`, `is_digit`, `is_letter`, `is_letter_or_digit`, `is_whitespace`, `is_upper`, `is_lower`, `to_upper`, `to_lower` and `repeat`.
 - Added to `String`: comparison with `<`, `<=`, `>`, `>=`, `is_empty`, `is_whitespace`, `to_upper`, `to_lower`, `trim`, `trim_start`, `trim_end`, `contains`, `starts_with`, `ends_with`, `index_of`, `last_index_of`, `slice`, `replace`, `repeat`, `pad_start`, `pad_end`, `split` and `to_number`.
-- Added to `Array`: `+` with a value or an array, `contains`, `index_of`, `last_index_of`, `reverse`, `sort`, `fill`, `swap`, `slice`, `join` and `resize`.
+- Added to `Array`: `+` with a value or an array, `contains`, `index_of`, `last_index_of`, `reverse`, `sort`, `fill`, `swap`, `slice` and `resize`.
 - Added `Iterator.range` with characters and with a step, such as `Iterator.range('a', 'z', 2)`.
 - Added `Console.read()` without a message and `Console.write()` without a value.
 - A search that finds nothing, such as `index_of`, gives `null`.
-- `--header` now names every parameter, such as `[+](other Number)`, instead of `arg_1`.
+- `and` and `or` now stop when the answer is known: `false and fail()` never runs `fail`.
+- The prompt now collects lines until an empty line, then runs them as one program and its `main`. Each program starts with nothing declared.
+- A script that cannot be read is reported once, with the reason. Quartz exits with code `1` when a script cannot be read or stops with an error.
+- `--header` now names every parameter, such as `[+](other Number)`, instead of `arg_1`, and lists every overload in the order it is declared.
 - [Grammar](./grammar.ebnf) now matches the parser rule for rule: it adds `%`, the `;` after `return`, escapes in texts and characters, data in braces, keywords, comments and whitespace.
 - An extra token inside brackets, such as the `2` in `(1 2)` or `f(1 2)`, is now reported where it stands, and a missing name is reported at the token that stands in its place instead of at the start of the block.
 - Fixed a type such as `Array<Number]` being accepted without its closing `>`; it is now refused at the wrong bracket.
+- **Breaking:** A script is run with `quartz --path script.qrz` (a file or a web address) instead of `quartz script.qrz`. Any call other than `quartz`, `quartz --path <path>` and `quartz --header` lists these three and exits with code `1`. Previously several paths ran one after another, and a wrong call opened the prompt.
+- **Breaking:** The prompt no longer runs each line on its own. End a program with an empty line.
+- **Breaking:** Removed `&` and `|`. Write `and` and `or` instead.
+- **Breaking:** `and`, `or`, `nan` and `infinity` are now keywords. Rename any data, parameters or operations with these names.
 - **Breaking:** `Iterator` is now built in and no longer part of the `system` module. Remove it from `from "system" use { … }`.
 - **Breaking:** A `{` inside a text now starts data. Write `\{` for a real brace.
 - **Breaking:** A text or a character knows only the escapes `\n`, `\t`, `\r`, `\0`, `\\`, `\"`, `\'`, `\{` and `\}`. Any other `\`, such as `\q` or `A`, is refused with its line and column. Previously `\q` stopped Quartz without a position, and `A` wrote `A`.

@@ -9,6 +9,8 @@ public static class Definitions
 		public const string Null = "null";
 		public const string NotANumber = "nan";
 		public const string Infinity = "infinity";
+		public const string And = "and";
+		public const string Or = "or";
 		public const string If = "if";
 		public const string Else = "else";
 		public const string While = "while";
@@ -20,7 +22,7 @@ public static class Definitions
 		public const string From = "from";
 		public const string Use = "use";
 
-		public static readonly string[] All = [True, False, Null, NotANumber, Infinity, If, Else, While, For, In, Continue, Break, Return, From, Use];
+		public static readonly string[] All = [True, False, Null, NotANumber, Infinity, And, Or, If, Else, While, For, In, Continue, Break, Return, From, Use];
 	}
 
 	public static class Types

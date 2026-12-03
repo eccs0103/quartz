@@ -17,6 +17,8 @@ All notable changes to this product vision are documented in this file. The form
 
 ### Changed
 
+- [0030](decisions/0030-and-and-or-are-the-only-logic-operators.md) supersedes [0029](decisions/0029-and-and-or-stop-early-and-a-type-takes-part-through-and-and-or-symbols.md): `&` and `|` are removed from the language; `and` and `or` are the only logic operators
+- [0029](decisions/0029-and-and-or-stop-early-and-a-type-takes-part-through-and-and-or-symbols.md) is built for booleans: `and` and `or` stop when the answer is known; the roadmap keeps only how a script's own type takes part
 - [0029](decisions/0029-and-and-or-stop-early-and-a-type-takes-part-through-and-and-or-symbols.md) supersedes [0018](decisions/0018-and-and-or-stop-when-the-answer-is-known.md): the words `and` and `or` stop early and are never overloaded directly; `&` and `|` run both sides and are the way a type takes part
 
 - [0027](decisions/0027-quartz-is-called-like-an-operation-with-three-overloads.md) supersedes [0016](decisions/0016-quartz-runs-one-script-and-its-main.md): a script is run with `--path`, and a call that matches no overload is an error instead of opening the prompt. It also replaces the sentence of [0026](decisions/0026-the-prompt-runs-a-whole-program-when-an-empty-line-ends-it.md) about naming several scripts
