@@ -6,6 +6,15 @@ A simplified, custom-built programming language.
 
 [Change log](./CHANGELOG.md) | [Grammar](./grammar.ebnf)
 
+## Running
+
+| Command                  | What it does                                                                |
+| ------------------------ | --------------------------------------------------------------------------- |
+| `quartz script.qrz`      | runs the `main` of a script on disk                                         |
+| `quartz https://…/x.qrz` | runs the `main` of a script from the web                                    |
+| `quartz --header`        | writes the built-in types into the current folder                           |
+| `quartz`                 | opens the prompt: type a program, then an empty line runs it and its `main` |
+
 ## Examples
 
 Here are some concise examples demonstrating the core features of the Quartz language.
@@ -169,16 +178,17 @@ from "system" use { Console, Math, Random };
 
 main() Null {
 	parts Array<String> : "Ada, Linus, Grace".split(", ");
-	Console.write(parts.join(" | ").to_upper()); // ADA | LINUS | GRACE
+	Console.write(String.join(" | ", parts).to_upper()); // ADA | LINUS | GRACE
 
 	numbers Array<Number> : [8, 15, 32, 4, 0, -5];
 	numbers.sort();
 	Console.write(numbers); // [-5, 0, 4, 8, 15, 32]
-	Console.write(Math.mean(numbers).to_fixed(2)); // 9.00
+	Console.write(Math.mean(numbers).to_string(2)); // 9.00
 	Console.write(numbers.index_of(32)); // 5
 	Console.write(numbers.index_of(7)); // null
 
-	Console.write(Math.sqrt(2).to_fixed(3)); // 1.414
+	Console.write(Math.square_root(2).to_string(3)); // 1.414
+	Console.write(0 / 0 = nan); // true
 	Console.write(Random.integer(1, 6)); // 1 to 6
 }
 ```

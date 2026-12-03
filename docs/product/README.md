@@ -7,7 +7,7 @@ Updated 2026-12-03 · [Decisions](decisions/README.md) · [Changelog](CHANGELOG.
 ## Target users
 
 - Script authors: they write and run `.qrz` programs: loops, operations, arrays, text.
-- Learners and tinkerers: they try lines one by one at the prompt.
+- Learners and tinkerers: they try small programs at the prompt.
 
 ## Needs
 
@@ -46,3 +46,6 @@ Updated 2026-12-03 · [Decisions](decisions/README.md) · [Changelog](CHANGELOG.
 12. Built-in types and their overloads follow one standard order: simple to complex, fewer arguments first ([0021](decisions/0021-built-in-types-and-their-overloads-follow-one-standard-order.md)).
 13. A text takes data in braces, `"Hello {name}"`; there is one kind of text ([0022](decisions/0022-a-text-takes-data-in-braces.md)).
 14. A text or a character knows nine escapes, `\{` (a real brace) among them; any other `\` is refused ([0023](decisions/0023-a-text-or-a-character-knows-nine-escapes.md)).
+15. Built-in names are full words, and one rule decides where each operation lives ([0024](decisions/0024-built-in-names-are-full-words-and-each-operation-lives-where-it-belongs.md)).
+16. `nan` and `infinity` are words of the language, and `nan = nan` is `true` ([0025](decisions/0025-nan-and-infinity-are-words-of-the-language-and-nan-equals-nan.md)).
+17. The prompt runs a whole program when an empty line ends it ([0026](decisions/0026-the-prompt-runs-a-whole-program-when-an-empty-line-ends-it.md)).

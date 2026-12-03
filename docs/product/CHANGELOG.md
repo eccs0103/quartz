@@ -8,6 +8,9 @@ All notable changes to this product vision are documented in this file. The form
 
 - [0022](decisions/0022-a-text-takes-data-in-braces.md) A text takes data in braces
 - [0023](decisions/0023-a-text-or-a-character-knows-nine-escapes.md) A text or a character knows nine escapes
+- [0024](decisions/0024-built-in-names-are-full-words-and-each-operation-lives-where-it-belongs.md) Built-in names are full words, and each operation lives where it belongs
+- [0025](decisions/0025-nan-and-infinity-are-words-of-the-language-and-nan-equals-nan.md) Nan and infinity are words of the language, and nan equals nan
+- [0026](decisions/0026-the-prompt-runs-a-whole-program-when-an-empty-line-ends-it.md) The prompt runs a whole program when an empty line ends it
 
 ## 2026-12-02
 

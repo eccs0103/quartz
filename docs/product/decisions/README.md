@@ -27,3 +27,6 @@ One record per product decision, in the [MADR 4.0](https://adr.github.io/madr/) 
 | [0021](0021-built-in-types-and-their-overloads-follow-one-standard-order.md) | 2026-12-02 | Built-in types and their overloads follow one standard order | accepted | project author |
 | [0022](0022-a-text-takes-data-in-braces.md) | 2026-12-03 | A text takes data in braces | accepted | project author |
 | [0023](0023-a-text-or-a-character-knows-nine-escapes.md) | 2026-12-03 | A text or a character knows nine escapes | accepted | project author |
+| [0024](0024-built-in-names-are-full-words-and-each-operation-lives-where-it-belongs.md) | 2026-12-03 | Built-in names are full words, and each operation lives where it belongs | accepted | project author |
+| [0025](0025-nan-and-infinity-are-words-of-the-language-and-nan-equals-nan.md) | 2026-12-03 | Nan and infinity are words of the language, and nan equals nan | accepted | project author |
+| [0026](0026-the-prompt-runs-a-whole-program-when-an-empty-line-ends-it.md) | 2026-12-03 | The prompt runs a whole program when an empty line ends it | accepted | project author |

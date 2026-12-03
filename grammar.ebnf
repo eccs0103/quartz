@@ -103,6 +103,8 @@ Atomic
 	| Designator
 	| Boolean
 	| "null"
+	| "nan"
+	| "infinity"
 	| "(", Expression, ")"
 	| "[", [ Arguments ], "]";
 
@@ -237,6 +239,8 @@ Keyword
 	= "true"
 	| "false"
 	| "null"
+	| "nan"
+	| "infinity"
 	| "if"
 	| "else"
 	| "while"

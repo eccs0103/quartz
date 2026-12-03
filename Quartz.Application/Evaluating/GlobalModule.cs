@@ -159,6 +159,13 @@ internal static class GlobalModule
 				string result = @this.As<double>().Content.ToString(CultureInfo.InvariantCulture);
 				return new Value<string>(Types.String, result);
 			});
+			type.DeclareOperation("to_string", [new("digits", Types.Number)], Types.String, static (@this, arguments, scope, range) =>
+			{
+				int digits = (int) arguments[0].As<double>().Content;
+				if (digits < 0 || digits > 100) throw new OutOfRangeIssue($"Digits {digits}", 0, 101, range);
+				string result = @this.As<double>().Content.ToString($"F{digits}", CultureInfo.InvariantCulture);
+				return new Value<string>(Types.String, result);
+			});
 			type.DeclareOperation("is_integer", [], Types.Boolean, static (@this, arguments, scope, range) =>
 			{
 				return Value.Boolean(double.IsInteger(@this.As<double>().Content));
@@ -167,75 +174,21 @@ internal static class GlobalModule
 			{
 				return Value.Boolean(double.IsFinite(@this.As<double>().Content));
 			});
-			type.DeclareOperation("is_nan", [], Types.Boolean, static (@this, arguments, scope, range) =>
-			{
-				return Value.Boolean(double.IsNaN(@this.As<double>().Content));
-			});
-			type.DeclareOperation("to_fixed", [new("digits", Types.Number)], Types.String, static (@this, arguments, scope, range) =>
-			{
-				int digits = (int) arguments[0].As<double>().Content;
-				if (digits < 0 || digits > 100) throw new OutOfRangeIssue($"Digits {digits}", 0, 101, range);
-				string result = @this.As<double>().Content.ToString($"F{digits}", CultureInfo.InvariantCulture);
-				return new Value<string>(Types.String, result);
-			});
-			type.DeclareOperation("clamp", [new("min", Types.Number), new("max", Types.Number)], Types.Number, static (@this, arguments, scope, range) =>
-			{
-				double min = arguments[0].As<double>().Content;
-				double max = arguments[1].As<double>().Content;
-				return new Value<double>(Types.Number, Math.Min(Math.Max(@this.As<double>().Content, min), max));
-			});
-			type.DeclareOperation("snap", [new("step", Types.Number)], Types.Number, static (@this, arguments, scope, range) =>
-			{
-				double step = arguments[0].As<double>().Content;
-				return new Value<double>(Types.Number, Math.Round(@this.As<double>().Content / step, MidpointRounding.AwayFromZero) * step);
-			});
-			type.DeclareOperation("mod", [new("length", Types.Number)], Types.Number, static (@this, arguments, scope, range) =>
-			{
-				double length = arguments[0].As<double>().Content;
-				return new Value<double>(Types.Number, Wrap(@this.As<double>().Content, length));
-			});
-			type.DeclareOperation("mod", [new("start", Types.Number), new("length", Types.Number)], Types.Number, static (@this, arguments, scope, range) =>
-			{
-				double start = arguments[0].As<double>().Content;
-				double length = arguments[1].As<double>().Content;
-				return new Value<double>(Types.Number, Wrap(@this.As<double>().Content - start, length) + start);
-			});
-			type.DeclareOperation("lerp", [new("min", Types.Number), new("max", Types.Number)], Types.Number, static (@this, arguments, scope, range) =>
-			{
-				double min = arguments[0].As<double>().Content;
-				double max = arguments[1].As<double>().Content;
-				return new Value<double>(Types.Number, (@this.As<double>().Content - min) / (max - min));
-			});
-			type.DeclareOperation("lerp", [new("from_min", Types.Number), new("from_max", Types.Number), new("to_min", Types.Number), new("to_max", Types.Number)], Types.Number, static (@this, arguments, scope, range) =>
-			{
-				double ratio = @this.RunOperation("lerp", [arguments[0], arguments[1]], scope, range).As<double>().Content;
-				double min = arguments[2].As<double>().Content;
-				double max = arguments[3].As<double>().Content;
-				return new Value<double>(Types.Number, min + (max - min) * ratio);
-			});
 			type.DeclareOperation("to_character", [], Types.Character, static (@this, arguments, scope, range) =>
 			{
 				return Value.Character(@this.As<double>().Content, range);
 			});
-			type.DeclareStatic("max_value", [], Types.Number, static (arguments, scope, range) =>
+			type.DeclareStatic("maximum_value", [], Types.Number, static (arguments, scope, range) =>
 			{
 				return new Value<double>(Types.Number, double.MaxValue);
 			});
-			type.DeclareStatic("min_value", [], Types.Number, static (arguments, scope, range) =>
+			type.DeclareStatic("minimum_value", [], Types.Number, static (arguments, scope, range) =>
 			{
 				return new Value<double>(Types.Number, double.MinValue);
 			});
 			type.DeclareStatic("epsilon", [], Types.Number, static (arguments, scope, range) =>
 			{
 				return new Value<double>(Types.Number, double.BitIncrement(1) - 1);
-			});
-			type.DeclareStatic("infinity", [], Types.Number, static (arguments, scope, range) =>
-			{
-				return new Value<double>(Types.Number, double.PositiveInfinity);
-			});
-			type.DeclareStatic("nan", [], Types.Number, static (arguments, scope, range) =>
-			{
-				return new Value<double>(Types.Number, double.NaN);
 			});
 		});
 		module.DeclareClass(Types.Character, [], Types.Any, static (type, _) =>
@@ -546,6 +499,19 @@ internal static class GlobalModule
 				if (!double.TryParse(@this.As<string>().Content, NumberStyles.Float, CultureInfo.InvariantCulture, out double result)) throw new InvalidCastIssue(Types.String, Types.Number, range);
 				return new Value<double>(Types.Number, result);
 			});
+			foreach (string element in (string[]) [Types.Boolean, Types.Number, Types.Character, Types.String])
+			{
+				type.DeclareStatic("join", [new("separator", Types.Character), new("values", $"{Types.Array}<{element}>")], Types.String, static (arguments, scope, range) =>
+				{
+					string separator = arguments[0].As<char>().Content.ToString();
+					return new Value<string>(Types.String, string.Join(separator, ReadTexts(arguments[1], scope, range)));
+				});
+				type.DeclareStatic("join", [new("separator", Types.String), new("values", $"{Types.Array}<{element}>")], Types.String, static (arguments, scope, range) =>
+				{
+					string separator = arguments[0].As<string>().Content;
+					return new Value<string>(Types.String, string.Join(separator, ReadTexts(arguments[1], scope, range)));
+				});
+			}
 		});
 		module.DeclareClass(Types.Sequence, ["Content"], Types.Any, static (type, generics) =>
 		{
@@ -703,19 +669,6 @@ internal static class GlobalModule
 				ValidateSlice(start, end, elements.Length, range);
 				return new Value<Value[]>($"{Types.Array}<{generics[0].Name}>", [.. elements.Skip(start).Take(end - start)]);
 			});
-			type.DeclareOperation("join", [], Types.String, static (@this, arguments, scope, range) =>
-			{
-				return @this.RunOperation("join", [new Value<string>(Types.String, ",")], scope, range);
-			});
-			type.DeclareOperation("join", [new("separator", Types.Character)], Types.String, static (@this, arguments, scope, range) =>
-			{
-				return @this.RunOperation("join", [new Value<string>(Types.String, arguments[0].As<char>().Content.ToString())], scope, range);
-			});
-			type.DeclareOperation("join", [new("separator", Types.String)], Types.String, static (@this, arguments, scope, range) =>
-			{
-				IEnumerable<string> strings = @this.Elements().Select(value => value.RunOperation("to_string", [], scope, range).As<string>().Content);
-				return new Value<string>(Types.String, string.Join(arguments[0].As<string>().Content, strings));
-			});
 			type.DeclareOperation("resize", [new("length", Types.Number), new("value", generics[0].Name)], $"{Types.Array}<{generics[0].Name}>", (@this, arguments, scope, range) =>
 			{
 				Value[] elements = @this.Elements();
@@ -746,60 +699,60 @@ internal static class GlobalModule
 		});
 		module.DeclareClass(Types.Iterator, [], Types.Any, static (type, _) =>
 		{
-			type.DeclareStatic("range", [new("max", Types.Number)], $"{Types.Sequence}<{Types.Number}>", static (arguments, scope, range) =>
+			type.DeclareStatic("range", [new("maximum", Types.Number)], $"{Types.Sequence}<{Types.Number}>", static (arguments, scope, range) =>
 			{
-				double max = arguments[0].As<double>().Content;
-				return CreateRange(0, max, 1, range);
+				double maximum = arguments[0].As<double>().Content;
+				return CreateRange(0, maximum, 1, range);
 			});
-			type.DeclareStatic("range", [new("min", Types.Number), new("max", Types.Number)], $"{Types.Sequence}<{Types.Number}>", static (arguments, scope, range) =>
+			type.DeclareStatic("range", [new("minimum", Types.Number), new("maximum", Types.Number)], $"{Types.Sequence}<{Types.Number}>", static (arguments, scope, range) =>
 			{
-				double min = arguments[0].As<double>().Content;
-				double max = arguments[1].As<double>().Content;
-				return CreateRange(min, max, 1, range);
+				double minimum = arguments[0].As<double>().Content;
+				double maximum = arguments[1].As<double>().Content;
+				return CreateRange(minimum, maximum, 1, range);
 			});
-			type.DeclareStatic("range", [new("min", Types.Character), new("max", Types.Character)], $"{Types.Sequence}<{Types.Character}>", static (arguments, scope, range) =>
+			type.DeclareStatic("range", [new("minimum", Types.Character), new("maximum", Types.Character)], $"{Types.Sequence}<{Types.Character}>", static (arguments, scope, range) =>
 			{
-				char min = arguments[0].As<char>().Content;
-				char max = arguments[1].As<char>().Content;
-				return CreateCharacters(min, max, 1, range);
+				char minimum = arguments[0].As<char>().Content;
+				char maximum = arguments[1].As<char>().Content;
+				return CreateCharacters(minimum, maximum, 1, range);
 			});
-			type.DeclareStatic("range", [new("min", Types.Number), new("max", Types.Number), new("step", Types.Number)], $"{Types.Sequence}<{Types.Number}>", static (arguments, scope, range) =>
+			type.DeclareStatic("range", [new("minimum", Types.Number), new("maximum", Types.Number), new("step", Types.Number)], $"{Types.Sequence}<{Types.Number}>", static (arguments, scope, range) =>
 			{
-				double min = arguments[0].As<double>().Content;
-				double max = arguments[1].As<double>().Content;
+				double minimum = arguments[0].As<double>().Content;
+				double maximum = arguments[1].As<double>().Content;
 				double step = arguments[2].As<double>().Content;
-				return CreateRange(min, max, step, range);
+				return CreateRange(minimum, maximum, step, range);
 			});
-			type.DeclareStatic("range", [new("min", Types.Character), new("max", Types.Character), new("step", Types.Number)], $"{Types.Sequence}<{Types.Character}>", static (arguments, scope, range) =>
+			type.DeclareStatic("range", [new("minimum", Types.Character), new("maximum", Types.Character), new("step", Types.Number)], $"{Types.Sequence}<{Types.Character}>", static (arguments, scope, range) =>
 			{
-				char min = arguments[0].As<char>().Content;
-				char max = arguments[1].As<char>().Content;
+				char minimum = arguments[0].As<char>().Content;
+				char maximum = arguments[1].As<char>().Content;
 				double step = arguments[2].As<double>().Content;
-				return CreateCharacters(min, max, step, range);
+				return CreateCharacters(minimum, maximum, step, range);
 			});
 		});
 	}
 
-	private static Value CreateRange(double min, double max, double step, Range<Position> range)
+	private static Value CreateRange(double minimum, double maximum, double step, Range<Position> range)
 	{
-		IEnumerator<Value> enumerator = Count(min, max, step, range).Select(number => (Value) new Value<double>(Types.Number, number)).GetEnumerator();
+		IEnumerator<Value> enumerator = Count(minimum, maximum, step, range).Select(number => (Value) new Value<double>(Types.Number, number)).GetEnumerator();
 		return new Value<IEnumerator<Value>>($"{Types.Sequence}<{Types.Number}>", enumerator);
 	}
 
-	private static Value CreateCharacters(char min, char max, double step, Range<Position> range)
+	private static Value CreateCharacters(char minimum, char maximum, double step, Range<Position> range)
 	{
-		IEnumerator<Value> enumerator = Count(min, max, step, range).Select(number => (Value) new Value<char>(Types.Character, (char) number)).GetEnumerator();
+		IEnumerator<Value> enumerator = Count(minimum, maximum, step, range).Select(number => (Value) new Value<char>(Types.Character, (char) number)).GetEnumerator();
 		return new Value<IEnumerator<Value>>($"{Types.Sequence}<{Types.Character}>", enumerator);
 	}
 
-	internal static IEnumerable<double> Count(double min, double max, double step, Range<Position> range)
+	internal static IEnumerable<double> Count(double minimum, double maximum, double step, Range<Position> range)
 	{
 		static IEnumerable<double> Generate(double start, double end, double size)
 		{
 			for (double index = start; (size > 0 && index < end) || (size < 0 && index > end); index += size) yield return index;
 		}
 		if (step == 0 || !double.IsFinite(step)) throw new InvalidArgumentIssue("step", "must be a finite number other than 0", range);
-		return Generate(min, max, step);
+		return Generate(minimum, maximum, step);
 	}
 
 	private static Value CreateTexts(string[] parts)
@@ -815,9 +768,9 @@ internal static class GlobalModule
 		return count;
 	}
 
-	private static double Wrap(double value, double length)
+	private static IEnumerable<string> ReadTexts(Value array, Scope scope, Range<Position> range)
 	{
-		return (value % length + length) % length;
+		return array.Elements().Select(value => value.RunOperation("to_string", [], scope, range).As<string>().Content);
 	}
 
 	private static Value[] ReadMutable(Value value, Range<Position> range)

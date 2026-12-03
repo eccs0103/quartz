@@ -11,8 +11,6 @@ internal class RuntimeBuilder
 	private static Scope Location { get; } = new(Modules.Global);
 	private static Dictionary<string, Module> Registry { get; } = [];
 
-	public static Scope Workspace { get; } = Location.GetSubscope(Types.Workspace);
-
 	public void DeclareModule(string name, ModuleConfigurator configurator)
 	{
 		Scope scope = Location;
@@ -20,6 +18,11 @@ internal class RuntimeBuilder
 		Module module = new(name, scope);
 		Registry.Add(name, module);
 		configurator.Invoke(new ModuleBuilder(module, scope));
+	}
+
+	public static Scope CreateWorkspace()
+	{
+		return Location.GetSubscope(Types.Workspace);
 	}
 
 	public static bool TryReadModule(string name, [NotNullWhen(true)] out Module? module)

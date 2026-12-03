@@ -10,6 +10,7 @@ class Program
 
 		if (arguments.Length != 1)
 		{
+			if (arguments.Length > 1) Console.WriteLine("Quartz runs one script; it opens the prompt for anything else.");
 			interpreter.RunInteractiveMode();
 			return;
 		}
@@ -20,6 +21,6 @@ class Program
 			return;
 		}
 
-		interpreter.RunScriptMode(arguments);
+		interpreter.RunScriptMode(arguments[0]);
 	}
 }

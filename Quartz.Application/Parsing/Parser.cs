@@ -417,6 +417,16 @@ public class Parser
 				walker.Index++;
 				return new ValueNode(Definitions.Types.Null, null, token.RangePosition);
 			}
+			if (token.Represents(Definitions.Keywords.NotANumber))
+			{
+				walker.Index++;
+				return new ValueNode(Definitions.Types.Number, double.NaN, token.RangePosition);
+			}
+			if (token.Represents(Definitions.Keywords.Infinity))
+			{
+				walker.Index++;
+				return new ValueNode(Definitions.Types.Number, double.PositiveInfinity, token.RangePosition);
+			}
 			throw new UnexpectedIssue(token.Value, token.RangePosition);
 		}
 		case Types.Bracket:

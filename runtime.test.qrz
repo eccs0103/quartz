@@ -359,40 +359,45 @@ test_arrays() Null {
 // [SECTION 15] Math
 // ------------------------------------------------------------
 test_math() Null {
-	Console.write("Math.abs(-3) (expect 3) = {Math.abs(-3)}");
+	Console.write("Math.absolute(-3) (expect 3) = {Math.absolute(-3)}");
 	Console.write("Math.sign(-8) (expect -1) = {Math.sign(-8)}");
 	Console.write("Math.floor(2.7) (expect 2) = {Math.floor(2.7)}");
 	Console.write("Math.ceiling(2.1) (expect 3) = {Math.ceiling(2.1)}");
 	Console.write("Math.round(2.5) (expect 3) = {Math.round(2.5)}");
 	Console.write("Math.round(3.14159, 2) (expect 3.14) = {Math.round(3.14159, 2)}");
 	Console.write("Math.truncate(-2.7) (expect -2) = {Math.truncate(-2.7)}");
-	Console.write("Math.sqrt(16) (expect 4) = {Math.sqrt(16)}");
-	Console.write("Math.cbrt(27) (expect 3) = {Math.cbrt(27)}");
-	Console.write("Math.pow(2, 10) (expect 1024) = {Math.pow(2, 10)}");
-	Console.write("Math.log(Math.e()) (expect 1) = {Math.log(Math.e())}");
-	Console.write("Math.log(8, 2) (expect 3) = {Math.log(8, 2)}");
-	Console.write("Math.log2(8) (expect 3) = {Math.log2(8)}");
-	Console.write("Math.log10(1000) (expect 3) = {Math.log10(1000)}");
-	Console.write("Math.sin(0) (expect 0) = {Math.sin(0)}");
-	Console.write("Math.cos(0) (expect 1) = {Math.cos(0)}");
-	Console.write("Math.atan2(1, 1) * 4 (expect pi) = {Math.atan2(1, 1) * 4}");
+	Console.write("Math.snap(7, 5) (expect 5) = {Math.snap(7, 5)}");
+	Console.write("Math.square_root(16) (expect 4) = {Math.square_root(16)}");
+	Console.write("Math.cube_root(27) (expect 3) = {Math.cube_root(27)}");
+	Console.write("Math.power(2, 10) (expect 1024) = {Math.power(2, 10)}");
+	Console.write("Math.logarithm(Math.e()) (expect 1) = {Math.logarithm(Math.e())}");
+	Console.write("Math.logarithm(8, 2) (expect 3) = {Math.logarithm(8, 2)}");
+	Console.write("Math.logarithm(1000, 10) (expect 3) = {Math.round(Math.logarithm(1000, 10), 10)}");
+	Console.write("Math.sine(0) (expect 0) = {Math.sine(0)}");
+	Console.write("Math.cosine(0) (expect 1) = {Math.cosine(0)}");
+	Console.write("Math.arctangent(1, 1) * 4 (expect pi) = {Math.arctangent(1, 1) * 4}");
 	Console.write("Math.to_degrees(Math.pi()) (expect 180) = {Math.to_degrees(Math.pi())}");
 	Console.write("Math.tau() / 2 (expect pi) = {Math.tau() / 2}");
-	Console.write("Math.min(3, 7) (expect 3) = {Math.min(3, 7)}");
-	Console.write("Math.max(3, 7) (expect 7) = {Math.max(3, 7)}");
+	Console.write("Math.minimum(3, 7) (expect 3) = {Math.minimum(3, 7)}");
+	Console.write("Math.maximum(3, 7) (expect 7) = {Math.maximum(3, 7)}");
 	Console.write("Math.clamp(15, 0, 10) (expect 10) = {Math.clamp(15, 0, 10)}");
+	Console.write("Math.wrap(-1, 5) (expect 4) = {Math.wrap(-1, 5)}");
+	Console.write("Math.wrap(12, 5, 5) (expect 7) = {Math.wrap(12, 5, 5)}");
+	Console.write("Math.interpolate(100, 200, 0.25) (expect 125) = {Math.interpolate(100, 200, 0.25)}");
+	Console.write("Math.ratio(5, 0, 10) (expect 0.5) = {Math.ratio(5, 0, 10)}");
+	Console.write("Math.rescale(5, 0, 10, 100, 200) (expect 150) = {Math.rescale(5, 0, 10, 100, 200)}");
 	values Array<Number> : [4, 8, 15, 16, 23, 42];
-	Console.write("Math.min(values) (expect 4) = {Math.min(values)}");
-	Console.write("Math.max(values) (expect 42) = {Math.max(values)}");
+	Console.write("Math.minimum(values) (expect 4) = {Math.minimum(values)}");
+	Console.write("Math.maximum(values) (expect 42) = {Math.maximum(values)}");
 	Console.write("Math.sum(values) (expect 108) = {Math.sum(values)}");
 	Console.write("Math.mean(values) (expect 18) = {Math.mean(values)}");
-	Console.write("Math.min('q', 'c') (expect c) = {Math.min('q', 'c')}");
-	Console.write("Math.max('q', 'c') (expect q) = {Math.max('q', 'c')}");
+	Console.write("Math.minimum('q', 'c') (expect c) = {Math.minimum('q', 'c')}");
+	Console.write("Math.maximum('q', 'c') (expect q) = {Math.maximum('q', 'c')}");
 	Console.write("Math.clamp('z', 'a', 'f') (expect f) = {Math.clamp('z', 'a', 'f')}");
 	Console.write("Math.sum(Iterator.range(1, 11)) (expect 55) = {Math.sum(Iterator.range(1, 11))}");
 	Console.write("Math.mean(Iterator.range(1, 4)) (expect 2) = {Math.mean(Iterator.range(1, 4))}");
-	Console.write("Math.min(Iterator.range(3, 9)) (expect 3) = {Math.min(Iterator.range(3, 9))}");
-	Console.write("Math.max(Iterator.range(3, 9)) (expect 8) = {Math.max(Iterator.range(3, 9))}");
+	Console.write("Math.minimum(Iterator.range(3, 9)) (expect 3) = {Math.minimum(Iterator.range(3, 9))}");
+	Console.write("Math.maximum(Iterator.range(3, 9)) (expect 8) = {Math.maximum(Iterator.range(3, 9))}");
 }
 
 // ------------------------------------------------------------
@@ -401,13 +406,14 @@ test_math() Null {
 test_number_and_character() Null {
 	Console.write("(2.5).is_integer() (expect false) = {(2.5).is_integer()}");
 	Console.write("(4).is_integer() (expect true) = {(4).is_integer()}");
-	Console.write("Number.nan().is_nan() (expect true) = {Number.nan().is_nan()}");
-	Console.write("Number.infinity().is_finite() (expect false) = {Number.infinity().is_finite()}");
-	Console.write("(3.14159).to_fixed(2) (expect 3.14) = {(3.14159).to_fixed(2)}");
-	Console.write("(15).clamp(0, 10) (expect 10) = {(15).clamp(0, 10)}");
-	Console.write("(7).snap(5) (expect 5) = {(7).snap(5)}");
-	Console.write("(-1).mod(5) (expect 4) = {(-1).mod(5)}");
-	Console.write("Number.max_value() > 1000000 (expect true) = {Number.max_value() > 1000000}");
+	Console.write("nan = nan (expect true) = {nan = nan}");
+	Console.write("0 / 0 = nan (expect true) = {0 / 0 = nan}");
+	Console.write("nan != 1 (expect true) = {nan != 1}");
+	Console.write("infinity.is_finite() (expect false) = {infinity.is_finite()}");
+	Console.write("1 / 0 = infinity (expect true) = {1 / 0 = infinity}");
+	Console.write("-infinity < 0 (expect true) = {-infinity < 0}");
+	Console.write("(3.14159).to_string(2) (expect 3.14) = {(3.14159).to_string(2)}");
+	Console.write("Number.maximum_value() > 1000000 (expect true) = {Number.maximum_value() > 1000000}");
 	Console.write("Number.epsilon() > 0 (expect true) = {Number.epsilon() > 0}");
 	Console.write("'7'.is_digit() (expect true) = {'7'.is_digit()}");
 	Console.write("'q'.is_letter() (expect true) = {'q'.is_letter()}");
@@ -415,9 +421,6 @@ test_number_and_character() Null {
 	Console.write("'A'.is_upper() (expect true) = {'A'.is_upper()}");
 	Console.write("'a'.to_upper() (expect A) = {'a'.to_upper()}");
 	Console.write("'A'.to_lower() (expect a) = {'A'.to_lower()}");
-	Console.write("(12).mod(5, 5) (expect 7) = {(12).mod(5, 5)}");
-	Console.write("(5).lerp(0, 10) (expect 0.5) = {(5).lerp(0, 10)}");
-	Console.write("(5).lerp(0, 10, 100, 200) (expect 150) = {(5).lerp(0, 10, 100, 200)}");
 	Console.write("(65).to_character() (expect A) = {(65).to_character()}");
 	Console.write("'a' + 'b' (expect ab) = {'a' + 'b'}");
 	Console.write("'a' + 1 (expect b) = {'a' + 1}");
@@ -458,7 +461,7 @@ test_string_operations() Null {
 	Console.write("split (expect [1, 2, 3]) = {parts}");
 	Console.write("split length (expect 3) = {parts.length()}");
 	Console.write("to_number + 1 (expect 43.5) = {"42.5".to_number() + 1}");
-	Console.write("join on String (expect a-b-c) = {"abc".join("-")}");
+	Console.write("String.join on a text (expect a-b-c) = {String.join("-", "abc")}");
 	Console.write("starts_with 'H' (expect true) = {word.starts_with('H')}");
 	Console.write("ends_with 'z' (expect true) = {word.ends_with('z')}");
 	Console.write("index_of(\"l\", 3) (expect 3) = {word.index_of("l", 3)}");
@@ -493,7 +496,7 @@ test_array_operations() Null {
 	Console.write("index_of 9 (expect null) = {numbers.index_of(9)}");
 	Console.write("slice(1, 3) (expect [1, 4]) = {numbers.slice(1, 3)}");
 	Console.write("slice(3) (expect [2, 8]) = {numbers.slice(3)}");
-	Console.write("join (expect 5;1;4;2;8) = {numbers.join(";")}");
+	Console.write("String.join (expect 5;1;4;2;8) = {String.join(";", numbers)}");
 	Console.write("+ (expect [5, 1, 4, 2, 8, 0]) = {numbers + [0]}");
 	numbers.sort();
 	Console.write("sort (expect [1, 2, 4, 5, 8]) = {numbers}");
@@ -513,8 +516,10 @@ test_array_operations() Null {
 	Console.write("last_index_of(2) (expect 3) = {repeated.last_index_of(2)}");
 	Console.write("last_index_of(2, 2) (expect 1) = {repeated.last_index_of(2, 2)}");
 	Console.write("last_index_of(9) (expect null) = {repeated.last_index_of(9)}");
-	Console.write("join() (expect 1,2,1,2) = {repeated.join()}");
-	Console.write("join('-') (expect 1-2-1-2) = {repeated.join('-')}");
+	Console.write("String.join(',') (expect 1,2,1,2) = {String.join(',', repeated)}");
+	Console.write("String.join('-') (expect 1-2-1-2) = {String.join('-', repeated)}");
+	Console.write("String.join on texts (expect x+y) = {String.join("+", words)}");
+	Console.write("String.join on booleans (expect true/false) = {String.join('/', [true, false])}");
 	Console.write("+ 5 (expect [1, 2, 1, 2, 5]) = {repeated + 5}");
 	Console.write("resize(2, 0) (expect [1, 2]) = {repeated.resize(2, 0)}");
 	Console.write("resize(6, 0) (expect [1, 2, 1, 2, 0, 0]) = {repeated.resize(6, 0)}");
@@ -551,9 +556,10 @@ test_random() Null {
 	Console.write("Random.item(['z']) (expect z) = {Random.item(['z'])}");
 	Console.write("Random.item([true]) (expect true) = {Random.item([true])}");
 	Console.write("Random.item(\"q\") (expect q) = {Random.item("q")}");
-	shuffled Array<Number> : Random.range(0, 5);
-	shuffled.sort();
-	Console.write("Random.range(0, 5) sorted (expect [0, 1, 2, 3, 4]) = {shuffled}");
+	Console.write("Random.range(0, 5) as a sequence (expect 0 to 4 in any order):");
+	for (picked_number Number in Random.range(0, 5)) Console.write(picked_number);
+	Console.write("Random.range(0, 5) keeps the sum (expect 10) = {Math.sum(Random.range(0, 5))}");
+	shuffled Array<Number> : [0, 1, 2, 3, 4];
 	Random.shuffle(shuffled);
 	Console.write("Random.shuffle keeps the sum (expect 10) = {Math.sum(shuffled)}");
 }

@@ -1,55 +1,37 @@
+using System.Text;
+
 namespace Quartz.Shared;
 
 public static class Source
 {
-	public static IEnumerable<string> ReadInstructions()
+	public static IEnumerable<string> ReadPrograms()
 	{
+		StringBuilder program = new();
 		while (true)
 		{
-			string? input = Console.ReadLine();
-			if (input == null) yield break;
-			yield return input;
+			string? line = Console.ReadLine();
+			if (line == null) break;
+			if (!string.IsNullOrWhiteSpace(line))
+			{
+				program.AppendLine(line);
+				continue;
+			}
+			if (program.Length == 0) continue;
+			yield return program.ToString();
+			program.Clear();
 		}
+		if (program.Length > 0) yield return program.ToString();
 	}
 
-	public static string? Fetch(string address)
+	public static string Fetch(string address)
 	{
-		return InternalFetch(address) ?? ExternalFetch(address);
+		if (Uri.TryCreate(address, UriKind.Absolute, out Uri? uri) && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps)) return ExternalFetch(uri);
+		return File.ReadAllText(address);
 	}
 
-	private static string? ExternalFetch(string address)
+	private static string ExternalFetch(Uri address)
 	{
-		try
-		{
-			using HttpClient client = new();
-			HttpResponseMessage response = client.GetAsync(address).Result;
-			response.EnsureSuccessStatusCode();
-			return response.Content.ReadAsStringAsync().Result;
-		}
-		catch (Exception)
-		{
-			Console.WriteLine($"Unable to read code at '{address}'");
-			return null;
-		}
-	}
-
-	private static string? InternalFetch(string address)
-	{
-		FileInfo file = new(address);
-		try
-		{
-			using StreamReader reader = file.OpenText();
-			return reader.ReadToEnd();
-		}
-		catch (FileNotFoundException)
-		{
-			Console.WriteLine($"File at '{file.FullName}' not found");
-			return null;
-		}
-		catch (Exception)
-		{
-			Console.WriteLine($"Unable to read code at '{file.FullName}'");
-			return null;
-		}
+		using HttpClient client = new();
+		return client.GetStringAsync(address).GetAwaiter().GetResult();
 	}
 }

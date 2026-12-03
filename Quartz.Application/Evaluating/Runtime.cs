@@ -19,8 +19,9 @@ public class Runtime
 
 	public void Evaluate(IEnumerable<Node> nodes)
 	{
-		foreach (Node node in nodes) node.Accept(Evaluator, RuntimeBuilder.Workspace);
-		if (!RuntimeBuilder.Workspace.TryRead("main", out Operator? @operator) || !@operator.TryReadOperation([], out Operation? main)) throw new SymbolNotFoundIssue("main", Types.Function, ~Position.Zero);
-		main.Invoke([], RuntimeBuilder.Workspace, ~Position.Zero);
+		Scope workspace = RuntimeBuilder.CreateWorkspace();
+		foreach (Node node in nodes) node.Accept(Evaluator, workspace);
+		if (!workspace.TryRead("main", out Operator? @operator) || !@operator.TryReadOperation([], out Operation? main)) throw new SymbolNotFoundIssue("main", Types.Function, ~Position.Zero);
+		main.Invoke([], workspace, ~Position.Zero);
 	}
 }

@@ -251,10 +251,10 @@ internal class Evaluator : IEvaluator<Value>
 			}
 			return Value.Null;
 		}, location);
-		if (!RuntimeBuilder.Workspace.TryRead(nodeIdentifier.Name, out Operator? @operator, false))
+		if (!location.TryRead(nodeIdentifier.Name, out Operator? @operator, false))
 		{
-			@operator = new Operator(nodeIdentifier.Name, RuntimeBuilder.Workspace.GetSubscope(nodeIdentifier.Name));
-			RuntimeBuilder.Workspace.TryRegister(nodeIdentifier.Name, Types.Function, new Value<Operator>(Types.Function, @operator));
+			@operator = new Operator(nodeIdentifier.Name, location.GetSubscope(nodeIdentifier.Name));
+			location.TryRegister(nodeIdentifier.Name, Types.Function, new Value<Operator>(Types.Function, @operator));
 		}
 		if (!@operator.TryRegisterOperation(operation)) throw new SymbolAlreadyDeclaredIssue($"{nodeIdentifier.Name}{operation.Name}", nodeIdentifier.RangePosition);
 		return Value.Null;

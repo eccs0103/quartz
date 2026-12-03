@@ -66,23 +66,24 @@ public class Interpreter(Interpreter.Options options)
 
 	public void RunInteractiveMode()
 	{
-		foreach (string instruction in Source.ReadInstructions())
+		foreach (string program in Source.ReadPrograms())
 		{
-			this.Run(instruction);
+			Run(program);
 		}
 	}
 
-	public void RunScriptMode(string[] paths)
+	public void RunScriptMode(string path)
 	{
-		foreach (string path in paths)
+		string code;
+		try
 		{
-			string? code = Source.Fetch(path);
-			if (code == null)
-			{
-				Console.WriteLine($"Unable to read code at '{path}'");
-				continue;
-			}
-			this.Run(code);
+			code = Source.Fetch(path);
 		}
+		catch (Exception exception)
+		{
+			Console.WriteLine($"Unable to read code at '{path}': {exception.Message}");
+			return;
+		}
+		Run(code);
 	}
 }
