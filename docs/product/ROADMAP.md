@@ -8,7 +8,8 @@ Updated 2026-12-02
 
 ## Later
 
-- Imports from another file, so that a program can have more than one ([0016](decisions/0016-quartz-runs-one-script-and-its-main.md)).
+- Imports from another file, so that a program can have more than one ([0027](decisions/0027-quartz-is-called-like-an-operation-with-three-overloads.md)).
+- The built-in declarations move into Quartz header files, and their bodies written outside Quartz are linked to them ([0028](decisions/0028-the-built-in-types-are-written-as-quartz-types.md)).
 - Whether `&` and `|` stop when the answer is known, or the words `and` and `or` are added for that ([0018](decisions/0018-and-and-or-stop-when-the-answer-is-known.md), proposed).
 - Types written in scripts, such as `Developer { main() … }`, with instances, `this` and private data ([0014](decisions/0014-a-module-holds-only-types-and-may-open-with-imports.md)).
 - The `system` module written in Quartz, once scripts can write types. Only parts Quartz can really express: first `range` and an array's `to_string`, then `map` and `split`. A part that would only rename a built-in one stays built in (owner decision in conversation, local).

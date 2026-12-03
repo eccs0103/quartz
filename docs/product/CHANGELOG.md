@@ -11,6 +11,12 @@ All notable changes to this product vision are documented in this file. The form
 - [0024](decisions/0024-built-in-names-are-full-words-and-each-operation-lives-where-it-belongs.md) Built-in names are full words, and each operation lives where it belongs
 - [0025](decisions/0025-nan-and-infinity-are-words-of-the-language-and-nan-equals-nan.md) Nan and infinity are words of the language, and nan equals nan
 - [0026](decisions/0026-the-prompt-runs-a-whole-program-when-an-empty-line-ends-it.md) The prompt runs a whole program when an empty line ends it
+- [0027](decisions/0027-quartz-is-called-like-an-operation-with-three-overloads.md) Quartz is called like an operation with three overloads
+- [0028](decisions/0028-the-built-in-types-are-written-as-quartz-types.md) The built-in types are written as Quartz types
+
+### Changed
+
+- [0027](decisions/0027-quartz-is-called-like-an-operation-with-three-overloads.md) supersedes [0016](decisions/0016-quartz-runs-one-script-and-its-main.md): a script is run with `--path`, and a call that matches no overload is an error instead of opening the prompt. It also replaces the sentence of [0026](decisions/0026-the-prompt-runs-a-whole-program-when-an-empty-line-ends-it.md) about naming several scripts
 
 ## 2026-12-02
 

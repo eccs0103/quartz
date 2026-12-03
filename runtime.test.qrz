@@ -441,7 +441,9 @@ test_string_operations() Null {
 	Console.write("to_upper (expect HELLO, QUARTZ) = {word.to_upper()}");
 	Console.write("to_lower (expect hello, quartz) = {word.to_lower()}");
 	Console.write("is_empty (expect false) = {word.is_empty()}");
-	Console.write("empty is_empty (expect true) = {"".is_empty()}");
+	Console.write("empty is_empty (expect true) = {String.empty().is_empty()}");
+	Console.write("String.empty().length() (expect 0) = {String.empty().length()}");
+	Console.write("String.new_line() = \"\\n\" (expect true) = {String.new_line() = "\n"}");
 	Console.write("spaces is_whitespace (expect true) = {"  ".is_whitespace()}");
 	Console.write("contains Quartz (expect true) = {word.contains("Quartz")}");
 	Console.write("contains 'Q' (expect true) = {word.contains('Q')}");

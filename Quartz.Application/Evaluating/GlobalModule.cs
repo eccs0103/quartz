@@ -499,19 +499,54 @@ internal static class GlobalModule
 				if (!double.TryParse(@this.As<string>().Content, NumberStyles.Float, CultureInfo.InvariantCulture, out double result)) throw new InvalidCastIssue(Types.String, Types.Number, range);
 				return new Value<double>(Types.Number, result);
 			});
-			foreach (string element in (string[]) [Types.Boolean, Types.Number, Types.Character, Types.String])
+			type.DeclareStatic("empty", [], Types.String, static (arguments, scope, range) =>
 			{
-				type.DeclareStatic("join", [new("separator", Types.Character), new("values", $"{Types.Array}<{element}>")], Types.String, static (arguments, scope, range) =>
-				{
-					string separator = arguments[0].As<char>().Content.ToString();
-					return new Value<string>(Types.String, string.Join(separator, ReadTexts(arguments[1], scope, range)));
-				});
-				type.DeclareStatic("join", [new("separator", Types.String), new("values", $"{Types.Array}<{element}>")], Types.String, static (arguments, scope, range) =>
-				{
-					string separator = arguments[0].As<string>().Content;
-					return new Value<string>(Types.String, string.Join(separator, ReadTexts(arguments[1], scope, range)));
-				});
-			}
+				return new Value<string>(Types.String, string.Empty);
+			});
+			type.DeclareStatic("new_line", [], Types.String, static (arguments, scope, range) =>
+			{
+				return new Value<string>(Types.String, "\n");
+			});
+			type.DeclareStatic("join", [new("separator", Types.Character), new("values", $"{Types.Array}<{Types.Boolean}>")], Types.String, static (arguments, scope, range) =>
+			{
+				string separator = arguments[0].As<char>().Content.ToString();
+				return new Value<string>(Types.String, string.Join(separator, ReadTexts(arguments[1], scope, range)));
+			});
+			type.DeclareStatic("join", [new("separator", Types.String), new("values", $"{Types.Array}<{Types.Boolean}>")], Types.String, static (arguments, scope, range) =>
+			{
+				string separator = arguments[0].As<string>().Content;
+				return new Value<string>(Types.String, string.Join(separator, ReadTexts(arguments[1], scope, range)));
+			});
+			type.DeclareStatic("join", [new("separator", Types.Character), new("values", $"{Types.Array}<{Types.Number}>")], Types.String, static (arguments, scope, range) =>
+			{
+				string separator = arguments[0].As<char>().Content.ToString();
+				return new Value<string>(Types.String, string.Join(separator, ReadTexts(arguments[1], scope, range)));
+			});
+			type.DeclareStatic("join", [new("separator", Types.String), new("values", $"{Types.Array}<{Types.Number}>")], Types.String, static (arguments, scope, range) =>
+			{
+				string separator = arguments[0].As<string>().Content;
+				return new Value<string>(Types.String, string.Join(separator, ReadTexts(arguments[1], scope, range)));
+			});
+			type.DeclareStatic("join", [new("separator", Types.Character), new("values", $"{Types.Array}<{Types.Character}>")], Types.String, static (arguments, scope, range) =>
+			{
+				string separator = arguments[0].As<char>().Content.ToString();
+				return new Value<string>(Types.String, string.Join(separator, ReadTexts(arguments[1], scope, range)));
+			});
+			type.DeclareStatic("join", [new("separator", Types.String), new("values", $"{Types.Array}<{Types.Character}>")], Types.String, static (arguments, scope, range) =>
+			{
+				string separator = arguments[0].As<string>().Content;
+				return new Value<string>(Types.String, string.Join(separator, ReadTexts(arguments[1], scope, range)));
+			});
+			type.DeclareStatic("join", [new("separator", Types.Character), new("values", $"{Types.Array}<{Types.String}>")], Types.String, static (arguments, scope, range) =>
+			{
+				string separator = arguments[0].As<char>().Content.ToString();
+				return new Value<string>(Types.String, string.Join(separator, ReadTexts(arguments[1], scope, range)));
+			});
+			type.DeclareStatic("join", [new("separator", Types.String), new("values", $"{Types.Array}<{Types.String}>")], Types.String, static (arguments, scope, range) =>
+			{
+				string separator = arguments[0].As<string>().Content;
+				return new Value<string>(Types.String, string.Join(separator, ReadTexts(arguments[1], scope, range)));
+			});
 		});
 		module.DeclareClass(Types.Sequence, ["Content"], Types.Any, static (type, generics) =>
 		{

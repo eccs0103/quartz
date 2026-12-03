@@ -4,23 +4,35 @@ namespace Quartz.Presentation;
 
 class Program
 {
+	private const string PathOption = "--path";
+	private const string HeaderOption = "--header";
+
 	private static void Main(string[] arguments)
 	{
 		Interpreter interpreter = new();
 
-		if (arguments.Length != 1)
+		if (arguments.Length == 0)
 		{
-			if (arguments.Length > 1) Console.WriteLine("Quartz runs one script; it opens the prompt for anything else.");
 			interpreter.RunInteractiveMode();
 			return;
 		}
 
-		if (arguments.FirstOrDefault() == "--header")
+		if (arguments.Length == 2 && arguments[0] == PathOption)
+		{
+			interpreter.RunScriptMode(arguments[1]);
+			return;
+		}
+
+		if (arguments.Length == 1 && arguments[0] == HeaderOption)
 		{
 			interpreter.WriteHeader();
 			return;
 		}
 
-		interpreter.RunScriptMode(arguments[0]);
+		Console.Error.WriteLine($"No overload of quartz takes ({string.Join(", ", arguments)}). Use one of:");
+		Console.Error.WriteLine("\tquartz");
+		Console.Error.WriteLine($"\tquartz {PathOption} <path>");
+		Console.Error.WriteLine($"\tquartz {HeaderOption}");
+		Environment.ExitCode = 1;
 	}
 }

@@ -19,7 +19,7 @@ One record per product decision, in the [MADR 4.0](https://adr.github.io/madr/) 
 | [0013](0013-each-level-of-a-program-holds-only-its-own-kind-of-thing.md) | 2026-11-30 | Each level of a program holds only its own kind of thing | superseded by [0014](0014-a-module-holds-only-types-and-may-open-with-imports.md) | project author |
 | [0014](0014-a-module-holds-only-types-and-may-open-with-imports.md) | 2026-11-30 | A module holds only types and may open with imports | accepted | project author |
 | [0015](0015-run-quartz-interactively-from-files-or-from-the-web-and-get-its-types-as-files.md) | 2026-11-30 | Run Quartz interactively, from files or from the web, and get its types as files | superseded by [0016](0016-quartz-runs-one-script-and-its-main.md) | project author |
-| [0016](0016-quartz-runs-one-script-and-its-main.md) | 2026-11-30 | Quartz runs one script and its main | accepted | project author |
+| [0016](0016-quartz-runs-one-script-and-its-main.md) | 2026-11-30 | Quartz runs one script and its main | superseded by [0027](0027-quartz-is-called-like-an-operation-with-three-overloads.md) | project author |
 | [0017](0017-null-is-a-type-and-nullable-is-the-only-union.md) | 2026-11-30 | Null is a type and Nullable is the only union | accepted | project author |
 | [0018](0018-and-and-or-stop-when-the-answer-is-known.md) | 2026-11-30 | And and or stop when the answer is known | proposed | project author |
 | [0019](0019-a-text-or-a-character-ends-with-its-line.md) | 2026-11-30 | A text or a character ends with its line | accepted | project author |
@@ -30,3 +30,5 @@ One record per product decision, in the [MADR 4.0](https://adr.github.io/madr/) 
 | [0024](0024-built-in-names-are-full-words-and-each-operation-lives-where-it-belongs.md) | 2026-12-03 | Built-in names are full words, and each operation lives where it belongs | accepted | project author |
 | [0025](0025-nan-and-infinity-are-words-of-the-language-and-nan-equals-nan.md) | 2026-12-03 | Nan and infinity are words of the language, and nan equals nan | accepted | project author |
 | [0026](0026-the-prompt-runs-a-whole-program-when-an-empty-line-ends-it.md) | 2026-12-03 | The prompt runs a whole program when an empty line ends it | accepted | project author |
+| [0027](0027-quartz-is-called-like-an-operation-with-three-overloads.md) | 2026-12-03 | Quartz is called like an operation with three overloads | accepted | project author |
+| [0028](0028-the-built-in-types-are-written-as-quartz-types.md) | 2026-12-03 | The built-in types are written as Quartz types | accepted | project author |

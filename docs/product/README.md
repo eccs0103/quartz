@@ -36,7 +36,7 @@ Updated 2026-12-03 · [Decisions](decisions/README.md) · [Changelog](CHANGELOG.
 2. `null` exists only where the script writes it or declares `Type?`; other data starts with a value ([0004](decisions/0004-null-exists-only-where-the-script-writes-or-declares-it.md)).
 3. Every value keeps its declared type, and built-in constants cannot be overwritten ([0005](decisions/0005-every-value-keeps-its-declared-type-and-built-in-constants-cannot-be-overwritten.md)).
 4. Every error says where in the script it happened ([0007](decisions/0007-every-error-says-where-in-the-script-it-happened.md)).
-5. Quartz runs the `main` of one script from a file or a web address, or writes its types as files with `--header`; anything else opens the prompt ([0016](decisions/0016-quartz-runs-one-script-and-its-main.md)).
+5. `quartz` has three overloads: the prompt, `--path <path>` (one script and its `main`) and `--header`; any other call is an error ([0027](decisions/0027-quartz-is-called-like-an-operation-with-three-overloads.md)).
 6. One file per platform, nothing else to install ([0010](decisions/0010-one-file-per-platform-nothing-else-to-install.md)).
 7. Before 1.0, a release may break old scripts; upgrading is at the user's risk ([0011](decisions/0011-before-1-0-a-release-may-break-old-scripts.md)).
 8. A module opens with imports and holds types; a type holds operations and private data; an operation holds running code and its own data ([0014](decisions/0014-a-module-holds-only-types-and-may-open-with-imports.md)).
@@ -49,3 +49,4 @@ Updated 2026-12-03 · [Decisions](decisions/README.md) · [Changelog](CHANGELOG.
 15. Built-in names are full words, and one rule decides where each operation lives ([0024](decisions/0024-built-in-names-are-full-words-and-each-operation-lives-where-it-belongs.md)).
 16. `nan` and `infinity` are words of the language, and `nan = nan` is `true` ([0025](decisions/0025-nan-and-infinity-are-words-of-the-language-and-nan-equals-nan.md)).
 17. The prompt runs a whole program when an empty line ends it ([0026](decisions/0026-the-prompt-runs-a-whole-program-when-an-empty-line-ends-it.md)).
+18. Every built-in operation is declared one by one, as a script would; only its body is written outside Quartz ([0028](decisions/0028-the-built-in-types-are-written-as-quartz-types.md)).

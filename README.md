@@ -8,12 +8,14 @@ A simplified, custom-built programming language.
 
 ## Running
 
-| Command                  | What it does                                                                |
-| ------------------------ | --------------------------------------------------------------------------- |
-| `quartz script.qrz`      | runs the `main` of a script on disk                                         |
-| `quartz https://…/x.qrz` | runs the `main` of a script from the web                                    |
-| `quartz --header`        | writes the built-in types into the current folder                           |
-| `quartz`                 | opens the prompt: type a program, then an empty line runs it and its `main` |
+`quartz` works like an operation with three overloads; any other call names them and stops.
+
+| Command                         | What it does                                                                |
+| ------------------------------- | --------------------------------------------------------------------------- |
+| `quartz`                        | opens the prompt: type a program, then an empty line runs it and its `main` |
+| `quartz --path script.qrz`      | runs the `main` of a script on disk                                         |
+| `quartz --path https://…/x.qrz` | runs the `main` of a script from the web                                    |
+| `quartz --header`               | writes the built-in types into the current folder                           |
 
 ## Examples
 

@@ -53,11 +53,27 @@ internal static class SystemModule
 			{
 				return new Value<double>(Types.Number, Tau);
 			});
-			DeclareFunction(type, "absolute", Abs);
-			DeclareFunction(type, "sign", Sign);
-			DeclareFunction(type, "floor", Floor);
-			DeclareFunction(type, "ceiling", Ceiling);
-			DeclareFunction(type, "round", static (value) => Round(value, MidpointRounding.AwayFromZero));
+			type.DeclareStatic("absolute", [new("value", Types.Number)], Types.Number, static (arguments, scope, range) =>
+			{
+				return new Value<double>(Types.Number, Abs(arguments[0].As<double>().Content));
+			});
+			type.DeclareStatic("sign", [new("value", Types.Number)], Types.Number, static (arguments, scope, range) =>
+			{
+				return new Value<double>(Types.Number, Sign(arguments[0].As<double>().Content));
+			});
+			type.DeclareStatic("floor", [new("value", Types.Number)], Types.Number, static (arguments, scope, range) =>
+			{
+				return new Value<double>(Types.Number, Floor(arguments[0].As<double>().Content));
+			});
+			type.DeclareStatic("ceiling", [new("value", Types.Number)], Types.Number, static (arguments, scope, range) =>
+			{
+				return new Value<double>(Types.Number, Ceiling(arguments[0].As<double>().Content));
+			});
+			type.DeclareStatic("round", [new("value", Types.Number)], Types.Number, static (arguments, scope, range) =>
+			{
+				double value = arguments[0].As<double>().Content;
+				return new Value<double>(Types.Number, Round(value, MidpointRounding.AwayFromZero));
+			});
 			type.DeclareStatic("round", [new("value", Types.Number), new("digits", Types.Number)], Types.Number, static (arguments, scope, range) =>
 			{
 				double value = arguments[0].As<double>().Content;
@@ -65,40 +81,90 @@ internal static class SystemModule
 				if (digits < 0 || digits > 15) throw new OutOfRangeIssue($"Digits {digits}", 0, 16, range);
 				return new Value<double>(Types.Number, Round(value, digits, MidpointRounding.AwayFromZero));
 			});
-			DeclareFunction(type, "truncate", Truncate);
+			type.DeclareStatic("truncate", [new("value", Types.Number)], Types.Number, static (arguments, scope, range) =>
+			{
+				return new Value<double>(Types.Number, Truncate(arguments[0].As<double>().Content));
+			});
 			type.DeclareStatic("snap", [new("value", Types.Number), new("step", Types.Number)], Types.Number, static (arguments, scope, range) =>
 			{
 				double value = arguments[0].As<double>().Content;
 				double step = arguments[1].As<double>().Content;
 				return new Value<double>(Types.Number, Round(value / step, MidpointRounding.AwayFromZero) * step);
 			});
-			DeclareFunction(type, "square_root", Sqrt);
-			DeclareFunction(type, "cube_root", Cbrt);
+			type.DeclareStatic("square_root", [new("value", Types.Number)], Types.Number, static (arguments, scope, range) =>
+			{
+				return new Value<double>(Types.Number, Sqrt(arguments[0].As<double>().Content));
+			});
+			type.DeclareStatic("cube_root", [new("value", Types.Number)], Types.Number, static (arguments, scope, range) =>
+			{
+				return new Value<double>(Types.Number, Cbrt(arguments[0].As<double>().Content));
+			});
 			type.DeclareStatic("power", [new("base", Types.Number), new("exponent", Types.Number)], Types.Number, static (arguments, scope, range) =>
 			{
 				return new Value<double>(Types.Number, Pow(arguments[0].As<double>().Content, arguments[1].As<double>().Content));
 			});
-			DeclareFunction(type, "exponential", Exp);
-			DeclareFunction(type, "logarithm", Log);
+			type.DeclareStatic("exponential", [new("value", Types.Number)], Types.Number, static (arguments, scope, range) =>
+			{
+				return new Value<double>(Types.Number, Exp(arguments[0].As<double>().Content));
+			});
+			type.DeclareStatic("logarithm", [new("value", Types.Number)], Types.Number, static (arguments, scope, range) =>
+			{
+				return new Value<double>(Types.Number, Log(arguments[0].As<double>().Content));
+			});
 			type.DeclareStatic("logarithm", [new("value", Types.Number), new("base", Types.Number)], Types.Number, static (arguments, scope, range) =>
 			{
 				return new Value<double>(Types.Number, Log(arguments[0].As<double>().Content, arguments[1].As<double>().Content));
 			});
-			DeclareFunction(type, "sine", Sin);
-			DeclareFunction(type, "cosine", Cos);
-			DeclareFunction(type, "tangent", Tan);
-			DeclareFunction(type, "arcsine", Asin);
-			DeclareFunction(type, "arccosine", Acos);
-			DeclareFunction(type, "arctangent", Atan);
+			type.DeclareStatic("sine", [new("value", Types.Number)], Types.Number, static (arguments, scope, range) =>
+			{
+				return new Value<double>(Types.Number, Sin(arguments[0].As<double>().Content));
+			});
+			type.DeclareStatic("cosine", [new("value", Types.Number)], Types.Number, static (arguments, scope, range) =>
+			{
+				return new Value<double>(Types.Number, Cos(arguments[0].As<double>().Content));
+			});
+			type.DeclareStatic("tangent", [new("value", Types.Number)], Types.Number, static (arguments, scope, range) =>
+			{
+				return new Value<double>(Types.Number, Tan(arguments[0].As<double>().Content));
+			});
+			type.DeclareStatic("arcsine", [new("value", Types.Number)], Types.Number, static (arguments, scope, range) =>
+			{
+				return new Value<double>(Types.Number, Asin(arguments[0].As<double>().Content));
+			});
+			type.DeclareStatic("arccosine", [new("value", Types.Number)], Types.Number, static (arguments, scope, range) =>
+			{
+				return new Value<double>(Types.Number, Acos(arguments[0].As<double>().Content));
+			});
+			type.DeclareStatic("arctangent", [new("value", Types.Number)], Types.Number, static (arguments, scope, range) =>
+			{
+				return new Value<double>(Types.Number, Atan(arguments[0].As<double>().Content));
+			});
 			type.DeclareStatic("arctangent", [new("vertical", Types.Number), new("horizontal", Types.Number)], Types.Number, static (arguments, scope, range) =>
 			{
 				return new Value<double>(Types.Number, Atan2(arguments[0].As<double>().Content, arguments[1].As<double>().Content));
 			});
-			DeclareFunction(type, "hyperbolic_sine", Sinh);
-			DeclareFunction(type, "hyperbolic_cosine", Cosh);
-			DeclareFunction(type, "hyperbolic_tangent", Tanh);
-			DeclareFunction(type, "to_degrees", static (value) => value * 180 / PI);
-			DeclareFunction(type, "to_radians", static (value) => value * PI / 180);
+			type.DeclareStatic("hyperbolic_sine", [new("value", Types.Number)], Types.Number, static (arguments, scope, range) =>
+			{
+				return new Value<double>(Types.Number, Sinh(arguments[0].As<double>().Content));
+			});
+			type.DeclareStatic("hyperbolic_cosine", [new("value", Types.Number)], Types.Number, static (arguments, scope, range) =>
+			{
+				return new Value<double>(Types.Number, Cosh(arguments[0].As<double>().Content));
+			});
+			type.DeclareStatic("hyperbolic_tangent", [new("value", Types.Number)], Types.Number, static (arguments, scope, range) =>
+			{
+				return new Value<double>(Types.Number, Tanh(arguments[0].As<double>().Content));
+			});
+			type.DeclareStatic("to_degrees", [new("value", Types.Number)], Types.Number, static (arguments, scope, range) =>
+			{
+				double value = arguments[0].As<double>().Content;
+				return new Value<double>(Types.Number, value * 180 / PI);
+			});
+			type.DeclareStatic("to_radians", [new("value", Types.Number)], Types.Number, static (arguments, scope, range) =>
+			{
+				double value = arguments[0].As<double>().Content;
+				return new Value<double>(Types.Number, value * PI / 180);
+			});
 			type.DeclareStatic("minimum", [new("values", $"{Types.Sequence}<{Types.Number}>")], Types.Number, static (arguments, scope, range) =>
 			{
 				return new Value<double>(Types.Number, RequireNumbers(arguments[0], range).Min());
@@ -255,30 +321,46 @@ internal static class SystemModule
 				Value[] elements = RequireElements(arguments[0], range);
 				return elements[Random.Shared.Next(elements.Length)];
 			});
-			foreach (string element in (string[]) [Types.Boolean, Types.Number, Types.Character, Types.String])
+			type.DeclareStatic("item", [new("values", $"{Types.Array}<{Types.Boolean}>")], Types.Boolean, static (arguments, scope, range) =>
 			{
-				type.DeclareStatic("item", [new("values", $"{Types.Array}<{element}>")], element, static (arguments, scope, range) =>
-				{
-					Value[] elements = RequireElements(arguments[0], range);
-					return elements[Random.Shared.Next(elements.Length)];
-				});
-			}
-			foreach (string element in (string[]) [Types.Boolean, Types.Number, Types.Character, Types.String])
+				Value[] elements = RequireElements(arguments[0], range);
+				return elements[Random.Shared.Next(elements.Length)];
+			});
+			type.DeclareStatic("item", [new("values", $"{Types.Array}<{Types.Number}>")], Types.Number, static (arguments, scope, range) =>
 			{
-				type.DeclareStatic("shuffle", [new("values", $"{Types.Array}<{element}>")], Types.Null, static (arguments, scope, range) =>
-				{
-					Random.Shared.Shuffle(arguments[0].As<Value[]>().Content);
-					return Value.Null;
-				});
-			}
-		});
-	}
-
-	private static void DeclareFunction(ClassBuilder type, string name, Func<double, double> function)
-	{
-		type.DeclareStatic(name, [new("value", Types.Number)], Types.Number, (arguments, scope, range) =>
-		{
-			return new Value<double>(Types.Number, function.Invoke(arguments[0].As<double>().Content));
+				Value[] elements = RequireElements(arguments[0], range);
+				return elements[Random.Shared.Next(elements.Length)];
+			});
+			type.DeclareStatic("item", [new("values", $"{Types.Array}<{Types.Character}>")], Types.Character, static (arguments, scope, range) =>
+			{
+				Value[] elements = RequireElements(arguments[0], range);
+				return elements[Random.Shared.Next(elements.Length)];
+			});
+			type.DeclareStatic("item", [new("values", $"{Types.Array}<{Types.String}>")], Types.String, static (arguments, scope, range) =>
+			{
+				Value[] elements = RequireElements(arguments[0], range);
+				return elements[Random.Shared.Next(elements.Length)];
+			});
+			type.DeclareStatic("shuffle", [new("values", $"{Types.Array}<{Types.Boolean}>")], Types.Null, static (arguments, scope, range) =>
+			{
+				Random.Shared.Shuffle(arguments[0].As<Value[]>().Content);
+				return Value.Null;
+			});
+			type.DeclareStatic("shuffle", [new("values", $"{Types.Array}<{Types.Number}>")], Types.Null, static (arguments, scope, range) =>
+			{
+				Random.Shared.Shuffle(arguments[0].As<Value[]>().Content);
+				return Value.Null;
+			});
+			type.DeclareStatic("shuffle", [new("values", $"{Types.Array}<{Types.Character}>")], Types.Null, static (arguments, scope, range) =>
+			{
+				Random.Shared.Shuffle(arguments[0].As<Value[]>().Content);
+				return Value.Null;
+			});
+			type.DeclareStatic("shuffle", [new("values", $"{Types.Array}<{Types.String}>")], Types.Null, static (arguments, scope, range) =>
+			{
+				Random.Shared.Shuffle(arguments[0].As<Value[]>().Content);
+				return Value.Null;
+			});
 		});
 	}
 
