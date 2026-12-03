@@ -23,7 +23,7 @@ public class Interpreter(Interpreter.Options options)
 	{
 	}
 
-	public void Run(string input)
+	public bool Run(string input)
 	{
 		ConsoleColor foreground = Console.ForegroundColor;
 		try
@@ -40,27 +40,40 @@ public class Interpreter(Interpreter.Options options)
 #endif
 			Console.ForegroundColor = ConsoleColor.Yellow;
 			Runtime.Evaluate(trees);
+			return true;
 		}
 		catch (Issue issue)
 		{
 			Console.WriteLine(issue.Message);
+			return false;
 		}
 		catch (Exception exception)
 		{
-			ConsoleColor temporary = Console.ForegroundColor;
 			Console.ForegroundColor = ConsoleColor.Red;
 			Console.WriteLine(exception.ToString());
-			Console.ForegroundColor = temporary;
+			return false;
 		}
-		Console.ForegroundColor = foreground;
+		finally
+		{
+			Console.ForegroundColor = foreground;
+		}
 	}
 
-	public void WriteHeader()
+	public bool WriteHeader()
 	{
-		foreach ((string name, string content) in Reflection.Generate(Runtime))
+		try
 		{
-			File.WriteAllText(name, content);
-			Console.WriteLine(Path.GetFullPath(name));
+			foreach ((string name, string content) in Reflection.Generate(Runtime))
+			{
+				File.WriteAllText(name, content);
+				Console.WriteLine(Path.GetFullPath(name));
+			}
+			return true;
+		}
+		catch (Exception exception)
+		{
+			Console.WriteLine($"Unable to write headers: {exception.Message}");
+			return false;
 		}
 	}
 
@@ -72,7 +85,7 @@ public class Interpreter(Interpreter.Options options)
 		}
 	}
 
-	public void RunScriptMode(string path)
+	public bool RunScriptMode(string path)
 	{
 		string code;
 		try
@@ -82,8 +95,8 @@ public class Interpreter(Interpreter.Options options)
 		catch (Exception exception)
 		{
 			Console.WriteLine($"Unable to read code at '{path}': {exception.Message}");
-			return;
+			return false;
 		}
-		Run(code);
+		return Run(code);
 	}
 }

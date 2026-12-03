@@ -19,13 +19,13 @@ class Program
 
 		if (arguments.Length == 2 && arguments[0] == PathOption)
 		{
-			interpreter.RunScriptMode(arguments[1]);
+			if (!interpreter.RunScriptMode(arguments[1])) Environment.ExitCode = 1;
 			return;
 		}
 
 		if (arguments.Length == 1 && arguments[0] == HeaderOption)
 		{
-			interpreter.WriteHeader();
+			if (!interpreter.WriteHeader()) Environment.ExitCode = 1;
 			return;
 		}
 
