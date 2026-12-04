@@ -2,7 +2,7 @@
 
 > For people who want to write small programs in a simple, strictly typed language, Quartz is a custom-built programming language that runs scripts from a prompt, files or the web, and catches type and `null` mistakes at the line that causes them.
 
-Updated 2026-12-04 · [Decisions](decisions/README.md) · [Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md) · [Glossary](GLOSSARY.md)
+Updated 2026-12-05 · [Decisions](decisions/README.md) · [Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md) · [Glossary](GLOSSARY.md)
 
 ## Target users
 
@@ -52,3 +52,4 @@ Updated 2026-12-04 · [Decisions](decisions/README.md) · [Changelog](CHANGELOG.
 18. Every built-in operation is declared one by one, as a script would; only its body is written outside Quartz ([0028](decisions/0028-the-built-in-types-are-written-as-quartz-types.md)).
 19. `and` and `or` are the only logic operators; they always stop when the answer is known and are never overloaded directly ([0030](decisions/0030-and-and-or-are-the-only-logic-operators.md)).
 20. `a != b` always means `!(a = b)`, and `=` cannot be overridden ([0031](decisions/0031-a-not-equal-b-is-not-a-equal-b-and-equality-cannot-be-overridden.md)).
+21. `Iterator.range` stops before its end, `[from, to)`, for every step, and a fractional step never drifts ([0032](decisions/0032-a-range-stops-before-its-end.md)).

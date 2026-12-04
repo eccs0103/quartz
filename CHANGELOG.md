@@ -19,6 +19,8 @@
 - [Grammar](./grammar.ebnf) now matches the parser rule for rule: it adds `%`, the `;` after `return`, escapes in texts and characters, data in braces, keywords, comments and whitespace.
 - An extra token inside brackets, such as the `2` in `(1 2)` or `f(1 2)`, is now reported where it stands, and a missing name is reported at the token that stands in its place instead of at the start of the block.
 - Fixed a type such as `Array<Number]` being accepted without its closing `>`; it is now refused at the wrong bracket.
+- Operations run faster: finding the right overload no longer searches every enclosing scope, and deep recursion no longer slows down each type check.
+- Fixed `Iterator.range` with a fractional step drifting and giving one value too many: `Iterator.range(0, 1, 0.1)` now gives 10 values, not 11.
 - **Breaking:** A script is run with `quartz --path script.qrz` (a file or a web address) instead of `quartz script.qrz`. Any call other than `quartz`, `quartz --path <path>` and `quartz --header` lists these three and exits with code `1`. Previously several paths ran one after another, and a wrong call opened the prompt.
 - **Breaking:** The prompt no longer runs each line on its own. End a program with an empty line.
 - **Breaking:** Removed `&` and `|`. Write `and` and `or` instead.
@@ -27,6 +29,7 @@
 - **Breaking:** A `{` inside a text now starts data. Write `\{` for a real brace.
 - **Breaking:** A text or a character knows only the escapes `\n`, `\t`, `\r`, `\0`, `\\`, `\"`, `\'`, `\{` and `\}`. Any other `\`, such as `\q` or `A`, is refused with its line and column. Previously `\q` stopped Quartz without a position, and `A` wrote `A`.
 - **Breaking:** Names, numbers and the space between them use only the characters the [grammar](./grammar.ebnf) lists. A name such as `café`, a digit such as `١` or a non-breaking space is refused with its line and column. Previously `café` ran, and `١٢` stopped Quartz without a position.
+- **Breaking:** An operation no longer sees the data of the operation that called it. Pass the value as an argument instead.
 
 ## 0.8.1 (02.12.2026)
 - Names can now start with `_`, such as `_value`.

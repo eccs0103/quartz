@@ -122,8 +122,7 @@ internal class Evaluator : IEvaluator<Value>
 			if (location.TryReadOperator(nodeIdentifier.Name, out Operator? @operator))
 			{
 				if (!@operator.TryReadOperation(arguments.Select(result => result.Tag), out Operation? operation)) throw new NoMatchingOverloadIssue(nodeIdentifier.Name, arguments.Select(a => a.Tag), nodeIdentifier.RangePosition);
-				Scope scope = location.GetSubscope("Call");
-				return operation.Invoke(arguments, scope, node.RangePosition);
+				return operation.Invoke(arguments, location, node.RangePosition);
 			}
 			if (location.TryReadClass(nodeIdentifier.Name, out Class? type))
 			{
@@ -254,8 +253,9 @@ internal class Evaluator : IEvaluator<Value>
 		IdentifierNode nodeIdentifier = node.Identifier;
 		IEnumerable<ParameterNode> nodeParameters = node.Parameters;
 		IEnumerable<Parameter> parameters = nodeParameters.Select(parameter => new Parameter(parameter.Identifier.Name, parameter.Type.Name));
-		Operation operation = new(parameters, node.Result.Name, (arguments, scope, range) =>
+		Operation operation = new(parameters, node.Result.Name, (arguments, caller, range) =>
 		{
+			Scope scope = location.GetSubscope("Call");
 			foreach ((ParameterNode parameter, Value argument) in nodeParameters.Zip(arguments))
 			{
 				scope.TryRegisterVariable(parameter.Identifier.Name, parameter.Type.Name, argument);
@@ -266,7 +266,7 @@ internal class Evaluator : IEvaluator<Value>
 				throw interruption.Signal;
 			}
 			return Value.Null;
-		}, location);
+		});
 		if (!location.TryRegisterOverload(nodeIdentifier.Name, operation)) throw new SymbolAlreadyDeclaredIssue($"{nodeIdentifier.Name}{operation.Name}", nodeIdentifier.RangePosition);
 		return Value.Null;
 	}

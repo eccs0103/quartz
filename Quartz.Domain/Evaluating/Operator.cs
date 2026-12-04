@@ -11,12 +11,13 @@ public class Operator(string name, Scope location) : Container(name, location)
 
 	public bool TryReadOperation(IEnumerable<string> parameters, [NotNullWhen(true)] out Operation? operation)
 	{
-		if (Location.TryReadOperation(Mangler.Parameters(parameters), out operation)) return true;
-		foreach (Variable variable in Location.ScanVariables())
+		string[] tags = [.. parameters];
+		if (Location.TryReadOperation(Mangler.Parameters(tags), out operation, false)) return true;
+		foreach (Variable variable in Location.ScanVariables(false))
 		{
 			if (!(variable.Value.Content is Operation overload)) continue;
-			if (parameters.Count() != overload.Parameters.Count()) continue;
-			if (parameters.Zip(overload.Parameters).Any(pair => !pair.Second.Accepts(pair.First, Location))) continue;
+			if (tags.Length != overload.Parameters.Length) continue;
+			if (tags.Zip(overload.Parameters).Any(pair => !pair.Second.Accepts(pair.First, Location))) continue;
 			operation = overload;
 			return true;
 		}

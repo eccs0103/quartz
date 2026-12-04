@@ -14,7 +14,7 @@ internal class ModuleBuilder(Module module, Scope location)
 		{
 			void TemplateConstructor(Class type, IEnumerable<Class> parameters, Scope scope)
 			{
-				configurator.Invoke(new ClassBuilder(type, scope), [.. parameters]);
+				configurator.Invoke(new ClassBuilder(type), [.. parameters]);
 			}
 			Template template = new(name, generics, TemplateConstructor, location);
 			if (!module.TryRegisterTemplate(template)) throw new SymbolAlreadyDeclaredIssue(name, ~Position.Zero);
@@ -24,6 +24,6 @@ internal class ModuleBuilder(Module module, Scope location)
 		Scope scope = location.GetSubscope(name);
 		Class type = new(name, scope, @base);
 		if (!module.TryRegisterClass(type)) throw new SymbolAlreadyDeclaredIssue(name, ~Position.Zero);
-		configurator.Invoke(new ClassBuilder(type, scope), []);
+		configurator.Invoke(new ClassBuilder(type), []);
 	}
 }

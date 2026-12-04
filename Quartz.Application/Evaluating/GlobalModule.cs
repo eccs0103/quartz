@@ -777,7 +777,12 @@ internal static class GlobalModule
 	{
 		static IEnumerable<double> Generate(double start, double end, double size)
 		{
-			for (double index = start; (size > 0 && index < end) || (size < 0 && index > end); index += size) yield return index;
+			double index = start;
+			for (long count = 1; (size > 0 && index < end) || (size < 0 && index > end); count++)
+			{
+				yield return index;
+				index = start + count * size;
+			}
 		}
 		if (step == 0 || !double.IsFinite(step)) throw new InvalidArgumentIssue("step", "must be a finite number other than 0", range);
 		return Generate(minimum, maximum, step);

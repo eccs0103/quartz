@@ -2,6 +2,12 @@
 
 All notable changes to this product vision are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 2026-12-05
+
+### Added
+
+- [0032](decisions/0032-a-range-stops-before-its-end.md) A range stops before its end
+
 ## 2026-12-04
 
 ### Added
