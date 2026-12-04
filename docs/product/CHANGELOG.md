@@ -2,6 +2,12 @@
 
 All notable changes to this product vision are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 2026-12-04
+
+### Added
+
+- [0031](decisions/0031-a-not-equal-b-is-not-a-equal-b-and-equality-cannot-be-overridden.md) `a != b` is `!(a = b)`, and equality cannot be overridden
+
 ## 2026-12-03
 
 ### Added

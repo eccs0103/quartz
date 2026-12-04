@@ -1,5 +1,4 @@
 using System.Diagnostics.CodeAnalysis;
-using static Quartz.Domain.Definitions;
 
 namespace Quartz.Domain.Evaluating;
 
@@ -7,14 +6,15 @@ public class Operator(string name, Scope location) : Container(name, location)
 {
 	public bool TryRegisterOperation(Operation operation)
 	{
-		return Location.TryRegister(operation.Name, Types.Function, new Value<Operation>(Types.Function, operation));
+		return Location.TryRegisterOperation(operation.Name, operation);
 	}
 
 	public bool TryReadOperation(IEnumerable<string> parameters, [NotNullWhen(true)] out Operation? operation)
 	{
-		if (Location.TryRead(Mangler.Parameters(parameters), out operation)) return true;
-		foreach (Operation overload in Location.Scan<Operation>())
+		if (Location.TryReadOperation(Mangler.Parameters(parameters), out operation)) return true;
+		foreach (Variable variable in Location.ScanVariables())
 		{
+			if (!(variable.Value.Content is Operation overload)) continue;
 			if (parameters.Count() != overload.Parameters.Count()) continue;
 			if (parameters.Zip(overload.Parameters).Any(pair => !pair.Second.Accepts(pair.First, Location))) continue;
 			operation = overload;

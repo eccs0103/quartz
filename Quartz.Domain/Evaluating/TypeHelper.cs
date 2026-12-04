@@ -13,7 +13,7 @@ public static class TypeHelper
 			if (value == Types.Null) return true;
 			return IsCompatible(inner, value, scope);
 		}
-		if (scope.TryRead(target, out Class? typeTarget) && scope.TryRead(value, out Class? typeValue))
+		if (scope.TryReadClass(target, out Class? typeTarget) && scope.TryReadClass(value, out Class? typeValue))
 		{
 			return typeValue.Depth >= typeTarget.Depth && typeValue.Display[typeTarget.Depth] == typeTarget.Id;
 		}

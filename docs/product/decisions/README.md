@@ -34,3 +34,4 @@ One record per product decision, in the [MADR 4.0](https://adr.github.io/madr/) 
 | [0028](0028-the-built-in-types-are-written-as-quartz-types.md) | 2026-12-03 | The built-in types are written as Quartz types | accepted | project author |
 | [0029](0029-and-and-or-stop-early-and-a-type-takes-part-through-and-and-or-symbols.md) | 2026-12-03 | And and or stop early, and a type takes part in them through & and \| | superseded by [0030](0030-and-and-or-are-the-only-logic-operators.md) | project author |
 | [0030](0030-and-and-or-are-the-only-logic-operators.md) | 2026-12-03 | And and or are the only logic operators | accepted | project author |
+| [0031](0031-a-not-equal-b-is-not-a-equal-b-and-equality-cannot-be-overridden.md) | 2026-12-04 | `a != b` is `!(a = b)`, and equality cannot be overridden | accepted | project author |

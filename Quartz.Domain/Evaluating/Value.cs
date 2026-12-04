@@ -43,7 +43,7 @@ public abstract class Value(string tag, object content)
 	public Value RunOperation(string name, Value[] arguments, Scope location, Range<Position> range)
 	{
 		string[] types = [Tag, .. arguments.Select(arg => arg.Tag)];
-		if (!location.TryRead(Tag, out Class? type)) throw new SymbolNotFoundIssue(Tag, "Type class", range);
+		if (!location.TryReadClass(Tag, out Class? type)) throw new SymbolNotFoundIssue(Tag, "Type class", range);
 
 		if (!type.TryReadOperation(name, types, out Operation? operation2)) throw new NoMatchingOverloadIssue(name, types, range);
 		return operation2.Invoke([this, .. arguments], location, range);

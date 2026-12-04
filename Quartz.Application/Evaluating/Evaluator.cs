@@ -36,27 +36,27 @@ internal class Evaluator : IEvaluator<Value>
 
 	public Value Evaluate(Scope location, IdentifierNode node)
 	{
-		if (location.TryRead(node.Name, out Variable? variable)) return variable.Value;
+		if (location.TryReadVariable(node.Name, out Variable? variable)) return variable.Value;
 		throw new SymbolNotFoundIssue(node.Name, "Variable", node.RangePosition);
 	}
 
 	public Value Evaluate(Scope location, TemplateNode node)
 	{
 		IdentifierNode nodeTarget = node.Target;
-		if (!location.TryRead(nodeTarget.Name, out Template? template)) throw new SymbolNotFoundIssue(nodeTarget.Name, Types.Template, nodeTarget.RangePosition);
+		if (!location.TryReadTemplate(nodeTarget.Name, out Template? template)) throw new SymbolNotFoundIssue(nodeTarget.Name, Types.Template, nodeTarget.RangePosition);
 		IEnumerable<Class> generics = node.Generics.Select((nodeGeneric) =>
 		{
 			Value value = nodeGeneric.Accept(this, location);
 			if (value.Tag != Types.Type || value.Content is not Class type) throw new TypeMismatchIssue(Types.Type, value.Tag, nodeGeneric.RangePosition);
 			return type;
 		});
-		if (location.TryRead(node.Name, out Variable? variable))
+		if (location.TryReadVariable(node.Name, out Variable? variable))
 		{
 			if (variable.Value is Value<Class> type) return type;
 			throw new InvalidSymbolUsageIssue(node.Name, "Class", node.RangePosition);
 		}
 		Class type2 = template.Assemble(node.Name, generics, node.RangePosition);
-		if (!location.TryRegister(node.Name, Types.Type, new Value<Class>(Types.Type, type2))) throw new SymbolAlreadyDeclaredIssue(node.Name, node.RangePosition);
+		if (!location.TryRegisterClass(node.Name, type2)) throw new SymbolAlreadyDeclaredIssue(node.Name, node.RangePosition);
 		return new Value<Class>(Types.Type, type2);
 	}
 
@@ -70,7 +70,7 @@ internal class Evaluator : IEvaluator<Value>
 		if (node.Value == null && !TypeHelper.IsOptional(typeName)) throw new VariableNotInitializedIssue(nodeIdentifier.Name, nodeIdentifier.RangePosition);
 		Value value = node.Value?.Accept(this, location) ?? Value.Null;
 		if (!TypeHelper.IsCompatible(typeName, value.Tag, location)) throw new TypeMismatchIssue(typeName, value.Tag, node.Value?.RangePosition ?? nodeIdentifier.RangePosition);
-		if (!location.TryRegister(nodeIdentifier.Name, typeName, value, true)) throw new SymbolAlreadyDeclaredIssue(nodeIdentifier.Name, nodeIdentifier.RangePosition);
+		if (!location.TryRegisterVariable(nodeIdentifier.Name, typeName, value, true)) throw new SymbolAlreadyDeclaredIssue(nodeIdentifier.Name, nodeIdentifier.RangePosition);
 		return Value.Null;
 	}
 
@@ -80,7 +80,7 @@ internal class Evaluator : IEvaluator<Value>
 		Node nodeTarget = node.Target;
 		if (nodeTarget is IdentifierNode nodeIdentifier)
 		{
-			if (!location.TryRead(nodeIdentifier.Name, out Variable? variable)) throw new SymbolNotFoundIssue(nodeIdentifier.Name, "Variable", nodeIdentifier.RangePosition);
+			if (!location.TryReadVariable(nodeIdentifier.Name, out Variable? variable)) throw new SymbolNotFoundIssue(nodeIdentifier.Name, "Variable", nodeIdentifier.RangePosition);
 			variable.Assign(value, location, nodeIdentifier.RangePosition);
 			return Value.Null;
 		}
@@ -119,13 +119,13 @@ internal class Evaluator : IEvaluator<Value>
 		}
 		if (node.Target is IdentifierNode nodeIdentifier)
 		{
-			if (location.TryRead(nodeIdentifier.Name, out Operator? @operator))
+			if (location.TryReadOperator(nodeIdentifier.Name, out Operator? @operator))
 			{
 				if (!@operator.TryReadOperation(arguments.Select(result => result.Tag), out Operation? operation)) throw new NoMatchingOverloadIssue(nodeIdentifier.Name, arguments.Select(a => a.Tag), nodeIdentifier.RangePosition);
 				Scope scope = location.GetSubscope("Call");
 				return operation.Invoke(arguments, scope, node.RangePosition);
 			}
-			if (location.TryRead(nodeIdentifier.Name, out Class? type))
+			if (location.TryReadClass(nodeIdentifier.Name, out Class? type))
 			{
 				if (arguments.Length == 1) return arguments[0];
 			}
@@ -137,8 +137,8 @@ internal class Evaluator : IEvaluator<Value>
 	public Value Evaluate(Scope location, FieldNode node)
 	{
 		Value target = TypeHelper.Unwrap(node.Target.Accept(this, location));
-		if (!location.TryRead(target.Tag, out Class? type)) throw new SymbolNotFoundIssue(target.Tag, "Type class", node.Target.RangePosition);
-		if (!type.TryReadProperty(node.Member.Name, out Variable? variable)) throw new SymbolNotFoundIssue(node.Member.Name, "Member variable", node.Member.RangePosition);
+		if (!location.TryReadClass(target.Tag, out Class? type)) throw new SymbolNotFoundIssue(target.Tag, "Type class", node.Target.RangePosition);
+		if (!type.TryReadVariable(node.Member.Name, out Variable? variable)) throw new SymbolNotFoundIssue(node.Member.Name, "Member variable", node.Member.RangePosition);
 		return variable.Value;
 	}
 
@@ -147,7 +147,7 @@ internal class Evaluator : IEvaluator<Value>
 		Node nodeTarget = node.Target;
 		IdentifierNode nodeOperator = node.Operator;
 		Value target = TypeHelper.Unwrap(nodeTarget.Accept(this, location));
-		if (!location.TryRead(target.Tag, out Class? type)) throw new SymbolNotFoundIssue(target.Tag, "Type class", nodeTarget.RangePosition);
+		if (!location.TryReadClass(target.Tag, out Class? type)) throw new SymbolNotFoundIssue(target.Tag, "Type class", nodeTarget.RangePosition);
 		if (!type.TryReadOperation($"[{nodeOperator.Name}]", [target.Tag], out Operation? operation)) throw new NoMatchingOverloadIssue($"[{nodeOperator.Name}]", [target.Tag], nodeOperator.RangePosition);
 		return operation.Invoke([target], location, node.RangePosition);
 	}
@@ -157,7 +157,12 @@ internal class Evaluator : IEvaluator<Value>
 		IdentifierNode nodeOperator = node.Operator;
 		Value left = TypeHelper.Unwrap(node.Left.Accept(this, location));
 		Value right = TypeHelper.Unwrap(node.Right.Accept(this, location));
-		if (!location.TryRead(left.Tag, out Class? type)) throw new SymbolNotFoundIssue(left.Tag, "Type class", node.Left.RangePosition);
+		if (nodeOperator.Name == Operators.NotEqual)
+		{
+			Value equality = left.RunOperation($"[{Operators.Equal}]", [right], location, node.RangePosition);
+			return equality.RunOperation($"[{Operators.Not}]", [], location, node.RangePosition);
+		}
+		if (!location.TryReadClass(left.Tag, out Class? type)) throw new SymbolNotFoundIssue(left.Tag, "Type class", node.Left.RangePosition);
 		if (!type.TryReadOperation($"[{nodeOperator.Name}]", [left.Tag, right.Tag], out Operation? operation)) throw new NoMatchingOverloadIssue($"[{nodeOperator.Name}]", [left.Tag, right.Tag], nodeOperator.RangePosition);
 		return operation.Invoke([left, right], location, node.RangePosition);
 	}
@@ -168,7 +173,7 @@ internal class Evaluator : IEvaluator<Value>
 		Value left = TypeHelper.Unwrap(node.Left.Accept(this, location));
 		if (node.IsDecidedBy(left)) return left;
 		Value right = TypeHelper.Unwrap(node.Right.Accept(this, location));
-		if (!location.TryRead(left.Tag, out Class? type)) throw new SymbolNotFoundIssue(left.Tag, "Type class", node.Left.RangePosition);
+		if (!location.TryReadClass(left.Tag, out Class? type)) throw new SymbolNotFoundIssue(left.Tag, "Type class", node.Left.RangePosition);
 		if (!type.TryReadOperation($"[{node.Symbol}]", [left.Tag, right.Tag], out Operation? operation)) throw new NoMatchingOverloadIssue($"[{node.Symbol}]", [left.Tag, right.Tag], nodeOperator.RangePosition);
 		return operation.Invoke([left, right], location, node.RangePosition);
 	}
@@ -214,7 +219,7 @@ internal class Evaluator : IEvaluator<Value>
 	public Value Evaluate(Scope location, ForStatementNode node)
 	{
 		Value generator = node.Collection.Accept(this, location);
-		if (location.TryRead(generator.Tag, out Class? type) && type.TryReadOperation($"[{Operators.Spread}]", [generator.Tag], out Operation? operation))
+		if (location.TryReadClass(generator.Tag, out Class? type) && type.TryReadOperation($"[{Operators.Spread}]", [generator.Tag], out Operation? operation))
 			generator = operation.Invoke([generator], location, node.RangePosition);
 
 		while (true)
@@ -224,7 +229,7 @@ internal class Evaluator : IEvaluator<Value>
 			if (!hasNext.As<bool>().Content) break;
 			Value current = generator.RunOperation("current", [], location, node.RangePosition);
 			Scope scope = location.GetSubscope("ForIn");
-			scope.TryRegister(node.Identifier.Name, node.Type.Name, current, false);
+			scope.TryRegisterVariable(node.Identifier.Name, node.Type.Name, current, false);
 			if (node.Body.Accept(this, scope) is Interruption interruption)
 			{
 				if (interruption.Signal is BreakSignal) break;
@@ -253,7 +258,7 @@ internal class Evaluator : IEvaluator<Value>
 		{
 			foreach ((ParameterNode parameter, Value argument) in nodeParameters.Zip(arguments))
 			{
-				scope.TryRegister(parameter.Identifier.Name, parameter.Type.Name, argument);
+				scope.TryRegisterVariable(parameter.Identifier.Name, parameter.Type.Name, argument);
 			}
 			if (node.Body.Accept(this, scope) is Interruption interruption)
 			{
@@ -262,12 +267,7 @@ internal class Evaluator : IEvaluator<Value>
 			}
 			return Value.Null;
 		}, location);
-		if (!location.TryRead(nodeIdentifier.Name, out Operator? @operator, false))
-		{
-			@operator = new Operator(nodeIdentifier.Name, location.GetSubscope(nodeIdentifier.Name));
-			location.TryRegister(nodeIdentifier.Name, Types.Function, new Value<Operator>(Types.Function, @operator));
-		}
-		if (!@operator.TryRegisterOperation(operation)) throw new SymbolAlreadyDeclaredIssue($"{nodeIdentifier.Name}{operation.Name}", nodeIdentifier.RangePosition);
+		if (!location.TryRegisterOverload(nodeIdentifier.Name, operation)) throw new SymbolAlreadyDeclaredIssue($"{nodeIdentifier.Name}{operation.Name}", nodeIdentifier.RangePosition);
 		return Value.Null;
 	}
 
@@ -290,8 +290,8 @@ internal class Evaluator : IEvaluator<Value>
 		foreach (IdentifierNode member in node.Members)
 		{
 			if (!module.TryReadClass(member.Name, out Class? type, false)) throw new SymbolNotFoundIssue(member.Name, Types.Type, member.RangePosition);
-			if (location.TryRead(member.Name, out Class? known, false) && known == type) continue;
-			if (!location.TryRegister(member.Name, Types.Type, new Value<Class>(Types.Type, type))) throw new SymbolAlreadyDeclaredIssue(member.Name, member.RangePosition);
+			if (location.TryReadClass(member.Name, out Class? known, false) && known == type) continue;
+			if (!location.TryRegisterClass(member.Name, type)) throw new SymbolAlreadyDeclaredIssue(member.Name, member.RangePosition);
 		}
 		return Value.Null;
 	}

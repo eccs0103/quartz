@@ -11,24 +11,18 @@ internal class ClassBuilder(Class type, Scope location)
 	public void DeclareVariable(string name, string tag, object value)
 	{
 		Value variable = new Value<object>(tag, value);
-		if (!type.TryRegisterVariable(name, tag, variable)) throw new SymbolAlreadyDeclaredIssue(name, ~Position.Zero);
+		if (!type.TryRegisterVariable(name, tag, variable, true)) throw new SymbolAlreadyDeclaredIssue(name, ~Position.Zero);
 	}
 
 	public void DeclareConstant(string name, string tag, object value)
 	{
 		Value constant = new Value<object>(tag, value);
-		if (!type.TryRegisterConstant(name, tag, constant)) throw new SymbolAlreadyDeclaredIssue(name, ~Position.Zero);
+		if (!type.TryRegisterVariable(name, tag, constant, false)) throw new SymbolAlreadyDeclaredIssue(name, ~Position.Zero);
 	}
 
 	public void DeclareOperation(string name, IEnumerable<Parameter> parameters, string result, OperationConfigurator configurator)
 	{
 		Scope scope = location.GetSubscope(name);
-		if (!type.TryReadOperator(name, out Operator? @operator))
-		{
-			@operator = new Operator(name, location.GetSubscope(name));
-			if (!type.TryRegisterOperator(@operator)) throw new SymbolAlreadyDeclaredIssue(name, ~Position.Zero);
-		}
-
 		parameters = parameters.Prepend(new Parameter("this", type.Name));
 		Value SelfOperationWrapper(Value[] arguments, Scope scopeCall, Range<Position> range)
 		{

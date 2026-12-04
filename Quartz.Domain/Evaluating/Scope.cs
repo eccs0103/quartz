@@ -37,21 +37,51 @@ public class Scope
 		return $"<{Path}>";
 	}
 
-	public bool TryRegister(string name, string tag, Value value, bool mutable = false)
+	public bool TryRegisterVariable(string name, string tag, Value value, bool mutable = false)
 	{
 		return Variables.TryAdd(name, new Variable(name, tag, value, mutable));
 	}
 
-	public bool TryRead(string name, [NotNullWhen(true)] out Variable? variable, bool deep = true)
+	public bool TryRegisterClass(string name, Class type)
+	{
+		return TryRegisterVariable(name, Types.Type, new Value<Class>(Types.Type, type));
+	}
+
+	public bool TryRegisterTemplate(string name, Template template)
+	{
+		return TryRegisterVariable(name, Types.Template, new Value<Template>(Types.Template, template));
+	}
+
+	public bool TryRegisterOperator(string name, Operator @operator)
+	{
+		return TryRegisterVariable(name, Types.Function, new Value<Operator>(Types.Function, @operator));
+	}
+
+	public bool TryRegisterOperation(string name, Operation operation)
+	{
+		return TryRegisterVariable(name, Types.Function, new Value<Operation>(Types.Function, operation));
+	}
+
+	public bool TryRegisterOverload(string name, Operation operation)
+	{
+		if (!TryReadOperator(name, out Operator? @operator, false))
+		{
+			@operator = new Operator(name, GetSubscope(name));
+			if (!TryRegisterOperator(name, @operator)) return false;
+		}
+		return @operator.TryRegisterOperation(operation);
+	}
+
+	public bool TryReadVariable(string name, [NotNullWhen(true)] out Variable? variable, bool deep = true)
 	{
 		if (Variables.TryGetValue(name, out variable)) return true;
-		if (deep && Parent != null && Parent.TryRead(name, out variable)) return true;
-		if (Mangler.IsGeneric(name, out string? template, out IEnumerable<string>? parameters) && TryRead(template, out Template? definition, deep))
+		if (deep && Parent != null && Parent.TryReadVariable(name, out variable)) return true;
+		if (Mangler.IsGeneric(name, out string? template, out IEnumerable<string>? parameters) && TryReadTemplate(template, out Template? definition, deep))
 		{
 			List<Class> arguments = [];
 			foreach (string parameter in parameters)
 			{
-				if (!TryRead(parameter, out Class? generic, deep))
+				if (!TryReadClass(parameter, out Class? generic, deep))
 				{
 					variable = null;
 					return false;
@@ -59,7 +89,7 @@ public class Scope
 				arguments.Add(generic);
 			}
 			Class type = definition.Assemble(name, arguments, ~Position.Zero);
-			if (TryRegister(name, Types.Type, new Value<Class>(Types.Type, type)) && TryRead(name, out variable, false)) return true;
+			if (TryRegisterClass(name, type) && TryReadVariable(name, out variable, false)) return true;
 			variable = null;
 			return false;
 		}
@@ -67,29 +97,60 @@ public class Scope
 		return false;
 	}
 
-	public bool TryRead<T>(string name, [NotNullWhen(true)] out T? content, bool deep = true)
-		where T : notnull
+	public bool TryReadClass(string name, [NotNullWhen(true)] out Class? type, bool deep = true)
 	{
-		if (TryRead(name, out Variable? variable, deep) && variable.Value is Value<T> typed)
+		if (TryReadVariable(name, out Variable? variable, deep) && variable.Value is Value<Class> typed)
 		{
-			content = typed.Content;
+			type = typed.Content;
 			return true;
 		}
-		content = default;
+		type = null;
 		return false;
 	}
 
-	public IEnumerable<T> Scan<T>(bool deep = true)
-		where T : notnull
+	public bool TryReadTemplate(string name, [NotNullWhen(true)] out Template? template, bool deep = true)
+	{
+		if (TryReadVariable(name, out Variable? variable, deep) && variable.Value is Value<Template> typed)
+		{
+			template = typed.Content;
+			return true;
+		}
+		template = null;
+		return false;
+	}
+
+	public bool TryReadOperator(string name, [NotNullWhen(true)] out Operator? @operator, bool deep = true)
+	{
+		if (TryReadVariable(name, out Variable? variable, deep) && variable.Value is Value<Operator> typed)
+		{
+			@operator = typed.Content;
+			return true;
+		}
+		@operator = null;
+		return false;
+	}
+
+	public bool TryReadOperation(string name, [NotNullWhen(true)] out Operation? operation, bool deep = true)
+	{
+		if (TryReadVariable(name, out Variable? variable, deep) && variable.Value is Value<Operation> typed)
+		{
+			operation = typed.Content;
+			return true;
+		}
+		operation = null;
+		return false;
+	}
+
+	public IEnumerable<Variable> ScanVariables(bool deep = true)
 	{
 		foreach (Variable variable in Variables.Values)
 		{
-			if (variable.Value.Content is T content) yield return content;
+			yield return variable;
 		}
 		if (!deep || Parent == null) yield break;
-		foreach (T result in Parent.Scan<T>())
+		foreach (Variable variable in Parent.ScanVariables())
 		{
-			yield return result;
+			yield return variable;
 		}
 	}
 }

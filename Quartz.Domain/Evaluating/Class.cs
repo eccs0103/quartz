@@ -1,5 +1,4 @@
 using System.Diagnostics.CodeAnalysis;
-using static Quartz.Domain.Definitions;
 
 namespace Quartz.Domain.Evaluating;
 
@@ -17,7 +16,7 @@ public class Class(string name, Scope location, string? @base) : Container(name,
 	{
 		if (HierarchyInitialized) return Hierarchy;
 		HierarchyInitialized = true;
-		if (TryGetBase(out Class? @base))
+		if (TryReadBase(out Class? @base))
 		{
 			int depth = @base.Depth + 1;
 			int length = Math.Max(8, depth + 1);
@@ -31,22 +30,17 @@ public class Class(string name, Scope location, string? @base) : Container(name,
 		return Hierarchy = (0, @default);
 	}
 
-	private bool TryGetBase([NotNullWhen(true)] out Class? type)
+	private bool TryReadBase([NotNullWhen(true)] out Class? type)
 	{
-		if (@base != null) return Location.TryRead(@base, out type);
+		if (@base != null) return Location.TryReadClass(@base, out type);
 		type = null;
 		return false;
 	}
 
-	public bool TryRegisterOperator(Operator @operator)
-	{
-		return Location.TryRegister(@operator.Name, Types.Function, new Value<Operator>(Types.Function, @operator), false);
-	}
-
 	public bool TryReadOperator(string name, [NotNullWhen(true)] out Operator? @operator)
 	{
-		if (Location.TryRead(name, out @operator, false)) return true;
-		if (TryGetBase(out Class? baseClass)) return baseClass.TryReadOperator(name, out @operator);
+		if (Location.TryReadOperator(name, out @operator, false)) return true;
+		if (TryReadBase(out Class? baseClass)) return baseClass.TryReadOperator(name, out @operator);
 		@operator = null;
 		return false;
 	}
@@ -56,7 +50,7 @@ public class Class(string name, Scope location, string? @base) : Container(name,
 		if (!TryReadOperator(name, out Operator? @operator))
 		{
 			@operator = new Operator(name, Location.GetSubscope(name));
-			if (!TryRegisterOperator(@operator)) return false;
+			if (!Location.TryRegisterOperator(name, @operator)) return false;
 		}
 		return @operator.TryRegisterOperation(operation);
 	}
@@ -64,42 +58,32 @@ public class Class(string name, Scope location, string? @base) : Container(name,
 	public bool TryReadOperation(string name, IEnumerable<string> parameters, [NotNullWhen(true)] out Operation? operation)
 	{
 		if (TryReadOperator(name, out Operator? @operator) && @operator.TryReadOperation(parameters, out operation)) return true;
-		if (TryGetBase(out Class? baseClass)) return baseClass.TryReadOperation(name, parameters, out operation);
+		if (TryReadBase(out Class? baseClass)) return baseClass.TryReadOperation(name, parameters, out operation);
 		operation = null;
 		return false;
 	}
 
 	public bool TryRegisterStatic(string name, Operation operation)
 	{
-		if (!Statics.TryRead(name, out Operator? @operator, false))
-		{
-			@operator = new Operator(name, Statics.GetSubscope(name));
-			if (!Statics.TryRegister(name, Types.Function, new Value<Operator>(Types.Function, @operator))) return false;
-		}
-		return @operator.TryRegisterOperation(operation);
+		return Statics.TryRegisterOverload(name, operation);
 	}
 
 	public bool TryReadStatic(string name, IEnumerable<string> parameters, [NotNullWhen(true)] out Operation? operation)
 	{
-		if (Statics.TryRead(name, out Operator? @operator, false)) return @operator.TryReadOperation(parameters, out operation);
+		if (Statics.TryReadOperator(name, out Operator? @operator, false)) return @operator.TryReadOperation(parameters, out operation);
 		operation = null;
 		return false;
 	}
 
-	public bool TryRegisterVariable(string name, string tag, Value value)
+	public bool TryRegisterVariable(string name, string tag, Value value, bool mutable)
 	{
-		return Location.TryRegister(name, tag, value, true);
+		return Location.TryRegisterVariable(name, tag, value, mutable);
 	}
 
-	public bool TryRegisterConstant(string name, string tag, Value value)
+	public bool TryReadVariable(string name, [NotNullWhen(true)] out Variable? variable)
 	{
-		return Location.TryRegister(name, tag, value, false);
-	}
-
-	public bool TryReadProperty(string name, [NotNullWhen(true)] out Variable? variable)
-	{
-		if (Location.TryRead(name, out variable, false)) return true;
-		if (TryGetBase(out Class? baseClass)) return baseClass.TryReadProperty(name, out variable);
+		if (Location.TryReadVariable(name, out variable, false)) return true;
+		if (TryReadBase(out Class? baseClass)) return baseClass.TryReadVariable(name, out variable);
 		variable = null;
 		return false;
 	}

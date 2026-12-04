@@ -15,7 +15,7 @@ public class Template(string name, IEnumerable<string> generics, TemplateBuilder
 		foreach (string generic in generics)
 		{
 			if (!iterator.MoveNext()) throw new ArgumentCountIssue(Name, generics.Count(), arguments.Count(), range);
-			if (!scope.TryRegister(generic, Types.Type, new Value<Class>(Types.Type, iterator.Current))) throw new SymbolAlreadyDeclaredIssue(generic, ~Position.Zero);
+			if (!scope.TryRegisterClass(generic, iterator.Current)) throw new SymbolAlreadyDeclaredIssue(generic, ~Position.Zero);
 		}
 		Class type = new(name, scope, Types.Any);
 		builder.Invoke(type, arguments, scope);

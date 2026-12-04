@@ -21,13 +21,6 @@ internal static class GlobalModule
 				Value isEqual = @this.RunOperation("is_equal", [other], scope, range);
 				return isEqual;
 			});
-			type.DeclareOperation($"[{Operators.NotEqual}]", [new("other", Types.Any)], Types.Boolean, static (@this, arguments, scope, range) =>
-			{
-				Value other = arguments[0];
-				Value isEqual = @this.RunOperation($"[{Operators.Equal}]", [other], scope, range);
-				Value isNotEqual = isEqual.RunOperation($"[{Operators.Not}]", [], scope, range);
-				return isNotEqual;
-			});
 			type.DeclareOperation("is_equal", [new("other", Types.Any)], Types.Boolean, static (@this, arguments, scope, range) =>
 			{
 				Value other = arguments[0];

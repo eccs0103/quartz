@@ -21,7 +21,7 @@ public class Runtime
 	{
 		Scope workspace = RuntimeBuilder.CreateWorkspace();
 		foreach (Node node in nodes) node.Accept(Evaluator, workspace);
-		if (!workspace.TryRead("main", out Operator? @operator) || !@operator.TryReadOperation([], out Operation? main)) throw new SymbolNotFoundIssue("main", Types.Function, ~Position.Zero);
+		if (!workspace.TryReadOperator("main", out Operator? @operator) || !@operator.TryReadOperation([], out Operation? main)) throw new SymbolNotFoundIssue("main", Types.Function, ~Position.Zero);
 		main.Invoke([], workspace, ~Position.Zero);
 	}
 }
