@@ -5,6 +5,6 @@ namespace Quartz.Domain.Parsing;
 
 public class DisjunctionNode(IdentifierNode @operator, Node left, Node right, Range<Position> range) : LogicalOperatorNode(@operator, left, right, range)
 {
-	public override string Symbol => Operators.Or;
+	public override string Symbol => Keywords.Or;
 	protected override bool Decider => true;
 }

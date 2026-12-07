@@ -59,13 +59,13 @@ internal static class GlobalModule
 				bool result = !@this.As<bool>().Content;
 				return result ? Value.True : Value.False;
 			});
-			type.DeclareOperation($"[{Operators.And}]", [new("other", Types.Boolean)], Types.Boolean, static (@this, arguments, scope, range) =>
+			type.DeclareOperation($"[{Keywords.And}]", [new("other", Types.Boolean)], Types.Boolean, static (@this, arguments, scope, range) =>
 			{
 				Value<bool> other = arguments[0].As<bool>();
 				bool result = @this.As<bool>().Content && other.Content;
 				return result ? Value.True : Value.False;
 			});
-			type.DeclareOperation($"[{Operators.Or}]", [new("other", Types.Boolean)], Types.Boolean, static (@this, arguments, scope, range) =>
+			type.DeclareOperation($"[{Keywords.Or}]", [new("other", Types.Boolean)], Types.Boolean, static (@this, arguments, scope, range) =>
 			{
 				Value<bool> other = arguments[0].As<bool>();
 				bool result = @this.As<bool>().Content || other.Content;
@@ -125,27 +125,11 @@ internal static class GlobalModule
 				bool result = @this.As<double>().Content < other.Content;
 				return result ? Value.True : Value.False;
 			});
-			type.DeclareOperation($"[{Operators.LessOrEqual}]", [new("other", Types.Number)], Types.Boolean, static (@this, arguments, scope, range) =>
-			{
-				Value<double> other = arguments[0].As<double>();
-				Value<bool> isLess = @this.RunOperation($"[{Operators.Less}]", [other], scope, range).As<bool>();
-				if (isLess.Content) return Value.True;
-				Value<bool> isEqual = @this.RunOperation($"[{Operators.Equal}]", [other], scope, range).As<bool>();
-				return isEqual.Content ? Value.True : Value.False;
-			});
 			type.DeclareOperation($"[{Operators.Greater}]", [new("other", Types.Number)], Types.Boolean, static (@this, arguments, scope, range) =>
 			{
 				Value<double> other = arguments[0].As<double>();
 				bool result = @this.As<double>().Content > other.Content;
 				return result ? Value.True : Value.False;
-			});
-			type.DeclareOperation($"[{Operators.GreaterOrEqual}]", [new("other", Types.Number)], Types.Boolean, static (@this, arguments, scope, range) =>
-			{
-				Value<double> other = arguments[0].As<double>();
-				Value<bool> isGreater = @this.RunOperation($"[{Operators.Greater}]", [other], scope, range).As<bool>();
-				if (isGreater.Content) return Value.True;
-				Value<bool> isEqual = @this.RunOperation($"[{Operators.Equal}]", [other], scope, range).As<bool>();
-				return isEqual.Content ? Value.True : Value.False;
 			});
 			type.DeclareOperation("to_string", [], Types.String, static (@this, arguments, scope, range) =>
 			{
@@ -214,20 +198,10 @@ internal static class GlobalModule
 				char other = arguments[0].As<char>().Content;
 				return @this.As<char>().Content < other ? Value.True : Value.False;
 			});
-			type.DeclareOperation($"[{Operators.LessOrEqual}]", [new("other", Types.Character)], Types.Boolean, static (@this, arguments, scope, range) =>
-			{
-				char other = arguments[0].As<char>().Content;
-				return @this.As<char>().Content <= other ? Value.True : Value.False;
-			});
 			type.DeclareOperation($"[{Operators.Greater}]", [new("other", Types.Character)], Types.Boolean, static (@this, arguments, scope, range) =>
 			{
 				char other = arguments[0].As<char>().Content;
 				return @this.As<char>().Content > other ? Value.True : Value.False;
-			});
-			type.DeclareOperation($"[{Operators.GreaterOrEqual}]", [new("other", Types.Character)], Types.Boolean, static (@this, arguments, scope, range) =>
-			{
-				char other = arguments[0].As<char>().Content;
-				return @this.As<char>().Content >= other ? Value.True : Value.False;
 			});
 			type.DeclareOperation("to_string", [], Types.String, static (@this, arguments, scope, range) =>
 			{
@@ -311,17 +285,9 @@ internal static class GlobalModule
 			{
 				return Value.Boolean(string.CompareOrdinal(@this.As<string>().Content, arguments[0].As<string>().Content) < 0);
 			});
-			type.DeclareOperation($"[{Operators.LessOrEqual}]", [new("other", Types.String)], Types.Boolean, static (@this, arguments, scope, range) =>
-			{
-				return Value.Boolean(string.CompareOrdinal(@this.As<string>().Content, arguments[0].As<string>().Content) <= 0);
-			});
 			type.DeclareOperation($"[{Operators.Greater}]", [new("other", Types.String)], Types.Boolean, static (@this, arguments, scope, range) =>
 			{
 				return Value.Boolean(string.CompareOrdinal(@this.As<string>().Content, arguments[0].As<string>().Content) > 0);
-			});
-			type.DeclareOperation($"[{Operators.GreaterOrEqual}]", [new("other", Types.String)], Types.Boolean, static (@this, arguments, scope, range) =>
-			{
-				return Value.Boolean(string.CompareOrdinal(@this.As<string>().Content, arguments[0].As<string>().Content) >= 0);
 			});
 			type.DeclareOperation("to_string", [], Types.String, static (@this, arguments, scope, range) =>
 			{

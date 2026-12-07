@@ -23,7 +23,8 @@
 - Fixed `Iterator.range` with a fractional step drifting and giving one value too many: `Iterator.range(0, 1, 0.1)` now gives 10 values, not 11.
 - **Breaking:** A script is run with `quartz --path script.qrz` (a file or a web address) instead of `quartz script.qrz`. Any call other than `quartz`, `quartz --path <path>` and `quartz --header` lists these three and exits with code `1`. Previously several paths ran one after another, and a wrong call opened the prompt.
 - **Breaking:** The prompt no longer runs each line on its own. End a program with an empty line.
-- **Breaking:** Removed `&` and `|`. Write `and` and `or` instead.
+- **Breaking:** Removed `&` and `|`. Write `and` and `or` instead. A type takes part in `and` and `or` through its operations `[and]` and `[or]`, and `&` is now refused as an unexpected character.
+- `a <= b` now always means `(a < b) or (a = b)`, and `a >= b` means `(a > b) or (a = b)`, so they never disagree with `<`, `>` and `=`. `--header` no longer lists `[<=]` and `[>=]`, and a refused comparison such as `3 <= true` names `[<]`.
 - **Breaking:** `and`, `or`, `nan` and `infinity` are now keywords. Rename any data, parameters or operations with these names.
 - **Breaking:** `Iterator` is now built in and no longer part of the `system` module. Remove it from `from "system" use { … }`.
 - **Breaking:** A `{` inside a text now starts data. Write `\{` for a real brace.

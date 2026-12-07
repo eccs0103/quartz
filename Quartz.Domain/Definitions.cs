@@ -70,8 +70,6 @@ public static class Definitions
 		public const string Modulo = "%";
 		public const string Colon = ":";
 		public const string Question = "?";
-		public const string And = "&";
-		public const string Or = "|";
 		public const string Not = "!";
 		public const string Dot = ".";
 		public const string Indexer = "[]";

@@ -5,6 +5,6 @@ namespace Quartz.Domain.Parsing;
 
 public class ConjunctionNode(IdentifierNode @operator, Node left, Node right, Range<Position> range) : LogicalOperatorNode(@operator, left, right, range)
 {
-	public override string Symbol => Operators.And;
+	public override string Symbol => Keywords.And;
 	protected override bool Decider => false;
 }

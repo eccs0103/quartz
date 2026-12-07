@@ -2,6 +2,17 @@
 
 All notable changes to this product vision are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 2026-12-07
+
+### Added
+
+- [0033](decisions/0033-a-type-takes-part-in-and-and-or-through-operations-named-and-and-or.md) A type takes part in and and or through operations named and and or
+- [0034](decisions/0034-a-less-or-equal-b-is-a-less-b-or-a-equal-b.md) `a <= b` is `(a < b) or (a = b)`
+
+### Changed
+
+- [0030](decisions/0030-and-and-or-are-the-only-logic-operators.md) And and or are the only logic operators: superseded by 0033
+
 ## 2026-12-05
 
 ### Added

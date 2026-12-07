@@ -161,6 +161,16 @@ internal class Evaluator : IEvaluator<Value>
 			Value equality = left.RunOperation($"[{Operators.Equal}]", [right], location, node.RangePosition);
 			return equality.RunOperation($"[{Operators.Not}]", [], location, node.RangePosition);
 		}
+		string? strict = null;
+		if (nodeOperator.Name == Operators.LessOrEqual) strict = Operators.Less;
+		if (nodeOperator.Name == Operators.GreaterOrEqual) strict = Operators.Greater;
+		if (strict != null)
+		{
+			Value order = left.RunOperation($"[{strict}]", [right], location, node.RangePosition);
+			if (order.Tag == Types.Boolean && order.As<bool>().Content) return order;
+			Value equality = left.RunOperation($"[{Operators.Equal}]", [right], location, node.RangePosition);
+			return order.RunOperation($"[{Keywords.Or}]", [equality], location, node.RangePosition);
+		}
 		if (!location.TryReadClass(left.Tag, out Class? type)) throw new SymbolNotFoundIssue(left.Tag, "Type class", node.Left.RangePosition);
 		if (!type.TryReadOperation($"[{nodeOperator.Name}]", [left.Tag, right.Tag], out Operation? operation)) throw new NoMatchingOverloadIssue($"[{nodeOperator.Name}]", [left.Tag, right.Tag], nodeOperator.RangePosition);
 		return operation.Invoke([left, right], location, node.RangePosition);

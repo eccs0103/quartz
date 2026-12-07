@@ -33,6 +33,8 @@ One record per product decision, in the [MADR 4.0](https://adr.github.io/madr/) 
 | [0027](0027-quartz-is-called-like-an-operation-with-three-overloads.md) | 2026-12-03 | Quartz is called like an operation with three overloads | accepted | project author |
 | [0028](0028-the-built-in-types-are-written-as-quartz-types.md) | 2026-12-03 | The built-in types are written as Quartz types | accepted | project author |
 | [0029](0029-and-and-or-stop-early-and-a-type-takes-part-through-and-and-or-symbols.md) | 2026-12-03 | And and or stop early, and a type takes part in them through & and \| | superseded by [0030](0030-and-and-or-are-the-only-logic-operators.md) | project author |
-| [0030](0030-and-and-or-are-the-only-logic-operators.md) | 2026-12-03 | And and or are the only logic operators | accepted | project author |
+| [0030](0030-and-and-or-are-the-only-logic-operators.md) | 2026-12-03 | And and or are the only logic operators | superseded by [0033](0033-a-type-takes-part-in-and-and-or-through-operations-named-and-and-or.md) | project author |
 | [0031](0031-a-not-equal-b-is-not-a-equal-b-and-equality-cannot-be-overridden.md) | 2026-12-04 | `a != b` is `!(a = b)`, and equality cannot be overridden | accepted | project author |
 | [0032](0032-a-range-stops-before-its-end.md) | 2026-12-05 | A range stops before its end | accepted | project author |
+| [0033](0033-a-type-takes-part-in-and-and-or-through-operations-named-and-and-or.md) | 2026-12-07 | A type takes part in and and or through operations named and and or | accepted | project author |
+| [0034](0034-a-less-or-equal-b-is-a-less-b-or-a-equal-b.md) | 2026-12-07 | `a <= b` is `(a < b) or (a = b)` | accepted | project author |
