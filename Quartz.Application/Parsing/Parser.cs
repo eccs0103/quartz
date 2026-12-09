@@ -124,7 +124,7 @@ public class Parser
 
 	private Node ParseStatement(Walker walker)
 	{
-		if (!walker.Peek(out Token? token1)) throw new ExpectedIssue("statement", ~walker.RangePosition.Begin);
+		if (!walker.Peek(out Token? token1)) throw new ExpectedIssue("statement", ~walker.RangePosition.End);
 
 		if (token1.Represents(Types.Separator, Definitions.Separators.Semicolon))
 		{
@@ -150,7 +150,7 @@ public class Parser
 
 	private Node ParseSimpleStatement(Walker walker)
 	{
-		if (!walker.Peek(out Token? token1)) throw new ExpectedIssue("statement", ~walker.RangePosition.Begin);
+		if (!walker.Peek(out Token? token1)) throw new ExpectedIssue("statement", ~walker.RangePosition.End);
 
 		if (token1.Represents(Types.Keyword, Definitions.Keywords.Break)) return ParseBreakStatement(walker);
 		if (token1.Represents(Types.Keyword, Definitions.Keywords.Continue)) return ParseContinueStatement(walker);
@@ -403,7 +403,7 @@ public class Parser
 
 	private Node ParseAtomic(Walker walker)
 	{
-		if (!walker.Peek(out Token? token)) throw new ExpectedIssue("expression", ~walker.RangePosition.Begin);
+		if (!walker.Peek(out Token? token)) throw new ExpectedIssue("expression", ~walker.RangePosition.End);
 		switch (token.Type)
 		{
 		case Types.Number: return ParseNumber(walker);
@@ -536,7 +536,8 @@ public class Parser
 		walker.Index++;
 
 		IEnumerable<IdentifierNode> generics = [.. ParseGenerics(walker)];
-		if (!walker.Peek(out Token? token2) || !token2.Represents(Types.Operator, Definitions.Brackets.CloseAngle)) throw new ExpectedIssue(Definitions.Brackets.CloseAngle, ~walker.RangePosition.End);
+		if (!walker.Peek(out Token? token2)) throw new ExpectedIssue(Definitions.Brackets.CloseAngle, ~walker.RangePosition.End);
+		if (!token2.Represents(Types.Operator, Definitions.Brackets.CloseAngle)) throw new ExpectedIssue(Definitions.Brackets.CloseAngle, token2.RangePosition);
 		walker.Index++;
 
 		return new TemplateNode(identifier, generics, identifier.RangePosition >> token2.RangePosition);

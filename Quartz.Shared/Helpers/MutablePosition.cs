@@ -8,6 +8,7 @@ public class MutablePosition(uint column, uint line) : Position(column, line)
 
 	public new uint Column { get; set; } = column;
 	public new uint Line { get; set; } = line;
+	private bool Returned { get; set; } = false;
 
 	public override string ToString()
 	{
@@ -29,7 +30,10 @@ public class MutablePosition(uint column, uint line) : Position(column, line)
 
 	public MutablePosition Increment(in char symbol)
 	{
-		if (symbol == '\n') return IncrementLine();
+		bool joined = symbol == '\n' && Returned;
+		Returned = symbol == '\r';
+		if (joined) return this;
+		if (symbol == '\n' || symbol == '\r') return IncrementLine();
 		return IncrementColumn();
 	}
 

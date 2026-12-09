@@ -19,7 +19,7 @@ public static class Reflection
 			List<string> blocks = [];
 			foreach (Container container in module.ReadTypes())
 			{
-				if (container is Class type) blocks.Add(FormatClass(type));
+				if (container is Class type && !Mangler.IsGeneric(type.Name, out string? _, out IEnumerable<string>? _)) blocks.Add(FormatClass(type));
 				if (container is Template template) blocks.Add(FormatTemplate(template));
 			}
 			string content = string.Join("\n\n", blocks).ReplaceLineEndings("\n");

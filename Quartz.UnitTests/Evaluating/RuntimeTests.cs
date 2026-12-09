@@ -1,0 +1,42 @@
+using Quartz.Application.Evaluating;
+using Quartz.Application.Lexing;
+using Quartz.Application.Parsing;
+using Quartz.Domain.Exceptions.Semantic;
+using Quartz.Domain.Parsing;
+using Shouldly;
+using Xunit;
+
+namespace Quartz.UnitTests.Evaluating;
+
+public sealed class RuntimeTests
+{
+	private static List<Node> Read(string code)
+	{
+		return new Parser().Parse(new Lexer().Tokenize(code));
+	}
+
+	[Fact]
+	public void Runtimes_AreIndependent()
+	{
+		Runtime first = new();
+		Runtime second = new();
+
+		Should.NotThrow(() => first.Evaluate(Read("main() Null { }")));
+		Should.NotThrow(() => second.Evaluate(Read("main() Null { }")));
+	}
+
+	[Fact]
+	public void Evaluate_EachProgramStartsEmpty()
+	{
+		Runtime runtime = new();
+		runtime.Evaluate(Read("value Number : 1;\nmain() Null { }"));
+
+		Should.NotThrow(() => runtime.Evaluate(Read("value String : \"again\";\nmain() Null { }")));
+	}
+
+	[Fact]
+	public void Evaluate_WithoutMain_Throws()
+	{
+		Should.Throw<SymbolNotFoundIssue>(() => new Runtime().Evaluate(Read("helper() Null { }"))).Message.ShouldBe("Function 'main' not found at line 1 column 1");
+	}
+}

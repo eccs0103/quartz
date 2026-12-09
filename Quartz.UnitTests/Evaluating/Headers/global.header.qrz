@@ -1,0 +1,165 @@
+Any {
+	[=](other Any) Boolean;
+	is_equal(other Any) Boolean;
+	to_string() String;
+}
+
+Null from Any {
+	to_string() String;
+}
+
+Nullable<Content> from Any {
+	to_string() String;
+	get_value() Content;
+}
+
+Boolean from Any {
+	[!]() Boolean;
+	[and](other Boolean) Boolean;
+	[or](other Boolean) Boolean;
+	to_string() String;
+}
+
+Number from Any {
+	[+]() Number;
+	[+](other Number) Number;
+	[-]() Number;
+	[-](other Number) Number;
+	[*](other Number) Number;
+	[/](other Number) Number;
+	[%](other Number) Number;
+	[<](other Number) Boolean;
+	[>](other Number) Boolean;
+	to_string() String;
+	to_string(digits Number) String;
+	is_integer() Boolean;
+	is_finite() Boolean;
+	to_character() Character;
+	maximum_value() Number;
+	minimum_value() Number;
+	epsilon() Number;
+}
+
+Character from Any {
+	[+](offset Number) Character;
+	[+](other Character) String;
+	[+](other String) String;
+	[-](offset Number) Character;
+	[-](other Character) Number;
+	[<](other Character) Boolean;
+	[>](other Character) Boolean;
+	to_string() String;
+	to_number() Number;
+	is_digit() Boolean;
+	is_letter() Boolean;
+	is_letter_or_digit() Boolean;
+	is_whitespace() Boolean;
+	is_upper() Boolean;
+	is_lower() Boolean;
+	to_upper() Character;
+	to_lower() Character;
+	repeat(count Number) String;
+}
+
+String from Array<Character> {
+	[...]() Sequence<Character>;
+	[](index Number) Character;
+	[](index Number, value Character) Null;
+	[+](other Character) String;
+	[+](other String) String;
+	[<](other String) Boolean;
+	[>](other String) Boolean;
+	to_string() String;
+	length() Number;
+	is_empty() Boolean;
+	is_whitespace() Boolean;
+	to_upper() String;
+	to_lower() String;
+	trim() String;
+	trim(value Character) String;
+	trim_start() String;
+	trim_start(value Character) String;
+	trim_end() String;
+	trim_end(value Character) String;
+	contains(value String) Boolean;
+	starts_with(value Character) Boolean;
+	starts_with(value String) Boolean;
+	ends_with(value Character) Boolean;
+	ends_with(value String) Boolean;
+	index_of(value String) Number?;
+	index_of(value String, start Number) Number?;
+	last_index_of(value String) Number?;
+	last_index_of(value String, start Number) Number?;
+	slice(start Number) String;
+	slice(start Number, end Number) String;
+	replace(pattern Character, replacement Character) String;
+	replace(pattern String, replacement String) String;
+	repeat(count Number) String;
+	pad_start(length Number) String;
+	pad_start(length Number, padding Character) String;
+	pad_end(length Number) String;
+	pad_end(length Number, padding Character) String;
+	split(separator Character) Array<String>;
+	split(separator String) Array<String>;
+	split(separator Character, count Number) Array<String>;
+	split(separator String, count Number) Array<String>;
+	to_number() Number;
+	empty() String;
+	new_line() String;
+	join(separator Character, values Array<Boolean>) String;
+	join(separator String, values Array<Boolean>) String;
+	join(separator Character, values Array<Number>) String;
+	join(separator String, values Array<Number>) String;
+	join(separator Character, values Array<Character>) String;
+	join(separator String, values Array<Character>) String;
+	join(separator Character, values Array<String>) String;
+	join(separator String, values Array<String>) String;
+}
+
+Sequence<Content> from Any {
+	next() Boolean;
+	current() Content;
+}
+
+Array<Content> from Any {
+	[...]() Sequence<Content>;
+	[](index Number) Content;
+	[](index Number, value Content) Null;
+	[+](other Content) Array<Content>;
+	[+](other Array<Content>) Array<Content>;
+	to_string() String;
+	length() Number;
+	contains(value Content) Boolean;
+	index_of(value Content) Number?;
+	index_of(value Content, start Number) Number?;
+	last_index_of(value Content) Number?;
+	last_index_of(value Content, start Number) Number?;
+	reverse() Null;
+	sort() Null;
+	fill(value Content) Null;
+	fill(value Content, start Number) Null;
+	fill(value Content, start Number, end Number) Null;
+	swap(first Number, second Number) Null;
+	slice(start Number) Array<Content>;
+	slice(start Number, end Number) Array<Content>;
+	resize(length Number, value Content) Array<Content>;
+}
+
+Function from Any {
+}
+
+Type from Any {
+	to_string() String;
+}
+
+Template from Any {
+	to_string() String;
+}
+
+Iterator from Any {
+	range(maximum Number) Sequence<Number>;
+	range(minimum Number, maximum Number) Sequence<Number>;
+	range(minimum Character, maximum Character) Sequence<Character>;
+	range(minimum Number, maximum Number, step Number) Sequence<Number>;
+	range(minimum Character, maximum Character, step Number) Sequence<Character>;
+}

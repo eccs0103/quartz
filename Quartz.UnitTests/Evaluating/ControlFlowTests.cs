@@ -1,0 +1,193 @@
+using Quartz.UnitTests.Fixtures;
+using Xunit;
+
+namespace Quartz.UnitTests.Evaluating;
+
+public sealed class ControlFlowTests
+{
+	[Theory]
+	[InlineData("10", "big")]
+	[InlineData("5", "middle")]
+	[InlineData("1", "small")]
+	public void If_ElseChain_TakesFirstTrueBranch(string value, string expected)
+	{
+		Script.Main($"x Number : {value};\nif (x > 5) Console.write(\"big\"); else if (x > 2) {{ Console.write(\"middle\"); }} else Console.write(\"small\");").ShouldPrint(expected);
+	}
+
+	[Fact]
+	public void If_FalseWithoutElse_DoesNothing()
+	{
+		Script.Main("if (false) Console.write(\"no\");\nConsole.write(\"after\");").ShouldPrint("after");
+	}
+
+	[Fact]
+	public void If_OptionalBooleanHoldingTrue_Runs()
+	{
+		Script.Main("flag Boolean? : true;\nif (flag) Console.write(\"yes\");").ShouldPrint("yes");
+	}
+
+	[Theory]
+	[InlineData("if (1) { }", "Expected type 'Boolean', but got 'Number'", 5)]
+	[InlineData("if (null) { }", "Expected type 'Boolean', but got 'Null'", 5)]
+	[InlineData("while (\"a\") { }", "Expected type 'Boolean', but got 'String'", 8)]
+	public void Condition_NotBoolean_IsRefused(string code, string message, int column)
+	{
+		Script.Main(code).ShouldFail(message, 3, column);
+	}
+
+	[Fact]
+	public void If_DeclarationInBranchBlock_StaysInside()
+	{
+		Script.Main("if (true) { x Number : 1; }\nConsole.write(x);").ShouldFail("Variable 'x' not found", 4, 15);
+	}
+
+	[Fact]
+	public void While_CountsUntilFalse()
+	{
+		Script.Main("count Number : 0;\nwhile (count < 3) { count : count + 1; Console.write(count); }").ShouldPrint("1", "2", "3");
+	}
+
+	[Fact]
+	public void While_FalseAtStart_NeverRuns()
+	{
+		Script.Main("while (false) Console.write(\"no\");\nConsole.write(\"done\");").ShouldPrint("done");
+	}
+
+	[Fact]
+	public void While_BreakAndContinue()
+	{
+		Script.Main("count Number : 0;\nwhile (true) {\ncount : count + 1;\nif (count = 2) continue;\nif (count = 4) break;\nConsole.write(count);\n}\nConsole.write(\"end\");").ShouldPrint("1", "3", "end");
+	}
+
+	[Fact]
+	public void While_BodyGetsFreshScopeEachTurn()
+	{
+		Script.Main("count Number : 0;\nwhile (count < 2) { inner Number : count; count : count + 1; Console.write(inner); }").ShouldPrint("0", "1");
+	}
+
+	[Fact]
+	public void For_OverArray()
+	{
+		Script.Main("for (item Number in [10, 20]) Console.write(item);").ShouldPrint("10", "20");
+	}
+
+	[Fact]
+	public void For_OverText_GivesCharacters()
+	{
+		Script.Main("for (letter Character in \"ab\") Console.write(letter);").ShouldPrint("a", "b");
+	}
+
+	[Fact]
+	public void For_OverEmptyText_DoesNothing()
+	{
+		Script.Main("for (letter Character in \"\") Console.write(letter);\nConsole.write(\"done\");").ShouldPrint("done");
+	}
+
+	[Fact]
+	public void For_OverSequence()
+	{
+		Script.Main("for (number Number in Iterator.range(3)) Console.write(number);").ShouldPrint("0", "1", "2");
+	}
+
+	[Fact]
+	public void For_WiderType_Accepts()
+	{
+		Script.Main("for (item Any in [1, \"a\"]) Console.write(item);\nfor (maybe Number? in [1]) Console.write(maybe);").ShouldPrint("1", "a", "1");
+	}
+
+	[Fact]
+	public void For_ItemOfWrongType_IsRefused()
+	{
+		Script.Main("for (item String in [1, 2]) Console.write(item);").ShouldFail("Expected type 'String', but got 'Number'", 3, 21);
+	}
+
+	[Fact]
+	public void For_UnknownType_IsRefused()
+	{
+		Script.Main("for (item Foo in [1]) { }").ShouldFail("Type 'Foo' not found", 3, 11);
+	}
+
+	[Fact]
+	public void For_ItemIsReadOnly()
+	{
+		Script.Main("for (item Number in [1]) item : 5;").ShouldFail("Cannot assign to immutable target 'item'", 3, 26);
+	}
+
+	[Fact]
+	public void For_ItemIsGoneAfterLoop()
+	{
+		Script.Main("for (item Number in [1]) { }\nConsole.write(item);").ShouldFail("Variable 'item' not found", 4, 15);
+	}
+
+	[Theory]
+	[InlineData("for (item Number in 5) { }", "No overload for 'next' matches arguments (Number)")]
+	[InlineData("for (item Number in null) { }", "No overload for 'next' matches arguments (Null)")]
+	public void For_OverNonCollection_IsRefused(string code, string message)
+	{
+		Script.Main(code).ShouldFail(message, 3, 1);
+	}
+
+	[Fact]
+	public void For_BreakAndContinue()
+	{
+		Script.Main("for (number Number in [1, 2, 3, 4]) {\nif (number = 2) continue;\nif (number = 4) break;\nConsole.write(number);\n}").ShouldPrint("1", "3");
+	}
+
+	[Fact]
+	public void For_ChangingArrayInside_IsSeen()
+	{
+		Script.Main("values Array<Number> : [1, 2];\nfor (item Number in values) { values[1] : 9; Console.write(item); }").ShouldPrint("1", "9");
+	}
+
+	[Fact]
+	public void Loops_Nested_BreakLeavesInnerOnly()
+	{
+		Script.Main("for (outer Number in [1, 2]) {\nfor (inner Number in [1, 2, 3]) {\nif (inner = 2) break;\nConsole.write(\"{outer}{inner}\");\n}\n}").ShouldPrint("11", "21");
+	}
+
+	[Fact]
+	public void Loops_ContinueInNestedBlock_ContinuesLoop()
+	{
+		Script.Main("for (number Number in [1, 2, 3]) {\n{ { if (number = 2) continue; } }\nConsole.write(number);\n}").ShouldPrint("1", "3");
+	}
+
+	[Fact]
+	public void Return_FromInsideLoops_LeavesOperation()
+	{
+		Script.Run("from \"system\" use { Console };\nfind(values Array<Number>) Number { for (value Number in values) { while (true) { if (value > 1) return value; break; } } return -1; }\nmain() Null { Console.write(find([1, 5, 9])); Console.write(find([0])); }").ShouldPrint("5", "-1");
+	}
+
+	[Fact]
+	public void Return_InMain_StopsMain()
+	{
+		Script.Main("Console.write(1);\nreturn;\nConsole.write(2);").ShouldPrint("1");
+	}
+
+	[Theory]
+	[InlineData("break;", "Unhandled break", 1)]
+	[InlineData("continue;", "Unhandled continue", 1)]
+	[InlineData("if (true) break;", "Unhandled break", 11)]
+	[InlineData("{ continue; }", "Unhandled continue", 3)]
+	public void BreakOrContinue_OutsideLoop_IsRefused(string code, string message, int column)
+	{
+		Script.Main(code).ShouldFail(message, 3, column);
+	}
+
+	[Fact]
+	public void BreakInOperation_DoesNotLeaveCallersLoop()
+	{
+		Script.Run("from \"system\" use { Console };\nhelper() Null { break; }\nmain() Null { while (true) { helper(); } }").ShouldFail("Unhandled break", 2, 17);
+	}
+
+	[Fact]
+	public void ContinueInOperation_DoesNotContinueCallersLoop()
+	{
+		Script.Run("helper() Null { continue; }\nmain() Null { for (x Number in [1]) helper(); }").ShouldFail("Unhandled continue", 1, 17);
+	}
+
+	[Fact]
+	public void EmptyStatementsAndBlocks_AreAllowed()
+	{
+		Script.Main(";;{}{ ; }\nif (true) ; else ;\nwhile (false) ;\nfor (x Number in [1]) ;\nConsole.write(\"ok\");").ShouldPrint("ok");
+	}
+}

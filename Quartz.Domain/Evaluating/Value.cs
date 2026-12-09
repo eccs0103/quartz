@@ -1,3 +1,4 @@
+using System.Globalization;
 using Quartz.Domain.Exceptions.Semantic;
 using Quartz.Shared.Helpers;
 using static Quartz.Domain.Definitions;
@@ -21,9 +22,16 @@ public abstract class Value(string tag, object content)
 
 	public static Value Character(double code, Range<Position> range)
 	{
-		int value = (int) code;
-		if (value < char.MinValue || value > char.MaxValue) throw new OutOfRangeIssue($"Code {value}", char.MinValue, char.MaxValue + 1, range);
-		return new Value<char>(Types.Character, (char) value);
+		if (!double.IsInteger(code) || code < char.MinValue || code > char.MaxValue) throw new OutOfRangeIssue($"Code {Format(code, "R")}", char.MinValue, char.MaxValue + 1, range);
+		return new Value<char>(Types.Character, (char) code);
+	}
+
+	public static string Format(double number, string format)
+	{
+		if (double.IsNaN(number)) return Keywords.NotANumber;
+		if (double.IsPositiveInfinity(number)) return Keywords.Infinity;
+		if (double.IsNegativeInfinity(number)) return $"{Operators.Minus}{Keywords.Infinity}";
+		return number.ToString(format, CultureInfo.InvariantCulture);
 	}
 
 	public Value[] Elements()

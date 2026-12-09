@@ -1,3 +1,4 @@
+using System.Text;
 using Quartz.Application;
 
 namespace Quartz.Presentation;
@@ -8,6 +9,23 @@ class Program
 	private const string HeaderOption = "--header";
 
 	private static void Main(string[] arguments)
+	{
+		Encoding output = Console.OutputEncoding;
+		Encoding input = Console.InputEncoding;
+		Console.OutputEncoding = Encoding.UTF8;
+		Console.InputEncoding = Encoding.UTF8;
+		try
+		{
+			Dispatch(arguments);
+		}
+		finally
+		{
+			Console.OutputEncoding = output;
+			Console.InputEncoding = input;
+		}
+	}
+
+	private static void Dispatch(string[] arguments)
 	{
 		Interpreter interpreter = new();
 

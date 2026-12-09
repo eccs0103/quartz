@@ -88,6 +88,11 @@ public class Scope
 				}
 				arguments.Add(generic);
 			}
+			if (!definition.Accepts(arguments.Count))
+			{
+				variable = null;
+				return false;
+			}
 			Class type = definition.Assemble(name, arguments, ~Position.Zero);
 			if (TryRegisterClass(name, type) && TryReadVariable(name, out variable, false)) return true;
 			variable = null;

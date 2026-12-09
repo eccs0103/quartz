@@ -22,8 +22,16 @@ public class Operation(IEnumerable<Parameter> parameters, string result, Operati
 		}
 		Value[] results = arguments;
 		if (arguments.Length > Parameters.Length) results = [.. arguments.Take(Parameters.Length)];
-		Value result = content.Invoke(results, scope, range);
-		if (!TypeHelper.IsCompatible(Result, result.Tag, scope)) throw new TypeMismatchIssue(Result, result.Tag, range);
-		return result;
+		// A built-in asked for one oversized block (a huge repeat, pad or resize); nothing else was allocated, so running on is safe.
+		try
+		{
+			Value result = content.Invoke(results, scope, range);
+			if (!TypeHelper.IsCompatible(Result, result.Tag, scope)) throw new TypeMismatchIssue(Result, result.Tag, range);
+			return result;
+		}
+		catch (OutOfMemoryException)
+		{
+			throw new MemoryIssue(range);
+		}
 	}
 }

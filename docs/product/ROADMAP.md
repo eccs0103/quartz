@@ -1,6 +1,6 @@
 # Roadmap
 
-Updated 2026-12-02
+Updated 2026-12-09
 
 ## Next
 
@@ -8,6 +8,7 @@ Updated 2026-12-02
 
 ## Later
 
+- Array literals that take their declared type: `values Array<Number> : [];` and `maybe Array<Number?> : [1, null];` are refused today, so no script can hold an empty typed array or an `Array<Type?>` (owner decision in conversation, local; reminder from the 2026-12-09 test findings).
 - Imports from another file, so that a program can have more than one ([0027](decisions/0027-quartz-is-called-like-an-operation-with-three-overloads.md)).
 - The built-in declarations move into Quartz header files, and their bodies written outside Quartz are linked to them ([0028](decisions/0028-the-built-in-types-are-written-as-quartz-types.md)).
 - How a script's own type says that its value already decides `and` or `or`, once operator overloading is built ([0030](decisions/0030-and-and-or-are-the-only-logic-operators.md)).

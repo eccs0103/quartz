@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Runtime.ExceptionServices;
+using System.Text;
 using Quartz.Domain.Evaluating;
 using Quartz.Domain.Exceptions;
 using Quartz.Domain.Exceptions.Semantic;
@@ -133,14 +134,16 @@ internal static class GlobalModule
 			});
 			type.DeclareOperation("to_string", [], Types.String, static (@this, arguments, scope, range) =>
 			{
-				string result = @this.As<double>().Content.ToString(CultureInfo.InvariantCulture);
+				string result = Value.Format(@this.As<double>().Content, "R");
 				return new Value<string>(Types.String, result);
 			});
 			type.DeclareOperation("to_string", [new("digits", Types.Number)], Types.String, static (@this, arguments, scope, range) =>
 			{
-				int digits = (int) arguments[0].As<double>().Content;
-				if (digits < 0 || digits > 100) throw new OutOfRangeIssue($"Digits {digits}", 0, 101, range);
-				string result = @this.As<double>().Content.ToString($"F{digits}", CultureInfo.InvariantCulture);
+				double digits = arguments[0].As<double>().Content;
+				if (!double.IsInteger(digits) || digits < 0 || digits > 100) throw new OutOfRangeIssue($"Digits {Value.Format(digits, "R")}", 0, 101, range);
+				double value = @this.As<double>().Content;
+				if (digits <= 15) value = Round(value, (int) digits, MidpointRounding.AwayFromZero);
+				string result = Value.Format(value, $"F{digits}");
 				return new Value<string>(Types.String, result);
 			});
 			type.DeclareOperation("is_integer", [], Types.Boolean, static (@this, arguments, scope, range) =>
@@ -245,9 +248,9 @@ internal static class GlobalModule
 			});
 			type.DeclareOperation("repeat", [new("count", Types.Number)], Types.String, static (@this, arguments, scope, range) =>
 			{
-				int count = (int) arguments[0].As<double>().Content;
-				if (count < 0) throw new OutOfRangeIssue($"Count {count}", 0, int.MaxValue, range);
-				return new Value<string>(Types.String, new string(@this.As<char>().Content, count));
+				double count = arguments[0].As<double>().Content;
+				if (!double.IsInteger(count) || count < 0 || count >= int.MaxValue) throw new OutOfRangeIssue($"Count {Value.Format(count, "R")}", 0, int.MaxValue, range);
+				return new Value<string>(Types.String, new string(@this.As<char>().Content, (int) count));
 			});
 		});
 		module.DeclareClass(Types.String, [], $"{Types.Array}<{Types.Character}>", static (type, _) =>
@@ -255,15 +258,15 @@ internal static class GlobalModule
 			type.DeclareOperation($"[{Operators.Spread}]", [], $"{Types.Sequence}<{Types.Character}>", (@this, arguments, scope, range) =>
 			{
 				string text = @this.As<string>().Content;
-				IEnumerator<Value> enumerator = text.Select(character => new Value<char>(Types.Character, character)).GetEnumerator();
-				return new Value<IEnumerator<Value>>($"{Types.Sequence}<{Types.Character}>", enumerator);
+				Sequence sequence = new(text.Select(character => new Value<char>(Types.Character, character)));
+				return new Value<Sequence>($"{Types.Sequence}<{Types.Character}>", sequence);
 			});
 			type.DeclareOperation(Operators.Indexer, [new("index", Types.Number)], Types.Character, static (@this, arguments, scope, range) =>
 			{
 				string text = @this.As<string>().Content;
-				int index = (int) arguments[0].As<double>().Content;
-				if (index < 0 || index >= text.Length) throw new OutOfRangeIssue(index, text.Length, range);
-				return new Value<char>(Types.Character, text[index]);
+				double index = arguments[0].As<double>().Content;
+				if (!double.IsInteger(index) || index < 0 || index >= text.Length) throw new OutOfRangeIssue(index, text.Length, range);
+				return new Value<char>(Types.Character, text[(int) index]);
 			});
 			type.DeclareOperation(Operators.Indexer, [new("index", Types.Number), new("value", Types.Character)], Types.Null, static (@this, arguments, scope, range) =>
 			{
@@ -365,9 +368,9 @@ internal static class GlobalModule
 			type.DeclareOperation("index_of", [new("value", Types.String), new("start", Types.Number)], $"{Types.Number}?", static (@this, arguments, scope, range) =>
 			{
 				string text = @this.As<string>().Content;
-				int start = (int) arguments[1].As<double>().Content;
-				if (start < 0 || start > text.Length) throw new OutOfRangeIssue(start, text.Length + 1, range);
-				return CreateIndex(text.IndexOf(arguments[0].As<string>().Content, start, StringComparison.Ordinal));
+				double start = arguments[1].As<double>().Content;
+				if (!double.IsInteger(start) || start < 0 || start > text.Length) throw new OutOfRangeIssue(start, text.Length + 1, range);
+				return CreateIndex(text.IndexOf(arguments[0].As<string>().Content, (int) start, StringComparison.Ordinal));
 			});
 			type.DeclareOperation("last_index_of", [new("value", Types.String)], $"{Types.Number}?", static (@this, arguments, scope, range) =>
 			{
@@ -377,25 +380,25 @@ internal static class GlobalModule
 			{
 				string text = @this.As<string>().Content;
 				string value = arguments[0].As<string>().Content;
-				int start = (int) arguments[1].As<double>().Content;
-				if (start < 0 || start > text.Length) throw new OutOfRangeIssue(start, text.Length + 1, range);
-				string head = text.Substring(0, Math.Min(start + value.Length, text.Length));
+				double start = arguments[1].As<double>().Content;
+				if (!double.IsInteger(start) || start < 0 || start > text.Length) throw new OutOfRangeIssue(start, text.Length + 1, range);
+				string head = text.Substring(0, Math.Min((int) start + value.Length, text.Length));
 				return CreateIndex(head.LastIndexOf(value, StringComparison.Ordinal));
 			});
 			type.DeclareOperation("slice", [new("start", Types.Number)], Types.String, static (@this, arguments, scope, range) =>
 			{
 				string text = @this.As<string>().Content;
-				int start = (int) arguments[0].As<double>().Content;
+				double start = arguments[0].As<double>().Content;
 				ValidateSlice(start, text.Length, text.Length, range);
-				return new Value<string>(Types.String, text.Substring(start));
+				return new Value<string>(Types.String, text.Substring((int) start));
 			});
 			type.DeclareOperation("slice", [new("start", Types.Number), new("end", Types.Number)], Types.String, static (@this, arguments, scope, range) =>
 			{
 				string text = @this.As<string>().Content;
-				int start = (int) arguments[0].As<double>().Content;
-				int end = (int) arguments[1].As<double>().Content;
+				double start = arguments[0].As<double>().Content;
+				double end = arguments[1].As<double>().Content;
 				ValidateSlice(start, end, text.Length, range);
-				return new Value<string>(Types.String, text.Substring(start, end - start));
+				return new Value<string>(Types.String, text.Substring((int) start, (int) (end - start)));
 			});
 			type.DeclareOperation("replace", [new("pattern", Types.Character), new("replacement", Types.Character)], Types.String, static (@this, arguments, scope, range) =>
 			{
@@ -411,9 +414,9 @@ internal static class GlobalModule
 			});
 			type.DeclareOperation("repeat", [new("count", Types.Number)], Types.String, static (@this, arguments, scope, range) =>
 			{
-				int count = (int) arguments[0].As<double>().Content;
-				if (count < 0) throw new OutOfRangeIssue($"Count {count}", 0, int.MaxValue, range);
-				return new Value<string>(Types.String, string.Concat(Enumerable.Repeat(@this.As<string>().Content, count)));
+				double count = arguments[0].As<double>().Content;
+				if (!double.IsInteger(count) || count < 0 || count >= int.MaxValue) throw new OutOfRangeIssue($"Count {Value.Format(count, "R")}", 0, int.MaxValue, range);
+				return new Value<string>(Types.String, new StringBuilder().Insert(0, @this.As<string>().Content, (int) count).ToString());
 			});
 			type.DeclareOperation("pad_start", [new("length", Types.Number)], Types.String, static (@this, arguments, scope, range) =>
 			{
@@ -421,9 +424,9 @@ internal static class GlobalModule
 			});
 			type.DeclareOperation("pad_start", [new("length", Types.Number), new("padding", Types.Character)], Types.String, static (@this, arguments, scope, range) =>
 			{
-				int length = (int) arguments[0].As<double>().Content;
-				if (length < 0) throw new OutOfRangeIssue($"Length {length}", 0, int.MaxValue, range);
-				return new Value<string>(Types.String, @this.As<string>().Content.PadLeft(length, arguments[1].As<char>().Content));
+				double length = arguments[0].As<double>().Content;
+				if (!double.IsInteger(length) || length < 0 || length >= int.MaxValue) throw new OutOfRangeIssue($"Length {Value.Format(length, "R")}", 0, int.MaxValue, range);
+				return new Value<string>(Types.String, @this.As<string>().Content.PadLeft((int) length, arguments[1].As<char>().Content));
 			});
 			type.DeclareOperation("pad_end", [new("length", Types.Number)], Types.String, static (@this, arguments, scope, range) =>
 			{
@@ -431,9 +434,9 @@ internal static class GlobalModule
 			});
 			type.DeclareOperation("pad_end", [new("length", Types.Number), new("padding", Types.Character)], Types.String, static (@this, arguments, scope, range) =>
 			{
-				int length = (int) arguments[0].As<double>().Content;
-				if (length < 0) throw new OutOfRangeIssue($"Length {length}", 0, int.MaxValue, range);
-				return new Value<string>(Types.String, @this.As<string>().Content.PadRight(length, arguments[1].As<char>().Content));
+				double length = arguments[0].As<double>().Content;
+				if (!double.IsInteger(length) || length < 0 || length >= int.MaxValue) throw new OutOfRangeIssue($"Length {Value.Format(length, "R")}", 0, int.MaxValue, range);
+				return new Value<string>(Types.String, @this.As<string>().Content.PadRight((int) length, arguments[1].As<char>().Content));
 			});
 			type.DeclareOperation("split", [new("separator", Types.Character)], $"{Types.Array}<{Types.String}>", static (@this, arguments, scope, range) =>
 			{
@@ -511,13 +514,11 @@ internal static class GlobalModule
 		{
 			type.DeclareOperation("next", [], Types.Boolean, static (@this, arguments, scope, range) =>
 			{
-				IEnumerator<Value> enumerator = @this.As<IEnumerator<Value>>().Content;
-				return enumerator.MoveNext() ? Value.True : Value.False;
+				return Value.Boolean(@this.As<Sequence>().Content.Next());
 			});
 			type.DeclareOperation("current", [], generics[0].Name, static (@this, arguments, scope, range) =>
 			{
-				IEnumerator<Value> enumerator = @this.As<IEnumerator<Value>>().Content;
-				return enumerator.Current;
+				return @this.As<Sequence>().Content.ReadCurrent(range);
 			});
 		});
 		module.DeclareClass(Types.Array, ["Content"], Types.Any, static (type, generics) =>
@@ -525,23 +526,22 @@ internal static class GlobalModule
 			type.DeclareOperation($"[{Operators.Spread}]", [], $"{Types.Sequence}<{generics[0].Name}>", (@this, arguments, scope, range) =>
 			{
 				Value[] elements = @this.As<Value[]>().Content;
-				IEnumerator<Value> enumerator = elements.AsEnumerable().GetEnumerator();
-				return new Value<IEnumerator<Value>>($"{Types.Sequence}<{generics[0].Name}>", enumerator);
+				return new Value<Sequence>($"{Types.Sequence}<{generics[0].Name}>", new Sequence(elements));
 			});
 			type.DeclareOperation(Operators.Indexer, [new("index", Types.Number)], generics[0].Name, static (@this, arguments, scope, range) =>
 			{
 				Value[] elements = @this.As<Value[]>().Content;
-				int index = (int) arguments[0].As<double>().Content;
-				if (index < 0 || index >= elements.Length) throw new OutOfRangeIssue(index, elements.Length, range);
-				return elements[index];
+				double index = arguments[0].As<double>().Content;
+				if (!double.IsInteger(index) || index < 0 || index >= elements.Length) throw new OutOfRangeIssue(index, elements.Length, range);
+				return elements[(int) index];
 			});
 			type.DeclareOperation(Operators.Indexer, [new("index", Types.Number), new("value", generics[0].Name)], Types.Null, static (@this, arguments, scope, range) =>
 			{
 				Value[] elements = @this.As<Value[]>().Content;
-				int index = (int) arguments[0].As<double>().Content;
+				double index = arguments[0].As<double>().Content;
 				Value value = arguments[1];
-				if (index < 0 || index >= elements.Length) throw new OutOfRangeIssue(index, elements.Length, range);
-				elements[index] = value;
+				if (!double.IsInteger(index) || index < 0 || index >= elements.Length) throw new OutOfRangeIssue(index, elements.Length, range);
+				elements[(int) index] = value;
 				return Value.Null;
 			});
 			type.DeclareOperation($"[{Operators.Plus}]", [new("other", generics[0].Name)], $"{Types.Array}<{generics[0].Name}>", (@this, arguments, scope, range) =>
@@ -578,9 +578,9 @@ internal static class GlobalModule
 			type.DeclareOperation("index_of", [new("value", generics[0].Name), new("start", Types.Number)], $"{Types.Number}?", static (@this, arguments, scope, range) =>
 			{
 				Value[] elements = @this.Elements();
-				int start = (int) arguments[1].As<double>().Content;
-				if (start < 0 || start > elements.Length) throw new OutOfRangeIssue(start, elements.Length + 1, range);
-				return CreateIndex(Array.FindIndex(elements, start, element => IsEqual(element, arguments[0], scope, range)));
+				double start = arguments[1].As<double>().Content;
+				if (!double.IsInteger(start) || start < 0 || start > elements.Length) throw new OutOfRangeIssue(start, elements.Length + 1, range);
+				return CreateIndex(Array.FindIndex(elements, (int) start, element => IsEqual(element, arguments[0], scope, range)));
 			});
 			type.DeclareOperation("last_index_of", [new("value", generics[0].Name)], $"{Types.Number}?", static (@this, arguments, scope, range) =>
 			{
@@ -590,9 +590,9 @@ internal static class GlobalModule
 			type.DeclareOperation("last_index_of", [new("value", generics[0].Name), new("start", Types.Number)], $"{Types.Number}?", static (@this, arguments, scope, range) =>
 			{
 				Value[] elements = @this.Elements();
-				int start = (int) arguments[1].As<double>().Content;
-				if (start < 0 || start >= elements.Length) throw new OutOfRangeIssue(start, elements.Length, range);
-				return CreateIndex(Array.FindLastIndex(elements, start, element => IsEqual(element, arguments[0], scope, range)));
+				double start = arguments[1].As<double>().Content;
+				if (!double.IsInteger(start) || start < 0 || start >= elements.Length) throw new OutOfRangeIssue(start, elements.Length, range);
+				return CreateIndex(Array.FindLastIndex(elements, (int) start, element => IsEqual(element, arguments[0], scope, range)));
 			});
 			type.DeclareOperation("reverse", [], Types.Null, static (@this, arguments, scope, range) =>
 			{
@@ -604,6 +604,8 @@ internal static class GlobalModule
 				Value[] elements = ReadMutable(@this, range);
 				int Compare(Value left, Value right)
 				{
+					// nan is neither less nor greater than any number, which breaks the sort; C# order puts it first.
+					if (left.Content is double number && right.Content is double other) return number.CompareTo(other);
 					if (IsLess(left, right, scope, range)) return -1;
 					if (IsLess(right, left, scope, range)) return 1;
 					return 0;
@@ -632,43 +634,45 @@ internal static class GlobalModule
 			type.DeclareOperation("fill", [new("value", generics[0].Name), new("start", Types.Number), new("end", Types.Number)], Types.Null, static (@this, arguments, scope, range) =>
 			{
 				Value[] elements = ReadMutable(@this, range);
-				int start = (int) arguments[1].As<double>().Content;
-				int end = (int) arguments[2].As<double>().Content;
+				double start = arguments[1].As<double>().Content;
+				double end = arguments[2].As<double>().Content;
 				ValidateSlice(start, end, elements.Length, range);
-				Array.Fill(elements, arguments[0], start, end - start);
+				Array.Fill(elements, arguments[0], (int) start, (int) (end - start));
 				return Value.Null;
 			});
 			type.DeclareOperation("swap", [new("first", Types.Number), new("second", Types.Number)], Types.Null, static (@this, arguments, scope, range) =>
 			{
 				Value[] elements = ReadMutable(@this, range);
-				int first = (int) arguments[0].As<double>().Content;
-				int second = (int) arguments[1].As<double>().Content;
-				if (first < 0 || first >= elements.Length) throw new OutOfRangeIssue(first, elements.Length, range);
-				if (second < 0 || second >= elements.Length) throw new OutOfRangeIssue(second, elements.Length, range);
-				(elements[first], elements[second]) = (elements[second], elements[first]);
+				double first = arguments[0].As<double>().Content;
+				double second = arguments[1].As<double>().Content;
+				if (!double.IsInteger(first) || first < 0 || first >= elements.Length) throw new OutOfRangeIssue(first, elements.Length, range);
+				if (!double.IsInteger(second) || second < 0 || second >= elements.Length) throw new OutOfRangeIssue(second, elements.Length, range);
+				(elements[(int) first], elements[(int) second]) = (elements[(int) second], elements[(int) first]);
 				return Value.Null;
 			});
 			type.DeclareOperation("slice", [new("start", Types.Number)], $"{Types.Array}<{generics[0].Name}>", (@this, arguments, scope, range) =>
 			{
 				Value[] elements = @this.Elements();
-				int start = (int) arguments[0].As<double>().Content;
+				double start = arguments[0].As<double>().Content;
 				ValidateSlice(start, elements.Length, elements.Length, range);
-				return new Value<Value[]>($"{Types.Array}<{generics[0].Name}>", [.. elements.Skip(start)]);
+				return new Value<Value[]>($"{Types.Array}<{generics[0].Name}>", [.. elements.Skip((int) start)]);
 			});
 			type.DeclareOperation("slice", [new("start", Types.Number), new("end", Types.Number)], $"{Types.Array}<{generics[0].Name}>", (@this, arguments, scope, range) =>
 			{
 				Value[] elements = @this.Elements();
-				int start = (int) arguments[0].As<double>().Content;
-				int end = (int) arguments[1].As<double>().Content;
+				double start = arguments[0].As<double>().Content;
+				double end = arguments[1].As<double>().Content;
 				ValidateSlice(start, end, elements.Length, range);
-				return new Value<Value[]>($"{Types.Array}<{generics[0].Name}>", [.. elements.Skip(start).Take(end - start)]);
+				return new Value<Value[]>($"{Types.Array}<{generics[0].Name}>", [.. elements.Skip((int) start).Take((int) (end - start))]);
 			});
 			type.DeclareOperation("resize", [new("length", Types.Number), new("value", generics[0].Name)], $"{Types.Array}<{generics[0].Name}>", (@this, arguments, scope, range) =>
 			{
 				Value[] elements = @this.Elements();
-				int length = (int) arguments[0].As<double>().Content;
-				if (length < 0) throw new OutOfRangeIssue($"Length {length}", 0, int.MaxValue, range);
-				Value[] result = [.. elements.Take(length), .. Enumerable.Repeat(arguments[1], Math.Max(length - elements.Length, 0))];
+				double length = arguments[0].As<double>().Content;
+				if (!double.IsInteger(length) || length < 0 || length >= int.MaxValue) throw new OutOfRangeIssue($"Length {Value.Format(length, "R")}", 0, int.MaxValue, range);
+				Value[] result = new Value[(int) length];
+				Array.Copy(elements, result, Math.Min((int) length, elements.Length));
+				if (length > elements.Length) Array.Fill(result, arguments[1], elements.Length, (int) length - elements.Length);
 				return new Value<Value[]>($"{Types.Array}<{generics[0].Name}>", result);
 			});
 		});
@@ -729,14 +733,15 @@ internal static class GlobalModule
 
 	private static Value CreateRange(double minimum, double maximum, double step, Range<Position> range)
 	{
-		IEnumerator<Value> enumerator = Count(minimum, maximum, step, range).Select(number => (Value) new Value<double>(Types.Number, number)).GetEnumerator();
-		return new Value<IEnumerator<Value>>($"{Types.Sequence}<{Types.Number}>", enumerator);
+		Sequence sequence = new(Count(minimum, maximum, step, range).Select(number => (Value) new Value<double>(Types.Number, number)));
+		return new Value<Sequence>($"{Types.Sequence}<{Types.Number}>", sequence);
 	}
 
 	private static Value CreateCharacters(char minimum, char maximum, double step, Range<Position> range)
 	{
-		IEnumerator<Value> enumerator = Count(minimum, maximum, step, range).Select(number => (Value) new Value<char>(Types.Character, (char) number)).GetEnumerator();
-		return new Value<IEnumerator<Value>>($"{Types.Sequence}<{Types.Character}>", enumerator);
+		if (!double.IsInteger(step)) throw new InvalidArgumentIssue("step", "must be a whole number", range);
+		Sequence sequence = new(Count(minimum, maximum, step, range).Select(number => (Value) new Value<char>(Types.Character, (char) number)));
+		return new Value<Sequence>($"{Types.Sequence}<{Types.Character}>", sequence);
 	}
 
 	internal static IEnumerable<double> Count(double minimum, double maximum, double step, Range<Position> range)
@@ -762,9 +767,9 @@ internal static class GlobalModule
 
 	private static int ReadCount(Value value, Range<Position> range)
 	{
-		int count = (int) value.As<double>().Content;
-		if (count < 0) throw new OutOfRangeIssue($"Count {count}", 0, int.MaxValue, range);
-		return count;
+		double count = value.As<double>().Content;
+		if (!double.IsInteger(count) || count < 0 || count >= int.MaxValue) throw new OutOfRangeIssue($"Count {Value.Format(count, "R")}", 0, int.MaxValue, range);
+		return (int) count;
 	}
 
 	private static IEnumerable<string> ReadTexts(Value array, Scope scope, Range<Position> range)
@@ -794,9 +799,9 @@ internal static class GlobalModule
 		return left.RunOperation($"[{Operators.Less}]", [right], scope, range).As<bool>().Content;
 	}
 
-	private static void ValidateSlice(int start, int end, int length, Range<Position> range)
+	private static void ValidateSlice(double start, double end, int length, Range<Position> range)
 	{
-		if (start < 0 || start > length) throw new OutOfRangeIssue($"Index {start}", 0, length + 1, range);
-		if (end < start || end > length) throw new OutOfRangeIssue($"Index {end}", start, length + 1, range);
+		if (!double.IsInteger(start) || start < 0 || start > length) throw new OutOfRangeIssue($"Index {Value.Format(start, "R")}", 0, length + 1, range);
+		if (!double.IsInteger(end) || end < start || end > length) throw new OutOfRangeIssue($"Index {Value.Format(end, "R")}", (int) start, length + 1, range);
 	}
 }

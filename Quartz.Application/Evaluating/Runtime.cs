@@ -8,10 +8,10 @@ namespace Quartz.Application.Evaluating;
 
 public class Runtime
 {
-	private RuntimeBuilder Builder { get; } = new();
+	private static RuntimeBuilder Builder { get; } = new();
 	private Evaluator Evaluator { get; } = new();
 
-	public Runtime()
+	static Runtime()
 	{
 		Builder.DeclareModule(Modules.Global, GlobalModule.Declare);
 		Builder.DeclareModule(Modules.System, SystemModule.Declare);

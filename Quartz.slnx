@@ -7,9 +7,12 @@
 		<File Path="grammar.ebnf" />
 		<File Path="LICENSE" />
 		<File Path="README.md" />
+		<File Path="Tests.Build.props" />
 	</Folder>
 	<Project Path="Quartz.Application/Quartz.Application.csproj" />
 	<Project Path="Quartz.Domain/Quartz.Domain.csproj" />
+	<Project Path="Quartz.FunctionalTests/Quartz.FunctionalTests.csproj" />
 	<Project Path="Quartz.Presentation/Quartz.Presentation.csproj" />
 	<Project Path="Quartz.Shared/Quartz.Shared.csproj" />
+	<Project Path="Quartz.UnitTests/Quartz.UnitTests.csproj" />
 </Solution>

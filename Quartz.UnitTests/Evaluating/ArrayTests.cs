@@ -1,0 +1,203 @@
+using Quartz.UnitTests.Fixtures;
+using Xunit;
+
+namespace Quartz.UnitTests.Evaluating;
+
+public sealed class ArrayTests
+{
+	private static Outcome Run(string statements)
+	{
+		return Script.Main($"numbers Array<Number> : [5, 1, 4, 2, 8];\nrepeated Array<Number> : [1, 2, 1, 2];\n{statements}");
+	}
+
+	[Theory]
+	[InlineData("[10, 20, 30]", "[10, 20, 30]")]
+	[InlineData("[]", "[]")]
+	[InlineData("[\"a\", 'b', true, null]", "[a, b, true, null]")]
+	[InlineData("[[1, 2], [3]]", "[[1, 2], [3]]")]
+	[InlineData("[1 + 1, \"{2}\"]", "[2, 2]")]
+	public void Literal(string expression, string expected)
+	{
+		Script.Write(expression).ShouldPrint(expected);
+	}
+
+	[Theory]
+	[InlineData("numbers[0]", "5")]
+	[InlineData("numbers[4]", "8")]
+	[InlineData("numbers.length()", "5")]
+	[InlineData("[].length()", "0")]
+	[InlineData("[[1, 2], [3]][0][1]", "2")]
+	public void Read(string expression, string expected)
+	{
+		Run($"Console.write({expression});").ShouldPrint(expected);
+	}
+
+	[Theory]
+	[InlineData("numbers[5]", "Index 5 is out of range [0 - 5)")]
+	[InlineData("numbers[-1]", "Index -1 is out of range [0 - 5)")]
+	[InlineData("[][0]", "Index 0 is out of range [0 - 0)")]
+	[InlineData("numbers[0.5]", "Index 0.5 is out of range [0 - 5)")]
+	[InlineData("numbers[nan]", "Index nan is out of range [0 - 5)")]
+	[InlineData("numbers[\"0\"]", "No overload for '[]' matches arguments (Array<Number>, String)")]
+	public void Read_Wrong_IsRefused(string expression, string message)
+	{
+		Run($"Console.write({expression});").ShouldFail(message);
+	}
+
+	[Fact]
+	public void Write_ReplacesElement()
+	{
+		Run("numbers[1] : 99;\nConsole.write(numbers);").ShouldPrint("[5, 99, 4, 2, 8]");
+	}
+
+	[Fact]
+	public void Write_NestedElement()
+	{
+		Script.Main("grid Array<Array<Number>> : [[1, 2], [3]];\ngrid[1][0] : 9;\nConsole.write(grid);").ShouldPrint("[[1, 2], [9]]");
+	}
+
+	[Fact]
+	public void Write_ArrayOfAny_TakesAnything()
+	{
+		Script.Main("mixed Array<Any> : [1, \"a\"];\nmixed[0] : true;\nConsole.write(mixed);").ShouldPrint("[true, a]");
+	}
+
+	[Theory]
+	[InlineData("numbers[5] : 1;", "Index 5 is out of range [0 - 5)")]
+	[InlineData("numbers[-1] : 1;", "Index -1 is out of range [0 - 5)")]
+	[InlineData("numbers[1.5] : 1;", "Index 1.5 is out of range [0 - 5)")]
+	[InlineData("numbers[0] : \"a\";", "No overload for '[]' matches arguments (Array<Number>, Number, String)")]
+	[InlineData("numbers[0] : null;", "No overload for '[]' matches arguments (Array<Number>, Number, Null)")]
+	public void Write_Wrong_IsRefused(string code, string message)
+	{
+		Run(code).ShouldFail(message);
+	}
+
+	[Theory]
+	[InlineData("numbers.contains(4)", "true")]
+	[InlineData("numbers.contains(9)", "false")]
+	[InlineData("[\"x\", \"y\"].contains(\"y\")", "true")]
+	[InlineData("[1, nan].contains(nan)", "true")]
+	[InlineData("[[3]].contains([3])", "false")]
+	[InlineData("numbers.index_of(2)", "3")]
+	[InlineData("numbers.index_of(9)", "null")]
+	[InlineData("repeated.index_of(1, 1)", "2")]
+	[InlineData("repeated.index_of(1, 3)", "null")]
+	[InlineData("repeated.index_of(1, 4)", "null")]
+	[InlineData("repeated.last_index_of(2)", "3")]
+	[InlineData("repeated.last_index_of(9)", "null")]
+	[InlineData("repeated.last_index_of(2, 2)", "1")]
+	[InlineData("repeated.last_index_of(2, 0)", "null")]
+	[InlineData("repeated.last_index_of(2, 3)", "3")]
+	[InlineData("[\"x\", \"y\"].index_of(\"y\")", "1")]
+	public void Search(string expression, string expected)
+	{
+		Run($"Console.write({expression});").ShouldPrint(expected);
+	}
+
+	[Theory]
+	[InlineData("numbers.contains(\"a\")", "No overload for 'contains' matches arguments (Array<Number>, String)")]
+	[InlineData("repeated.index_of(1, -1)", "Index -1 is out of range [0 - 5)")]
+	[InlineData("repeated.index_of(1, 5)", "Index 5 is out of range [0 - 5)")]
+	[InlineData("repeated.index_of(1, 0.5)", "Index 0.5 is out of range [0 - 5)")]
+	[InlineData("repeated.last_index_of(1, -1)", "Index -1 is out of range [0 - 4)")]
+	[InlineData("repeated.last_index_of(1, 4)", "Index 4 is out of range [0 - 4)")]
+	[InlineData("[].last_index_of(1, 0)", "Index 0 is out of range [0 - 0)")]
+	public void Search_Wrong_IsRefused(string expression, string message)
+	{
+		Run($"Console.write({expression});").ShouldFail(message);
+	}
+
+	[Theory]
+	[InlineData("numbers.sort();", "[1, 2, 4, 5, 8]")]
+	[InlineData("numbers.reverse();", "[8, 2, 4, 1, 5]")]
+	[InlineData("numbers.swap(0, 4);", "[8, 1, 4, 2, 5]")]
+	[InlineData("numbers.swap(2, 2);", "[5, 1, 4, 2, 8]")]
+	[InlineData("numbers.fill(7);", "[7, 7, 7, 7, 7]")]
+	[InlineData("numbers.fill(0, 2);", "[5, 1, 0, 0, 0]")]
+	[InlineData("numbers.fill(0, 5);", "[5, 1, 4, 2, 8]")]
+	[InlineData("numbers.fill(9, 0, 1);", "[9, 1, 4, 2, 8]")]
+	[InlineData("numbers.fill(9, 2, 2);", "[5, 1, 4, 2, 8]")]
+	public void Change_InPlace(string statement, string expected)
+	{
+		Run($"{statement}\nConsole.write(numbers);").ShouldPrint(expected);
+	}
+
+	[Theory]
+	[InlineData("numbers.swap(0, 5);", "Index 5 is out of range [0 - 5)")]
+	[InlineData("numbers.swap(-1, 0);", "Index -1 is out of range [0 - 5)")]
+	[InlineData("numbers.swap(0, -1);", "Index -1 is out of range [0 - 5)")]
+	[InlineData("numbers.swap(0.5, 0);", "Index 0.5 is out of range [0 - 5)")]
+	[InlineData("numbers.swap(0, nan);", "Index nan is out of range [0 - 5)")]
+	[InlineData("numbers.fill(0, -1);", "Index -1 is out of range [0 - 6)")]
+	[InlineData("numbers.fill(0, 6);", "Index 6 is out of range [0 - 6)")]
+	[InlineData("numbers.fill(0, 3, 2);", "Index 2 is out of range [3 - 6)")]
+	[InlineData("numbers.fill(0, 0, 6);", "Index 6 is out of range [0 - 6)")]
+	[InlineData("numbers.fill(0, 1.5);", "Index 1.5 is out of range [0 - 6)")]
+	[InlineData("numbers.fill(\"a\");", "No overload for 'fill' matches arguments (Array<Number>, String)")]
+	public void Change_Wrong_IsRefused(string statement, string message)
+	{
+		Run(statement).ShouldFail(message);
+	}
+
+	[Theory]
+	[InlineData("letters Array<Character> : ['c', 'a', 'b'];", "[a, b, c]")]
+	[InlineData("letters Array<String> : [\"b\", \"\", \"a\"];", "[, a, b]")]
+	[InlineData("letters Array<String> : [\"b\", \"a\", \"b\", \"a\"];", "[a, a, b, b]")]
+	[InlineData("letters Array<Number> : [3, -1, nan, infinity, 0, -infinity, nan];", "[nan, nan, -infinity, -1, 0, 3, infinity]")]
+	[InlineData("letters Array<Number> : [];", "[]")]
+	public void Sort_EachComparableType(string declaration, string expected)
+	{
+		Script.Main($"{declaration.Replace("Array<Number> : []", "Array<Number> : [0].slice(1)")}\nletters.sort();\nConsole.write(letters);").ShouldPrint(expected);
+	}
+
+	[Theory]
+	[InlineData("values Array<Boolean> : [true, false];", "No overload for '[<]' matches arguments (Boolean, Boolean)")]
+	[InlineData("values Array<Any> : [1, \"a\"];", "No overload for '[<]' matches arguments (Number, String)")]
+	[InlineData("values Array<Array<Number>> : [[1], [2]];", "No overload for '[<]' matches arguments (Array<Number>, Array<Number>)")]
+	public void Sort_WithoutOrder_IsRefused(string declaration, string message)
+	{
+		Script.Main($"{declaration}\nvalues.sort();").ShouldFail(message);
+	}
+
+	[Theory]
+	[InlineData("numbers.slice(1, 3)", "[1, 4]")]
+	[InlineData("numbers.slice(3)", "[2, 8]")]
+	[InlineData("numbers.slice(5)", "[]")]
+	[InlineData("numbers.slice(2, 2)", "[]")]
+	[InlineData("repeated.resize(2, 0)", "[1, 2]")]
+	[InlineData("repeated.resize(6, 0)", "[1, 2, 1, 2, 0, 0]")]
+	[InlineData("repeated.resize(0, 0)", "[]")]
+	[InlineData("numbers + [0]", "[5, 1, 4, 2, 8, 0]")]
+	[InlineData("numbers + 0", "[5, 1, 4, 2, 8, 0]")]
+	public void Copy_GivesNewArray(string expression, string expected)
+	{
+		Run($"Console.write({expression});\nConsole.write(numbers);").ShouldPrint(expected, "[5, 1, 4, 2, 8]");
+	}
+
+	[Theory]
+	[InlineData("numbers.slice(-1)", "Index -1 is out of range [0 - 6)")]
+	[InlineData("numbers.slice(6)", "Index 6 is out of range [0 - 6)")]
+	[InlineData("numbers.slice(3, 1)", "Index 1 is out of range [3 - 6)")]
+	[InlineData("numbers.slice(0, 1.5)", "Index 1.5 is out of range [0 - 6)")]
+	[InlineData("numbers.resize(-1, 0)", "Length -1 is out of range [0 - 2147483647)")]
+	[InlineData("numbers.resize(1.5, 0)", "Length 1.5 is out of range [0 - 2147483647)")]
+	[InlineData("numbers.resize(2147483600, 0)", "Not enough memory for the result")]
+	[InlineData("numbers.resize(2, \"a\")", "No overload for 'resize' matches arguments (Array<Number>, Number, String)")]
+	public void Copy_Wrong_IsRefused(string expression, string message)
+	{
+		Run($"Console.write({expression});").ShouldFail(message);
+	}
+
+	[Fact]
+	public void Slice_IsCopy()
+	{
+		Run("part Array<Number> : numbers.slice(0, 2);\npart[0] : 0;\nConsole.write(numbers[0]);").ShouldPrint("5");
+	}
+
+	[Fact]
+	public void BubbleSort()
+	{
+		Script.Run("from \"system\" use { Console };\nbubble_sort(values Array<Number>) Null {\ncount Number : values.length();\nfor (index Number in Iterator.range(count)) {\nfor (index_2 Number in Iterator.range(index + 1, count)) {\nif (values[index] > values[index_2]) values.swap(index, index_2);\n}\n}\n}\nmain() Null {\nvalues Array<Number> : [5, 1, 4, 2, 8, 0, -3, 7];\nbubble_sort(values);\nConsole.write(values);\n}").ShouldPrint("[-3, 0, 1, 2, 4, 5, 7, 8]");
+	}
+}

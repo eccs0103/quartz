@@ -1,6 +1,8 @@
+using System.Runtime.CompilerServices;
 using System.Text;
 using Quartz.Domain.Evaluating;
 using Quartz.Domain.Exceptions.Flow;
+using Quartz.Domain.Exceptions.Parsing;
 using Quartz.Domain.Exceptions.Semantic;
 using Quartz.Domain.Parsing;
 using static Quartz.Domain.Definitions;
@@ -9,6 +11,14 @@ namespace Quartz.Application.Evaluating;
 
 internal class Evaluator : IEvaluator<Value>
 {
+	private Class ReadType(Scope location, IdentifierNode node)
+	{
+		if (!(node is TemplateNode) && !location.TryReadVariable(node.Name, out Variable? _)) throw new SymbolNotFoundIssue(node.Name, Types.Type, node.RangePosition);
+		Value value = node.Accept(this, location);
+		if (value.Content is Class type) return type;
+		throw new TypeMismatchIssue(Types.Type, value.Tag, node.RangePosition);
+	}
+
 	public Value Evaluate(Scope location, ValueNode node)
 	{
 		object value = node.Value ?? Value.Empty;
@@ -62,10 +72,7 @@ internal class Evaluator : IEvaluator<Value>
 
 	public Value Evaluate(Scope location, DeclarationNode node)
 	{
-		IdentifierNode nodeType = node.Type;
-		Value typeValue = nodeType.Accept(this, location);
-		if (typeValue.Content is not Class typeClass) throw new TypeMismatchIssue(Types.Type, typeValue.Tag, nodeType.RangePosition);
-		string typeName = typeClass.Name;
+		string typeName = ReadType(location, node.Type).Name;
 		IdentifierNode nodeIdentifier = node.Identifier;
 		if (node.Value == null && !TypeHelper.IsOptional(typeName)) throw new VariableNotInitializedIssue(nodeIdentifier.Name, nodeIdentifier.RangePosition);
 		Value value = node.Value?.Accept(this, location) ?? Value.Null;
@@ -90,7 +97,7 @@ internal class Evaluator : IEvaluator<Value>
 			Value index = nodeIndex.Index.Accept(this, location);
 			return target.RunOperation("[]", [index, value], location, node.RangePosition);
 		}
-		throw new InvalidSymbolUsageIssue(nodeTarget.ToString()!, "Assignment Target", node.Target.RangePosition);
+		throw new AssignmentTargetIssue(nodeTarget.RangePosition);
 	}
 
 	public Value Evaluate(Scope location, ArrayNode node)
@@ -124,10 +131,6 @@ internal class Evaluator : IEvaluator<Value>
 				if (!@operator.TryReadOperation(arguments.Select(result => result.Tag), out Operation? operation)) throw new NoMatchingOverloadIssue(nodeIdentifier.Name, arguments.Select(a => a.Tag), nodeIdentifier.RangePosition);
 				return operation.Invoke(arguments, location, node.RangePosition);
 			}
-			if (location.TryReadClass(nodeIdentifier.Name, out Class? type))
-			{
-				if (arguments.Length == 1) return arguments[0];
-			}
 			throw new SymbolNotFoundIssue(nodeIdentifier.Name, "Operator", nodeIdentifier.RangePosition);
 		}
 		throw new NotCallableIssue(node.Target.ToString()!, node.Target.RangePosition);
@@ -137,7 +140,7 @@ internal class Evaluator : IEvaluator<Value>
 	{
 		Value target = TypeHelper.Unwrap(node.Target.Accept(this, location));
 		if (!location.TryReadClass(target.Tag, out Class? type)) throw new SymbolNotFoundIssue(target.Tag, "Type class", node.Target.RangePosition);
-		if (!type.TryReadVariable(node.Member.Name, out Variable? variable)) throw new SymbolNotFoundIssue(node.Member.Name, "Member variable", node.Member.RangePosition);
+		if (!type.TryReadVariable(node.Member.Name, out Variable? variable) || variable.Value.Content is Container) throw new SymbolNotFoundIssue(node.Member.Name, "Member variable", node.Member.RangePosition);
 		return variable.Value;
 	}
 
@@ -227,6 +230,7 @@ internal class Evaluator : IEvaluator<Value>
 
 	public Value Evaluate(Scope location, ForStatementNode node)
 	{
+		string typeName = ReadType(location, node.Type).Name;
 		Value generator = node.Collection.Accept(this, location);
 		if (location.TryReadClass(generator.Tag, out Class? type) && type.TryReadOperation($"[{Operators.Spread}]", [generator.Tag], out Operation? operation))
 			generator = operation.Invoke([generator], location, node.RangePosition);
@@ -237,8 +241,9 @@ internal class Evaluator : IEvaluator<Value>
 			if (hasNext.Tag != Types.Boolean) throw new TypeMismatchIssue(Types.Boolean, hasNext.Tag, node.RangePosition);
 			if (!hasNext.As<bool>().Content) break;
 			Value current = generator.RunOperation("current", [], location, node.RangePosition);
+			if (!TypeHelper.IsCompatible(typeName, current.Tag, location)) throw new TypeMismatchIssue(typeName, current.Tag, node.Collection.RangePosition);
 			Scope scope = location.GetSubscope("ForIn");
-			scope.TryRegisterVariable(node.Identifier.Name, node.Type.Name, current, false);
+			scope.TryRegisterVariable(node.Identifier.Name, typeName, current, false);
 			if (node.Body.Accept(this, scope) is Interruption interruption)
 			{
 				if (interruption.Signal is BreakSignal) break;
@@ -261,14 +266,19 @@ internal class Evaluator : IEvaluator<Value>
 	public Value Evaluate(Scope location, FunctionNode node)
 	{
 		IdentifierNode nodeIdentifier = node.Identifier;
-		IEnumerable<ParameterNode> nodeParameters = node.Parameters;
-		IEnumerable<Parameter> parameters = nodeParameters.Select(parameter => new Parameter(parameter.Identifier.Name, parameter.Type.Name));
-		Operation operation = new(parameters, node.Result.Name, (arguments, caller, range) =>
+		HashSet<string> names = [];
+		foreach (ParameterNode parameter in node.Parameters)
 		{
+			if (!names.Add(parameter.Identifier.Name)) throw new SymbolAlreadyDeclaredIssue(parameter.Identifier.Name, parameter.Identifier.RangePosition);
+		}
+		Parameter[] parameters = [.. node.Parameters.Select(parameter => new Parameter(parameter.Identifier.Name, ReadType(location, parameter.Type).Name))];
+		Operation operation = new(parameters, ReadType(location, node.Result).Name, (arguments, caller, range) =>
+		{
+			if (!RuntimeHelpers.TryEnsureSufficientExecutionStack()) throw new CallDepthIssue(range);
 			Scope scope = location.GetSubscope("Call");
-			foreach ((ParameterNode parameter, Value argument) in nodeParameters.Zip(arguments))
+			foreach ((Parameter parameter, Value argument) in parameters.Zip(arguments))
 			{
-				scope.TryRegisterVariable(parameter.Identifier.Name, parameter.Type.Name, argument);
+				scope.TryRegisterVariable(parameter.Name, parameter.Type, argument);
 			}
 			if (node.Body.Accept(this, scope) is Interruption interruption)
 			{

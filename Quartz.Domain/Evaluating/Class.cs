@@ -47,7 +47,7 @@ public class Class(string name, Scope location, string? @base) : Container(name,
 
 	public bool TryRegisterOperation(string name, Operation operation)
 	{
-		if (!TryReadOperator(name, out Operator? @operator))
+		if (!Location.TryReadOperator(name, out Operator? @operator, false))
 		{
 			@operator = new Operator(name, Location.GetSubscope(name));
 			if (!Location.TryRegisterOperator(name, @operator)) return false;
