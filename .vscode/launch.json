@@ -7,7 +7,7 @@
 			"request": "launch",
 			"preLaunchTask": "Build",
 			"program": "${workspaceFolder}/Quartz.Presentation/bin/Debug/net10.0/Quartz.Presentation.dll",
-			"args": [ "--path", "runtime.test.qrz" ],
+			"args": [ "--path", "sandbox.qrz" ],
 			"cwd": "${workspaceFolder}",
 			"internalConsoleOptions": "neverOpen",
 			"console": "integratedTerminal"

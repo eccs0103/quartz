@@ -1,8 +1,0 @@
-{
-	"profiles": {
-		"Quartz.Presentation": {
-			"commandName": "Project",
-			"commandLineArgs": "\".\\runtime.qrz\""
-		}
-	}
-}

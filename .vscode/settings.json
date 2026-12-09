@@ -4,7 +4,6 @@
 		"**/obj": true,
 		"**/.vs": true,
 		"**/*.user": true,
-		"**/TestResults": true,
-		"**/Properties/launchSettings.json": true
+		"**/TestResults": true
 	}
 }
