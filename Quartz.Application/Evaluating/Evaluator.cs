@@ -11,14 +11,6 @@ namespace Quartz.Application.Evaluating;
 
 internal class Evaluator : IEvaluator<Value>
 {
-	private Class ReadType(Scope location, IdentifierNode node)
-	{
-		if (!(node is TemplateNode) && !location.TryReadVariable(node.Name, out Variable? _)) throw new SymbolNotFoundIssue(node.Name, Types.Type, node.RangePosition);
-		Value value = node.Accept(this, location);
-		if (value.Content is Class type) return type;
-		throw new TypeMismatchIssue(Types.Type, value.Tag, node.RangePosition);
-	}
-
 	public Value Evaluate(Scope location, ValueNode node)
 	{
 		object value = node.Value ?? Value.Empty;
@@ -54,25 +46,29 @@ internal class Evaluator : IEvaluator<Value>
 	{
 		IdentifierNode nodeTarget = node.Target;
 		if (!location.TryReadTemplate(nodeTarget.Name, out Template? template)) throw new SymbolNotFoundIssue(nodeTarget.Name, Types.Template, nodeTarget.RangePosition);
-		IEnumerable<Class> generics = node.Generics.Select((nodeGeneric) =>
-		{
-			Value value = nodeGeneric.Accept(this, location);
-			if (value.Tag != Types.Type || value.Content is not Class type) throw new TypeMismatchIssue(Types.Type, value.Tag, nodeGeneric.RangePosition);
-			return type;
-		});
 		if (location.TryReadVariable(node.Name, out Variable? variable))
 		{
 			if (variable.Value is Value<Class> type) return type;
 			throw new InvalidSymbolUsageIssue(node.Name, "Class", node.RangePosition);
 		}
+		Class[] generics = [.. node.Generics.Select(nodeGeneric => nodeGeneric.Accept(this, location).As<Class>().Content)];
 		Class type2 = template.Assemble(node.Name, generics, node.RangePosition);
 		if (!location.TryRegisterClass(node.Name, type2)) throw new SymbolAlreadyDeclaredIssue(node.Name, node.RangePosition);
 		return new Value<Class>(Types.Type, type2);
 	}
 
+	public Value Evaluate(Scope location, TypeNode node)
+	{
+		IdentifierNode nodeTarget = node.Target;
+		if (!(nodeTarget is TemplateNode) && !location.TryReadVariable(nodeTarget.Name, out Variable? _)) throw new SymbolNotFoundIssue(nodeTarget.Name, Types.Type, nodeTarget.RangePosition);
+		Value type = nodeTarget.Accept(this, location);
+		if (!(type.Content is Class)) throw new TypeMismatchIssue(Types.Type, type.Tag, nodeTarget.RangePosition);
+		return type;
+	}
+
 	public Value Evaluate(Scope location, DeclarationNode node)
 	{
-		string typeName = ReadType(location, node.Type).Name;
+		string typeName = node.Type.Accept(this, location).As<Class>().Content.Name;
 		IdentifierNode nodeIdentifier = node.Identifier;
 		if (node.Value == null && !TypeHelper.IsOptional(typeName)) throw new VariableNotInitializedIssue(nodeIdentifier.Name, nodeIdentifier.RangePosition);
 		Value value = node.Value?.Accept(this, location) ?? Value.Null;
@@ -102,7 +98,7 @@ internal class Evaluator : IEvaluator<Value>
 
 	public Value Evaluate(Scope location, ArrayNode node)
 	{
-		Value[] elements = node.Elements.Select(element => element.Accept(this, location)).ToArray();
+		Value[] elements = [.. node.Elements.Select(element => element.Accept(this, location))];
 		string tag = elements.Length > 0 ? elements[0].Tag : Types.Any;
 		if (elements.Any(element => element.Tag != tag)) tag = Types.Any;
 		return new Value<Value[]>(Mangler.Generics(Types.Array, [tag]), elements);
@@ -118,17 +114,18 @@ internal class Evaluator : IEvaluator<Value>
 	public Value Evaluate(Scope location, InvocationNode node)
 	{
 		Value[] arguments = [.. node.Arguments.Select(argument => TypeHelper.Unwrap(argument.Accept(this, location)))];
+		string[] tags = [.. arguments.Select(argument => argument.Tag)];
 		if (node.Target is FieldNode nodeField)
 		{
 			Value target = TypeHelper.Unwrap(nodeField.Target.Accept(this, location));
-			if (target.Content is Class owner && owner.TryReadStatic(nodeField.Member.Name, arguments.Select(argument => argument.Tag), out Operation? member)) return member.Invoke(arguments, location, node.RangePosition);
+			if (target.Content is Class owner && owner.TryReadStatic(nodeField.Member.Name, tags, out Operation? member)) return member.Invoke(arguments, location, node.RangePosition);
 			return target.RunOperation(nodeField.Member.Name, arguments, location, node.RangePosition);
 		}
 		if (node.Target is IdentifierNode nodeIdentifier)
 		{
 			if (location.TryReadOperator(nodeIdentifier.Name, out Operator? @operator))
 			{
-				if (!@operator.TryReadOperation(arguments.Select(result => result.Tag), out Operation? operation)) throw new NoMatchingOverloadIssue(nodeIdentifier.Name, arguments.Select(a => a.Tag), nodeIdentifier.RangePosition);
+				if (!@operator.TryReadOperation(tags, out Operation? operation)) throw new NoMatchingOverloadIssue(nodeIdentifier.Name, tags, nodeIdentifier.RangePosition);
 				return operation.Invoke(arguments, location, node.RangePosition);
 			}
 			throw new SymbolNotFoundIssue(nodeIdentifier.Name, "Operator", nodeIdentifier.RangePosition);
@@ -230,7 +227,7 @@ internal class Evaluator : IEvaluator<Value>
 
 	public Value Evaluate(Scope location, ForStatementNode node)
 	{
-		string typeName = ReadType(location, node.Type).Name;
+		string typeName = node.Type.Accept(this, location).As<Class>().Content.Name;
 		Value generator = node.Collection.Accept(this, location);
 		if (location.TryReadClass(generator.Tag, out Class? type) && type.TryReadOperation($"[{Operators.Spread}]", [generator.Tag], out Operation? operation))
 			generator = operation.Invoke([generator], location, node.RangePosition);
@@ -271,8 +268,8 @@ internal class Evaluator : IEvaluator<Value>
 		{
 			if (!names.Add(parameter.Identifier.Name)) throw new SymbolAlreadyDeclaredIssue(parameter.Identifier.Name, parameter.Identifier.RangePosition);
 		}
-		Parameter[] parameters = [.. node.Parameters.Select(parameter => new Parameter(parameter.Identifier.Name, ReadType(location, parameter.Type).Name))];
-		Operation operation = new(parameters, ReadType(location, node.Result).Name, (arguments, caller, range) =>
+		Parameter[] parameters = [.. node.Parameters.Select(parameter => new Parameter(parameter.Identifier.Name, parameter.Type.Accept(this, location).As<Class>().Content.Name))];
+		Operation operation = new(parameters, node.Result.Accept(this, location).As<Class>().Content.Name, (arguments, caller, range) =>
 		{
 			if (!RuntimeHelpers.TryEnsureSufficientExecutionStack()) throw new CallDepthIssue(range);
 			Scope scope = location.GetSubscope("Call");

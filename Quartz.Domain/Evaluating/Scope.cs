@@ -76,19 +76,19 @@ public class Scope
 	{
 		if (Variables.TryGetValue(name, out variable)) return true;
 		if (deep && Parent != null && Parent.TryReadVariable(name, out variable)) return true;
-		if (Mangler.IsGeneric(name, out string? template, out IEnumerable<string>? parameters) && TryReadTemplate(template, out Template? definition, deep))
+		if (Mangler.IsGeneric(name, out string? template, out string[]? parameters) && TryReadTemplate(template, out Template? definition, deep))
 		{
-			List<Class> arguments = [];
-			foreach (string parameter in parameters)
+			Class[] arguments = new Class[parameters.Length];
+			for (int index = 0; index < parameters.Length; index++)
 			{
-				if (!TryReadClass(parameter, out Class? generic, deep))
+				if (!TryReadClass(parameters[index], out Class? generic, deep))
 				{
 					variable = null;
 					return false;
 				}
-				arguments.Add(generic);
+				arguments[index] = generic;
 			}
-			if (!definition.Accepts(arguments.Count))
+			if (!definition.Accepts(arguments.Length))
 			{
 				variable = null;
 				return false;

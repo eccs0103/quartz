@@ -12,7 +12,7 @@ public sealed class ManglerTests
 	[InlineData("Map<Array<A, B>, C>", "Map", new[] { "Array<A, B>", "C" })]
 	public void IsGeneric_SplitsTopLevelArguments(string tag, string template, string[] arguments)
 	{
-		Mangler.IsGeneric(tag, out string? name, out IEnumerable<string>? parts).ShouldBeTrue();
+		Mangler.IsGeneric(tag, out string? name, out string[]? parts).ShouldBeTrue();
 		name.ShouldBe(template);
 		parts.ShouldBe(arguments);
 	}
@@ -24,7 +24,7 @@ public sealed class ManglerTests
 	[InlineData("Array<Number")]
 	public void IsGeneric_NotGeneric_IsFalse(string tag)
 	{
-		Mangler.IsGeneric(tag, out string? name, out IEnumerable<string>? parts).ShouldBeFalse();
+		Mangler.IsGeneric(tag, out string? name, out string[]? parts).ShouldBeFalse();
 		name.ShouldBeNull();
 		parts.ShouldBeNull();
 	}

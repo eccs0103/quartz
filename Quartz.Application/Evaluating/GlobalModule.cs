@@ -1,8 +1,6 @@
 using System.Globalization;
-using System.Runtime.ExceptionServices;
 using System.Text;
 using Quartz.Domain.Evaluating;
-using Quartz.Domain.Exceptions;
 using Quartz.Domain.Exceptions.Semantic;
 using Quartz.Shared.Helpers;
 using static System.Math;
@@ -28,7 +26,7 @@ internal static class GlobalModule
 				object left = @this.Content;
 				object right = other.Content;
 				bool result = left.Equals(right);
-				return result ? Value.True : Value.False;
+				return Value.Boolean(result);
 			});
 			type.DeclareOperation("to_string", [], Types.String, static (@this, arguments, scope, range) =>
 			{
@@ -58,24 +56,24 @@ internal static class GlobalModule
 			type.DeclareOperation($"[{Operators.Not}]", [], Types.Boolean, static (@this, arguments, scope, range) =>
 			{
 				bool result = !@this.As<bool>().Content;
-				return result ? Value.True : Value.False;
+				return Value.Boolean(result);
 			});
 			type.DeclareOperation($"[{Keywords.And}]", [new("other", Types.Boolean)], Types.Boolean, static (@this, arguments, scope, range) =>
 			{
 				Value<bool> other = arguments[0].As<bool>();
 				bool result = @this.As<bool>().Content && other.Content;
-				return result ? Value.True : Value.False;
+				return Value.Boolean(result);
 			});
 			type.DeclareOperation($"[{Keywords.Or}]", [new("other", Types.Boolean)], Types.Boolean, static (@this, arguments, scope, range) =>
 			{
 				Value<bool> other = arguments[0].As<bool>();
 				bool result = @this.As<bool>().Content || other.Content;
-				return result ? Value.True : Value.False;
+				return Value.Boolean(result);
 			});
 			type.DeclareOperation("to_string", [], Types.String, static (@this, arguments, scope, range) =>
 			{
-				bool result = @this.As<bool>().Content;
-				return new Value<string>(Types.String, result ? Keywords.True : Keywords.False);
+				if (@this.As<bool>().Content) return new Value<string>(Types.String, Keywords.True);
+				return new Value<string>(Types.String, Keywords.False);
 			});
 		});
 		module.DeclareClass(Types.Number, [], Types.Any, static (type, _) =>
@@ -124,13 +122,13 @@ internal static class GlobalModule
 			{
 				Value<double> other = arguments[0].As<double>();
 				bool result = @this.As<double>().Content < other.Content;
-				return result ? Value.True : Value.False;
+				return Value.Boolean(result);
 			});
 			type.DeclareOperation($"[{Operators.Greater}]", [new("other", Types.Number)], Types.Boolean, static (@this, arguments, scope, range) =>
 			{
 				Value<double> other = arguments[0].As<double>();
 				bool result = @this.As<double>().Content > other.Content;
-				return result ? Value.True : Value.False;
+				return Value.Boolean(result);
 			});
 			type.DeclareOperation("to_string", [], Types.String, static (@this, arguments, scope, range) =>
 			{
@@ -199,12 +197,12 @@ internal static class GlobalModule
 			type.DeclareOperation($"[{Operators.Less}]", [new("other", Types.Character)], Types.Boolean, static (@this, arguments, scope, range) =>
 			{
 				char other = arguments[0].As<char>().Content;
-				return @this.As<char>().Content < other ? Value.True : Value.False;
+				return Value.Boolean(@this.As<char>().Content < other);
 			});
 			type.DeclareOperation($"[{Operators.Greater}]", [new("other", Types.Character)], Types.Boolean, static (@this, arguments, scope, range) =>
 			{
 				char other = arguments[0].As<char>().Content;
-				return @this.As<char>().Content > other ? Value.True : Value.False;
+				return Value.Boolean(@this.As<char>().Content > other);
 			});
 			type.DeclareOperation("to_string", [], Types.String, static (@this, arguments, scope, range) =>
 			{
@@ -363,18 +361,24 @@ internal static class GlobalModule
 			});
 			type.DeclareOperation("index_of", [new("value", Types.String)], $"{Types.Number}?", static (@this, arguments, scope, range) =>
 			{
-				return CreateIndex(@this.As<string>().Content.IndexOf(arguments[0].As<string>().Content, StringComparison.Ordinal));
+				int found = @this.As<string>().Content.IndexOf(arguments[0].As<string>().Content, StringComparison.Ordinal);
+				if (found < 0) return Value.Null;
+				return new Value<double>(Types.Number, found);
 			});
 			type.DeclareOperation("index_of", [new("value", Types.String), new("start", Types.Number)], $"{Types.Number}?", static (@this, arguments, scope, range) =>
 			{
 				string text = @this.As<string>().Content;
 				double start = arguments[1].As<double>().Content;
 				if (!double.IsInteger(start) || start < 0 || start > text.Length) throw new OutOfRangeIssue(start, text.Length + 1, range);
-				return CreateIndex(text.IndexOf(arguments[0].As<string>().Content, (int) start, StringComparison.Ordinal));
+				int found = text.IndexOf(arguments[0].As<string>().Content, (int) start, StringComparison.Ordinal);
+				if (found < 0) return Value.Null;
+				return new Value<double>(Types.Number, found);
 			});
 			type.DeclareOperation("last_index_of", [new("value", Types.String)], $"{Types.Number}?", static (@this, arguments, scope, range) =>
 			{
-				return CreateIndex(@this.As<string>().Content.LastIndexOf(arguments[0].As<string>().Content, StringComparison.Ordinal));
+				int found = @this.As<string>().Content.LastIndexOf(arguments[0].As<string>().Content, StringComparison.Ordinal);
+				if (found < 0) return Value.Null;
+				return new Value<double>(Types.Number, found);
 			});
 			type.DeclareOperation("last_index_of", [new("value", Types.String), new("start", Types.Number)], $"{Types.Number}?", static (@this, arguments, scope, range) =>
 			{
@@ -383,13 +387,15 @@ internal static class GlobalModule
 				double start = arguments[1].As<double>().Content;
 				if (!double.IsInteger(start) || start < 0 || start > text.Length) throw new OutOfRangeIssue(start, text.Length + 1, range);
 				string head = text.Substring(0, Math.Min((int) start + value.Length, text.Length));
-				return CreateIndex(head.LastIndexOf(value, StringComparison.Ordinal));
+				int found = head.LastIndexOf(value, StringComparison.Ordinal);
+				if (found < 0) return Value.Null;
+				return new Value<double>(Types.Number, found);
 			});
 			type.DeclareOperation("slice", [new("start", Types.Number)], Types.String, static (@this, arguments, scope, range) =>
 			{
 				string text = @this.As<string>().Content;
 				double start = arguments[0].As<double>().Content;
-				ValidateSlice(start, text.Length, text.Length, range);
+				if (!double.IsInteger(start) || start < 0 || start > text.Length) throw new OutOfRangeIssue($"Index {Value.Format(start, "R")}", 0, text.Length + 1, range);
 				return new Value<string>(Types.String, text.Substring((int) start));
 			});
 			type.DeclareOperation("slice", [new("start", Types.Number), new("end", Types.Number)], Types.String, static (@this, arguments, scope, range) =>
@@ -397,7 +403,8 @@ internal static class GlobalModule
 				string text = @this.As<string>().Content;
 				double start = arguments[0].As<double>().Content;
 				double end = arguments[1].As<double>().Content;
-				ValidateSlice(start, end, text.Length, range);
+				if (!double.IsInteger(start) || start < 0 || start > text.Length) throw new OutOfRangeIssue($"Index {Value.Format(start, "R")}", 0, text.Length + 1, range);
+				if (!double.IsInteger(end) || end < start || end > text.Length) throw new OutOfRangeIssue($"Index {Value.Format(end, "R")}", (int) start, text.Length + 1, range);
 				return new Value<string>(Types.String, text.Substring((int) start, (int) (end - start)));
 			});
 			type.DeclareOperation("replace", [new("pattern", Types.Character), new("replacement", Types.Character)], Types.String, static (@this, arguments, scope, range) =>
@@ -440,21 +447,27 @@ internal static class GlobalModule
 			});
 			type.DeclareOperation("split", [new("separator", Types.Character)], $"{Types.Array}<{Types.String}>", static (@this, arguments, scope, range) =>
 			{
-				return CreateTexts(@this.As<string>().Content.Split(arguments[0].As<char>().Content));
+				string[] parts = @this.As<string>().Content.Split(arguments[0].As<char>().Content);
+				return new Value<Value[]>($"{Types.Array}<{Types.String}>", [.. parts.Select(part => new Value<string>(Types.String, part))]);
 			});
 			type.DeclareOperation("split", [new("separator", Types.String)], $"{Types.Array}<{Types.String}>", static (@this, arguments, scope, range) =>
 			{
-				return CreateTexts(@this.As<string>().Content.Split(arguments[0].As<string>().Content));
+				string[] parts = @this.As<string>().Content.Split(arguments[0].As<string>().Content);
+				return new Value<Value[]>($"{Types.Array}<{Types.String}>", [.. parts.Select(part => new Value<string>(Types.String, part))]);
 			});
 			type.DeclareOperation("split", [new("separator", Types.Character), new("count", Types.Number)], $"{Types.Array}<{Types.String}>", static (@this, arguments, scope, range) =>
 			{
-				int count = ReadCount(arguments[1], range);
-				return CreateTexts(@this.As<string>().Content.Split(arguments[0].As<char>().Content, count));
+				double count = arguments[1].As<double>().Content;
+				if (!double.IsInteger(count) || count < 0 || count >= int.MaxValue) throw new OutOfRangeIssue($"Count {Value.Format(count, "R")}", 0, int.MaxValue, range);
+				string[] parts = @this.As<string>().Content.Split(arguments[0].As<char>().Content, (int) count);
+				return new Value<Value[]>($"{Types.Array}<{Types.String}>", [.. parts.Select(part => new Value<string>(Types.String, part))]);
 			});
 			type.DeclareOperation("split", [new("separator", Types.String), new("count", Types.Number)], $"{Types.Array}<{Types.String}>", static (@this, arguments, scope, range) =>
 			{
-				int count = ReadCount(arguments[1], range);
-				return CreateTexts(@this.As<string>().Content.Split(arguments[0].As<string>().Content, count));
+				double count = arguments[1].As<double>().Content;
+				if (!double.IsInteger(count) || count < 0 || count >= int.MaxValue) throw new OutOfRangeIssue($"Count {Value.Format(count, "R")}", 0, int.MaxValue, range);
+				string[] parts = @this.As<string>().Content.Split(arguments[0].As<string>().Content, (int) count);
+				return new Value<Value[]>($"{Types.Array}<{Types.String}>", [.. parts.Select(part => new Value<string>(Types.String, part))]);
 			});
 			type.DeclareOperation("to_number", [], Types.Number, static (@this, arguments, scope, range) =>
 			{
@@ -472,42 +485,42 @@ internal static class GlobalModule
 			type.DeclareStatic("join", [new("separator", Types.Character), new("values", $"{Types.Array}<{Types.Boolean}>")], Types.String, static (arguments, scope, range) =>
 			{
 				string separator = arguments[0].As<char>().Content.ToString();
-				return new Value<string>(Types.String, string.Join(separator, ReadTexts(arguments[1], scope, range)));
+				return new Value<string>(Types.String, string.Join(separator, arguments[1].RunOperation($"[{Operators.Spread}]", [], scope, range).As<Sequence>().Content.ReadRest().Select(value => value.RunOperation("to_string", [], scope, range).As<string>().Content)));
 			});
 			type.DeclareStatic("join", [new("separator", Types.String), new("values", $"{Types.Array}<{Types.Boolean}>")], Types.String, static (arguments, scope, range) =>
 			{
 				string separator = arguments[0].As<string>().Content;
-				return new Value<string>(Types.String, string.Join(separator, ReadTexts(arguments[1], scope, range)));
+				return new Value<string>(Types.String, string.Join(separator, arguments[1].RunOperation($"[{Operators.Spread}]", [], scope, range).As<Sequence>().Content.ReadRest().Select(value => value.RunOperation("to_string", [], scope, range).As<string>().Content)));
 			});
 			type.DeclareStatic("join", [new("separator", Types.Character), new("values", $"{Types.Array}<{Types.Number}>")], Types.String, static (arguments, scope, range) =>
 			{
 				string separator = arguments[0].As<char>().Content.ToString();
-				return new Value<string>(Types.String, string.Join(separator, ReadTexts(arguments[1], scope, range)));
+				return new Value<string>(Types.String, string.Join(separator, arguments[1].RunOperation($"[{Operators.Spread}]", [], scope, range).As<Sequence>().Content.ReadRest().Select(value => value.RunOperation("to_string", [], scope, range).As<string>().Content)));
 			});
 			type.DeclareStatic("join", [new("separator", Types.String), new("values", $"{Types.Array}<{Types.Number}>")], Types.String, static (arguments, scope, range) =>
 			{
 				string separator = arguments[0].As<string>().Content;
-				return new Value<string>(Types.String, string.Join(separator, ReadTexts(arguments[1], scope, range)));
+				return new Value<string>(Types.String, string.Join(separator, arguments[1].RunOperation($"[{Operators.Spread}]", [], scope, range).As<Sequence>().Content.ReadRest().Select(value => value.RunOperation("to_string", [], scope, range).As<string>().Content)));
 			});
 			type.DeclareStatic("join", [new("separator", Types.Character), new("values", $"{Types.Array}<{Types.Character}>")], Types.String, static (arguments, scope, range) =>
 			{
 				string separator = arguments[0].As<char>().Content.ToString();
-				return new Value<string>(Types.String, string.Join(separator, ReadTexts(arguments[1], scope, range)));
+				return new Value<string>(Types.String, string.Join(separator, arguments[1].RunOperation($"[{Operators.Spread}]", [], scope, range).As<Sequence>().Content.ReadRest().Select(value => value.RunOperation("to_string", [], scope, range).As<string>().Content)));
 			});
 			type.DeclareStatic("join", [new("separator", Types.String), new("values", $"{Types.Array}<{Types.Character}>")], Types.String, static (arguments, scope, range) =>
 			{
 				string separator = arguments[0].As<string>().Content;
-				return new Value<string>(Types.String, string.Join(separator, ReadTexts(arguments[1], scope, range)));
+				return new Value<string>(Types.String, string.Join(separator, arguments[1].RunOperation($"[{Operators.Spread}]", [], scope, range).As<Sequence>().Content.ReadRest().Select(value => value.RunOperation("to_string", [], scope, range).As<string>().Content)));
 			});
 			type.DeclareStatic("join", [new("separator", Types.Character), new("values", $"{Types.Array}<{Types.String}>")], Types.String, static (arguments, scope, range) =>
 			{
 				string separator = arguments[0].As<char>().Content.ToString();
-				return new Value<string>(Types.String, string.Join(separator, ReadTexts(arguments[1], scope, range)));
+				return new Value<string>(Types.String, string.Join(separator, arguments[1].RunOperation($"[{Operators.Spread}]", [], scope, range).As<Sequence>().Content.ReadRest().Select(value => value.RunOperation("to_string", [], scope, range).As<string>().Content)));
 			});
 			type.DeclareStatic("join", [new("separator", Types.String), new("values", $"{Types.Array}<{Types.String}>")], Types.String, static (arguments, scope, range) =>
 			{
 				string separator = arguments[0].As<string>().Content;
-				return new Value<string>(Types.String, string.Join(separator, ReadTexts(arguments[1], scope, range)));
+				return new Value<string>(Types.String, string.Join(separator, arguments[1].RunOperation($"[{Operators.Spread}]", [], scope, range).As<Sequence>().Content.ReadRest().Select(value => value.RunOperation("to_string", [], scope, range).As<string>().Content)));
 			});
 		});
 		module.DeclareClass(Types.Sequence, ["Content"], Types.Any, static (type, generics) =>
@@ -546,18 +559,18 @@ internal static class GlobalModule
 			});
 			type.DeclareOperation($"[{Operators.Plus}]", [new("other", generics[0].Name)], $"{Types.Array}<{generics[0].Name}>", (@this, arguments, scope, range) =>
 			{
-				Value[] elements = [.. @this.Elements(), arguments[0]];
+				Value[] elements = [.. @this.RunOperation($"[{Operators.Spread}]", [], scope, range).As<Sequence>().Content.ReadRest(), arguments[0]];
 				return new Value<Value[]>($"{Types.Array}<{generics[0].Name}>", elements);
 			});
 			type.DeclareOperation($"[{Operators.Plus}]", [new("other", $"{Types.Array}<{generics[0].Name}>")], $"{Types.Array}<{generics[0].Name}>", (@this, arguments, scope, range) =>
 			{
-				Value[] elements = [.. @this.Elements(), .. arguments[0].Elements()];
+				Value[] elements = [.. @this.RunOperation($"[{Operators.Spread}]", [], scope, range).As<Sequence>().Content.ReadRest(), .. arguments[0].RunOperation($"[{Operators.Spread}]", [], scope, range).As<Sequence>().Content.ReadRest()];
 				return new Value<Value[]>($"{Types.Array}<{generics[0].Name}>", elements);
 			});
 			type.DeclareOperation("to_string", [], Types.String, static (@this, arguments, scope, range) =>
 			{
-				Value[] elements = @this.As<Value[]>().Content;
-				IEnumerable<string> strings = elements.Select(value => value.RunOperation("to_string", [], scope, range).As<string>().Content);
+				Value[] elements = @this.RunOperation($"[{Operators.Spread}]", [], scope, range).As<Sequence>().Content.ReadRest();
+				string[] strings = [.. elements.Select(value => value.RunOperation("to_string", [], scope, range).As<string>().Content)];
 				return new Value<string>(Types.String, Mangler.Collection(strings));
 			});
 			type.DeclareOperation("length", [], Types.Number, static (@this, arguments, scope, range) =>
@@ -567,107 +580,108 @@ internal static class GlobalModule
 			});
 			type.DeclareOperation("contains", [new("value", generics[0].Name)], Types.Boolean, static (@this, arguments, scope, range) =>
 			{
-				Value[] elements = @this.Elements();
-				return Value.Boolean(elements.Any(element => IsEqual(element, arguments[0], scope, range)));
+				Value[] elements = @this.RunOperation($"[{Operators.Spread}]", [], scope, range).As<Sequence>().Content.ReadRest();
+				return Value.Boolean(elements.Any(element => element.RunOperation($"[{Operators.Equal}]", [arguments[0]], scope, range).As<bool>().Content));
 			});
 			type.DeclareOperation("index_of", [new("value", generics[0].Name)], $"{Types.Number}?", static (@this, arguments, scope, range) =>
 			{
-				Value[] elements = @this.Elements();
-				return CreateIndex(Array.FindIndex(elements, element => IsEqual(element, arguments[0], scope, range)));
+				Value[] elements = @this.RunOperation($"[{Operators.Spread}]", [], scope, range).As<Sequence>().Content.ReadRest();
+				int found = Array.FindIndex(elements, element => element.RunOperation($"[{Operators.Equal}]", [arguments[0]], scope, range).As<bool>().Content);
+				if (found < 0) return Value.Null;
+				return new Value<double>(Types.Number, found);
 			});
 			type.DeclareOperation("index_of", [new("value", generics[0].Name), new("start", Types.Number)], $"{Types.Number}?", static (@this, arguments, scope, range) =>
 			{
-				Value[] elements = @this.Elements();
+				Value[] elements = @this.RunOperation($"[{Operators.Spread}]", [], scope, range).As<Sequence>().Content.ReadRest();
 				double start = arguments[1].As<double>().Content;
 				if (!double.IsInteger(start) || start < 0 || start > elements.Length) throw new OutOfRangeIssue(start, elements.Length + 1, range);
-				return CreateIndex(Array.FindIndex(elements, (int) start, element => IsEqual(element, arguments[0], scope, range)));
+				int found = Array.FindIndex(elements, (int) start, element => element.RunOperation($"[{Operators.Equal}]", [arguments[0]], scope, range).As<bool>().Content);
+				if (found < 0) return Value.Null;
+				return new Value<double>(Types.Number, found);
 			});
 			type.DeclareOperation("last_index_of", [new("value", generics[0].Name)], $"{Types.Number}?", static (@this, arguments, scope, range) =>
 			{
-				Value[] elements = @this.Elements();
-				return CreateIndex(Array.FindLastIndex(elements, element => IsEqual(element, arguments[0], scope, range)));
+				Value[] elements = @this.RunOperation($"[{Operators.Spread}]", [], scope, range).As<Sequence>().Content.ReadRest();
+				int found = Array.FindLastIndex(elements, element => element.RunOperation($"[{Operators.Equal}]", [arguments[0]], scope, range).As<bool>().Content);
+				if (found < 0) return Value.Null;
+				return new Value<double>(Types.Number, found);
 			});
 			type.DeclareOperation("last_index_of", [new("value", generics[0].Name), new("start", Types.Number)], $"{Types.Number}?", static (@this, arguments, scope, range) =>
 			{
-				Value[] elements = @this.Elements();
+				Value[] elements = @this.RunOperation($"[{Operators.Spread}]", [], scope, range).As<Sequence>().Content.ReadRest();
 				double start = arguments[1].As<double>().Content;
 				if (!double.IsInteger(start) || start < 0 || start >= elements.Length) throw new OutOfRangeIssue(start, elements.Length, range);
-				return CreateIndex(Array.FindLastIndex(elements, (int) start, element => IsEqual(element, arguments[0], scope, range)));
+				int found = Array.FindLastIndex(elements, (int) start, element => element.RunOperation($"[{Operators.Equal}]", [arguments[0]], scope, range).As<bool>().Content);
+				if (found < 0) return Value.Null;
+				return new Value<double>(Types.Number, found);
 			});
 			type.DeclareOperation("reverse", [], Types.Null, static (@this, arguments, scope, range) =>
 			{
-				Array.Reverse(ReadMutable(@this, range));
+				Value[] elements = @this.RunOperation($"[{Operators.Spread}]", [], scope, range).As<Sequence>().Content.ReadRest();
+				for (int index = 0; index < elements.Length; index++) @this.RunOperation(Operators.Indexer, [new Value<double>(Types.Number, index), elements[elements.Length - 1 - index]], scope, range);
 				return Value.Null;
 			});
 			type.DeclareOperation("sort", [], Types.Null, static (@this, arguments, scope, range) =>
 			{
-				Value[] elements = ReadMutable(@this, range);
-				int Compare(Value left, Value right)
+				Value[] elements = @this.RunOperation($"[{Operators.Spread}]", [], scope, range).As<Sequence>().Content.ReadRest();
+				PriorityQueue<Value, Value> queue = new(Comparer<Value>.Create((left, right) =>
 				{
 					// nan is neither less nor greater than any number, which breaks the sort; C# order puts it first.
 					if (left.Content is double number && right.Content is double other) return number.CompareTo(other);
-					if (IsLess(left, right, scope, range)) return -1;
-					if (IsLess(right, left, scope, range)) return 1;
+					if (left.RunOperation($"[{Operators.Less}]", [right], scope, range).As<bool>().Content) return -1;
+					if (right.RunOperation($"[{Operators.Less}]", [left], scope, range).As<bool>().Content) return 1;
 					return 0;
-				}
-				// Array.Sort wraps every exception of the comparison in InvalidOperationException.
-				try
-				{
-					Array.Sort(elements, Compare);
-				}
-				catch (InvalidOperationException exception) when (exception.InnerException is Issue issue)
-				{
-					ExceptionDispatchInfo.Throw(issue);
-				}
+				}));
+				queue.EnqueueRange(elements.Select(element => (element, element)));
+				for (int index = 0; index < elements.Length; index++) @this.RunOperation(Operators.Indexer, [new Value<double>(Types.Number, index), queue.Dequeue()], scope, range);
 				return Value.Null;
 			});
 			type.DeclareOperation("fill", [new("value", generics[0].Name)], Types.Null, static (@this, arguments, scope, range) =>
 			{
-				Array.Fill(ReadMutable(@this, range), arguments[0]);
-				return Value.Null;
+				return @this.RunOperation("fill", [arguments[0], new Value<double>(Types.Number, 0)], scope, range);
 			});
 			type.DeclareOperation("fill", [new("value", generics[0].Name), new("start", Types.Number)], Types.Null, static (@this, arguments, scope, range) =>
 			{
-				Value[] elements = ReadMutable(@this, range);
-				return @this.RunOperation("fill", [arguments[0], arguments[1], new Value<double>(Types.Number, elements.Length)], scope, range);
+				Value length = @this.RunOperation("length", [], scope, range);
+				return @this.RunOperation("fill", [arguments[0], arguments[1], length], scope, range);
 			});
 			type.DeclareOperation("fill", [new("value", generics[0].Name), new("start", Types.Number), new("end", Types.Number)], Types.Null, static (@this, arguments, scope, range) =>
 			{
-				Value[] elements = ReadMutable(@this, range);
+				double length = @this.RunOperation("length", [], scope, range).As<double>().Content;
 				double start = arguments[1].As<double>().Content;
 				double end = arguments[2].As<double>().Content;
-				ValidateSlice(start, end, elements.Length, range);
-				Array.Fill(elements, arguments[0], (int) start, (int) (end - start));
+				if (!double.IsInteger(start) || start < 0 || start > length) throw new OutOfRangeIssue($"Index {Value.Format(start, "R")}", 0, (int) length + 1, range);
+				if (!double.IsInteger(end) || end < start || end > length) throw new OutOfRangeIssue($"Index {Value.Format(end, "R")}", (int) start, (int) length + 1, range);
+				for (double index = start; index < end; index++) @this.RunOperation(Operators.Indexer, [new Value<double>(Types.Number, index), arguments[0]], scope, range);
 				return Value.Null;
 			});
 			type.DeclareOperation("swap", [new("first", Types.Number), new("second", Types.Number)], Types.Null, static (@this, arguments, scope, range) =>
 			{
-				Value[] elements = ReadMutable(@this, range);
-				double first = arguments[0].As<double>().Content;
-				double second = arguments[1].As<double>().Content;
-				if (!double.IsInteger(first) || first < 0 || first >= elements.Length) throw new OutOfRangeIssue(first, elements.Length, range);
-				if (!double.IsInteger(second) || second < 0 || second >= elements.Length) throw new OutOfRangeIssue(second, elements.Length, range);
-				(elements[(int) first], elements[(int) second]) = (elements[(int) second], elements[(int) first]);
+				Value first = @this.RunOperation(Operators.Indexer, [arguments[0]], scope, range);
+				Value second = @this.RunOperation(Operators.Indexer, [arguments[1]], scope, range);
+				@this.RunOperation(Operators.Indexer, [arguments[0], second], scope, range);
+				@this.RunOperation(Operators.Indexer, [arguments[1], first], scope, range);
 				return Value.Null;
 			});
 			type.DeclareOperation("slice", [new("start", Types.Number)], $"{Types.Array}<{generics[0].Name}>", (@this, arguments, scope, range) =>
 			{
-				Value[] elements = @this.Elements();
+				Value[] elements = @this.RunOperation($"[{Operators.Spread}]", [], scope, range).As<Sequence>().Content.ReadRest();
 				double start = arguments[0].As<double>().Content;
-				ValidateSlice(start, elements.Length, elements.Length, range);
+				if (!double.IsInteger(start) || start < 0 || start > elements.Length) throw new OutOfRangeIssue($"Index {Value.Format(start, "R")}", 0, elements.Length + 1, range);
 				return new Value<Value[]>($"{Types.Array}<{generics[0].Name}>", [.. elements.Skip((int) start)]);
 			});
 			type.DeclareOperation("slice", [new("start", Types.Number), new("end", Types.Number)], $"{Types.Array}<{generics[0].Name}>", (@this, arguments, scope, range) =>
 			{
-				Value[] elements = @this.Elements();
+				Value[] elements = @this.RunOperation($"[{Operators.Spread}]", [], scope, range).As<Sequence>().Content.ReadRest();
 				double start = arguments[0].As<double>().Content;
 				double end = arguments[1].As<double>().Content;
-				ValidateSlice(start, end, elements.Length, range);
+				if (!double.IsInteger(start) || start < 0 || start > elements.Length) throw new OutOfRangeIssue($"Index {Value.Format(start, "R")}", 0, elements.Length + 1, range);
+				if (!double.IsInteger(end) || end < start || end > elements.Length) throw new OutOfRangeIssue($"Index {Value.Format(end, "R")}", (int) start, elements.Length + 1, range);
 				return new Value<Value[]>($"{Types.Array}<{generics[0].Name}>", [.. elements.Skip((int) start).Take((int) (end - start))]);
 			});
 			type.DeclareOperation("resize", [new("length", Types.Number), new("value", generics[0].Name)], $"{Types.Array}<{generics[0].Name}>", (@this, arguments, scope, range) =>
 			{
-				Value[] elements = @this.Elements();
+				Value[] elements = @this.RunOperation($"[{Operators.Spread}]", [], scope, range).As<Sequence>().Content.ReadRest();
 				double length = arguments[0].As<double>().Content;
 				if (!double.IsInteger(length) || length < 0 || length >= int.MaxValue) throw new OutOfRangeIssue($"Length {Value.Format(length, "R")}", 0, int.MaxValue, range);
 				Value[] result = new Value[(int) length];
@@ -700,108 +714,42 @@ internal static class GlobalModule
 			type.DeclareStatic("range", [new("maximum", Types.Number)], $"{Types.Sequence}<{Types.Number}>", static (arguments, scope, range) =>
 			{
 				double maximum = arguments[0].As<double>().Content;
-				return CreateRange(0, maximum, 1, range);
+				Sequence sequence = new(Enumerable.InfiniteSequence(0L, 1L).Select(count => (double) count).TakeWhile(number => number < maximum).Select(number => new Value<double>(Types.Number, number)));
+				return new Value<Sequence>($"{Types.Sequence}<{Types.Number}>", sequence);
 			});
 			type.DeclareStatic("range", [new("minimum", Types.Number), new("maximum", Types.Number)], $"{Types.Sequence}<{Types.Number}>", static (arguments, scope, range) =>
 			{
 				double minimum = arguments[0].As<double>().Content;
 				double maximum = arguments[1].As<double>().Content;
-				return CreateRange(minimum, maximum, 1, range);
+				Sequence sequence = new(Enumerable.InfiniteSequence(0L, 1L).Select(count => minimum + count).TakeWhile(number => number < maximum).Select(number => new Value<double>(Types.Number, number)));
+				return new Value<Sequence>($"{Types.Sequence}<{Types.Number}>", sequence);
 			});
 			type.DeclareStatic("range", [new("minimum", Types.Character), new("maximum", Types.Character)], $"{Types.Sequence}<{Types.Character}>", static (arguments, scope, range) =>
 			{
 				char minimum = arguments[0].As<char>().Content;
 				char maximum = arguments[1].As<char>().Content;
-				return CreateCharacters(minimum, maximum, 1, range);
+				Sequence sequence = new(Enumerable.InfiniteSequence(0L, 1L).Select(count => minimum + count).TakeWhile(code => code < maximum).Select(code => new Value<char>(Types.Character, (char) code)));
+				return new Value<Sequence>($"{Types.Sequence}<{Types.Character}>", sequence);
 			});
 			type.DeclareStatic("range", [new("minimum", Types.Number), new("maximum", Types.Number), new("step", Types.Number)], $"{Types.Sequence}<{Types.Number}>", static (arguments, scope, range) =>
 			{
 				double minimum = arguments[0].As<double>().Content;
 				double maximum = arguments[1].As<double>().Content;
 				double step = arguments[2].As<double>().Content;
-				return CreateRange(minimum, maximum, step, range);
+				if (step == 0 || !double.IsFinite(step)) throw new InvalidArgumentIssue("step", "must be a finite number other than 0", range);
+				Sequence sequence = new(Enumerable.InfiniteSequence(0L, 1L).Select(count => minimum + count * step).TakeWhile(number => (step > 0 && number < maximum) || (step < 0 && number > maximum)).Select(number => new Value<double>(Types.Number, number)));
+				return new Value<Sequence>($"{Types.Sequence}<{Types.Number}>", sequence);
 			});
 			type.DeclareStatic("range", [new("minimum", Types.Character), new("maximum", Types.Character), new("step", Types.Number)], $"{Types.Sequence}<{Types.Character}>", static (arguments, scope, range) =>
 			{
 				char minimum = arguments[0].As<char>().Content;
 				char maximum = arguments[1].As<char>().Content;
 				double step = arguments[2].As<double>().Content;
-				return CreateCharacters(minimum, maximum, step, range);
+				if (!double.IsInteger(step)) throw new InvalidArgumentIssue("step", "must be a whole number", range);
+				if (step == 0 || !double.IsFinite(step)) throw new InvalidArgumentIssue("step", "must be a finite number other than 0", range);
+				Sequence sequence = new(Enumerable.InfiniteSequence(0L, 1L).Select(count => minimum + count * step).TakeWhile(code => (step > 0 && code < maximum) || (step < 0 && code > maximum)).Select(code => new Value<char>(Types.Character, (char) code)));
+				return new Value<Sequence>($"{Types.Sequence}<{Types.Character}>", sequence);
 			});
 		});
-	}
-
-	private static Value CreateRange(double minimum, double maximum, double step, Range<Position> range)
-	{
-		Sequence sequence = new(Count(minimum, maximum, step, range).Select(number => (Value) new Value<double>(Types.Number, number)));
-		return new Value<Sequence>($"{Types.Sequence}<{Types.Number}>", sequence);
-	}
-
-	private static Value CreateCharacters(char minimum, char maximum, double step, Range<Position> range)
-	{
-		if (!double.IsInteger(step)) throw new InvalidArgumentIssue("step", "must be a whole number", range);
-		Sequence sequence = new(Count(minimum, maximum, step, range).Select(number => (Value) new Value<char>(Types.Character, (char) number)));
-		return new Value<Sequence>($"{Types.Sequence}<{Types.Character}>", sequence);
-	}
-
-	internal static IEnumerable<double> Count(double minimum, double maximum, double step, Range<Position> range)
-	{
-		static IEnumerable<double> Generate(double start, double end, double size)
-		{
-			double index = start;
-			for (long count = 1; (size > 0 && index < end) || (size < 0 && index > end); count++)
-			{
-				yield return index;
-				index = start + count * size;
-			}
-		}
-		if (step == 0 || !double.IsFinite(step)) throw new InvalidArgumentIssue("step", "must be a finite number other than 0", range);
-		return Generate(minimum, maximum, step);
-	}
-
-	private static Value CreateTexts(string[] parts)
-	{
-		Value[] elements = [.. parts.Select(part => new Value<string>(Types.String, part))];
-		return new Value<Value[]>($"{Types.Array}<{Types.String}>", elements);
-	}
-
-	private static int ReadCount(Value value, Range<Position> range)
-	{
-		double count = value.As<double>().Content;
-		if (!double.IsInteger(count) || count < 0 || count >= int.MaxValue) throw new OutOfRangeIssue($"Count {Value.Format(count, "R")}", 0, int.MaxValue, range);
-		return (int) count;
-	}
-
-	private static IEnumerable<string> ReadTexts(Value array, Scope scope, Range<Position> range)
-	{
-		return array.Elements().Select(value => value.RunOperation("to_string", [], scope, range).As<string>().Content);
-	}
-
-	private static Value[] ReadMutable(Value value, Range<Position> range)
-	{
-		if (value.Content is string) throw new ImmutableAssignmentIssue(Types.String, range);
-		return value.As<Value[]>().Content;
-	}
-
-	private static Value CreateIndex(int found)
-	{
-		if (found < 0) return Value.Null;
-		return new Value<double>(Types.Number, found);
-	}
-
-	private static bool IsEqual(Value left, Value right, Scope scope, Range<Position> range)
-	{
-		return left.RunOperation($"[{Operators.Equal}]", [right], scope, range).As<bool>().Content;
-	}
-
-	private static bool IsLess(Value left, Value right, Scope scope, Range<Position> range)
-	{
-		return left.RunOperation($"[{Operators.Less}]", [right], scope, range).As<bool>().Content;
-	}
-
-	private static void ValidateSlice(double start, double end, int length, Range<Position> range)
-	{
-		if (!double.IsInteger(start) || start < 0 || start > length) throw new OutOfRangeIssue($"Index {Value.Format(start, "R")}", 0, length + 1, range);
-		if (!double.IsInteger(end) || end < start || end > length) throw new OutOfRangeIssue($"Index {Value.Format(end, "R")}", (int) start, length + 1, range);
 	}
 }

@@ -8,13 +8,13 @@ internal delegate void ClassConfigurator(ClassBuilder type, Class[] generics);
 
 internal class ModuleBuilder(Module module, Scope location)
 {
-	public void DeclareClass(string name, IEnumerable<string> generics, string? @base, ClassConfigurator configurator)
+	public void DeclareClass(string name, string[] generics, string? @base, ClassConfigurator configurator)
 	{
-		if (generics.Any())
+		if (generics.Length > 0)
 		{
-			void TemplateConstructor(Class type, IEnumerable<Class> parameters, Scope scope)
+			void TemplateConstructor(Class type, Class[] parameters, Scope scope)
 			{
-				configurator.Invoke(new ClassBuilder(type), [.. parameters]);
+				configurator.Invoke(new ClassBuilder(type), parameters);
 			}
 			Template template = new(name, generics, TemplateConstructor, location);
 			if (!module.TryRegisterTemplate(template)) throw new SymbolAlreadyDeclaredIssue(name, ~Position.Zero);

@@ -2,6 +2,12 @@
 
 All notable changes to this product vision are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 2026-12-10
+
+### Added
+
+- Roadmap: a read-only array that texts and arrays both build on
+
 ## 2026-12-07
 
 ### Added

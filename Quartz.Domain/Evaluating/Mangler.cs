@@ -4,27 +4,27 @@ namespace Quartz.Domain.Evaluating;
 
 public static class Mangler
 {
-	public static string List<T>(IEnumerable<T> items)
+	public static string List<T>(T[] items)
 	{
 		return string.Join(", ", items);
 	}
 
-	public static string Parameters<T>(IEnumerable<T> parameters)
+	public static string Parameters<T>(T[] parameters)
 	{
 		return $"({List(parameters)})";
 	}
 
-	public static string Collection<T>(IEnumerable<T> items)
+	public static string Collection<T>(T[] items)
 	{
 		return $"[{List(items)}]";
 	}
 
-	public static string Generics<T>(string target, IEnumerable<T> generics)
+	public static string Generics<T>(string target, T[] generics)
 	{
 		return $"{target}<{List(generics)}>";
 	}
 
-	public static bool IsGeneric(string tag, [NotNullWhen(true)] out string? template, [NotNullWhen(true)] out IEnumerable<string>? arguments)
+	public static bool IsGeneric(string tag, [NotNullWhen(true)] out string? template, [NotNullWhen(true)] out string[]? arguments)
 	{
 		if (!tag.EndsWith('>'))
 		{

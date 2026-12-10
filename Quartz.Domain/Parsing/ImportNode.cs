@@ -4,10 +4,10 @@ using static Quartz.Domain.Definitions;
 
 namespace Quartz.Domain.Parsing;
 
-public class ImportNode(ValueNode source, IEnumerable<IdentifierNode> members, Range<Position> range) : Node(range)
+public class ImportNode(ValueNode source, IdentifierNode[] members, Range<Position> range) : Node(range)
 {
 	public ValueNode Source { get; } = source;
-	public IEnumerable<IdentifierNode> Members { get; } = members;
+	public IdentifierNode[] Members { get; } = members;
 
 	public override string ToString()
 	{

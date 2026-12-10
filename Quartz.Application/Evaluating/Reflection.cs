@@ -19,7 +19,7 @@ public static class Reflection
 			List<string> blocks = [];
 			foreach (Container container in module.ReadTypes())
 			{
-				if (container is Class type && !Mangler.IsGeneric(type.Name, out string? _, out IEnumerable<string>? _)) blocks.Add(FormatClass(type));
+				if (container is Class type && !Mangler.IsGeneric(type.Name, out string? _, out string[]? _)) blocks.Add(FormatClass(type));
 				if (container is Template template) blocks.Add(FormatTemplate(template));
 			}
 			string content = string.Join("\n\n", blocks).ReplaceLineEndings("\n");
@@ -84,13 +84,8 @@ public static class Reflection
 
 	private static string FormatTemplate(Template template)
 	{
-		IEnumerable<string> generics = GetGenerics(template);
-		List<Class> arguments = [];
-		foreach (string generic in generics)
-		{
-			Class type = new(generic, new Scope(generic), null);
-			arguments.Add(type);
-		}
+		string[] generics = GetGenerics(template);
+		Class[] arguments = [.. generics.Select(generic => new Class(generic, new Scope(generic), null))];
 		string name = Mangler.Generics(template.Name, generics);
 		Class assembled = template.Assemble(template.Name, arguments, ~Position.Zero);
 		return FormatClass(assembled, name);
@@ -98,7 +93,7 @@ public static class Reflection
 
 	private static string FormatOperation(string name, Operation operation, int skip)
 	{
-		IEnumerable<Parameter> parameters = operation.Parameters.Skip(skip);
+		Parameter[] parameters = [.. operation.Parameters.Skip(skip)];
 		return $"{name}{Mangler.Parameters(parameters)} {operation.Result}";
 	}
 
@@ -122,9 +117,9 @@ public static class Reflection
 		return GetFieldValue<string?>(type, typeof(Class), "<base>P");
 	}
 
-	private static IEnumerable<string> GetGenerics(Template template)
+	private static string[] GetGenerics(Template template)
 	{
-		return GetFieldValue<IEnumerable<string>>(template, typeof(Template), "<generics>P");
+		return GetFieldValue<string[]>(template, typeof(Template), "<generics>P");
 	}
 
 	private static T GetPropertyValue<T>(object instance, Type type, string propertyName)

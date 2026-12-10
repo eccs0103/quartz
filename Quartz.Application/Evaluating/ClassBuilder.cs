@@ -20,18 +20,17 @@ internal class ClassBuilder(Class type)
 		if (!type.TryRegisterVariable(name, tag, constant, false)) throw new SymbolAlreadyDeclaredIssue(name, ~Position.Zero);
 	}
 
-	public void DeclareOperation(string name, IEnumerable<Parameter> parameters, string result, OperationConfigurator configurator)
+	public void DeclareOperation(string name, Parameter[] parameters, string result, OperationConfigurator configurator)
 	{
-		parameters = parameters.Prepend(new Parameter("this", type.Name));
 		Value SelfOperationWrapper(Value[] arguments, Scope scopeCall, Range<Position> range)
 		{
 			return configurator.Invoke(arguments[0], [.. arguments.Skip(1)], scopeCall, range);
 		}
-		Operation selfOperation = new(parameters, result, SelfOperationWrapper);
+		Operation selfOperation = new([new Parameter("this", type.Name), .. parameters], result, SelfOperationWrapper);
 		if (!type.TryRegisterOperation(name, selfOperation)) throw new SymbolAlreadyDeclaredIssue($"{name}{selfOperation.Name}", ~Position.Zero);
 	}
 
-	public void DeclareStatic(string name, IEnumerable<Parameter> parameters, string result, OperationContent content)
+	public void DeclareStatic(string name, Parameter[] parameters, string result, OperationContent content)
 	{
 		Operation operation = new(parameters, result, content);
 		if (!type.TryRegisterStatic(name, operation)) throw new SymbolAlreadyDeclaredIssue($"{name}{operation.Name}", ~Position.Zero);

@@ -17,7 +17,7 @@ public class Runtime
 		Builder.DeclareModule(Modules.System, SystemModule.Declare);
 	}
 
-	public void Evaluate(IEnumerable<Node> nodes)
+	public void Evaluate(Node[] nodes)
 	{
 		Scope workspace = RuntimeBuilder.CreateWorkspace();
 		foreach (Node node in nodes) node.Accept(Evaluator, workspace);

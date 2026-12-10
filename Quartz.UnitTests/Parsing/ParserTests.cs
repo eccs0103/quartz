@@ -13,7 +13,7 @@ public sealed class ParserTests
 	private static Lexer Lexer { get; } = new();
 	private static Parser Parser { get; } = new();
 
-	private static List<Node> Read(string code)
+	private static Node[] Read(string code)
 	{
 		return Parser.Parse(Lexer.Tokenize(code));
 	}

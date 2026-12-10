@@ -3,9 +3,9 @@ using Quartz.Shared.Helpers;
 
 namespace Quartz.Domain.Parsing;
 
-public class StringNode(IEnumerable<Node> parts, Range<Position> range) : Node(range)
+public class StringNode(Node[] parts, Range<Position> range) : Node(range)
 {
-	public IEnumerable<Node> Parts { get; } = parts;
+	public Node[] Parts { get; } = parts;
 
 	private static string Render(Node part)
 	{

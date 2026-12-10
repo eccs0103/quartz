@@ -93,7 +93,8 @@ public sealed class DeclarationTests
 
 	[Theory]
 	[InlineData("x Foo : 1;", "Type 'Foo' not found", 3)]
-	[InlineData("x Array<Foo> : [];", "Variable 'Foo' not found", 9)]
+	[InlineData("x Array<Foo> : [];", "Type 'Foo' not found", 9)]
+	[InlineData("x Foo? : null;", "Type 'Foo' not found", 3)]
 	[InlineData("x Number<String> : 1;", "Template 'Number' not found", 3)]
 	[InlineData("x Nullable<Number, String>;", "'Nullable' expects 1 argument(s), but got 2", 3)]
 	[InlineData("x Array : [1];", "Expected type 'Type', but got 'Template'", 3)]

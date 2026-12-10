@@ -17,7 +17,7 @@ public class Parser
 		{ Definitions.Brackets.OpenBracket, Definitions.Brackets.CloseBracket },
 	};
 
-	public List<Node> Parse(Token[] tokens)
+	public Node[] Parse(Token[] tokens)
 	{
 		Walker walker = new(tokens);
 		return [.. ParseProgram(walker)];
@@ -65,7 +65,7 @@ public class Parser
 		string open = token6.Value;
 		if (!Brackets.TryGetValue(open, out string? close)) throw new UnmatchedBracketIssue(open, token6.RangePosition);
 		Walker subwalker = walker.GetSubwalker(open, close);
-		IEnumerable<IdentifierNode> members = [.. ParseMembers(subwalker)];
+		IdentifierNode[] members = [.. ParseMembers(subwalker)];
 		Token token7 = subwalker.Leave();
 
 		if (!walker.Peek(out Token? token8) || !token8.Represents(Types.Separator, Definitions.Separators.Semicolon)) throw new ExpectedIssue(Definitions.Separators.Semicolon, ~token7.RangePosition.End);
@@ -92,7 +92,7 @@ public class Parser
 		string open = token.Value;
 		if (!Brackets.TryGetValue(open, out string? close)) throw new UnmatchedBracketIssue(open, token.RangePosition);
 		Walker subwalker = walker.GetSubwalker(open, close);
-		IEnumerable<ParameterNode> parameters = [];
+		ParameterNode[] parameters = [];
 		if (subwalker.InRange) parameters = [.. ParseParameters(subwalker)];
 		subwalker.Leave();
 
@@ -212,7 +212,7 @@ public class Parser
 
 		Token token2 = subwalker.Leave();
 
-		return new BlockNode(statements, token1.RangePosition >> token2.RangePosition);
+		return new BlockNode([.. statements], token1.RangePosition >> token2.RangePosition);
 	}
 
 	private IfStatementNode ParseIfStatement(Walker walker)
@@ -281,11 +281,11 @@ public class Parser
 
 		if (walker.Peek(out Token? token4) && token4.Represents(Types.Operator, Definitions.Operators.Question))
 		{
-			type = new TemplateNode(new IdentifierNode(Definitions.Types.Nullable, type.RangePosition), [type], type.RangePosition >> token4.RangePosition);
+			type = new TemplateNode(new IdentifierNode(Definitions.Types.Nullable, type.RangePosition), [new TypeNode(type, type.RangePosition)], type.RangePosition >> token4.RangePosition);
 			walker.Index++;
 		}
 
-		return type;
+		return new TypeNode(type, type.RangePosition);
 	}
 
 	private ReturnNode ParseReturnStatement(Walker walker)
@@ -447,7 +447,7 @@ public class Parser
 				string open = token.Value;
 				if (!Brackets.TryGetValue(open, out string? close)) throw new UnmatchedBracketIssue(open, token.RangePosition);
 				Walker subwalker = walker.GetSubwalker(open, close);
-				IEnumerable<Node> elements = [];
+				Node[] elements = [];
 				if (subwalker.InRange) elements = [.. ParseArguments(subwalker)];
 				Token closing = subwalker.Leave();
 
@@ -487,7 +487,7 @@ public class Parser
 		if (!walker.Peek(out Token? token3)) throw new ExpectedIssue(Definitions.Brackets.Quote, ~walker.RangePosition.End);
 		walker.Index++;
 
-		return new StringNode(parts, token1.RangePosition >> token3.RangePosition);
+		return new StringNode([.. parts], token1.RangePosition >> token3.RangePosition);
 	}
 
 	private ValueNode ParseLiteral(Walker walker)
@@ -535,7 +535,7 @@ public class Parser
 		if (!walker.Peek(out Token? token1) || !token1.Represents(Types.Operator, Definitions.Brackets.OpenAngle)) throw new ExpectedIssue(Definitions.Brackets.OpenAngle, walker.RangePosition);
 		walker.Index++;
 
-		IEnumerable<IdentifierNode> generics = [.. ParseGenerics(walker)];
+		IdentifierNode[] generics = [.. ParseGenerics(walker)];
 		if (!walker.Peek(out Token? token2)) throw new ExpectedIssue(Definitions.Brackets.CloseAngle, ~walker.RangePosition.End);
 		if (!token2.Represents(Types.Operator, Definitions.Brackets.CloseAngle)) throw new ExpectedIssue(Definitions.Brackets.CloseAngle, token2.RangePosition);
 		walker.Index++;
@@ -602,7 +602,7 @@ public class Parser
 		string open = token1.Value;
 		if (!Brackets.TryGetValue(open, out string? close)) throw new UnmatchedBracketIssue(open, token1.RangePosition);
 		Walker subwalker = walker.GetSubwalker(open, close);
-		IEnumerable<Node> arguments = [];
+		Node[] arguments = [];
 		if (subwalker.InRange) arguments = [.. ParseArguments(subwalker)];
 		Token token2 = subwalker.Leave();
 

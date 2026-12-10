@@ -34,7 +34,7 @@ public class Interpreter(Interpreter.Options options)
 			if (LogLexing && tokens.Length > 0) Console.WriteLine(string.Join<Token>(Environment.NewLine, tokens));
 #endif
 			Console.ForegroundColor = ConsoleColor.Magenta;
-			List<Node> trees = Parser.Parse(tokens);
+			Node[] trees = Parser.Parse(tokens);
 #if DEBUG
 			if (LogParsing && tokens.Length > 0) Console.WriteLine(string.Join(Environment.NewLine, trees));
 #endif
@@ -87,16 +87,14 @@ public class Interpreter(Interpreter.Options options)
 
 	public bool RunScriptMode(string path)
 	{
-		string code;
 		try
 		{
-			code = Source.Fetch(path);
+			return Run(Source.Fetch(path));
 		}
 		catch (Exception exception)
 		{
 			Console.WriteLine($"Unable to read code at '{path}': {exception.Message}");
 			return false;
 		}
-		return Run(code);
 	}
 }

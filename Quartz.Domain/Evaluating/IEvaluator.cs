@@ -8,6 +8,7 @@ public interface IEvaluator<out TReturn>
 	public TReturn Evaluate(Scope location, StringNode node);
 	public TReturn Evaluate(Scope location, IdentifierNode node);
 	public TReturn Evaluate(Scope location, TemplateNode node);
+	public TReturn Evaluate(Scope location, TypeNode node);
 	public TReturn Evaluate(Scope location, DeclarationNode node);
 	public TReturn Evaluate(Scope location, AssignmentNode node);
 	public TReturn Evaluate(Scope location, ArrayNode node);

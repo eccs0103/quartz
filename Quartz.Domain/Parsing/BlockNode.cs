@@ -6,9 +6,9 @@ using static Quartz.Domain.Definitions;
 
 namespace Quartz.Domain.Parsing;
 
-public class BlockNode(IEnumerable<Node> statements, Range<Position> range) : Node(range)
+public class BlockNode(Node[] statements, Range<Position> range) : Node(range)
 {
-	public IEnumerable<Node> Statements { get; } = statements;
+	public Node[] Statements { get; } = statements;
 
 	public override string ToString()
 	{

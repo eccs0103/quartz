@@ -9,9 +9,8 @@ public class Operator(string name, Scope location) : Container(name, location)
 		return Location.TryRegisterOperation(operation.Name, operation);
 	}
 
-	public bool TryReadOperation(IEnumerable<string> parameters, [NotNullWhen(true)] out Operation? operation)
+	public bool TryReadOperation(string[] tags, [NotNullWhen(true)] out Operation? operation)
 	{
-		string[] tags = [.. parameters];
 		if (Location.TryReadOperation(Mangler.Parameters(tags), out operation, false)) return true;
 		foreach (Variable variable in Location.ScanVariables(false))
 		{

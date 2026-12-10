@@ -34,12 +34,6 @@ public abstract class Value(string tag, object content)
 		return number.ToString(format, CultureInfo.InvariantCulture);
 	}
 
-	public Value[] Elements()
-	{
-		if (Content is string text) return [.. text.Select(character => new Value<char>(Types.Character, character))];
-		return As<Value[]>().Content;
-	}
-
 	public Value<T> As<T>()
 		where T : notnull
 	{

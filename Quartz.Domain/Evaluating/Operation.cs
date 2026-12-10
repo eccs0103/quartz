@@ -5,10 +5,10 @@ namespace Quartz.Domain.Evaluating;
 
 public delegate Value OperationContent(Value[] arguments, Scope scope, Range<Position> range);
 
-public class Operation(IEnumerable<Parameter> parameters, string result, OperationContent content)
+public class Operation(Parameter[] parameters, string result, OperationContent content)
 {
-	public Parameter[] Parameters { get; } = [.. parameters];
-	public string Name => Mangler.Parameters(Parameters.Select(parameter => parameter.Type));
+	public Parameter[] Parameters { get; } = parameters;
+	public string Name => Mangler.Parameters([.. Parameters.Select(parameter => parameter.Type)]);
 	public string Result { get; } = result;
 
 	public Value Invoke(Value[] arguments, Scope scope, Range<Position> range)
