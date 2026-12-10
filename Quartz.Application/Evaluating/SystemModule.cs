@@ -173,7 +173,7 @@ internal static class SystemModule
 				if (elements.Length == 0) throw new InvalidArgumentIssue("values", "must not be empty", range);
 				return new Value<double>(Types.Number, elements.Min(element => element.As<double>().Content));
 			});
-			type.DeclareStatic("minimum", [new("values", $"{Types.Array}<{Types.Number}>")], Types.Number, static (arguments, scope, range) =>
+			type.DeclareStatic("minimum", [new("values", $"{Types.ImmutableArray}<{Types.Number}>")], Types.Number, static (arguments, scope, range) =>
 			{
 				Value[] elements = arguments[0].RunOperation($"[{Operators.Spread}]", [], scope, range).As<Sequence>().Content.ReadRest();
 				if (elements.Length == 0) throw new InvalidArgumentIssue("values", "must not be empty", range);
@@ -193,7 +193,7 @@ internal static class SystemModule
 				if (elements.Length == 0) throw new InvalidArgumentIssue("values", "must not be empty", range);
 				return new Value<double>(Types.Number, elements.Max(element => element.As<double>().Content));
 			});
-			type.DeclareStatic("maximum", [new("values", $"{Types.Array}<{Types.Number}>")], Types.Number, static (arguments, scope, range) =>
+			type.DeclareStatic("maximum", [new("values", $"{Types.ImmutableArray}<{Types.Number}>")], Types.Number, static (arguments, scope, range) =>
 			{
 				Value[] elements = arguments[0].RunOperation($"[{Operators.Spread}]", [], scope, range).As<Sequence>().Content.ReadRest();
 				if (elements.Length == 0) throw new InvalidArgumentIssue("values", "must not be empty", range);
@@ -263,7 +263,7 @@ internal static class SystemModule
 				Value[] elements = arguments[0].As<Sequence>().Content.ReadRest();
 				return new Value<double>(Types.Number, elements.Sum(element => element.As<double>().Content));
 			});
-			type.DeclareStatic("sum", [new("values", $"{Types.Array}<{Types.Number}>")], Types.Number, static (arguments, scope, range) =>
+			type.DeclareStatic("sum", [new("values", $"{Types.ImmutableArray}<{Types.Number}>")], Types.Number, static (arguments, scope, range) =>
 			{
 				Value[] elements = arguments[0].RunOperation($"[{Operators.Spread}]", [], scope, range).As<Sequence>().Content.ReadRest();
 				return new Value<double>(Types.Number, elements.Sum(element => element.As<double>().Content));
@@ -274,7 +274,7 @@ internal static class SystemModule
 				if (elements.Length == 0) throw new InvalidArgumentIssue("values", "must not be empty", range);
 				return new Value<double>(Types.Number, elements.Average(element => element.As<double>().Content));
 			});
-			type.DeclareStatic("mean", [new("values", $"{Types.Array}<{Types.Number}>")], Types.Number, static (arguments, scope, range) =>
+			type.DeclareStatic("mean", [new("values", $"{Types.ImmutableArray}<{Types.Number}>")], Types.Number, static (arguments, scope, range) =>
 			{
 				Value[] elements = arguments[0].RunOperation($"[{Operators.Spread}]", [], scope, range).As<Sequence>().Content.ReadRest();
 				if (elements.Length == 0) throw new InvalidArgumentIssue("values", "must not be empty", range);
@@ -351,25 +351,25 @@ internal static class SystemModule
 				if (text.Length == 0) throw new InvalidArgumentIssue("text", "must not be empty", range);
 				return new Value<char>(Types.Character, text[Random.Shared.Next(text.Length)]);
 			});
-			type.DeclareStatic("item", [new("values", $"{Types.Array}<{Types.Boolean}>")], Types.Boolean, static (arguments, scope, range) =>
+			type.DeclareStatic("item", [new("values", $"{Types.ImmutableArray}<{Types.Boolean}>")], Types.Boolean, static (arguments, scope, range) =>
 			{
 				Value[] elements = arguments[0].RunOperation($"[{Operators.Spread}]", [], scope, range).As<Sequence>().Content.ReadRest();
 				if (elements.Length == 0) throw new InvalidArgumentIssue("values", "must not be empty", range);
 				return elements[Random.Shared.Next(elements.Length)];
 			});
-			type.DeclareStatic("item", [new("values", $"{Types.Array}<{Types.Number}>")], Types.Number, static (arguments, scope, range) =>
+			type.DeclareStatic("item", [new("values", $"{Types.ImmutableArray}<{Types.Number}>")], Types.Number, static (arguments, scope, range) =>
 			{
 				Value[] elements = arguments[0].RunOperation($"[{Operators.Spread}]", [], scope, range).As<Sequence>().Content.ReadRest();
 				if (elements.Length == 0) throw new InvalidArgumentIssue("values", "must not be empty", range);
 				return elements[Random.Shared.Next(elements.Length)];
 			});
-			type.DeclareStatic("item", [new("values", $"{Types.Array}<{Types.Character}>")], Types.Character, static (arguments, scope, range) =>
+			type.DeclareStatic("item", [new("values", $"{Types.ImmutableArray}<{Types.Character}>")], Types.Character, static (arguments, scope, range) =>
 			{
 				Value[] elements = arguments[0].RunOperation($"[{Operators.Spread}]", [], scope, range).As<Sequence>().Content.ReadRest();
 				if (elements.Length == 0) throw new InvalidArgumentIssue("values", "must not be empty", range);
 				return elements[Random.Shared.Next(elements.Length)];
 			});
-			type.DeclareStatic("item", [new("values", $"{Types.Array}<{Types.String}>")], Types.String, static (arguments, scope, range) =>
+			type.DeclareStatic("item", [new("values", $"{Types.ImmutableArray}<{Types.String}>")], Types.String, static (arguments, scope, range) =>
 			{
 				Value[] elements = arguments[0].RunOperation($"[{Operators.Spread}]", [], scope, range).As<Sequence>().Content.ReadRest();
 				if (elements.Length == 0) throw new InvalidArgumentIssue("values", "must not be empty", range);
@@ -377,30 +377,22 @@ internal static class SystemModule
 			});
 			type.DeclareStatic("shuffle", [new("values", $"{Types.Array}<{Types.Boolean}>")], Types.Null, static (arguments, scope, range) =>
 			{
-				Value[] elements = arguments[0].RunOperation($"[{Operators.Spread}]", [], scope, range).As<Sequence>().Content.ReadRest();
-				Random.Shared.Shuffle(elements);
-				for (int index = 0; index < elements.Length; index++) arguments[0].RunOperation(Operators.Indexer, [new Value<double>(Types.Number, index), elements[index]], scope, range);
+				Random.Shared.Shuffle(arguments[0].As<Value[]>().Content);
 				return Value.Null;
 			});
 			type.DeclareStatic("shuffle", [new("values", $"{Types.Array}<{Types.Number}>")], Types.Null, static (arguments, scope, range) =>
 			{
-				Value[] elements = arguments[0].RunOperation($"[{Operators.Spread}]", [], scope, range).As<Sequence>().Content.ReadRest();
-				Random.Shared.Shuffle(elements);
-				for (int index = 0; index < elements.Length; index++) arguments[0].RunOperation(Operators.Indexer, [new Value<double>(Types.Number, index), elements[index]], scope, range);
+				Random.Shared.Shuffle(arguments[0].As<Value[]>().Content);
 				return Value.Null;
 			});
 			type.DeclareStatic("shuffle", [new("values", $"{Types.Array}<{Types.Character}>")], Types.Null, static (arguments, scope, range) =>
 			{
-				Value[] elements = arguments[0].RunOperation($"[{Operators.Spread}]", [], scope, range).As<Sequence>().Content.ReadRest();
-				Random.Shared.Shuffle(elements);
-				for (int index = 0; index < elements.Length; index++) arguments[0].RunOperation(Operators.Indexer, [new Value<double>(Types.Number, index), elements[index]], scope, range);
+				Random.Shared.Shuffle(arguments[0].As<Value[]>().Content);
 				return Value.Null;
 			});
 			type.DeclareStatic("shuffle", [new("values", $"{Types.Array}<{Types.String}>")], Types.Null, static (arguments, scope, range) =>
 			{
-				Value[] elements = arguments[0].RunOperation($"[{Operators.Spread}]", [], scope, range).As<Sequence>().Content.ReadRest();
-				Random.Shared.Shuffle(elements);
-				for (int index = 0; index < elements.Length; index++) arguments[0].RunOperation(Operators.Indexer, [new Value<double>(Types.Number, index), elements[index]], scope, range);
+				Random.Shared.Shuffle(arguments[0].As<Value[]>().Content);
 				return Value.Null;
 			});
 		});

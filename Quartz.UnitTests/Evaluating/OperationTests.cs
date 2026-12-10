@@ -170,9 +170,9 @@ public sealed class OperationTests
 	}
 
 	[Fact]
-	public void Operation_TextIsAnArrayOfCharacters()
+	public void Operation_TextIsAnImmutableArrayOfCharacters()
 	{
-		Script.Run($"{Imports}count(values Array<Character>) Number return values.length();\nmain() Null Console.write(count(\"abc\"));").ShouldPrint("3");
+		Script.Run($"{Imports}count(values ImmutableArray<Character>) Number return values.length();\nmain() Null Console.write(count(\"abc\"));").ShouldPrint("3");
 	}
 
 	[Fact]

@@ -7,6 +7,16 @@ All notable changes to this product vision are documented in this file. The form
 ### Added
 
 - Roadmap: a read-only array that texts and arrays both build on
+- [0035](decisions/0035-texts-and-arrays-share-a-read-only-array.md) Texts and arrays share a read-only array
+- [0036](decisions/0036-built-in-types-and-their-overloads-follow-one-standard-order.md) Built-in types and their overloads follow one standard order
+
+### Changed
+
+- [0021](decisions/0021-built-in-types-and-their-overloads-follow-one-standard-order.md) Built-in types and their overloads follow one standard order: superseded by 0036
+
+### Removed
+
+- Roadmap: the read-only array, now built (0035)
 
 ## 2026-12-07
 

@@ -87,7 +87,7 @@ public sealed class RandomTests
 	[InlineData("Random.item(\"\")", "Argument 'text' must not be empty")]
 	[InlineData("Random.item([0].slice(1))", "Argument 'values' must not be empty")]
 	[InlineData("Random.item([])", "No overload for 'item' matches arguments (Type, Array<Any>)")]
-	[InlineData("Random.shuffle(\"abc\")", "Cannot assign to immutable target 'String'")]
+	[InlineData("Random.shuffle(\"abc\")", "No overload for 'shuffle' matches arguments (Type, String)")]
 	[InlineData("Random.shuffle([[1]])", "No overload for 'shuffle' matches arguments (Type, Array<Array<Number>>)")]
 	public void Wrong_IsRefused(string expression, string message)
 	{

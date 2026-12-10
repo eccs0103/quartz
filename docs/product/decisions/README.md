@@ -24,7 +24,7 @@ One record per product decision, in the [MADR 4.0](https://adr.github.io/madr/) 
 | [0018](0018-and-and-or-stop-when-the-answer-is-known.md) | 2026-11-30 | And and or stop when the answer is known | superseded by [0029](0029-and-and-or-stop-early-and-a-type-takes-part-through-and-and-or-symbols.md) | project author |
 | [0019](0019-a-text-or-a-character-ends-with-its-line.md) | 2026-11-30 | A text or a character ends with its line | accepted | project author |
 | [0020](0020-a-search-that-finds-nothing-gives-null.md) | 2026-12-02 | A search that finds nothing gives null | accepted | project author |
-| [0021](0021-built-in-types-and-their-overloads-follow-one-standard-order.md) | 2026-12-02 | Built-in types and their overloads follow one standard order | accepted | project author |
+| [0021](0021-built-in-types-and-their-overloads-follow-one-standard-order.md) | 2026-12-02 | Built-in types and their overloads follow one standard order | superseded by [0036](0036-built-in-types-and-their-overloads-follow-one-standard-order.md) | project author |
 | [0022](0022-a-text-takes-data-in-braces.md) | 2026-12-03 | A text takes data in braces | accepted | project author |
 | [0023](0023-a-text-or-a-character-knows-nine-escapes.md) | 2026-12-03 | A text or a character knows nine escapes | accepted | project author |
 | [0024](0024-built-in-names-are-full-words-and-each-operation-lives-where-it-belongs.md) | 2026-12-03 | Built-in names are full words, and each operation lives where it belongs | accepted | project author |
@@ -38,3 +38,5 @@ One record per product decision, in the [MADR 4.0](https://adr.github.io/madr/) 
 | [0032](0032-a-range-stops-before-its-end.md) | 2026-12-05 | A range stops before its end | accepted | project author |
 | [0033](0033-a-type-takes-part-in-and-and-or-through-operations-named-and-and-or.md) | 2026-12-07 | A type takes part in and and or through operations named and and or | accepted | project author |
 | [0034](0034-a-less-or-equal-b-is-a-less-b-or-a-equal-b.md) | 2026-12-07 | `a <= b` is `(a < b) or (a = b)` | accepted | project author |
+| [0035](0035-texts-and-arrays-share-a-read-only-array.md) | 2026-12-10 | Texts and arrays share a read-only array | accepted | project author |
+| [0036](0036-built-in-types-and-their-overloads-follow-one-standard-order.md) | 2026-12-10 | Built-in types and their overloads follow one standard order | accepted | project author |

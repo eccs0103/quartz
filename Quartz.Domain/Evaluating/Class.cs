@@ -6,6 +6,7 @@ public class Class(string name, Scope location, string? @base) : Container(name,
 {
 	private bool HierarchyInitialized { get; set; } = false;
 	private (int Depth, int[] Display) Hierarchy { get; set; } = (0, []);
+	private Class? Parent { get; set; } = null;
 	private Scope Statics { get; } = location.GetSubscope("static");
 	private static int NextTypeId = 0;
 	public int Id { get; } = Interlocked.Increment(ref NextTypeId);
@@ -32,9 +33,11 @@ public class Class(string name, Scope location, string? @base) : Container(name,
 
 	private bool TryReadBase([NotNullWhen(true)] out Class? type)
 	{
-		if (@base != null) return Location.TryReadClass(@base, out type);
-		type = null;
-		return false;
+		type = Parent;
+		if (type != null) return true;
+		if (@base == null || !Location.TryReadClass(@base, out type)) return false;
+		Parent = type;
+		return true;
 	}
 
 	public bool TryReadOperator(string name, [NotNullWhen(true)] out Operator? @operator)

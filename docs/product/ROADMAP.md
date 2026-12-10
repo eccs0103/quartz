@@ -22,6 +22,5 @@ Updated 2026-12-10
 - Inline operations passed as values, such as `map((part) return part to Number)` (`.drafts/oop-bubble-sort.qrz`, proposed).
 - Conversions written as `value to Type`, and an `Integer` type (`.drafts/oop-bubble-sort.qrz`, proposed).
 - Case changes on texts, as in Adaptive Extender: `to_title_case`, `to_camel_case`, `to_snake_case`, `to_kebab_case` and others (owner decision in conversation, local).
-- A read-only array, as in TypeScript: it can be read and searched, but has no way to set, sort, fill or swap. Texts and arrays both build on it, so changing a text is refused like any missing operation instead of failing when it runs. Until then, a text is an array of characters that refuses every change (owner decision in conversation, local).
 - `Random.item` and `Random.shuffle` for arrays of any type, once operations can take a type (owner decision in conversation, local).
 - A `Random` with a seed, which gives the same numbers every run, once scripts can make instances (owner decision in conversation, local).

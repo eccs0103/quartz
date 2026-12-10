@@ -61,10 +61,9 @@ Character from Any {
 	repeat(count Number) String;
 }
 
-String from Array<Character> {
+String from ImmutableArray<Character> {
 	[...]() Sequence<Character>;
 	[](index Number) Character;
-	[](index Number, value Character) Null;
 	[+](other Character) String;
 	[+](other String) String;
 	[<](other String) Boolean;
@@ -106,14 +105,14 @@ String from Array<Character> {
 	to_number() Number;
 	empty() String;
 	new_line() String;
-	join(separator Character, values Array<Boolean>) String;
-	join(separator String, values Array<Boolean>) String;
-	join(separator Character, values Array<Number>) String;
-	join(separator String, values Array<Number>) String;
-	join(separator Character, values Array<Character>) String;
-	join(separator String, values Array<Character>) String;
-	join(separator Character, values Array<String>) String;
-	join(separator String, values Array<String>) String;
+	join(separator Character, values ImmutableArray<Boolean>) String;
+	join(separator String, values ImmutableArray<Boolean>) String;
+	join(separator Character, values ImmutableArray<Number>) String;
+	join(separator String, values ImmutableArray<Number>) String;
+	join(separator Character, values ImmutableArray<Character>) String;
+	join(separator String, values ImmutableArray<Character>) String;
+	join(separator Character, values ImmutableArray<String>) String;
+	join(separator String, values ImmutableArray<String>) String;
 }
 
 Sequence<Content> from Any {
@@ -121,12 +120,11 @@ Sequence<Content> from Any {
 	current() Content;
 }
 
-Array<Content> from Any {
+ImmutableArray<Content> from Any {
 	[...]() Sequence<Content>;
 	[](index Number) Content;
-	[](index Number, value Content) Null;
 	[+](other Content) Array<Content>;
-	[+](other Array<Content>) Array<Content>;
+	[+](other ImmutableArray<Content>) Array<Content>;
 	to_string() String;
 	length() Number;
 	contains(value Content) Boolean;
@@ -134,15 +132,19 @@ Array<Content> from Any {
 	index_of(value Content, start Number) Number?;
 	last_index_of(value Content) Number?;
 	last_index_of(value Content, start Number) Number?;
+	slice(start Number) Array<Content>;
+	slice(start Number, end Number) Array<Content>;
+	resize(length Number, value Content) Array<Content>;
+}
+
+Array<Content> from ImmutableArray<Content> {
+	[](index Number, value Content) Null;
 	reverse() Null;
 	sort() Null;
 	fill(value Content) Null;
 	fill(value Content, start Number) Null;
 	fill(value Content, start Number, end Number) Null;
 	swap(first Number, second Number) Null;
-	slice(start Number) Array<Content>;
-	slice(start Number, end Number) Array<Content>;
-	resize(length Number, value Content) Array<Content>;
 }
 
 Function from Any {

@@ -2,7 +2,7 @@
 
 > For people who want to write small programs in a simple, strictly typed language, Quartz is a custom-built programming language that runs scripts from a prompt, files or the web, and catches type and `null` mistakes at the line that causes them.
 
-Updated 2026-12-07 · [Decisions](decisions/README.md) · [Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md) · [Glossary](GLOSSARY.md)
+Updated 2026-12-10 · [Decisions](decisions/README.md) · [Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md) · [Glossary](GLOSSARY.md)
 
 ## Target users
 
@@ -17,7 +17,7 @@ Updated 2026-12-07 · [Decisions](decisions/README.md) · [Changelog](CHANGELOG.
 
 ## Product
 
-- Built-in types: numbers, text, characters, booleans, arrays, sequences, and nullable `Type?` values.
+- Built-in types: numbers, text, characters, booleans, read-only arrays, arrays, sequences, and nullable `Type?` values. A text is a read-only array of characters.
 - Operations with typed data in and out; `if`, `while`, `for … in`, `break`, `continue`, `return`.
 - A built-in `Iterator` for counting (numbers or characters, any step), a `system` module with `Console`, `Math` and `Random`, and everyday operations on numbers, characters, texts and arrays (search, slice, sort, split, trim and more), each in every useful shape.
 - An interactive prompt, a script from disk or a web address, and `--header` (rule 5).
@@ -43,7 +43,7 @@ Updated 2026-12-07 · [Decisions](decisions/README.md) · [Changelog](CHANGELOG.
 9. `Null` is a type that holds only `null`; `Type?` is `Type` or `Null`, the only union ([0017](decisions/0017-null-is-a-type-and-nullable-is-the-only-union.md)).
 10. A text or a character ends with its line ([0019](decisions/0019-a-text-or-a-character-ends-with-its-line.md)).
 11. A search that finds nothing gives `null` ([0020](decisions/0020-a-search-that-finds-nothing-gives-null.md)).
-12. Built-in types and their overloads follow one standard order: simple to complex, fewer arguments first ([0021](decisions/0021-built-in-types-and-their-overloads-follow-one-standard-order.md)).
+12. Built-in types and their overloads follow one standard order: simple to complex, fewer arguments first ([0036](decisions/0036-built-in-types-and-their-overloads-follow-one-standard-order.md)).
 13. A text takes data in braces, `"Hello {name}"`; there is one kind of text ([0022](decisions/0022-a-text-takes-data-in-braces.md)).
 14. A text or a character knows nine escapes, `\{` (a real brace) among them; any other `\` is refused ([0023](decisions/0023-a-text-or-a-character-knows-nine-escapes.md)).
 15. Built-in names are full words, and one rule decides where each operation lives ([0024](decisions/0024-built-in-names-are-full-words-and-each-operation-lives-where-it-belongs.md)).
@@ -54,3 +54,4 @@ Updated 2026-12-07 · [Decisions](decisions/README.md) · [Changelog](CHANGELOG.
 20. `a != b` always means `!(a = b)`, and `=` cannot be overridden ([0031](decisions/0031-a-not-equal-b-is-not-a-equal-b-and-equality-cannot-be-overridden.md)).
 21. `Iterator.range` stops before its end, `[from, to)`, for every step, and a fractional step never drifts ([0032](decisions/0032-a-range-stops-before-its-end.md)).
 22. `a <= b` always means `(a < b) or (a = b)`, and `>=` likewise ([0034](decisions/0034-a-less-or-equal-b-is-a-less-b-or-a-equal-b.md)).
+23. A text and an array share a read-only array; only an array can change, and a change to a text is refused like any missing operation ([0035](decisions/0035-texts-and-arrays-share-a-read-only-array.md)).

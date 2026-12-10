@@ -16,7 +16,7 @@ internal class ModuleBuilder(Module module, Scope location)
 			{
 				configurator.Invoke(new ClassBuilder(type), parameters);
 			}
-			Template template = new(name, generics, TemplateConstructor, location);
+			Template template = new(name, generics, @base, TemplateConstructor, location);
 			if (!module.TryRegisterTemplate(template)) throw new SymbolAlreadyDeclaredIssue(name, ~Position.Zero);
 			return;
 		}

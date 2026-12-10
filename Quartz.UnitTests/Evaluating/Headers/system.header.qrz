@@ -36,11 +36,11 @@ Math from Any {
 	to_degrees(value Number) Number;
 	to_radians(value Number) Number;
 	minimum(values Sequence<Number>) Number;
-	minimum(values Array<Number>) Number;
+	minimum(values ImmutableArray<Number>) Number;
 	minimum(first Number, second Number) Number;
 	minimum(first Character, second Character) Character;
 	maximum(values Sequence<Number>) Number;
-	maximum(values Array<Number>) Number;
+	maximum(values ImmutableArray<Number>) Number;
 	maximum(first Number, second Number) Number;
 	maximum(first Character, second Character) Character;
 	clamp(value Number, minimum Number, maximum Number) Number;
@@ -51,9 +51,9 @@ Math from Any {
 	ratio(value Number, minimum Number, maximum Number) Number;
 	rescale(value Number, from_minimum Number, from_maximum Number, to_minimum Number, to_maximum Number) Number;
 	sum(values Sequence<Number>) Number;
-	sum(values Array<Number>) Number;
+	sum(values ImmutableArray<Number>) Number;
 	mean(values Sequence<Number>) Number;
-	mean(values Array<Number>) Number;
+	mean(values ImmutableArray<Number>) Number;
 }
 
 Random from Any {
@@ -68,10 +68,10 @@ Random from Any {
 	character(minimum Character, maximum Character) Character;
 	range(minimum Number, maximum Number) Sequence<Number>;
 	item(text String) Character;
-	item(values Array<Boolean>) Boolean;
-	item(values Array<Number>) Number;
-	item(values Array<Character>) Character;
-	item(values Array<String>) String;
+	item(values ImmutableArray<Boolean>) Boolean;
+	item(values ImmutableArray<Number>) Number;
+	item(values ImmutableArray<Character>) Character;
+	item(values ImmutableArray<String>) String;
 	shuffle(values Array<Boolean>) Null;
 	shuffle(values Array<Number>) Null;
 	shuffle(values Array<Character>) Null;

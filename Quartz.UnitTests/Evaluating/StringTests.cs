@@ -28,16 +28,16 @@ public sealed class StringTests
 	}
 
 	[Theory]
-	[InlineData("text String : \"abc\";\ntext[0] : 'z';")]
-	[InlineData("text String : \"abc\";\ntext.reverse();")]
-	[InlineData("text String : \"abc\";\ntext.sort();")]
-	[InlineData("text String : \"abc\";\ntext.fill('x');")]
-	[InlineData("text String : \"abc\";\ntext.fill('x', 1);")]
-	[InlineData("text String : \"abc\";\ntext.fill('x', 0, 1);")]
-	[InlineData("text String : \"abc\";\ntext.swap(0, 1);")]
-	public void Change_IsRefused(string code)
+	[InlineData("text String : \"abc\";\ntext[0] : 'z';", "No overload for '[]' matches arguments (String, Number, Character)")]
+	[InlineData("text String : \"abc\";\ntext.reverse();", "No overload for 'reverse' matches arguments (String)")]
+	[InlineData("text String : \"abc\";\ntext.sort();", "No overload for 'sort' matches arguments (String)")]
+	[InlineData("text String : \"abc\";\ntext.fill('x');", "No overload for 'fill' matches arguments (String, Character)")]
+	[InlineData("text String : \"abc\";\ntext.fill('x', 1);", "No overload for 'fill' matches arguments (String, Character, Number)")]
+	[InlineData("text String : \"abc\";\ntext.fill('x', 0, 1);", "No overload for 'fill' matches arguments (String, Character, Number, Number)")]
+	[InlineData("text String : \"abc\";\ntext.swap(0, 1);", "No overload for 'swap' matches arguments (String, Number, Number)")]
+	public void Change_IsRefused(string code, string message)
 	{
-		Script.Main(code).ShouldFail("Cannot assign to immutable target 'String'");
+		Script.Main(code).ShouldFail(message);
 	}
 
 	[Theory]
