@@ -4,7 +4,7 @@ namespace Quartz.UnitTests.Fixtures;
 
 public static class Script
 {
-	private const string Imports = "from \"system\" use { Console, Math, Random };";
+	private const string Imports = "from \"system\" use { Console, Random };";
 
 	private static Interpreter Interpreter { get; } = new();
 

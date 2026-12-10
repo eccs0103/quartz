@@ -27,7 +27,7 @@ One record per product decision, in the [MADR 4.0](https://adr.github.io/madr/) 
 | [0021](0021-built-in-types-and-their-overloads-follow-one-standard-order.md) | 2026-12-02 | Built-in types and their overloads follow one standard order | superseded by [0036](0036-built-in-types-and-their-overloads-follow-one-standard-order.md) | project author |
 | [0022](0022-a-text-takes-data-in-braces.md) | 2026-12-03 | A text takes data in braces | accepted | project author |
 | [0023](0023-a-text-or-a-character-knows-nine-escapes.md) | 2026-12-03 | A text or a character knows nine escapes | accepted | project author |
-| [0024](0024-built-in-names-are-full-words-and-each-operation-lives-where-it-belongs.md) | 2026-12-03 | Built-in names are full words, and each operation lives where it belongs | accepted | project author |
+| [0024](0024-built-in-names-are-full-words-and-each-operation-lives-where-it-belongs.md) | 2026-12-03 | Built-in names are full words, and each operation lives where it belongs | superseded by [0038](0038-built-in-names-are-full-words-and-an-operation-lives-on-the-value-it-acts-on.md) | project author |
 | [0025](0025-nan-and-infinity-are-words-of-the-language-and-nan-equals-nan.md) | 2026-12-03 | Nan and infinity are words of the language, and nan equals nan | accepted | project author |
 | [0026](0026-the-prompt-runs-a-whole-program-when-an-empty-line-ends-it.md) | 2026-12-03 | The prompt runs a whole program when an empty line ends it | accepted | project author |
 | [0027](0027-quartz-is-called-like-an-operation-with-three-overloads.md) | 2026-12-03 | Quartz is called like an operation with three overloads | accepted | project author |
@@ -38,5 +38,9 @@ One record per product decision, in the [MADR 4.0](https://adr.github.io/madr/) 
 | [0032](0032-a-range-stops-before-its-end.md) | 2026-12-05 | A range stops before its end | accepted | project author |
 | [0033](0033-a-type-takes-part-in-and-and-or-through-operations-named-and-and-or.md) | 2026-12-07 | A type takes part in and and or through operations named and and or | accepted | project author |
 | [0034](0034-a-less-or-equal-b-is-a-less-b-or-a-equal-b.md) | 2026-12-07 | `a <= b` is `(a < b) or (a = b)` | accepted | project author |
-| [0035](0035-texts-and-arrays-share-a-read-only-array.md) | 2026-12-10 | Texts and arrays share a read-only array | accepted | project author |
+| [0035](0035-texts-and-arrays-share-a-read-only-array.md) | 2026-12-10 | Texts and arrays share a read-only array | superseded by [0037](0037-an-array-has-no-plus-and-texts-and-arrays-share-a-read-only-array.md) | project author |
 | [0036](0036-built-in-types-and-their-overloads-follow-one-standard-order.md) | 2026-12-10 | Built-in types and their overloads follow one standard order | accepted | project author |
+| [0037](0037-an-array-has-no-plus-and-texts-and-arrays-share-a-read-only-array.md) | 2026-12-10 | An array has no `+`, and texts and arrays share a read-only array | superseded by [0040](0040-a-read-only-array-never-changes-size-and-an-array-of-any-length-is-built-on-its-type.md) | project author |
+| [0038](0038-built-in-names-are-full-words-and-an-operation-lives-on-the-value-it-acts-on.md) | 2026-12-10 | Built-in names are full words, and an operation lives on the value it acts on | accepted | project author |
+| [0039](0039-a-random-is-a-value-and-random-shared-is-the-one-everyone-uses.md) | 2026-12-10 | A random is a value, and `Random.shared()` is the one everyone uses | accepted | project author |
+| [0040](0040-a-read-only-array-never-changes-size-and-an-array-of-any-length-is-built-on-its-type.md) | 2026-12-10 | A read-only array never changes size, and an array of any length is built on its type | accepted | project author |

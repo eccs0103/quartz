@@ -1,10 +1,19 @@
+using Quartz.Domain.Evaluating;
 using Quartz.UnitTests.Fixtures;
+using Shouldly;
 using Xunit;
 
 namespace Quartz.UnitTests.Evaluating;
 
 public sealed class SequenceTests
 {
+	[Fact]
+	public void ReadRest_Streams()
+	{
+		Sequence sequence = new(Enumerable.InfiniteSequence(0L, 1L).Select(count => new Value<double>("Number", count)));
+		sequence.ReadRest().Take(3).Count().ShouldBe(3);
+	}
+
 	[Fact]
 	public void NextAndCurrent_WalkTheSequence()
 	{
@@ -21,8 +30,8 @@ public sealed class SequenceTests
 	[InlineData("items Sequence<Number> : Iterator.range(1);\nConsole.write(items.current());")]
 	[InlineData("items Sequence<Number> : Iterator.range(1);\nitems.next();\nitems.next();\nConsole.write(items.current());")]
 	[InlineData("items Sequence<Number> : Iterator.range(0);\nitems.next();\nConsole.write(items.current());")]
-	[InlineData("items Sequence<Number> : Random.range(0, 2);\nConsole.write(items.current());")]
-	[InlineData("items Sequence<Number> : Random.range(0, 1);\nitems.next();\nitems.next();\nConsole.write(items.current());")]
+	[InlineData("items Sequence<Number> : Random.shared().range(0, 2);\nConsole.write(items.current());")]
+	[InlineData("items Sequence<Number> : Random.shared().range(0, 1);\nitems.next();\nitems.next();\nConsole.write(items.current());")]
 	public void Current_WithoutValue_IsRefused(string code)
 	{
 		Script.Main(code).ShouldFail("Sequence has no current value: call next() first");
@@ -31,7 +40,7 @@ public sealed class SequenceTests
 	[Fact]
 	public void Sequence_IsUsedUp()
 	{
-		Script.Main("items Sequence<Number> : Iterator.range(3);\nConsole.write(Math.sum(items));\nConsole.write(Math.sum(items));\nfor (item Number in items) Console.write(item);").ShouldPrint("3", "0");
+		Script.Main("items Sequence<Number> : Iterator.range(3);\nfor (item Number in items) Console.write(item);\nfor (item Number in items) Console.write(item);").ShouldPrint("0", "1", "2");
 	}
 
 	[Fact]

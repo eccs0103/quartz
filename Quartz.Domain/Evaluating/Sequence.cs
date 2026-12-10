@@ -22,11 +22,9 @@ public class Sequence(IEnumerable<Value> source)
 		return Item;
 	}
 
-	public Value[] ReadRest()
+	public IEnumerable<Value> ReadRest()
 	{
-		List<Value> values = [];
-		while (Enumerator.MoveNext()) values.Add(Enumerator.Current);
 		Item = null;
-		return [.. values];
+		while (Enumerator.MoveNext()) yield return Enumerator.Current;
 	}
 }

@@ -5,57 +5,6 @@ Console from Any {
 	write(value Any) Null;
 }
 
-Math from Any {
-	pi() Number;
-	e() Number;
-	tau() Number;
-	absolute(value Number) Number;
-	sign(value Number) Number;
-	floor(value Number) Number;
-	ceiling(value Number) Number;
-	round(value Number) Number;
-	round(value Number, digits Number) Number;
-	truncate(value Number) Number;
-	snap(value Number, step Number) Number;
-	square_root(value Number) Number;
-	cube_root(value Number) Number;
-	power(base Number, exponent Number) Number;
-	exponential(value Number) Number;
-	logarithm(value Number) Number;
-	logarithm(value Number, base Number) Number;
-	sine(value Number) Number;
-	cosine(value Number) Number;
-	tangent(value Number) Number;
-	arcsine(value Number) Number;
-	arccosine(value Number) Number;
-	arctangent(value Number) Number;
-	arctangent(vertical Number, horizontal Number) Number;
-	hyperbolic_sine(value Number) Number;
-	hyperbolic_cosine(value Number) Number;
-	hyperbolic_tangent(value Number) Number;
-	to_degrees(value Number) Number;
-	to_radians(value Number) Number;
-	minimum(values Sequence<Number>) Number;
-	minimum(values ImmutableArray<Number>) Number;
-	minimum(first Number, second Number) Number;
-	minimum(first Character, second Character) Character;
-	maximum(values Sequence<Number>) Number;
-	maximum(values ImmutableArray<Number>) Number;
-	maximum(first Number, second Number) Number;
-	maximum(first Character, second Character) Character;
-	clamp(value Number, minimum Number, maximum Number) Number;
-	clamp(value Character, minimum Character, maximum Character) Character;
-	wrap(value Number, length Number) Number;
-	wrap(value Number, start Number, length Number) Number;
-	interpolate(start Number, end Number, amount Number) Number;
-	ratio(value Number, minimum Number, maximum Number) Number;
-	rescale(value Number, from_minimum Number, from_maximum Number, to_minimum Number, to_maximum Number) Number;
-	sum(values Sequence<Number>) Number;
-	sum(values ImmutableArray<Number>) Number;
-	mean(values Sequence<Number>) Number;
-	mean(values ImmutableArray<Number>) Number;
-}
-
 Random from Any {
 	boolean() Boolean;
 	boolean(factor Number) Boolean;
@@ -67,7 +16,6 @@ Random from Any {
 	integer(minimum Number, maximum Number) Number;
 	character(minimum Character, maximum Character) Character;
 	range(minimum Number, maximum Number) Sequence<Number>;
-	item(text String) Character;
 	item(values ImmutableArray<Boolean>) Boolean;
 	item(values ImmutableArray<Number>) Number;
 	item(values ImmutableArray<Character>) Character;
@@ -76,4 +24,5 @@ Random from Any {
 	shuffle(values Array<Number>) Null;
 	shuffle(values Array<Character>) Null;
 	shuffle(values Array<String>) Null;
+	shared() Random;
 }

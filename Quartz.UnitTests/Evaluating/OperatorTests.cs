@@ -196,10 +196,8 @@ public sealed class OperatorTests
 	[InlineData("\"ab\" + 'c'", "abc")]
 	[InlineData("\"ab\" + \"cd\"", "abcd")]
 	[InlineData("\"\" + \"\"", "")]
-	[InlineData("[1] + 2", "[1, 2]")]
-	[InlineData("[1] + [2, 3]", "[1, 2, 3]")]
 	[InlineData("\"Start \" + 'x' + \" end\"", "Start x end")]
-	public void Plus_OnTextsAndArrays(string expression, string expected)
+	public void Plus_OnTexts(string expression, string expected)
 	{
 		Script.Write(expression).ShouldPrint(expected);
 	}
@@ -216,15 +214,13 @@ public sealed class OperatorTests
 		Script.Write(expression).ShouldFail(message, 3, 15);
 	}
 
-	[Fact]
-	public void Array_PlusEmptyLiteral_IsRefusedUntilLiteralsTakeTheirType()
+	[Theory]
+	[InlineData("[1] + 2", "No overload for '[+]' matches arguments (Array<Number>, Number)", 19)]
+	[InlineData("[1] + [2, 3]", "No overload for '[+]' matches arguments (Array<Number>, Array<Number>)", 19)]
+	[InlineData("[1] + []", "No overload for '[+]' matches arguments (Array<Number>, Array<Any>)", 19)]
+	[InlineData("\"ab\" + ['c']", "No overload for '[+]' matches arguments (String, Array<Character>)", 20)]
+	public void Array_Plus_IsRefused(string expression, string message, int column)
 	{
-		Script.Write("[1] + []").ShouldFail("No overload for '[+]' matches arguments (Array<Number>, Array<Any>)", 3, 19);
-	}
-
-	[Fact]
-	public void Array_PlusKeepsOriginal()
-	{
-		Script.Main("values Array<Number> : [1];\nmore Array<Number> : values + 2;\nConsole.write(values);\nConsole.write(more);").ShouldPrint("[1]", "[1, 2]");
+		Script.Write(expression).ShouldFail(message, 3, column);
 	}
 }

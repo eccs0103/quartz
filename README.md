@@ -174,9 +174,9 @@ main() Null {
 ```
 
 ### 9. Standard library
-Math, Random, and everyday operations on texts and arrays. A search that finds nothing gives `null`.
+Math on numbers, a shared `Random`, and everyday operations on texts and arrays. An operation is called on the value it acts on. A search that finds nothing gives `null`.
 ```quartz
-from "system" use { Console, Math, Random };
+from "system" use { Console, Random };
 
 main() Null {
 	parts Array<String> : "Ada, Linus, Grace".split(", ");
@@ -185,12 +185,12 @@ main() Null {
 	numbers Array<Number> : [8, 15, 32, 4, 0, -5];
 	numbers.sort();
 	Console.write(numbers); // [-5, 0, 4, 8, 15, 32]
-	Console.write(Math.mean(numbers).to_string(2)); // 9.00
+	Console.write(numbers[2].maximum(7)); // 7
 	Console.write(numbers.index_of(32)); // 5
 	Console.write(numbers.index_of(7)); // null
 
-	Console.write(Math.square_root(2).to_string(3)); // 1.414
+	Console.write(2.square_root().to_string(3)); // 1.414
 	Console.write(0 / 0 = nan); // true
-	Console.write(Random.integer(1, 6)); // 1 to 6
+	Console.write(Random.shared().integer(1, 6)); // 1 to 6
 }
 ```

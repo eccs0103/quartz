@@ -6,12 +6,21 @@ All notable changes to this product vision are documented in this file. The form
 
 ### Added
 
+- [0040](decisions/0040-a-read-only-array-never-changes-size-and-an-array-of-any-length-is-built-on-its-type.md) A read-only array never changes size, and an array of any length is built on its type
+- [0037](decisions/0037-an-array-has-no-plus-and-texts-and-arrays-share-a-read-only-array.md) An array has no `+`, and texts and arrays share a read-only array
+- [0038](decisions/0038-built-in-names-are-full-words-and-an-operation-lives-on-the-value-it-acts-on.md) Built-in names are full words, and an operation lives on the value it acts on
+- [0039](decisions/0039-a-random-is-a-value-and-random-shared-is-the-one-everyone-uses.md) A random is a value, and `Random.shared()` is the one everyone uses
+- Roadmap: containers, a seeded `Random` through constructors, the static and `this` study
+- Roadmap: sum, mean, minimum and maximum of arrays and sequences of numbers, once extension syntax exists (0038)
 - Roadmap: a read-only array that texts and arrays both build on
 - [0035](decisions/0035-texts-and-arrays-share-a-read-only-array.md) Texts and arrays share a read-only array
 - [0036](decisions/0036-built-in-types-and-their-overloads-follow-one-standard-order.md) Built-in types and their overloads follow one standard order
 
 ### Changed
 
+- [0037](decisions/0037-an-array-has-no-plus-and-texts-and-arrays-share-a-read-only-array.md) An array has no `+`, and texts and arrays share a read-only array: superseded by 0040
+- [0024](decisions/0024-built-in-names-are-full-words-and-each-operation-lives-where-it-belongs.md) Built-in names are full words, and each operation lives where it belongs: superseded by 0038
+- [0035](decisions/0035-texts-and-arrays-share-a-read-only-array.md) Texts and arrays share a read-only array: superseded by 0037
 - [0021](decisions/0021-built-in-types-and-their-overloads-follow-one-standard-order.md) Built-in types and their overloads follow one standard order: superseded by 0036
 
 ### Removed

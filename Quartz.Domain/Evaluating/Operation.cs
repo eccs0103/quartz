@@ -22,7 +22,7 @@ public class Operation(Parameter[] parameters, string result, OperationContent c
 		}
 		Value[] results = arguments;
 		if (arguments.Length > Parameters.Length) results = [.. arguments.Take(Parameters.Length)];
-		// A built-in asked for one oversized block (a huge repeat, pad or resize); nothing else was allocated, so running on is safe.
+		// A built-in asked for one oversized block (a huge repeat, pad or filled array); nothing else was allocated, so running on is safe.
 		try
 		{
 			Value result = content.Invoke(results, scope, range);

@@ -36,7 +36,7 @@ public sealed class ReadmeTests
 		outcome.Success.ShouldBeTrue(outcome.Output);
 		string[] lines = outcome.Output.TrimEnd('\n').Split('\n');
 		lines.Length.ShouldBe(8);
-		lines.Take(7).ShouldBe(["ADA | LINUS | GRACE", "[-5, 0, 4, 8, 15, 32]", "9.00", "5", "null", "1.414", "true"]);
+		lines.Take(7).ShouldBe(["ADA | LINUS | GRACE", "[-5, 0, 4, 8, 15, 32]", "7", "5", "null", "1.414", "true"]);
 		new[] { "1", "2", "3", "4", "5", "6" }.ShouldContain(lines[lines.Length - 1]);
 	}
 

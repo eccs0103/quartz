@@ -8,7 +8,7 @@ public sealed class ImportTests
 	[Fact]
 	public void Import_System_GivesItsTypes()
 	{
-		Script.Run("from \"system\" use { Console, Math, Random };\nmain() Null { Console.write(Math.absolute(-1)); Console.write(Random.integer(0)); }").ShouldPrint("1", "0");
+		Script.Run("from \"system\" use { Console, Random };\nmain() Null { Console.write((-1).absolute()); Console.write(Random.shared().integer(0)); }").ShouldPrint("1", "0");
 	}
 
 	[Fact]
@@ -26,7 +26,7 @@ public sealed class ImportTests
 	[Fact]
 	public void Import_Iterator_IsBuiltInWithoutImport()
 	{
-		Script.Run("from \"system\" use { Console };\nmain() Null Console.write(Math.sum(Iterator.range(3)));").ShouldFail("Variable 'Math' not found", 2, 27);
+		Script.Run("from \"system\" use { Console };\nmain() Null Console.write(Random.shared().integer(0));").ShouldFail("Variable 'Random' not found", 2, 27);
 	}
 
 	[Theory]

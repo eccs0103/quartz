@@ -165,11 +165,6 @@ public sealed class ArrayTests
 	[InlineData("numbers.slice(3)", "[2, 8]")]
 	[InlineData("numbers.slice(5)", "[]")]
 	[InlineData("numbers.slice(2, 2)", "[]")]
-	[InlineData("repeated.resize(2, 0)", "[1, 2]")]
-	[InlineData("repeated.resize(6, 0)", "[1, 2, 1, 2, 0, 0]")]
-	[InlineData("repeated.resize(0, 0)", "[]")]
-	[InlineData("numbers + [0]", "[5, 1, 4, 2, 8, 0]")]
-	[InlineData("numbers + 0", "[5, 1, 4, 2, 8, 0]")]
 	public void Copy_GivesNewArray(string expression, string expected)
 	{
 		Run($"Console.write({expression});\nConsole.write(numbers);").ShouldPrint(expected, "[5, 1, 4, 2, 8]");
@@ -180,13 +175,35 @@ public sealed class ArrayTests
 	[InlineData("numbers.slice(6)", "Index 6 is out of range [0 - 6)")]
 	[InlineData("numbers.slice(3, 1)", "Index 1 is out of range [3 - 6)")]
 	[InlineData("numbers.slice(0, 1.5)", "Index 1.5 is out of range [0 - 6)")]
-	[InlineData("numbers.resize(-1, 0)", "Length -1 is out of range [0 - 2147483647)")]
-	[InlineData("numbers.resize(1.5, 0)", "Length 1.5 is out of range [0 - 2147483647)")]
-	[InlineData("numbers.resize(2147483600, 0)", "Not enough memory for the result")]
-	[InlineData("numbers.resize(2, \"a\")", "No overload for 'resize' matches arguments (Array<Number>, Number, String)")]
+	[InlineData("numbers.resize(2, 0)", "No overload for 'resize' matches arguments (Array<Number>, Number, Number)")]
 	public void Copy_Wrong_IsRefused(string expression, string message)
 	{
 		Run($"Console.write({expression});").ShouldFail(message);
+	}
+
+	[Theory]
+	[InlineData("Array<Number>.filled(3, 0)", "[0, 0, 0]")]
+	[InlineData("Array<Number>.filled(0, 0)", "[]")]
+	[InlineData("Array<String>.filled(2, \"a\")", "[a, a]")]
+	public void Filled_BuildsArray(string expression, string expected)
+	{
+		Script.Write(expression).ShouldPrint(expected);
+	}
+
+	[Fact]
+	public void Filled_CanChange()
+	{
+		Script.Main("values Array<Number> : Array<Number>.filled(3, 0);\nvalues[1] : 5;\nConsole.write(values);").ShouldPrint("[0, 5, 0]");
+	}
+
+	[Theory]
+	[InlineData("Array<Number>.filled(-1, 0)", "Length -1 is out of range [0 - 2147483647)")]
+	[InlineData("Array<Number>.filled(1.5, 0)", "Length 1.5 is out of range [0 - 2147483647)")]
+	[InlineData("Array<Number>.filled(2147483600, 0)", "Not enough memory for the result")]
+	[InlineData("Array<Number>.filled(2, \"a\")", "No overload for 'filled' matches arguments (Type, Number, String)")]
+	public void Filled_Wrong_IsRefused(string expression, string message)
+	{
+		Script.Write(expression).ShouldFail(message);
 	}
 
 	[Fact]

@@ -252,9 +252,7 @@ public sealed class StringTests
 	}
 
 	[Theory]
-	[InlineData("\"ab\".resize(3, 'x')", "[a, b, x]")]
-	[InlineData("\"abc\".resize(1, 'x')", "[a]")]
-	[InlineData("\"ab\" + ['c']", "[a, b, c]")]
+	[InlineData("\"cab\".contains('a')", "true")]
 	[InlineData("\"cab\".index_of('a', 1)", "1")]
 	[InlineData("\"ab\".to_string()", "ab")]
 	public void ArrayOperations_OnText(string expression, string expected)

@@ -35,6 +35,43 @@ Number from Any {
 	is_integer() Boolean;
 	is_finite() Boolean;
 	to_character() Character;
+	absolute() Number;
+	sign() Number;
+	floor() Number;
+	ceiling() Number;
+	round() Number;
+	round(digits Number) Number;
+	truncate() Number;
+	snap(step Number) Number;
+	square_root() Number;
+	cube_root() Number;
+	power(exponent Number) Number;
+	exponential() Number;
+	logarithm() Number;
+	logarithm(base Number) Number;
+	sine() Number;
+	cosine() Number;
+	tangent() Number;
+	arcsine() Number;
+	arccosine() Number;
+	arctangent() Number;
+	arctangent(horizontal Number) Number;
+	hyperbolic_sine() Number;
+	hyperbolic_cosine() Number;
+	hyperbolic_tangent() Number;
+	to_degrees() Number;
+	to_radians() Number;
+	minimum(other Number) Number;
+	maximum(other Number) Number;
+	clamp(minimum Number, maximum Number) Number;
+	wrap(length Number) Number;
+	wrap(start Number, length Number) Number;
+	interpolate(end Number, amount Number) Number;
+	ratio(minimum Number, maximum Number) Number;
+	rescale(from_minimum Number, from_maximum Number, to_minimum Number, to_maximum Number) Number;
+	pi() Number;
+	e() Number;
+	tau() Number;
 	maximum_value() Number;
 	minimum_value() Number;
 	epsilon() Number;
@@ -59,6 +96,9 @@ Character from Any {
 	to_upper() Character;
 	to_lower() Character;
 	repeat(count Number) String;
+	minimum(other Character) Character;
+	maximum(other Character) Character;
+	clamp(minimum Character, maximum Character) Character;
 }
 
 String from ImmutableArray<Character> {
@@ -123,8 +163,6 @@ Sequence<Content> from Any {
 ImmutableArray<Content> from Any {
 	[...]() Sequence<Content>;
 	[](index Number) Content;
-	[+](other Content) Array<Content>;
-	[+](other ImmutableArray<Content>) Array<Content>;
 	to_string() String;
 	length() Number;
 	contains(value Content) Boolean;
@@ -134,7 +172,6 @@ ImmutableArray<Content> from Any {
 	last_index_of(value Content, start Number) Number?;
 	slice(start Number) Array<Content>;
 	slice(start Number, end Number) Array<Content>;
-	resize(length Number, value Content) Array<Content>;
 }
 
 Array<Content> from ImmutableArray<Content> {
@@ -145,6 +182,7 @@ Array<Content> from ImmutableArray<Content> {
 	fill(value Content, start Number) Null;
 	fill(value Content, start Number, end Number) Null;
 	swap(first Number, second Number) Null;
+	filled(length Number, value Content) Array<Content>;
 }
 
 Function from Any {
