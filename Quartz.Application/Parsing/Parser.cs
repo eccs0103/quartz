@@ -277,11 +277,11 @@ public class Parser
 	{
 		IdentifierNode type = ParseIdentifier(walker, "identifier for type");
 
-		if (walker.Peek(out Token? token2) && token2.Represents(Types.Operator, Definitions.Brackets.OpenAngle)) type = ParseTemplate(walker, type);
+		if (walker.Peek(out Token? token) && token.Represents(Types.Operator, Definitions.Brackets.OpenAngle)) type = ParseTemplate(walker, type);
 
-		if (walker.Peek(out Token? token4) && token4.Represents(Types.Operator, Definitions.Operators.Question))
+		if (walker.Peek(out Token? token2) && token2.Represents(Types.Operator, Definitions.Operators.Question))
 		{
-			type = new TemplateNode(new IdentifierNode(Definitions.Types.Nullable, type.RangePosition), [new TypeNode(type, type.RangePosition)], type.RangePosition >> token4.RangePosition);
+			type = new TemplateNode(new IdentifierNode(Definitions.Types.Nullable, type.RangePosition), [new TypeNode(type, type.RangePosition)], type.RangePosition >> token2.RangePosition);
 			walker.Index++;
 		}
 
@@ -396,8 +396,7 @@ public class Parser
 	private Node ParsePrimary(Walker walker)
 	{
 		Node node = ParseAtomic(walker);
-		while (walker.Peek(out Token? token) && (token.Represents(Types.Operator, Definitions.Operators.Dot) || token.Represents(Types.Bracket, Definitions.Brackets.OpenParen) || token.Represents(Types.Bracket, Definitions.Brackets.OpenBracket)))
-			node = ParsePostfix(walker, node);
+		while (walker.Peek(out Token? token) && (token.Represents(Types.Operator, Definitions.Operators.Dot) || token.Represents(Types.Bracket, Definitions.Brackets.OpenParen) || token.Represents(Types.Bracket, Definitions.Brackets.OpenBracket))) node = ParsePostfix(walker, node);
 		return node;
 	}
 

@@ -14,7 +14,8 @@ public class ValueNode(string tag, object? value, Range<Position> range) : Node(
 	{
 		if (Value is string text) return $"\"{Value}\"";
 		if (Value is char character) return $"'{Value}'";
-		if (Value is bool boolean) return boolean ? Keywords.True : Keywords.False;
+		if (Value is true) return Keywords.True;
+		if (Value is false) return Keywords.False;
 		if (Value is double number) return number.ToString(CultureInfo.InvariantCulture);
 		return Value?.ToString() ?? Keywords.Null;
 	}

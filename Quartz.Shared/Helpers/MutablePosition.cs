@@ -37,7 +37,7 @@ public class MutablePosition(uint column, uint line) : Position(column, line)
 		return IncrementColumn();
 	}
 
-	public MutablePosition Increment(IEnumerable<char> text)
+	public MutablePosition Increment(ReadOnlySpan<char> text)
 	{
 		foreach (char symbol in text) Increment(symbol);
 		return this;

@@ -19,6 +19,6 @@ public class Position(in uint column, in uint line)
 
 	public static Range<Position> operator ~(Position position)
 	{
-		return new Range<Position>(position >> position);
+		return position >> position;
 	}
 }

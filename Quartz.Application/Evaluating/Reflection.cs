@@ -4,9 +4,9 @@ using System.Reflection;
 using System.Text;
 using Quartz.Application.Evaluating;
 using Quartz.Domain.Evaluating;
-using Module = Quartz.Domain.Evaluating.Module;
 using Quartz.Shared.Helpers;
 using static Quartz.Domain.Definitions;
+using Module = Quartz.Domain.Evaluating.Module;
 
 namespace Quartz.Application.Metadata;
 
@@ -122,16 +122,16 @@ public static class Reflection
 		return GetFieldValue<string[]>(template, typeof(Template), "<generics>P");
 	}
 
-	private static T GetPropertyValue<T>(object instance, Type type, string propertyName)
+	private static T GetPropertyValue<T>(object instance, Type type, string name)
 	{
-		PropertyInfo property = type.GetProperty(propertyName, BindingFlags.NonPublic | BindingFlags.Instance) ?? throw new InvalidOperationException($"Property '{propertyName}' not found on {type.Name}.");
-		return (T?) property.GetValue(instance) ?? throw new InvalidOperationException($"Property '{propertyName}' is null on {type.Name}.");
+		PropertyInfo property = type.GetProperty(name, BindingFlags.NonPublic | BindingFlags.Instance) ?? throw new InvalidOperationException($"Property '{name}' not found on {type.Name}.");
+		return (T?) property.GetValue(instance) ?? throw new InvalidOperationException($"Property '{name}' is null on {type.Name}.");
 	}
 
-	private static T GetFieldValue<T>(object instance, Type type, string fieldName)
+	private static T GetFieldValue<T>(object instance, Type type, string name)
 	{
-		FieldInfo field = type.GetField(fieldName, BindingFlags.NonPublic | BindingFlags.Instance) ?? throw new InvalidOperationException($"Field '{fieldName}' not found on {type.Name}.");
-		return (T?) field.GetValue(instance) ?? throw new InvalidOperationException($"Field '{fieldName}' is null on {type.Name}.");
+		FieldInfo field = type.GetField(name, BindingFlags.NonPublic | BindingFlags.Instance) ?? throw new InvalidOperationException($"Field '{name}' not found on {type.Name}.");
+		return (T?) field.GetValue(instance) ?? throw new InvalidOperationException($"Field '{name}' is null on {type.Name}.");
 	}
 
 	private static bool IsOperator(Variable variable, [NotNullWhen(true)] out Operator? @operator)

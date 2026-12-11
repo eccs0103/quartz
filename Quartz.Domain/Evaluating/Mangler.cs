@@ -41,8 +41,8 @@ public static class Mangler
 			return false;
 		}
 
-		template = tag[..separator];
-		string content = tag[(separator + 1)..^1];
+		template = tag.Substring(0, separator);
+		string content = tag.Substring(separator + 1, tag.Length - separator - 2);
 
 		List<string> found = [];
 		int brackets = 0;
@@ -61,11 +61,11 @@ public static class Mangler
 			}
 			if (content[cursor] == ',' && brackets == 0)
 			{
-				found.Add(content[start..cursor].Trim());
+				found.Add(content.Substring(start, cursor - start).Trim());
 				start = cursor + 1;
 			}
 		}
-		found.Add(content[start..].Trim());
+		found.Add(content.Substring(start).Trim());
 		arguments = [.. found];
 
 		return true;
@@ -75,12 +75,12 @@ public static class Mangler
 	{
 		if (tag.EndsWith('?'))
 		{
-			inner = tag[..^1];
+			inner = tag.Substring(0, tag.Length - 1);
 			return true;
 		}
 		if (tag.StartsWith("Nullable<", StringComparison.Ordinal) && tag.EndsWith('>'))
 		{
-			inner = tag[9..^1];
+			inner = tag.Substring(9, tag.Length - 10);
 			return true;
 		}
 		inner = null;

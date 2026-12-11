@@ -4,7 +4,6 @@ using Quartz.Domain.Exceptions;
 using Quartz.Domain.Exceptions.Parsing;
 using Quartz.Domain.Lexing;
 using Quartz.Shared.Helpers;
-using static System.Math;
 using static Quartz.Domain.Lexing.Token;
 
 namespace Quartz.Application.Parsing;
@@ -20,8 +19,18 @@ internal class Walker(Token[] tokens, Range<uint> range)
 		get => IndexWrapper.Value;
 		set => IndexWrapper.Value = value;
 	}
-	public bool InRange => Max(RangeIndex.Begin, 0) <= Index && Index < Min(Tokens.Length, RangeIndex.End);
-	public Range<Position> RangePosition => (Tokens.Length > RangeIndex.Begin ? Tokens[RangeIndex.Begin].RangePosition.Begin : Position.Zero) >> (Tokens.Length > 0 && RangeIndex.End > 0 && RangeIndex.End <= Tokens.Length ? Tokens[RangeIndex.End - 1].RangePosition.End : Position.Zero);
+	public bool InRange => RangeIndex.Begin <= Index && Index < RangeIndex.End;
+	public Range<Position> RangePosition
+	{
+		get
+		{
+			Position begin = Position.Zero;
+			if (Tokens.Length > RangeIndex.Begin) begin = Tokens[RangeIndex.Begin].RangePosition.Begin;
+			Position end = Position.Zero;
+			if (RangeIndex.End > 0) end = Tokens[RangeIndex.End - 1].RangePosition.End;
+			return begin >> end;
+		}
+	}
 
 	public Walker(Token[] tokens) : this(tokens, new(0, (uint) tokens.Length))
 	{
@@ -42,7 +51,7 @@ internal class Walker(Token[] tokens, Range<uint> range)
 	{
 		if (!InRange)
 		{
-			token = default!;
+			token = null;
 			return false;
 		}
 		token = Tokens[Index];
@@ -56,21 +65,6 @@ internal class Walker(Token[] tokens, Range<uint> range)
 		bool result = Peek(out token);
 		Index = current;
 		return result;
-	}
-
-	public bool Attempt(Action action)
-	{
-		uint mark = Index;
-		try
-		{
-			action.Invoke();
-			return true;
-		}
-		catch (Issue)
-		{
-			Index = mark;
-			return false;
-		}
 	}
 
 	public bool Attempt<T>(Func<T> action, [NotNullWhen(true)] out T? result)
@@ -90,27 +84,20 @@ internal class Walker(Token[] tokens, Range<uint> range)
 		}
 	}
 
-	public Walker GetSubwalker(in uint begin, in uint end)
-	{
-		return new Walker(Tokens, new(begin, end))
-		{
-			IndexWrapper = IndexWrapper
-		};
-	}
-
 	public Walker GetSubwalker(string bracket, string pair)
 	{
 		uint counter = 1;
 		uint begin = ++Index;
 		for (; Index < RangeIndex.End; Index++)
 		{
-			if (!Peek(out Token? token)) continue;
+			Token token = Tokens[Index];
 			if (token.Represents(Types.Bracket, bracket)) counter++;
 			else if (token.Represents(Types.Bracket, pair)) counter--;
 			if (counter != 0) continue;
-			uint end = Index;
+			Walker walker = new(Tokens, new(begin, Index));
+			walker.IndexWrapper = IndexWrapper;
 			Index = begin;
-			return GetSubwalker(begin, end);
+			return walker;
 		}
 		throw new ExpectedIssue(pair, ~RangePosition.End);
 	}

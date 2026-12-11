@@ -130,7 +130,7 @@ internal class Evaluator : IEvaluator<Value>
 			}
 			throw new SymbolNotFoundIssue(nodeIdentifier.Name, "Operator", nodeIdentifier.RangePosition);
 		}
-		throw new NotCallableIssue(node.Target.ToString()!, node.Target.RangePosition);
+		throw new NotCallableIssue($"{node.Target}", node.Target.RangePosition);
 	}
 
 	public Value Evaluate(Scope location, FieldNode node)
@@ -229,8 +229,7 @@ internal class Evaluator : IEvaluator<Value>
 	{
 		string typeName = node.Type.Accept(this, location).As<Class>().Content.Name;
 		Value generator = node.Collection.Accept(this, location);
-		if (location.TryReadClass(generator.Tag, out Class? type) && type.TryReadOperation($"[{Operators.Spread}]", [generator.Tag], out Operation? operation))
-			generator = operation.Invoke([generator], location, node.RangePosition);
+		if (location.TryReadClass(generator.Tag, out Class? type) && type.TryReadOperation($"[{Operators.Spread}]", [generator.Tag], out Operation? operation)) generator = operation.Invoke([generator], location, node.RangePosition);
 
 		while (true)
 		{

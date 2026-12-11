@@ -22,12 +22,12 @@ internal class ClassBuilder(Class type)
 
 	public void DeclareOperation(string name, Parameter[] parameters, string result, OperationConfigurator configurator)
 	{
-		Value SelfOperationWrapper(Value[] arguments, Scope scopeCall, Range<Position> range)
+		Value SelfOperationWrapper(Value[] arguments, Scope scope, Range<Position> range)
 		{
-			return configurator.Invoke(arguments[0], [.. arguments.Skip(1)], scopeCall, range);
+			return configurator.Invoke(arguments[0], [.. arguments.AsSpan(1)], scope, range);
 		}
-		Operation selfOperation = new([new Parameter("this", type.Name), .. parameters], result, SelfOperationWrapper);
-		if (!type.TryRegisterOperation(name, selfOperation)) throw new SymbolAlreadyDeclaredIssue($"{name}{selfOperation.Name}", ~Position.Zero);
+		Operation operation = new([new Parameter("this", type.Name), .. parameters], result, SelfOperationWrapper);
+		if (!type.TryRegisterOperation(name, operation)) throw new SymbolAlreadyDeclaredIssue($"{name}{operation.Name}", ~Position.Zero);
 	}
 
 	public void DeclareStatic(string name, Parameter[] parameters, string result, OperationContent content)

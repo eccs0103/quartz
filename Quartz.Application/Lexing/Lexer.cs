@@ -134,12 +134,12 @@ public partial class Lexer
 			foreach ((Regex regex, Types? unknown) in Choose(nesting))
 			{
 				Match match = regex.Match(code, cursor);
-				if (!match.Success || match.Index != cursor) continue;
+				if (!match.Success) continue;
 				(string value, int length) = match;
 				cursor += length;
 
 				MutablePosition position = new(begin);
-				Position end = position.Increment(value.Take(length - 1)).ToImmutable();
+				Position end = position.Increment(value.AsSpan(0, length - 1)).ToImmutable();
 				if (unknown is Types type)
 				{
 					FixKeyword(ref type, value);
@@ -148,7 +148,7 @@ public partial class Lexer
 					nesting.Track(token);
 				}
 				else if (nesting.IsOpen && value.AsSpan().ContainsAny('\r', '\n')) throw nesting.Unclosed();
-				begin = position.Increment(value.TakeLast(1)).ToImmutable();
+				begin = position.Increment(value[length - 1]).ToImmutable();
 
 				hasChanges = true;
 				break;

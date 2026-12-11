@@ -9,7 +9,14 @@ public class Scope
 	private Dictionary<string, Variable> Variables { get; } = [];
 	public string Name { get; }
 	private Scope? Parent { get; }
-	private string Path => DeterminePath(Parent, Name);
+	private string Path
+	{
+		get
+		{
+			if (Parent == null) return Name;
+			return $"{Parent.Path}.{Name}";
+		}
+	}
 
 	private Scope(string name, Scope? parent)
 	{
@@ -24,12 +31,6 @@ public class Scope
 	public Scope GetSubscope(string name)
 	{
 		return new Scope(name, this);
-	}
-
-	private static string DeterminePath(Scope? parent, string name)
-	{
-		if (parent == null) return name;
-		return $"{parent.Path}.{name}";
 	}
 
 	public override string ToString()
@@ -76,28 +77,17 @@ public class Scope
 	{
 		if (Variables.TryGetValue(name, out variable)) return true;
 		if (deep && Parent != null && Parent.TryReadVariable(name, out variable)) return true;
-		if (Mangler.IsGeneric(name, out string? template, out string[]? parameters) && TryReadTemplate(template, out Template? definition, deep))
+		variable = null;
+		if (!Mangler.IsGeneric(name, out string? template, out string[]? parameters) || !TryReadTemplate(template, out Template? definition, deep)) return false;
+		Class[] arguments = new Class[parameters.Length];
+		for (int index = 0; index < parameters.Length; index++)
 		{
-			Class[] arguments = new Class[parameters.Length];
-			for (int index = 0; index < parameters.Length; index++)
-			{
-				if (!TryReadClass(parameters[index], out Class? generic, deep))
-				{
-					variable = null;
-					return false;
-				}
-				arguments[index] = generic;
-			}
-			if (!definition.Accepts(arguments.Length))
-			{
-				variable = null;
-				return false;
-			}
-			Class type = definition.Assemble(name, arguments, ~Position.Zero);
-			if (TryRegisterClass(name, type) && TryReadVariable(name, out variable, false)) return true;
-			variable = null;
-			return false;
+			if (!TryReadClass(parameters[index], out Class? generic, deep)) return false;
+			arguments[index] = generic;
 		}
+		if (!definition.Accepts(arguments.Length)) return false;
+		Class type = definition.Assemble(name, arguments, ~Position.Zero);
+		if (TryRegisterClass(name, type) && TryReadVariable(name, out variable, false)) return true;
 		variable = null;
 		return false;
 	}
