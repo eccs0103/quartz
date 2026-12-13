@@ -6,7 +6,6 @@ namespace Quartz.Domain.Parsing;
 
 public abstract class LogicalOperatorNode(IdentifierNode @operator, Node left, Node right, Range<Position> range) : BinaryOperatorNode(@operator, left, right, range)
 {
-	public abstract string Symbol { get; }
 	protected abstract bool Decider { get; }
 
 	public bool IsDecidedBy(Value left)

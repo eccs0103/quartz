@@ -8,7 +8,7 @@ public delegate Value OperationContent(Value[] arguments, Scope scope, Range<Pos
 public class Operation(Parameter[] parameters, string result, OperationContent content)
 {
 	public Parameter[] Parameters { get; } = parameters;
-	public string Name => Mangler.Parameters([.. Parameters.Select(parameter => parameter.Type)]);
+	public string Name => Mangler.Parameters(Parameters.Select(parameter => parameter.Type));
 	public string Result { get; } = result;
 
 	public Value Invoke(Value[] arguments, Scope scope, Range<Position> range)
@@ -21,7 +21,7 @@ public class Operation(Parameter[] parameters, string result, OperationContent c
 			if (!expected.Accepts(provided.Tag, scope)) throw new TypeMismatchIssue(expected.Type, provided.Tag, range);
 		}
 		Value[] results = arguments;
-		if (arguments.Length > Parameters.Length) results = [.. arguments.Take(Parameters.Length)];
+		if (arguments.Length > Parameters.Length) results = [.. arguments.AsSpan(0, Parameters.Length)];
 		// A built-in asked for one oversized block (a huge repeat, pad or filled array); nothing else was allocated, so running on is safe.
 		try
 		{

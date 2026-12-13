@@ -32,18 +32,18 @@ public static class Script
 		}
 	}
 
-	public static Outcome Main(string body)
+	public static Outcome RunMain(string body)
 	{
-		return Run($"{Imports}\nmain() Null {{\n{body}\n}}");
+		return RunMain(body, string.Empty);
 	}
 
-	public static Outcome Main(string body, string input)
+	public static Outcome RunMain(string body, string input)
 	{
 		return Run($"{Imports}\nmain() Null {{\n{body}\n}}", input);
 	}
 
 	public static Outcome Write(string expression)
 	{
-		return Main($"Console.write({expression});");
+		return RunMain($"Console.write({expression});");
 	}
 }

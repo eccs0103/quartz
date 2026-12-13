@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using Quartz.Domain.Evaluating;
 using Quartz.Domain.Exceptions.Semantic;
 using Quartz.Domain.Parsing;
@@ -6,20 +7,45 @@ using static Quartz.Domain.Definitions;
 
 namespace Quartz.Application.Evaluating;
 
+internal delegate void ModuleConfigurator(ModuleBuilder module);
+
 public class Runtime
 {
-	private static RuntimeBuilder Builder { get; } = new();
-	private Evaluator Evaluator { get; } = new();
+	private Scope Location { get; } = new(Modules.Global);
+	private Dictionary<string, Module> Registry { get; } = [];
+	private Evaluator Evaluator { get; }
 
-	static Runtime()
+	public Runtime()
 	{
-		Builder.DeclareModule(Modules.Global, GlobalModule.Declare);
-		Builder.DeclareModule(Modules.System, SystemModule.Declare);
+		Evaluator = new(this);
+		DeclareModule(Modules.Global, GlobalModule.Declare);
+		DeclareModule(Modules.System, SystemModule.Declare);
+	}
+
+	private void DeclareModule(string name, ModuleConfigurator configurator)
+	{
+		Scope scope = Location;
+		if (name != Modules.Global) scope = Location.GetSubscope(name);
+		Module module = new(name, scope);
+		Registry.Add(name, module);
+		configurator.Invoke(new ModuleBuilder(module));
+	}
+
+	internal bool TryReadModule(string name, [NotNullWhen(true)] out Module? module)
+	{
+		if (name != Modules.Global) return Registry.TryGetValue(name, out module);
+		module = null;
+		return false;
+	}
+
+	internal IEnumerable<Module> ReadModules()
+	{
+		return Registry.Values;
 	}
 
 	public void Evaluate(Node[] nodes)
 	{
-		Scope workspace = RuntimeBuilder.CreateWorkspace();
+		Scope workspace = Location.GetSubscope(Types.Workspace);
 		foreach (Node node in nodes) node.Accept(Evaluator, workspace);
 		if (!workspace.TryReadOperator("main", out Operator? @operator) || !@operator.TryReadOperation([], out Operation? main)) throw new SymbolNotFoundIssue("main", Types.Function, ~Position.Zero);
 		main.Invoke([], workspace, ~Position.Zero);

@@ -1,4 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
+using System.Runtime.CompilerServices;
 using System.Text;
 using Quartz.Domain.Exceptions;
 using Quartz.Domain.Exceptions.Parsing;
@@ -10,9 +11,8 @@ namespace Quartz.Application.Parsing;
 
 internal class Walker(Token[] tokens, Range<uint> range)
 {
-	private Token[] Tokens { get; } = tokens;
 	public Range<uint> RangeIndex { get; } = range;
-	private Wrapper<uint> IndexWrapper = new(0);
+	private StrongBox<uint> IndexWrapper { get; set; } = new(0);
 
 	public uint Index
 	{
@@ -25,9 +25,9 @@ internal class Walker(Token[] tokens, Range<uint> range)
 		get
 		{
 			Position begin = Position.Zero;
-			if (Tokens.Length > RangeIndex.Begin) begin = Tokens[RangeIndex.Begin].RangePosition.Begin;
+			if (tokens.Length > RangeIndex.Begin) begin = tokens[RangeIndex.Begin].RangePosition.Begin;
 			Position end = Position.Zero;
-			if (RangeIndex.End > 0) end = Tokens[RangeIndex.End - 1].RangePosition.End;
+			if (RangeIndex.End > 0) end = tokens[RangeIndex.End - 1].RangePosition.End;
 			return begin >> end;
 		}
 	}
@@ -42,7 +42,7 @@ internal class Walker(Token[] tokens, Range<uint> range)
 		for (uint index = RangeIndex.Begin; index < RangeIndex.End; index++)
 		{
 			if (index != RangeIndex.Begin) builder.Append(' ');
-			builder.Append(Tokens[index].Value);
+			builder.Append(tokens[index].Value);
 		}
 		return builder.ToString();
 	}
@@ -54,7 +54,7 @@ internal class Walker(Token[] tokens, Range<uint> range)
 			token = null;
 			return false;
 		}
-		token = Tokens[Index];
+		token = tokens[Index];
 		return true;
 	}
 
@@ -90,11 +90,11 @@ internal class Walker(Token[] tokens, Range<uint> range)
 		uint begin = ++Index;
 		for (; Index < RangeIndex.End; Index++)
 		{
-			Token token = Tokens[Index];
+			Token token = tokens[Index];
 			if (token.Represents(Types.Bracket, bracket)) counter++;
 			else if (token.Represents(Types.Bracket, pair)) counter--;
 			if (counter != 0) continue;
-			Walker walker = new(Tokens, new(begin, Index));
+			Walker walker = new(tokens, new(begin, Index));
 			walker.IndexWrapper = IndexWrapper;
 			Index = begin;
 			return walker;
@@ -105,7 +105,7 @@ internal class Walker(Token[] tokens, Range<uint> range)
 	public Token Leave()
 	{
 		if (Peek(out Token? token)) throw new UnexpectedIssue(token.Value, token.RangePosition);
-		Token closing = Tokens[RangeIndex.End];
+		Token closing = tokens[RangeIndex.End];
 		Index++;
 		return closing;
 	}

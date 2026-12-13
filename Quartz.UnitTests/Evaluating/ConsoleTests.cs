@@ -19,7 +19,7 @@ public sealed class ConsoleTests
 	[Fact]
 	public void Write_Nothing_IsEmptyLine()
 	{
-		Script.Main("Console.write();\nConsole.write(\"x\");").ShouldPrint(string.Empty, "x");
+		Script.RunMain("Console.write();\nConsole.write(\"x\");").ShouldPrint(string.Empty, "x");
 	}
 
 	[Fact]
@@ -31,25 +31,25 @@ public sealed class ConsoleTests
 	[Fact]
 	public void Read_GivesLine()
 	{
-		Script.Main("name String : Console.read();\nConsole.write(\"Hello {name}\");", "Ada\nrest\n").ShouldPrint("Hello Ada");
+		Script.RunMain("name String : Console.read();\nConsole.write(\"Hello {name}\");", "Ada\nrest\n").ShouldPrint("Hello Ada");
 	}
 
 	[Fact]
 	public void Read_WithMessage_WritesItFirst()
 	{
-		Script.Main("name String : Console.read(\"Name: \");\nConsole.write(name);", "Ada\n").ShouldPrint("Name: Ada");
+		Script.RunMain("name String : Console.read(\"Name: \");\nConsole.write(name);", "Ada\n").ShouldPrint("Name: Ada");
 	}
 
 	[Fact]
 	public void Read_EmptyLine_IsEmptyText()
 	{
-		Script.Main("Console.write(Console.read().is_empty());", "\n").ShouldPrint("true");
+		Script.RunMain("Console.write(Console.read().is_empty());", "\n").ShouldPrint("true");
 	}
 
 	[Fact]
 	public void Read_LinesInOrder()
 	{
-		Script.Main("Console.write(Console.read() + Console.read());", "a\r\nb\n").ShouldPrint("ab");
+		Script.RunMain("Console.write(Console.read() + Console.read());", "a\r\nb\n").ShouldPrint("ab");
 	}
 
 	[Theory]
@@ -58,12 +58,12 @@ public sealed class ConsoleTests
 	[InlineData("x String : Console.read();", 12)]
 	public void Read_AtEndOfInput_IsRefused(string code, int column)
 	{
-		Script.Main(code, string.Empty).ShouldFail("No input left to read", 3, column);
+		Script.RunMain(code, string.Empty).ShouldFail("No input left to read", 3, column);
 	}
 
 	[Fact]
 	public void Read_NonTextMessage_IsRefused()
 	{
-		Script.Main("Console.read(1);").ShouldFail("No overload for 'read' matches arguments (Type, Number)", 3, 1);
+		Script.RunMain("Console.read(1);").ShouldFail("No overload for 'read' matches arguments (Type, Number)", 3, 1);
 	}
 }

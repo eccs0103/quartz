@@ -9,7 +9,7 @@ using static Quartz.Domain.Definitions;
 
 namespace Quartz.Application.Evaluating;
 
-internal class Evaluator : IEvaluator<Value>
+internal class Evaluator(Runtime runtime) : IEvaluator<Value>
 {
 	public Value Evaluate(Scope location, ValueNode node)
 	{
@@ -68,12 +68,12 @@ internal class Evaluator : IEvaluator<Value>
 
 	public Value Evaluate(Scope location, DeclarationNode node)
 	{
-		string typeName = node.Type.Accept(this, location).As<Class>().Content.Name;
+		string tag = node.Type.Accept(this, location).As<Class>().Content.Name;
 		IdentifierNode nodeIdentifier = node.Identifier;
-		if (node.Value == null && !TypeHelper.IsOptional(typeName)) throw new VariableNotInitializedIssue(nodeIdentifier.Name, nodeIdentifier.RangePosition);
+		if (node.Value == null && !TypeHelper.IsOptional(tag)) throw new VariableNotInitializedIssue(nodeIdentifier.Name, nodeIdentifier.RangePosition);
 		Value value = node.Value?.Accept(this, location) ?? Value.Null;
-		if (!TypeHelper.IsCompatible(typeName, value.Tag, location)) throw new TypeMismatchIssue(typeName, value.Tag, node.Value?.RangePosition ?? nodeIdentifier.RangePosition);
-		if (!location.TryRegisterVariable(nodeIdentifier.Name, typeName, value, true)) throw new SymbolAlreadyDeclaredIssue(nodeIdentifier.Name, nodeIdentifier.RangePosition);
+		if (!TypeHelper.IsCompatible(tag, value.Tag, location)) throw new TypeMismatchIssue(tag, value.Tag, node.Value?.RangePosition ?? nodeIdentifier.RangePosition);
+		if (!location.TryRegisterVariable(nodeIdentifier.Name, tag, value, true)) throw new SymbolAlreadyDeclaredIssue(nodeIdentifier.Name, nodeIdentifier.RangePosition);
 		return Value.Null;
 	}
 
@@ -91,7 +91,7 @@ internal class Evaluator : IEvaluator<Value>
 		{
 			Value target = nodeIndex.Target.Accept(this, location);
 			Value index = nodeIndex.Index.Accept(this, location);
-			return target.RunOperation("[]", [index, value], location, node.RangePosition);
+			return target.RunOperation(Operators.Indexer, [index, value], location, node.RangePosition);
 		}
 		throw new AssignmentTargetIssue(nodeTarget.RangePosition);
 	}
@@ -108,7 +108,7 @@ internal class Evaluator : IEvaluator<Value>
 	{
 		Value target = node.Target.Accept(this, location);
 		Value index = node.Index.Accept(this, location);
-		return target.RunOperation("[]", [index], location, node.RangePosition);
+		return target.RunOperation(Operators.Indexer, [index], location, node.RangePosition);
 	}
 
 	public Value Evaluate(Scope location, InvocationNode node)
@@ -183,7 +183,7 @@ internal class Evaluator : IEvaluator<Value>
 		if (node.IsDecidedBy(left)) return left;
 		Value right = TypeHelper.Unwrap(node.Right.Accept(this, location));
 		if (!location.TryReadClass(left.Tag, out Class? type)) throw new SymbolNotFoundIssue(left.Tag, "Type class", node.Left.RangePosition);
-		if (!type.TryReadOperation($"[{node.Symbol}]", [left.Tag, right.Tag], out Operation? operation)) throw new NoMatchingOverloadIssue($"[{node.Symbol}]", [left.Tag, right.Tag], nodeOperator.RangePosition);
+		if (!type.TryReadOperation($"[{nodeOperator.Name}]", [left.Tag, right.Tag], out Operation? operation)) throw new NoMatchingOverloadIssue($"[{nodeOperator.Name}]", [left.Tag, right.Tag], nodeOperator.RangePosition);
 		return operation.Invoke([left, right], location, node.RangePosition);
 	}
 
@@ -227,7 +227,7 @@ internal class Evaluator : IEvaluator<Value>
 
 	public Value Evaluate(Scope location, ForStatementNode node)
 	{
-		string typeName = node.Type.Accept(this, location).As<Class>().Content.Name;
+		string tag = node.Type.Accept(this, location).As<Class>().Content.Name;
 		Value generator = node.Collection.Accept(this, location);
 		if (location.TryReadClass(generator.Tag, out Class? type) && type.TryReadOperation($"[{Operators.Spread}]", [generator.Tag], out Operation? operation)) generator = operation.Invoke([generator], location, node.RangePosition);
 
@@ -237,9 +237,9 @@ internal class Evaluator : IEvaluator<Value>
 			if (hasNext.Tag != Types.Boolean) throw new TypeMismatchIssue(Types.Boolean, hasNext.Tag, node.RangePosition);
 			if (!hasNext.As<bool>().Content) break;
 			Value current = generator.RunOperation("current", [], location, node.RangePosition);
-			if (!TypeHelper.IsCompatible(typeName, current.Tag, location)) throw new TypeMismatchIssue(typeName, current.Tag, node.Collection.RangePosition);
+			if (!TypeHelper.IsCompatible(tag, current.Tag, location)) throw new TypeMismatchIssue(tag, current.Tag, node.Collection.RangePosition);
 			Scope scope = location.GetSubscope("ForIn");
-			scope.TryRegisterVariable(node.Identifier.Name, typeName, current, false);
+			scope.TryRegisterVariable(node.Identifier.Name, tag, current, false);
 			if (node.Body.Accept(this, scope) is Interruption interruption)
 			{
 				if (interruption.Signal is BreakSignal) break;
@@ -272,10 +272,7 @@ internal class Evaluator : IEvaluator<Value>
 		{
 			if (!RuntimeHelpers.TryEnsureSufficientExecutionStack()) throw new CallDepthIssue(range);
 			Scope scope = location.GetSubscope("Call");
-			foreach ((Parameter parameter, Value argument) in parameters.Zip(arguments))
-			{
-				scope.TryRegisterVariable(parameter.Name, parameter.Type, argument);
-			}
+			foreach ((Parameter parameter, Value argument) in parameters.Zip(arguments)) scope.TryRegisterVariable(parameter.Name, parameter.Type, argument);
 			if (node.Body.Accept(this, scope) is Interruption interruption)
 			{
 				if (interruption.Signal is ReturnSignal signal) return signal.Value;
@@ -295,14 +292,14 @@ internal class Evaluator : IEvaluator<Value>
 	public Value Evaluate(Scope location, ReturnNode node)
 	{
 		Value value = node.Value?.Accept(this, location) ?? Value.Null;
-		return new Interruption(new ReturnSignal(node.RangePosition, value));
+		return new Interruption(new ReturnSignal(value, node.RangePosition));
 	}
 
 	public Value Evaluate(Scope location, ImportNode node)
 	{
 		ValueNode source = node.Source;
 		string name = source.Accept(this, location).As<string>().Content;
-		if (!RuntimeBuilder.TryReadModule(name, out Module? module)) throw new SymbolNotFoundIssue(name, "Module", source.RangePosition);
+		if (!runtime.TryReadModule(name, out Module? module)) throw new SymbolNotFoundIssue(name, "Module", source.RangePosition);
 		foreach (IdentifierNode member in node.Members)
 		{
 			if (!module.TryReadClass(member.Name, out Class? type, false)) throw new SymbolNotFoundIssue(member.Name, Types.Type, member.RangePosition);

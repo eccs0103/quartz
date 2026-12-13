@@ -6,7 +6,7 @@ namespace Quartz.Application.Evaluating;
 
 internal delegate void ClassConfigurator(ClassBuilder type, Class[] generics);
 
-internal class ModuleBuilder(Module module, Scope location)
+internal class ModuleBuilder(Module module)
 {
 	public void DeclareClass(string name, string[] generics, string? @base, ClassConfigurator configurator)
 	{
@@ -16,14 +16,11 @@ internal class ModuleBuilder(Module module, Scope location)
 			{
 				configurator.Invoke(new ClassBuilder(type), parameters);
 			}
-			Template template = new(name, generics, @base, TemplateConstructor, location);
-			if (!module.TryRegisterTemplate(template)) throw new SymbolAlreadyDeclaredIssue(name, ~Position.Zero);
+			if (!module.TryRegisterTemplate(name, generics, @base, TemplateConstructor)) throw new SymbolAlreadyDeclaredIssue(name, ~Position.Zero);
 			return;
 		}
 
-		Scope scope = location.GetSubscope(name);
-		Class type = new(name, scope, @base);
-		if (!module.TryRegisterClass(type)) throw new SymbolAlreadyDeclaredIssue(name, ~Position.Zero);
+		if (!module.TryRegisterClass(name, @base, out Class? type)) throw new SymbolAlreadyDeclaredIssue(name, ~Position.Zero);
 		configurator.Invoke(new ClassBuilder(type), []);
 	}
 }

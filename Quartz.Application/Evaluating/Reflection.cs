@@ -1,23 +1,20 @@
-using System.Collections;
-using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 using System.Text;
-using Quartz.Application.Evaluating;
 using Quartz.Domain.Evaluating;
 using Quartz.Shared.Helpers;
 using static Quartz.Domain.Definitions;
 using Module = Quartz.Domain.Evaluating.Module;
 
-namespace Quartz.Application.Metadata;
+namespace Quartz.Application.Evaluating;
 
 public static class Reflection
 {
 	public static IEnumerable<(string Name, string Content)> Generate(Runtime runtime)
 	{
-		foreach (Module module in RuntimeBuilder.ReadModules())
+		foreach (Module module in runtime.ReadModules())
 		{
 			List<string> blocks = [];
-			foreach (Container container in module.ReadTypes())
+			foreach (Container container in GetScope(module).ScanVariables(false).Select(variable => variable.Value.Content).OfType<Container>())
 			{
 				if (container is Class type && !Mangler.IsGeneric(type.Name, out string? _, out string[]? _)) blocks.Add(FormatClass(type));
 				if (container is Template template) blocks.Add(FormatTemplate(template));
@@ -50,9 +47,9 @@ public static class Reflection
 		builder.AppendLine(" {");
 
 		Scope scope = GetScope(type);
-		foreach (Variable variable in GetVariables(scope))
+		foreach (Variable variable in scope.ScanVariables(false))
 		{
-			if (IsOperator(variable, out Operator? @operator))
+			if (variable.Value.Content is Operator @operator)
 			{
 				AppendOperatorSignatures(builder, @operator, 1);
 				continue;
@@ -60,9 +57,9 @@ public static class Reflection
 			if (variable.Tag is Types.Type or Types.Template) continue;
 			builder.AppendLine($"\t{variable.Name} {variable.Tag};");
 		}
-		foreach (Variable variable in GetVariables(GetPropertyValue<Scope>(type, typeof(Class), "Statics")))
+		foreach (Variable variable in GetPropertyValue<Scope>(type, typeof(Class), "Statics").ScanVariables(false))
 		{
-			if (IsOperator(variable, out Operator? @operator)) AppendOperatorSignatures(builder, @operator, 0);
+			if (variable.Value.Content is Operator @operator) AppendOperatorSignatures(builder, @operator, 0);
 		}
 
 		builder.Append('}');
@@ -73,9 +70,9 @@ public static class Reflection
 	{
 		HashSet<string> signatures = [];
 		Scope scope = GetScope(@operator);
-		foreach (Variable variable in GetVariables(scope))
+		foreach (Variable variable in scope.ScanVariables(false))
 		{
-			if (!IsOperation(variable, out Operation? operation)) continue;
+			if (!(variable.Value.Content is Operation operation)) continue;
 			string formatted = FormatOperation(@operator.Name, operation, skip);
 			if (!signatures.Add(formatted)) continue;
 			builder.AppendLine($"\t{formatted};");
@@ -93,23 +90,13 @@ public static class Reflection
 
 	private static string FormatOperation(string name, Operation operation, int skip)
 	{
-		Parameter[] parameters = [.. operation.Parameters.Skip(skip)];
+		IEnumerable<Parameter> parameters = operation.Parameters.Skip(skip);
 		return $"{name}{Mangler.Parameters(parameters)} {operation.Result}";
 	}
 
 	private static Scope GetScope(Container container)
 	{
 		return GetPropertyValue<Scope>(container, typeof(Container), "Location");
-	}
-
-	private static IEnumerable<Variable> GetVariables(Scope scope)
-	{
-		IDictionary variables = GetPropertyValue<IDictionary>(scope, typeof(Scope), "Variables");
-		foreach (DictionaryEntry entry in variables)
-		{
-			if (entry.Value is not Variable variable) throw new InvalidOperationException($"Variable expected, got {entry.Value?.GetType().Name}.");
-			yield return variable;
-		}
 	}
 
 	private static string? GetBase(Class type)
@@ -125,34 +112,14 @@ public static class Reflection
 	private static T GetPropertyValue<T>(object instance, Type type, string name)
 	{
 		PropertyInfo property = type.GetProperty(name, BindingFlags.NonPublic | BindingFlags.Instance) ?? throw new InvalidOperationException($"Property '{name}' not found on {type.Name}.");
-		return (T?) property.GetValue(instance) ?? throw new InvalidOperationException($"Property '{name}' is null on {type.Name}.");
+		if (!(property.GetValue(instance) is T value)) throw new InvalidOperationException($"Property '{name}' is null on {type.Name}.");
+		return value;
 	}
 
 	private static T GetFieldValue<T>(object instance, Type type, string name)
 	{
 		FieldInfo field = type.GetField(name, BindingFlags.NonPublic | BindingFlags.Instance) ?? throw new InvalidOperationException($"Field '{name}' not found on {type.Name}.");
-		return (T?) field.GetValue(instance) ?? throw new InvalidOperationException($"Field '{name}' is null on {type.Name}.");
-	}
-
-	private static bool IsOperator(Variable variable, [NotNullWhen(true)] out Operator? @operator)
-	{
-		if (variable.Tag == Types.Function && variable.Value.Content is Operator content)
-		{
-			@operator = content;
-			return true;
-		}
-		@operator = null;
-		return false;
-	}
-
-	private static bool IsOperation(Variable variable, [NotNullWhen(true)] out Operation? operation)
-	{
-		if (variable.Tag == Types.Function && variable.Value.Content is Operation content)
-		{
-			operation = content;
-			return true;
-		}
-		operation = null;
-		return false;
+		if (!(field.GetValue(instance) is T value)) throw new InvalidOperationException($"Field '{name}' is null on {type.Name}.");
+		return value;
 	}
 }

@@ -4,7 +4,6 @@ using Quartz.Domain.Exceptions;
 using Quartz.Domain.Exceptions.Lexing;
 using Quartz.Domain.Exceptions.Parsing;
 using Quartz.Domain.Lexing;
-using Quartz.Shared.Extensions;
 using Quartz.Shared.Helpers;
 using static Quartz.Domain.Lexing.Token;
 
@@ -135,11 +134,11 @@ public partial class Lexer
 			{
 				Match match = regex.Match(code, cursor);
 				if (!match.Success) continue;
-				(string value, int length) = match;
-				cursor += length;
+				string value = match.Value;
+				cursor += value.Length;
 
 				MutablePosition position = new(begin);
-				Position end = position.Increment(value.AsSpan(0, length - 1)).ToImmutable();
+				Position end = position.Increment(value.AsSpan(0, value.Length - 1)).ToImmutable();
 				if (unknown is Types type)
 				{
 					FixKeyword(ref type, value);
@@ -148,7 +147,7 @@ public partial class Lexer
 					nesting.Track(token);
 				}
 				else if (nesting.IsOpen && value.AsSpan().ContainsAny('\r', '\n')) throw nesting.Unclosed();
-				begin = position.Increment(value[length - 1]).ToImmutable();
+				begin = position.Increment(value[value.Length - 1]).ToImmutable();
 
 				hasChanges = true;
 				break;

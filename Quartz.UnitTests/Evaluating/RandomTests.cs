@@ -7,7 +7,7 @@ public sealed class RandomTests
 {
 	private static void ShouldHold(string condition)
 	{
-		Script.Main($"inside Boolean : true;\nfor (round Number in Iterator.range(2000)) if (!({condition})) inside : false;\nConsole.write(inside);").ShouldPrint("true");
+		Script.RunMain($"inside Boolean : true;\nfor (round Number in Iterator.range(2000)) if (!({condition})) inside : false;\nConsole.write(inside);").ShouldPrint("true");
 	}
 
 	[Theory]
@@ -36,7 +36,7 @@ public sealed class RandomTests
 	[Fact]
 	public void Values_ReachEveryInteger()
 	{
-		Script.Main("seen Array<Boolean> : [false, false, false];\nfor (round Number in Iterator.range(500)) seen[Random.shared().integer(2)] : true;\nConsole.write(seen);").ShouldPrint("[true, true, true]");
+		Script.RunMain("seen Array<Boolean> : [false, false, false];\nfor (round Number in Iterator.range(500)) seen[Random.shared().integer(2)] : true;\nConsole.write(seen);").ShouldPrint("[true, true, true]");
 	}
 
 	[Theory]
@@ -53,7 +53,7 @@ public sealed class RandomTests
 	[Fact]
 	public void Range_GivesEveryNumberOnce()
 	{
-		Script.Main("values Array<Boolean> : [false, false, false, false, false];\ncount Number : 0;\nfor (number Number in Random.shared().range(0, 5)) { values[number] : true; count : count + 1; }\nConsole.write(values);\nConsole.write(count);").ShouldPrint("[true, true, true, true, true]", "5");
+		Script.RunMain("values Array<Boolean> : [false, false, false, false, false];\ncount Number : 0;\nfor (number Number in Random.shared().range(0, 5)) { values[number] : true; count : count + 1; }\nConsole.write(values);\nConsole.write(count);").ShouldPrint("[true, true, true, true, true]", "5");
 	}
 
 	[Fact]
@@ -69,7 +69,7 @@ public sealed class RandomTests
 	[InlineData("Array<String>", "[\"a\", \"b\"]", "values.contains(\"a\") and values.contains(\"b\")", "true")]
 	public void Shuffle_KeepsElements(string type, string literal, string check, string expected)
 	{
-		Script.Main($"values {type} : {literal};\nRandom.shared().shuffle(values);\nConsole.write({check});\nConsole.write(values.length());").ShouldPrint(expected, literal.Split(',').Length.ToString());
+		Script.RunMain($"values {type} : {literal};\nRandom.shared().shuffle(values);\nConsole.write({check});\nConsole.write(values.length());").ShouldPrint(expected, literal.Split(',').Length.ToString());
 	}
 
 	[Theory]

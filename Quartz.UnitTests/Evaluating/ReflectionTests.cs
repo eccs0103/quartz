@@ -1,6 +1,5 @@
 using Quartz.Application.Evaluating;
 using Quartz.Application.Lexing;
-using Quartz.Application.Metadata;
 using Shouldly;
 using Xunit;
 

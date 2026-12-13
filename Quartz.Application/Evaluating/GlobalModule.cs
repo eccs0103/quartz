@@ -734,7 +734,7 @@ internal static class GlobalModule
 			type.DeclareOperation("to_string", [], Types.String, static (@this, arguments, scope, range) =>
 			{
 				IEnumerable<Value> elements = @this.RunOperation($"[{Operators.Spread}]", [], scope, range).As<Sequence>().Content.ReadRest();
-				string[] strings = [.. elements.Select(value => value.RunOperation("to_string", [], scope, range).As<string>().Content)];
+				IEnumerable<string> strings = elements.Select(value => value.RunOperation("to_string", [], scope, range).As<string>().Content);
 				return new Value<string>(Types.String, Mangler.Collection(strings));
 			});
 			type.DeclareOperation("length", [], Types.Number, static (@this, arguments, scope, range) =>

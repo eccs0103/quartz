@@ -1,7 +1,7 @@
 using System.Net;
 using System.Net.Sockets;
 using System.Text;
-using Quartz.Shared;
+using Quartz.Shared.Helpers;
 using Shouldly;
 using Xunit;
 

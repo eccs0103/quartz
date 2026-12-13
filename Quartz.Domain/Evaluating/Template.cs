@@ -23,12 +23,12 @@ public class Template(string name, string[] generics, string? @base, TemplateBui
 		string? parent = @base;
 		if (@base != null && Mangler.IsGeneric(@base, out string? template, out string[]? parameters))
 		{
-			string[] names = [.. parameters.Select((parameter) =>
+			IEnumerable<string> names = parameters.Select((parameter) =>
 			{
 				int index = Array.IndexOf(generics, parameter);
 				if (index < 0) return parameter;
 				return arguments[index].Name;
-			})];
+			});
 			parent = Mangler.Generics(template, names);
 		}
 		Class type = new(name, scope, parent);

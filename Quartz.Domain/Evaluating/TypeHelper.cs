@@ -13,10 +13,7 @@ public static class TypeHelper
 			if (value == Types.Null) return true;
 			return IsCompatible(inner, value, scope);
 		}
-		if (scope.TryReadClass(target, out Class? typeTarget) && scope.TryReadClass(value, out Class? typeValue))
-		{
-			return typeValue.Depth >= typeTarget.Depth && typeValue.Display[typeTarget.Depth] == typeTarget.Id;
-		}
+		if (scope.TryReadClass(target, out Class? typeTarget) && scope.TryReadClass(value, out Class? typeValue)) return typeValue.Inherits(typeTarget);
 		return false;
 	}
 
@@ -28,14 +25,7 @@ public static class TypeHelper
 	public static Value Unwrap(Value value)
 	{
 		if (value.Content == Value.Empty) return Value.Null;
-		string tag = UnwrapTag(value.Tag);
-		if (tag == value.Tag) return value;
-		return new Value<object>(tag, value.Content);
-	}
-
-	private static string UnwrapTag(string tag)
-	{
-		if (Mangler.IsNullable(tag, out string? inner)) return inner;
-		return tag;
+		if (!Mangler.IsNullable(value.Tag, out string? inner)) return value;
+		return new Value<object>(inner, value.Content);
 	}
 }

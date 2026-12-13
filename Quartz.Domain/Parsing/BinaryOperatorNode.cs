@@ -9,7 +9,7 @@ public class BinaryOperatorNode(IdentifierNode @operator, Node left, Node right,
 	public Node Left { get; } = left;
 	public Node Right { get; } = right;
 
-	private static readonly Dictionary<string, int> Precedence = new()
+	private static Dictionary<string, int> Precedence { get; } = new()
 	{
 		{ Operators.Multiply, 3 }, { Operators.Divide, 3 }, { Operators.Modulo, 3 },
 		{ Operators.Plus, 2 }, { Operators.Minus, 2 },
@@ -26,7 +26,7 @@ public class BinaryOperatorNode(IdentifierNode @operator, Node left, Node right,
 
 	private static string Format(Node node, int? target)
 	{
-		if (node is not BinaryOperatorNode binary) return $"{node}";
+		if (!(node is BinaryOperatorNode binary)) return $"{node}";
 		int current = Precedence.GetValueOrDefault(binary.Operator.Name, 0);
 		string left = Format(binary.Left, current);
 		string right = Format(binary.Right, current);

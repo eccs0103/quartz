@@ -7,7 +7,7 @@ public sealed class ArrayTests
 {
 	private static Outcome Run(string statements)
 	{
-		return Script.Main($"numbers Array<Number> : [5, 1, 4, 2, 8];\nrepeated Array<Number> : [1, 2, 1, 2];\n{statements}");
+		return Script.RunMain($"numbers Array<Number> : [5, 1, 4, 2, 8];\nrepeated Array<Number> : [1, 2, 1, 2];\n{statements}");
 	}
 
 	[Theory]
@@ -53,13 +53,13 @@ public sealed class ArrayTests
 	[Fact]
 	public void Write_NestedElement()
 	{
-		Script.Main("grid Array<Array<Number>> : [[1, 2], [3]];\ngrid[1][0] : 9;\nConsole.write(grid);").ShouldPrint("[[1, 2], [9]]");
+		Script.RunMain("grid Array<Array<Number>> : [[1, 2], [3]];\ngrid[1][0] : 9;\nConsole.write(grid);").ShouldPrint("[[1, 2], [9]]");
 	}
 
 	[Fact]
 	public void Write_ArrayOfAny_TakesAnything()
 	{
-		Script.Main("mixed Array<Any> : [1, \"a\"];\nmixed[0] : true;\nConsole.write(mixed);").ShouldPrint("[true, a]");
+		Script.RunMain("mixed Array<Any> : [1, \"a\"];\nmixed[0] : true;\nConsole.write(mixed);").ShouldPrint("[true, a]");
 	}
 
 	[Theory]
@@ -148,7 +148,7 @@ public sealed class ArrayTests
 	[InlineData("letters Array<Number> : [];", "[]")]
 	public void Sort_EachComparableType(string declaration, string expected)
 	{
-		Script.Main($"{declaration.Replace("Array<Number> : []", "Array<Number> : [0].slice(1)")}\nletters.sort();\nConsole.write(letters);").ShouldPrint(expected);
+		Script.RunMain($"{declaration.Replace("Array<Number> : []", "Array<Number> : [0].slice(1)")}\nletters.sort();\nConsole.write(letters);").ShouldPrint(expected);
 	}
 
 	[Theory]
@@ -157,7 +157,7 @@ public sealed class ArrayTests
 	[InlineData("values Array<Array<Number>> : [[1], [2]];", "No overload for '[<]' matches arguments (Array<Number>, Array<Number>)")]
 	public void Sort_WithoutOrder_IsRefused(string declaration, string message)
 	{
-		Script.Main($"{declaration}\nvalues.sort();").ShouldFail(message);
+		Script.RunMain($"{declaration}\nvalues.sort();").ShouldFail(message);
 	}
 
 	[Theory]
@@ -193,7 +193,7 @@ public sealed class ArrayTests
 	[Fact]
 	public void Filled_CanChange()
 	{
-		Script.Main("values Array<Number> : Array<Number>.filled(3, 0);\nvalues[1] : 5;\nConsole.write(values);").ShouldPrint("[0, 5, 0]");
+		Script.RunMain("values Array<Number> : Array<Number>.filled(3, 0);\nvalues[1] : 5;\nConsole.write(values);").ShouldPrint("[0, 5, 0]");
 	}
 
 	[Theory]

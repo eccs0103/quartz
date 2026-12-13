@@ -111,7 +111,7 @@ public sealed class OperatorTests
 	[Fact]
 	public void Equality_SameArray_IsTrue()
 	{
-		Script.Main("values Array<Number> : [1];\nother Array<Number> : values;\nConsole.write(values = other);").ShouldPrint("true");
+		Script.RunMain("values Array<Number> : [1];\nother Array<Number> : values;\nConsole.write(values = other);").ShouldPrint("true");
 	}
 
 	[Theory]
@@ -155,7 +155,7 @@ public sealed class OperatorTests
 	[Fact]
 	public void Logic_GuardsIndex()
 	{
-		Script.Main("values Array<Number> : [7];\nConsole.write(values.length() > 1 and values[1] = 1);").ShouldPrint("false");
+		Script.RunMain("values Array<Number> : [7];\nConsole.write(values.length() > 1 and values[1] = 1);").ShouldPrint("false");
 	}
 
 	[Theory]

@@ -7,7 +7,7 @@ public sealed class IteratorTests
 {
 	private static Outcome List(string range)
 	{
-		return Script.Main($"for (item Any in {range}) Console.write(item);");
+		return Script.RunMain($"for (item Any in {range}) Console.write(item);");
 	}
 
 	[Theory]
@@ -39,7 +39,7 @@ public sealed class IteratorTests
 	[Fact]
 	public void Range_FractionalStep_DoesNotDrift()
 	{
-		Script.Main("count Number : 0;\nlast Number : 0;\nfor (value Number in Iterator.range(0, 1, 0.1)) { count : count + 1; last : value; }\nConsole.write(count);\nConsole.write(last);").ShouldPrint("10", "0.9");
+		Script.RunMain("count Number : 0;\nlast Number : 0;\nfor (value Number in Iterator.range(0, 1, 0.1)) { count : count + 1; last : value; }\nConsole.write(count);\nConsole.write(last);").ShouldPrint("10", "0.9");
 	}
 
 	[Theory]

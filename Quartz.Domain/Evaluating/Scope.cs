@@ -138,14 +138,8 @@ public class Scope
 
 	public IEnumerable<Variable> ScanVariables(bool deep = true)
 	{
-		foreach (Variable variable in Variables.Values)
-		{
-			yield return variable;
-		}
+		foreach (Variable variable in Variables.Values) yield return variable;
 		if (!deep || Parent == null) yield break;
-		foreach (Variable variable in Parent.ScanVariables())
-		{
-			yield return variable;
-		}
+		foreach (Variable variable in Parent.ScanVariables()) yield return variable;
 	}
 }

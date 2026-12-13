@@ -1,11 +1,10 @@
 using Quartz.Application.Evaluating;
 using Quartz.Application.Lexing;
-using Quartz.Application.Metadata;
 using Quartz.Application.Parsing;
 using Quartz.Domain.Exceptions;
 using Quartz.Domain.Lexing;
 using Quartz.Domain.Parsing;
-using Quartz.Shared;
+using Quartz.Shared.Helpers;
 
 namespace Quartz.Application;
 
@@ -79,10 +78,7 @@ public class Interpreter(Interpreter.Options options)
 
 	public void RunInteractiveMode()
 	{
-		foreach (string program in Source.ReadPrograms())
-		{
-			Run(program);
-		}
+		foreach (string program in Source.ReadPrograms()) Run(program);
 	}
 
 	public bool RunScriptMode(string path)

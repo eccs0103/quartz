@@ -2,6 +2,12 @@
 
 All notable changes to this product vision are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 2026-12-11
+
+### Added
+
+- [0041](decisions/0041-the-header-only-describes-the-language-and-the-language-never-changes-to-serve-it.md) The header only describes the language, and the language never changes to serve it
+
 ## 2026-12-10
 
 ### Added

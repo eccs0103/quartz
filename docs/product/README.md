@@ -2,7 +2,7 @@
 
 > For people who want to write small programs in a simple, strictly typed language, Quartz is a custom-built programming language that runs scripts from a prompt, files or the web, and catches type and `null` mistakes at the line that causes them.
 
-Updated 2026-12-10 · [Decisions](decisions/README.md) · [Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md) · [Glossary](GLOSSARY.md)
+Updated 2026-12-11 · [Decisions](decisions/README.md) · [Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md) · [Glossary](GLOSSARY.md)
 
 ## Target users
 
@@ -56,3 +56,4 @@ Updated 2026-12-10 · [Decisions](decisions/README.md) · [Changelog](CHANGELOG.
 22. `a <= b` always means `(a < b) or (a = b)`, and `>=` likewise ([0034](decisions/0034-a-less-or-equal-b-is-a-less-b-or-a-equal-b.md)).
 23. A text and an array share a read-only array; only an array can change, and a change to a text is refused like any missing operation; an array has no `+`, a text keeps it; nothing changes an array's size, and `Array<Type>.filled` builds one of any length ([0040](decisions/0040-a-read-only-array-never-changes-size-and-an-array-of-any-length-is-built-on-its-type.md)).
 24. A `Random` is a value; `Random.shared()` is the one everyone uses, and a shared value of any type is named `shared` ([0039](decisions/0039-a-random-is-a-value-and-random-shared-is-the-one-everyone-uses.md)).
+25. `--header` only describes the language; nothing in the language exists or changes only to serve it ([0041](decisions/0041-the-header-only-describes-the-language-and-the-language-never-changes-to-serve-it.md)).

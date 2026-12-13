@@ -37,7 +37,7 @@ public sealed class StringTests
 	[InlineData("text String : \"abc\";\ntext.swap(0, 1);", "No overload for 'swap' matches arguments (String, Number, Number)")]
 	public void Change_IsRefused(string code, string message)
 	{
-		Script.Main(code).ShouldFail(message);
+		Script.RunMain(code).ShouldFail(message);
 	}
 
 	[Theory]
@@ -263,6 +263,6 @@ public sealed class StringTests
 	[Fact]
 	public void Sort_Texts_ByCodeOrder()
 	{
-		Script.Main("names Array<String> : [\"Linus\", \"ada\", \"Ada\", \"Grace\"];\nnames.sort();\nConsole.write(names);").ShouldPrint("[Ada, Grace, Linus, ada]");
+		Script.RunMain("names Array<String> : [\"Linus\", \"ada\", \"Ada\", \"Grace\"];\nnames.sort();\nConsole.write(names);").ShouldPrint("[Ada, Grace, Linus, ada]");
 	}
 }

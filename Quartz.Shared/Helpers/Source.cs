@@ -1,6 +1,6 @@
 using System.Text;
 
-namespace Quartz.Shared;
+namespace Quartz.Shared.Helpers;
 
 public static class Source
 {

@@ -17,13 +17,13 @@ public sealed class SequenceTests
 	[Fact]
 	public void NextAndCurrent_WalkTheSequence()
 	{
-		Script.Main("items Sequence<Number> : Iterator.range(1, 4);\nwhile (items.next()) Console.write(items.current());").ShouldPrint("1", "2", "3");
+		Script.RunMain("items Sequence<Number> : Iterator.range(1, 4);\nwhile (items.next()) Console.write(items.current());").ShouldPrint("1", "2", "3");
 	}
 
 	[Fact]
 	public void Next_AfterEnd_StaysFalse()
 	{
-		Script.Main("items Sequence<Number> : Iterator.range(1);\nConsole.write(items.next());\nConsole.write(items.next());\nConsole.write(items.next());").ShouldPrint("true", "false", "false");
+		Script.RunMain("items Sequence<Number> : Iterator.range(1);\nConsole.write(items.next());\nConsole.write(items.next());\nConsole.write(items.next());").ShouldPrint("true", "false", "false");
 	}
 
 	[Theory]
@@ -34,13 +34,13 @@ public sealed class SequenceTests
 	[InlineData("items Sequence<Number> : Random.shared().range(0, 1);\nitems.next();\nitems.next();\nConsole.write(items.current());")]
 	public void Current_WithoutValue_IsRefused(string code)
 	{
-		Script.Main(code).ShouldFail("Sequence has no current value: call next() first");
+		Script.RunMain(code).ShouldFail("Sequence has no current value: call next() first");
 	}
 
 	[Fact]
 	public void Sequence_IsUsedUp()
 	{
-		Script.Main("items Sequence<Number> : Iterator.range(3);\nfor (item Number in items) Console.write(item);\nfor (item Number in items) Console.write(item);").ShouldPrint("0", "1", "2");
+		Script.RunMain("items Sequence<Number> : Iterator.range(3);\nfor (item Number in items) Console.write(item);\nfor (item Number in items) Console.write(item);").ShouldPrint("0", "1", "2");
 	}
 
 	[Fact]
@@ -58,6 +58,6 @@ public sealed class SequenceTests
 	[Fact]
 	public void Sequence_OfCharacters_IsNotSequenceOfNumbers()
 	{
-		Script.Main("letters Sequence<Character> : Iterator.range(1);").ShouldFail("Expected type 'Sequence<Character>', but got 'Sequence<Number>'", 3, 31);
+		Script.RunMain("letters Sequence<Character> : Iterator.range(1);").ShouldFail("Expected type 'Sequence<Character>', but got 'Sequence<Number>'", 3, 31);
 	}
 }

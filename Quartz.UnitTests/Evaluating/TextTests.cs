@@ -55,7 +55,7 @@ public sealed class TextTests
 	[Fact]
 	public void Hole_UsesData()
 	{
-		Script.Main("first String : \"John\";\nage Number : 30;\nConsole.write(\"{first} is {age + 1}\");").ShouldPrint("John is 31");
+		Script.RunMain("first String : \"John\";\nage Number : 30;\nConsole.write(\"{first} is {age + 1}\");").ShouldPrint("John is 31");
 	}
 
 	[Fact]

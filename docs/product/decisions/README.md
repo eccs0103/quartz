@@ -44,3 +44,4 @@ One record per product decision, in the [MADR 4.0](https://adr.github.io/madr/) 
 | [0038](0038-built-in-names-are-full-words-and-an-operation-lives-on-the-value-it-acts-on.md) | 2026-12-10 | Built-in names are full words, and an operation lives on the value it acts on | accepted | project author |
 | [0039](0039-a-random-is-a-value-and-random-shared-is-the-one-everyone-uses.md) | 2026-12-10 | A random is a value, and `Random.shared()` is the one everyone uses | accepted | project author |
 | [0040](0040-a-read-only-array-never-changes-size-and-an-array-of-any-length-is-built-on-its-type.md) | 2026-12-10 | A read-only array never changes size, and an array of any length is built on its type | accepted | project author |
+| [0041](0041-the-header-only-describes-the-language-and-the-language-never-changes-to-serve-it.md) | 2026-12-11 | The header only describes the language, and the language never changes to serve it | accepted | project author |

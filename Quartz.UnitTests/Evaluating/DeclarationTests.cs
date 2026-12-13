@@ -26,7 +26,7 @@ public sealed class DeclarationTests
 	[InlineData("Template", "Array", "Array")]
 	public void Declare_CompatibleValue_Holds(string type, string value, string printed)
 	{
-		Script.Main($"x {type} : {value};\nConsole.write(x);").ShouldPrint(printed);
+		Script.RunMain($"x {type} : {value};\nConsole.write(x);").ShouldPrint(printed);
 	}
 
 	[Theory]
@@ -37,7 +37,7 @@ public sealed class DeclarationTests
 	[InlineData("Null")]
 	public void Declare_OptionalWithoutValue_IsNull(string type)
 	{
-		Script.Main($"x {type};\nConsole.write(x);").ShouldPrint("null");
+		Script.RunMain($"x {type};\nConsole.write(x);").ShouldPrint("null");
 	}
 
 	[Theory]
@@ -46,7 +46,7 @@ public sealed class DeclarationTests
 	[InlineData("Array<Number?>")]
 	public void Declare_RequiredWithoutValue_IsRefused(string type)
 	{
-		Script.Main($"value {type};").ShouldFail("Variable 'value' must be initialized", 3, 1);
+		Script.RunMain($"value {type};").ShouldFail("Variable 'value' must be initialized", 3, 1);
 	}
 
 	[Theory]
@@ -65,31 +65,31 @@ public sealed class DeclarationTests
 	[InlineData("Type", "Array", "Expected type 'Type', but got 'Template'")]
 	public void Declare_IncompatibleValue_IsRefused(string type, string value, string message)
 	{
-		Script.Main($"x {type} : {value};").ShouldFail(message, 3, 6 + type.Length);
+		Script.RunMain($"x {type} : {value};").ShouldFail(message, 3, 6 + type.Length);
 	}
 
 	[Fact]
 	public void Declare_Twice_IsRefused()
 	{
-		Script.Main("x Number : 1;\nx Number : 2;").ShouldFail("Symbol 'x' is already declared", 4, 1);
+		Script.RunMain("x Number : 1;\nx Number : 2;").ShouldFail("Symbol 'x' is already declared", 4, 1);
 	}
 
 	[Fact]
 	public void Declare_SameNameInInnerBlock_Shadows()
 	{
-		Script.Main("x Number : 1;\n{ x String : \"inner\"; Console.write(x); }\nConsole.write(x);").ShouldPrint("inner", "1");
+		Script.RunMain("x Number : 1;\n{ x String : \"inner\"; Console.write(x); }\nConsole.write(x);").ShouldPrint("inner", "1");
 	}
 
 	[Fact]
 	public void Declare_InBlock_IsGoneAfterIt()
 	{
-		Script.Main("{ inner Number : 1; }\nConsole.write(inner);").ShouldFail("Variable 'inner' not found", 4, 15);
+		Script.RunMain("{ inner Number : 1; }\nConsole.write(inner);").ShouldFail("Variable 'inner' not found", 4, 15);
 	}
 
 	[Fact]
 	public void Declare_AfterBlockWithSameName_IsNew()
 	{
-		Script.Main("{ x Number : 1; }\nx String : \"outer\";\nConsole.write(x);").ShouldPrint("outer");
+		Script.RunMain("{ x Number : 1; }\nx String : \"outer\";\nConsole.write(x);").ShouldPrint("outer");
 	}
 
 	[Theory]
@@ -104,7 +104,7 @@ public sealed class DeclarationTests
 	[InlineData("y Number : 1; x Array<y> : [1];", "Expected type 'Type', but got 'Number'", 23)]
 	public void Declare_UnknownOrWrongType_IsRefused(string code, string message, int column)
 	{
-		Script.Main(code).ShouldFail(message, 3, column);
+		Script.RunMain(code).ShouldFail(message, 3, column);
 	}
 
 	[Theory]
@@ -115,25 +115,25 @@ public sealed class DeclarationTests
 	[InlineData("Any", "1", "null")]
 	public void Assign_CompatibleValue_Replaces(string type, string first, string second)
 	{
-		Script.Main($"x {type} : {first};\nx : {second};\nConsole.write(x);").ShouldPrint(second.Trim('"'));
+		Script.RunMain($"x {type} : {first};\nx : {second};\nConsole.write(x);").ShouldPrint(second.Trim('"'));
 	}
 
 	[Fact]
 	public void Assign_IncompatibleValue_IsRefused()
 	{
-		Script.Main("x Number : 10;\nx : \"string\";").ShouldFail("Expected type 'Number', but got 'String'", 4, 1);
+		Script.RunMain("x Number : 10;\nx : \"string\";").ShouldFail("Expected type 'Number', but got 'String'", 4, 1);
 	}
 
 	[Fact]
 	public void Assign_Undeclared_IsRefused()
 	{
-		Script.Main("x : 1;").ShouldFail("Variable 'x' not found", 3, 1);
+		Script.RunMain("x : 1;").ShouldFail("Variable 'x' not found", 3, 1);
 	}
 
 	[Fact]
 	public void Assign_ToOuterVariableFromBlock_ChangesIt()
 	{
-		Script.Main("x Number : 1;\n{ x : 2; }\nConsole.write(x);").ShouldPrint("2");
+		Script.RunMain("x Number : 1;\n{ x : 2; }\nConsole.write(x);").ShouldPrint("2");
 	}
 
 	[Theory]
@@ -143,7 +143,7 @@ public sealed class DeclarationTests
 	[InlineData("Iterator : 5;", "Iterator")]
 	public void Assign_ToBuiltIn_IsRefused(string code, string name)
 	{
-		Script.Main(code).ShouldFail($"Cannot assign to immutable target '{name}'", 3, 1);
+		Script.RunMain(code).ShouldFail($"Cannot assign to immutable target '{name}'", 3, 1);
 	}
 
 	[Theory]
@@ -151,19 +151,19 @@ public sealed class DeclarationTests
 	[InlineData("Console.write : 1;")]
 		public void Assign_ToNonVariable_IsRefused(string code)
 	{
-		Script.Main(code).ShouldFail("Assignment target must be a variable or an element", 3, 1);
+		Script.RunMain(code).ShouldFail("Assignment target must be a variable or an element", 3, 1);
 	}
 
 	[Fact]
 	public void Assign_ToExpressionInBrackets_IsRefusedAtItsInside()
 	{
-		Script.Main("(1 + 2) : 3;").ShouldFail("Assignment target must be a variable or an element", 3, 2);
+		Script.RunMain("(1 + 2) : 3;").ShouldFail("Assignment target must be a variable or an element", 3, 2);
 	}
 
 	[Fact]
 	public void Assign_SharesArray()
 	{
-		Script.Main("first Array<Number> : [1, 2];\nsecond Array<Number> : first;\nsecond[0] : 9;\nConsole.write(first);").ShouldPrint("[9, 2]");
+		Script.RunMain("first Array<Number> : [1, 2];\nsecond Array<Number> : first;\nsecond[0] : 9;\nConsole.write(first);").ShouldPrint("[9, 2]");
 	}
 
 	[Fact]

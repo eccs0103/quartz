@@ -10,7 +10,7 @@ internal static class SystemModule
 {
 	public static void Declare(ModuleBuilder module)
 	{
-		module.DeclareClass("Console", [], Types.Any, static (type, _) =>
+		module.DeclareClass(Types.Console, [], Types.Any, static (type, _) =>
 		{
 			type.DeclareStatic("read", [], Types.String, static (arguments, scope, range) =>
 			{
@@ -39,7 +39,7 @@ internal static class SystemModule
 				return Value.Null;
 			});
 		});
-		module.DeclareClass("Random", [], Types.Any, static (type, _) =>
+		module.DeclareClass(Types.Random, [], Types.Any, static (type, _) =>
 		{
 			type.DeclareOperation("boolean", [], Types.Boolean, static (@this, arguments, scope, range) =>
 			{
@@ -151,9 +151,9 @@ internal static class SystemModule
 				@this.As<Random>().Content.Shuffle(arguments[0].As<Value[]>().Content);
 				return Value.Null;
 			});
-			type.DeclareStatic("shared", [], "Random", static (arguments, scope, range) =>
+			type.DeclareStatic("shared", [], Types.Random, static (arguments, scope, range) =>
 			{
-				return new Value<Random>("Random", Random.Shared);
+				return new Value<Random>(Types.Random, Random.Shared);
 			});
 		});
 	}
