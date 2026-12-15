@@ -123,12 +123,9 @@ internal class Evaluator(Runtime runtime) : IEvaluator<Value>
 		}
 		if (node.Target is IdentifierNode nodeIdentifier)
 		{
-			if (location.TryReadOperator(nodeIdentifier.Name, out Operator? @operator))
-			{
-				if (!@operator.TryReadOperation(tags, out Operation? operation)) throw new NoMatchingOverloadIssue(nodeIdentifier.Name, tags, nodeIdentifier.RangePosition);
-				return operation.Invoke(arguments, location, node.RangePosition);
-			}
-			throw new SymbolNotFoundIssue(nodeIdentifier.Name, "Operator", nodeIdentifier.RangePosition);
+			if (!location.TryReadOperator(nodeIdentifier.Name, out Operator? @operator)) throw new SymbolNotFoundIssue(nodeIdentifier.Name, "Operator", nodeIdentifier.RangePosition);
+			if (!@operator.TryReadOperation(tags, out Operation? operation)) throw new NoMatchingOverloadIssue(nodeIdentifier.Name, tags, nodeIdentifier.RangePosition);
+			return operation.Invoke(arguments, location, node.RangePosition);
 		}
 		throw new NotCallableIssue($"{node.Target}", node.Target.RangePosition);
 	}

@@ -3,7 +3,7 @@ using Quartz.Shared.Helpers;
 
 namespace Quartz.Domain.Evaluating;
 
-public delegate void TemplateBuilder(Class type, Class[] parameters, Scope scope);
+public delegate void TemplateBuilder(Class type, Class[] parameters);
 
 public class Template(string name, string[] generics, string? @base, TemplateBuilder builder, Scope location) : Container(name, location)
 {
@@ -32,7 +32,7 @@ public class Template(string name, string[] generics, string? @base, TemplateBui
 			parent = Mangler.Generics(template, names);
 		}
 		Class type = new(name, scope, parent);
-		builder.Invoke(type, arguments, scope);
+		builder.Invoke(type, arguments);
 		return type;
 	}
 }

@@ -3,7 +3,6 @@ using Quartz.Domain.Evaluating;
 using Quartz.Shared.Helpers;
 using static Quartz.Domain.Definitions;
 
-
 namespace Quartz.Domain.Parsing;
 
 public class BlockNode(Node[] statements, Range<Position> range) : Node(range)

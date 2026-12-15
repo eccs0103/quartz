@@ -97,7 +97,8 @@ public sealed class ProgramTests : IDisposable
 	{
 		TcpListener probe = new(IPAddress.Loopback, 0);
 		probe.Start();
-		int port = ((IPEndPoint) probe.LocalEndpoint).Port;
+		if (!(probe.LocalEndpoint is IPEndPoint endpoint)) throw new InvalidOperationException("IP endpoint expected.");
+		int port = endpoint.Port;
 		probe.Stop();
 		using HttpListener listener = new();
 		listener.Prefixes.Add($"http://localhost:{port}/");

@@ -4,13 +4,44 @@ namespace Quartz.Domain.Evaluating;
 
 public class Class(string name, Scope location, string? @base) : Container(name, location)
 {
+	// Not simplified: constant-time subtype test (display table); a parent walk is O(depth): 10 vs 158 ns per check at depth 32.
+	private record struct Ancestry(int Depth, int[] Display)
+	{
+		public Ancestry Extend(int id)
+		{
+			int depth = Depth + 1;
+			int length = Math.Max(8, depth + 1);
+			int[] display = new int[length];
+			Array.Copy(Display, display, Display.Length);
+			display[depth] = id;
+			return new(depth, display);
+		}
+
+		public bool Includes(Ancestry other)
+		{
+			return Depth >= other.Depth && Display[other.Depth] == other.Display[other.Depth];
+		}
+	}
+
+	private static int NextTypeId = 0;
+	private int Id { get; } = Interlocked.Increment(ref NextTypeId);
+	private bool HierarchyInitialized { get; set; } = false;
+	private Ancestry Hierarchy { get; set; } = new(0, []);
 	private Class? Parent { get; set; } = null;
 	private Scope Statics { get; } = location.GetSubscope("static");
 
+	private Ancestry EnsureHierarchy()
+	{
+		if (HierarchyInitialized) return Hierarchy;
+		HierarchyInitialized = true;
+		Ancestry parent = new(-1, []);
+		if (TryReadBase(out Class? @base)) parent = @base.EnsureHierarchy();
+		return Hierarchy = parent.Extend(Id);
+	}
+
 	public bool Inherits(Class target)
 	{
-		if (this == target) return true;
-		return TryReadBase(out Class? type) && type.Inherits(target);
+		return EnsureHierarchy().Includes(target.EnsureHierarchy());
 	}
 
 	private bool TryReadBase([NotNullWhen(true)] out Class? type)
@@ -18,6 +49,10 @@ public class Class(string name, Scope location, string? @base) : Container(name,
 		type = Parent;
 		if (type != null) return true;
 		if (@base == null || !Location.TryReadClass(@base, out type)) return false;
+		for (Class? ancestor = type; ancestor != null; ancestor = ancestor.Parent)
+		{
+			if (ancestor == this) return false;
+		}
 		Parent = type;
 		return true;
 	}

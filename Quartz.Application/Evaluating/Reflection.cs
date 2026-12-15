@@ -7,9 +7,11 @@ using Module = Quartz.Domain.Evaluating.Module;
 
 namespace Quartz.Application.Evaluating;
 
+public record Header(string Name, string Content);
+
 public static class Reflection
 {
-	public static IEnumerable<(string Name, string Content)> Generate(Runtime runtime)
+	public static IEnumerable<Header> Generate(Runtime runtime)
 	{
 		foreach (Module module in runtime.ReadModules())
 		{
@@ -20,7 +22,7 @@ public static class Reflection
 				if (container is Template template) blocks.Add(FormatTemplate(template));
 			}
 			string content = string.Join("\n\n", blocks).ReplaceLineEndings("\n");
-			yield return (GetFileName(module), $"{content}\n");
+			yield return new Header(GetFileName(module), $"{content}\n");
 		}
 	}
 
@@ -40,7 +42,7 @@ public static class Reflection
 
 		if (type.Name != Types.Any)
 		{
-			string @base = GetBase(type) ?? throw new InvalidOperationException($"Base class not found for {type.Name}.");
+			string @base = GetBase(type);
 			builder.Append($" from {@base}");
 		}
 
@@ -99,9 +101,9 @@ public static class Reflection
 		return GetPropertyValue<Scope>(container, typeof(Container), "Location");
 	}
 
-	private static string? GetBase(Class type)
+	private static string GetBase(Class type)
 	{
-		return GetFieldValue<string?>(type, typeof(Class), "<base>P");
+		return GetFieldValue<string>(type, typeof(Class), "<base>P");
 	}
 
 	private static string[] GetGenerics(Template template)

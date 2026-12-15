@@ -12,7 +12,7 @@ internal class ModuleBuilder(Module module)
 	{
 		if (generics.Length > 0)
 		{
-			void TemplateConstructor(Class type, Class[] parameters, Scope scope)
+			void TemplateConstructor(Class type, Class[] parameters)
 			{
 				configurator.Invoke(new ClassBuilder(type), parameters);
 			}

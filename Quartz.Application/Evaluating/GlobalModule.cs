@@ -440,7 +440,7 @@ internal static class GlobalModule
 		});
 		module.DeclareClass(Types.String, [], $"{Types.ImmutableArray}<{Types.Character}>", static (type, _) =>
 		{
-			type.DeclareOperation($"[{Operators.Spread}]", [], $"{Types.Sequence}<{Types.Character}>", (@this, arguments, scope, range) =>
+			type.DeclareOperation($"[{Operators.Spread}]", [], $"{Types.Sequence}<{Types.Character}>", static (@this, arguments, scope, range) =>
 			{
 				string text = @this.As<string>().Content;
 				Sequence sequence = new(text.Select(character => new Value<char>(Types.Character, character)));
@@ -569,7 +569,7 @@ internal static class GlobalModule
 				string value = arguments[0].As<string>().Content;
 				double start = arguments[1].As<double>().Content;
 				if (!double.IsInteger(start) || start < 0 || start > text.Length) throw new OutOfRangeIssue(start, text.Length + 1, range);
-				string head = text.Substring(0, Math.Min((int) start + value.Length, text.Length));
+				string head = text.Substring(0, Min((int) start + value.Length, text.Length));
 				int found = head.LastIndexOf(value, StringComparison.Ordinal);
 				if (found < 0) return Value.Null;
 				return new Value<double>(Types.Number, found);

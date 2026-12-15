@@ -7,9 +7,9 @@ namespace Quartz.UnitTests.Evaluating;
 
 public sealed class ReflectionTests
 {
-	private static (string Name, string Content)[] Generate()
+	private static IEnumerable<Header> Generate()
 	{
-		return [.. Reflection.Generate(new Runtime())];
+		return Reflection.Generate(new Runtime());
 	}
 
 	[Fact]
