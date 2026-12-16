@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: deprecated
 date: 2025-09-24
 decision-makers: project author
 ---
@@ -31,3 +31,4 @@ Each release offers one runnable file per platform, with no installer.
 
 - Confidence: Inferred
 - Evidence: `.vscode/tasks.json` publish task: one self-contained file for win-x86, win-x64, win-arm64, osx-x64, osx-arm64, linux-x64, linux-arm, linux-arm64
+- Ended 2026-12-17: one file per platform is only how the author publishes, not a product promise (owner, in conversation, local)

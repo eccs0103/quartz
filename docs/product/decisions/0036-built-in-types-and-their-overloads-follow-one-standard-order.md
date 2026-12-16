@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: deprecated
 date: 2026-12-10
 decision-makers: project author
 ---
@@ -38,3 +38,4 @@ An operation with many values takes a `Sequence` or an `ImmutableArray`, never a
 
 - Confidence: Stated
 - Evidence: owner decision in conversation (local)
+- Ended 2026-12-17: the standard order is the author's own ordering method for writing the built-ins, not a product promise (owner, in conversation, local)

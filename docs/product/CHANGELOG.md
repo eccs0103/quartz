@@ -2,6 +2,33 @@
 
 All notable changes to this product vision are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 2026-12-17
+
+### Added
+
+- [0042](decisions/0042-quartz-keeps-the-smallest-structure-that-covers-the-whole-language.md) Quartz keeps the smallest structure that covers the whole language
+- [0043](decisions/0043-a-colon-assigns-and-an-equals-sign-compares.md) A colon assigns and an equals sign compares
+- [0044](decisions/0044-a-name-always-comes-before-its-type.md) A name always comes before its type
+- [0045](decisions/0045-operations-and-data-are-written-in-snake-case-types-in-pascal-case.md) Operations and data are written in snake case, types in Pascal case
+- [0046](decisions/0046-imports-and-deconstruction-share-one-form.md) Imports and deconstruction share one form
+- [0047](decisions/0047-and-and-or-are-words-and-not-is-a-sign.md) And and or are words, and not is a sign
+- [0048](decisions/0048-a-character-is-not-a-one-letter-text.md) A character is not a one-letter text
+- [0049](decisions/0049-quartz-has-no-unions-and-a-nullable-value-may-point-nowhere.md) Quartz has no unions, and a nullable value may point nowhere
+- [0050](decisions/0050-quartz-is-free-under-gpl-3-0-and-forks-of-the-interpreter-stay-open.md) Quartz is free under GPL-3.0, and forks of the interpreter stay open
+- [0051](decisions/0051-types-are-strict-for-good-and-built-in-constants-cannot-be-overwritten.md) Types are strict for good, and built-in constants cannot be overwritten
+- Roadmap: a script can fail on purpose, design open
+
+### Changed
+
+- [0017](decisions/0017-null-is-a-type-and-nullable-is-the-only-union.md) superseded by [0049](decisions/0049-quartz-has-no-unions-and-a-nullable-value-may-point-nowhere.md): `Type?` is a value that may point nowhere, not a union
+- [0001](decisions/0001-quartz-is-free-and-open-source-under-gpl-3-0.md) superseded by [0050](decisions/0050-quartz-is-free-under-gpl-3-0-and-forks-of-the-interpreter-stay-open.md): the reason for GPL-3.0 recorded
+- [0005](decisions/0005-every-value-keeps-its-declared-type-and-built-in-constants-cannot-be-overwritten.md) superseded by [0051](decisions/0051-types-are-strict-for-good-and-built-in-constants-cannot-be-overwritten.md): the reason for strict types recorded
+
+### Deprecated
+
+- [0010](decisions/0010-one-file-per-platform-nothing-else-to-install.md) One file per platform, nothing else to install: the author's publishing method, not a product promise
+- [0036](decisions/0036-built-in-types-and-their-overloads-follow-one-standard-order.md) Built-in types and their overloads follow one standard order: the author's ordering method, not a product promise
+
 ## 2026-12-11
 
 ### Added

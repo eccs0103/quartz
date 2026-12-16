@@ -1,6 +1,6 @@
 # Roadmap
 
-Updated 2026-12-10
+Updated 2026-12-17
 
 ## Next
 
@@ -26,4 +26,5 @@ Updated 2026-12-10
 - `item` and `shuffle` of a `Random` for arrays of any type, once operations can take a type (owner decision in conversation, local).
 - A `Random` of your own, made by constructors: without a seed (like `Random.shared()`) or with a seed, which gives the same numbers every run ([0039](decisions/0039-a-random-is-a-value-and-random-shared-is-the-one-everyone-uses.md)).
 - Containers: a growable `List`, and `Dictionary`, `Set`, `Queue`, `Stack`, in a `containers` module; `Array` stays fixed-length, as in C#. An array literal `[1, 2, 3]` may take the type of the data it fills, as C# collection expressions do (owner idea in conversation, local; proposed, not final).
-- How a script marks static and instance operations, what `this` means in each, and how a type is passed as a value: every situation studied first, no stacked modifier words (owner decision in conversation, local; not decided).
+- How a script marks static and instance operations, what `this` means in each, and how a type is passed as a value: every situation studied first, no stacked modifier words (owner decision in conversation, local).
+- A script can fail on purpose and the failure can be caught (throw and catch); a constructor that refuses a bad value needs it. Design open (owner, in conversation, local).

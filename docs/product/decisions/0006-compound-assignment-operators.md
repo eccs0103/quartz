@@ -32,3 +32,4 @@ Chosen option: "offer them". They ended in 0.1.12, removed as unstable and "temp
 
 - Confidence: Stated
 - Evidence: CHANGELOG 0.1.10 (added `+:` `-:` `*:` `/:`, 04.12.2023); 0.1.12 ("temporarily removed unstable operators", 10.02.2024)
+- 2026-12-17: the reason for the removal in 0.1.12 is not remembered (owner, in conversation, local)
