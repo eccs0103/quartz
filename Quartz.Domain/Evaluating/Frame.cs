@@ -64,14 +64,14 @@ public class Frame(Scope scope, Frame? parent)
 
 	public Local Allocate(Class type)
 	{
-		ParameterExpression slot = Expression.Variable(type.Representation);
+		ParameterExpression slot = Expression.Variable(type.RepresentationIn(Scope));
 		Slots.Add(slot);
 		return new Local(slot, type);
 	}
 
 	public Local Declare(string name, Class type, bool mutable)
 	{
-		ParameterExpression slot = Expression.Variable(type.Representation, name);
+		ParameterExpression slot = Expression.Variable(type.RepresentationIn(Scope), name);
 		Slots.Add(slot);
 		Local local = new ReadOnlyLocal(slot, type, name);
 		if (mutable) local = new Local(slot, type);
@@ -122,7 +122,7 @@ public class Frame(Scope scope, Frame? parent)
 	public Typed Constant(string tag, object value)
 	{
 		Class type = ReadClass(tag);
-		if (type.Representation == value.GetType()) return new Typed(Expression.Constant(value), type, this);
+		if (type.RepresentationIn(Scope) == value.GetType()) return new Typed(Expression.Constant(value), type, this);
 		if (value is Class content) return new Typed(Expression.Constant(Value.Type(content), typeof(Value)), type, this);
 		return new Typed(Expression.Constant(Value.From(tag, value)), type, this);
 	}
@@ -142,7 +142,7 @@ public class Frame(Scope scope, Frame? parent)
 	public Typed Wrap(Expression value, string tag)
 	{
 		Class type = ReadClass(tag);
-		return new Typed(new Typed(value, Any, this).Represent(type.Representation), type, this);
+		return new Typed(new Typed(value, Any, this).Represent(type.RepresentationIn(Scope)), type, this);
 	}
 
 	public Typed Statement(Expression content)

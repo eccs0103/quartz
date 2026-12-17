@@ -75,8 +75,8 @@ public record Typed(Expression Content, Class Type, Frame Frame)
 	public Typed Expect(string tag, Range<Position> range)
 	{
 		Class target = Frame.ReadClass(tag);
-		if (IsExact && !TypeHelper.IsCompatible(tag, Type.Name, Frame.Scope)) return new Typed(Fail(new TypeMismatchIssue(tag, Type.Name, range)).Represent(target.Representation), target, Frame);
-		if (IsExact) return new Typed(Represent(target.Representation), target, Frame);
+		if (IsExact && !TypeHelper.IsCompatible(tag, Type.Name, Frame.Scope)) return new Typed(Fail(new TypeMismatchIssue(tag, Type.Name, range)).Represent(target.RepresentationIn(Frame.Scope)), target, Frame);
+		if (IsExact) return new Typed(Represent(target.RepresentationIn(Frame.Scope)), target, Frame);
 		Expression checking = Expression.Call(Box(), new Func<string, Scope, Range<Position>, Value>(Value.Null.Expect).Method, Expression.Constant(tag), Expression.Constant(Frame.Scope), Expression.Constant(range));
 		return Frame.Wrap(checking, tag);
 	}

@@ -34,7 +34,7 @@ public class Class(string name, Scope location, string? @base) : Container(name,
 	private Scope Statics { get; } = location.GetSubscope("static");
 	private HashSet<string> Data { get; } = [];
 	public Operator Constructor { get; } = new(name, location.GetSubscope(name));
-	public Type Representation { get; private set; } = typeof(Value);
+	private Type Representation { get; set; } = typeof(Value);
 	public void Represent(Type representation)
 	{
 		Representation = representation;
@@ -53,6 +53,12 @@ public class Class(string name, Scope location, string? @base) : Container(name,
 			if (origin != null && variable.Value.Content is Template candidate && candidate.Extends(origin)) return true;
 		}
 		return false;
+	}
+
+	public Type RepresentationIn(Scope program)
+	{
+		if (IsExtendedIn(program)) return typeof(Value);
+		return Representation;
 	}
 
 	private Ancestry EnsureHierarchy()
