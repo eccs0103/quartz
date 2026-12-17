@@ -1,5 +1,6 @@
 using System.Globalization;
 using Quartz.Domain.Exceptions.Semantic;
+using Quartz.Domain.Parsing;
 using Quartz.Shared.Helpers;
 using static Quartz.Domain.Definitions;
 
@@ -26,6 +27,26 @@ public abstract class Value(string tag, object content)
 		return new Value<char>(Types.Character, (char) code);
 	}
 
+	public static Value Array(Value[] elements)
+	{
+		string tag = elements.Length > 0 ? elements[0].Tag : Types.Any;
+		if (elements.Any(element => element.Tag != tag)) tag = Types.Any;
+		return new Value<Value[]>(Mangler.Generics(Types.Array, [tag]), elements);
+	}
+
+	public static Value From(string tag, object content)
+	{
+		switch (content)
+		{
+		case Value value: return value;
+		case double number: return new Value<double>(tag, number);
+		case bool boolean: return Boolean(boolean);
+		case char character: return new Value<char>(tag, character);
+		case string text: return new Value<string>(tag, text);
+		default: return new Value<object>(tag, content);
+		}
+	}
+
 	public static string Format(double number, string format)
 	{
 		if (double.IsNaN(number)) return Keywords.NotANumber;
@@ -40,6 +61,49 @@ public abstract class Value(string tag, object content)
 		if (this is Value<T> value) return value;
 		if (Content is T content) return new Value<T>(Tag, content);
 		throw new InvalidCastException($"Unable to convert '{Content}' from {Content.GetType().Name} to {typeof(T).Name}");
+	}
+
+	public Value Expect(string tag, Scope scope, Range<Position> range)
+	{
+		if (!TypeHelper.IsCompatible(tag, Tag, scope)) throw new TypeMismatchIssue(tag, Tag, range);
+		return this;
+	}
+
+	public Value ReadMember(IdentifierNode member, Scope scope, Range<Position> range)
+	{
+		if (!scope.TryReadClass(Tag, out Class? type)) throw new SymbolNotFoundIssue(Tag, "Type class", range);
+		if (!type.TryReadVariable(member.Name, out Variable? variable) || variable.Value.Content is Container) throw new SymbolNotFoundIssue(member.Name, "Member variable", member.RangePosition);
+		return variable.Value;
+	}
+
+	public Value ReadElement(double index, Range<Position> range)
+	{
+		Value[] elements = Unbox<Value[]>();
+		if (!double.IsInteger(index) || index < 0 || index >= elements.Length) throw new OutOfRangeIssue(index, elements.Length, range);
+		return elements[(int) index];
+	}
+
+	public Value WriteElement(double index, Value value, Range<Position> range)
+	{
+		Value[] elements = Unbox<Value[]>();
+		if (!double.IsInteger(index) || index < 0 || index >= elements.Length) throw new OutOfRangeIssue(index, elements.Length, range);
+		elements[(int) index] = value;
+		return Null;
+	}
+
+	public Value Swap(double first, double second, Range<Position> range)
+	{
+		Value[] elements = Unbox<Value[]>();
+		if (!double.IsInteger(first) || first < 0 || first >= elements.Length) throw new OutOfRangeIssue(first, elements.Length, range);
+		if (!double.IsInteger(second) || second < 0 || second >= elements.Length) throw new OutOfRangeIssue(second, elements.Length, range);
+		(elements[(int) first], elements[(int) second]) = (elements[(int) second], elements[(int) first]);
+		return Null;
+	}
+
+	public T Unbox<T>()
+		where T : notnull
+	{
+		return As<T>().Content;
 	}
 
 	public Value RunOperation(string name, Value[] arguments, Scope location, Range<Position> range)

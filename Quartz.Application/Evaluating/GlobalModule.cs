@@ -35,6 +35,7 @@ internal static class GlobalModule
 		});
 		module.DeclareClass(Types.Null, [], Types.Any, static (type, _) =>
 		{
+			type.Seal();
 			type.DeclareOperation("to_string", [], Types.String, static (@this, arguments, scope, range) =>
 			{
 				return new Value<string>(Types.String, Keywords.Null);
@@ -53,23 +54,10 @@ internal static class GlobalModule
 		});
 		module.DeclareClass(Types.Boolean, [], Types.Any, static (type, _) =>
 		{
-			type.DeclareOperation($"[{Operators.Not}]", [], Types.Boolean, static (@this, arguments, scope, range) =>
-			{
-				bool result = !@this.As<bool>().Content;
-				return Value.Boolean(result);
-			});
-			type.DeclareOperation($"[{Keywords.And}]", [new("other", Types.Boolean)], Types.Boolean, static (@this, arguments, scope, range) =>
-			{
-				Value<bool> other = arguments[0].As<bool>();
-				bool result = @this.As<bool>().Content && other.Content;
-				return Value.Boolean(result);
-			});
-			type.DeclareOperation($"[{Keywords.Or}]", [new("other", Types.Boolean)], Types.Boolean, static (@this, arguments, scope, range) =>
-			{
-				Value<bool> other = arguments[0].As<bool>();
-				bool result = @this.As<bool>().Content || other.Content;
-				return Value.Boolean(result);
-			});
+			type.Represent(typeof(bool));
+			type.DeclareNative<bool, bool>($"[{Operators.Not}]", [], Types.Boolean, static @this => !@this);
+			type.DeclareNative<bool, bool, bool>($"[{Keywords.And}]", [new("other", Types.Boolean)], Types.Boolean, static (@this, other) => @this && other);
+			type.DeclareNative<bool, bool, bool>($"[{Keywords.Or}]", [new("other", Types.Boolean)], Types.Boolean, static (@this, other) => @this || other);
 			type.DeclareOperation("to_string", [], Types.String, static (@this, arguments, scope, range) =>
 			{
 				if (@this.As<bool>().Content) return new Value<string>(Types.String, Keywords.True);
@@ -78,58 +66,16 @@ internal static class GlobalModule
 		});
 		module.DeclareClass(Types.Number, [], Types.Any, static (type, _) =>
 		{
-			type.DeclareOperation($"[{Operators.Plus}]", [], Types.Number, static (@this, arguments, scope, range) =>
-			{
-				double result = +@this.As<double>().Content;
-				return new Value<double>(Types.Number, result);
-			});
-			type.DeclareOperation($"[{Operators.Plus}]", [new("other", Types.Number)], Types.Number, static (@this, arguments, scope, range) =>
-			{
-				Value<double> other = arguments[0].As<double>();
-				double result = @this.As<double>().Content + other.Content;
-				return new Value<double>(Types.Number, result);
-			});
-			type.DeclareOperation($"[{Operators.Minus}]", [], Types.Number, static (@this, arguments, scope, range) =>
-			{
-				double result = -@this.As<double>().Content;
-				return new Value<double>(Types.Number, result);
-			});
-			type.DeclareOperation($"[{Operators.Minus}]", [new("other", Types.Number)], Types.Number, static (@this, arguments, scope, range) =>
-			{
-				Value<double> other = arguments[0].As<double>();
-				double result = @this.As<double>().Content - other.Content;
-				return new Value<double>(Types.Number, result);
-			});
-			type.DeclareOperation($"[{Operators.Multiply}]", [new("other", Types.Number)], Types.Number, static (@this, arguments, scope, range) =>
-			{
-				Value<double> other = arguments[0].As<double>();
-				double result = @this.As<double>().Content * other.Content;
-				return new Value<double>(Types.Number, result);
-			});
-			type.DeclareOperation($"[{Operators.Divide}]", [new("other", Types.Number)], Types.Number, static (@this, arguments, scope, range) =>
-			{
-				Value<double> other = arguments[0].As<double>();
-				double result = @this.As<double>().Content / other.Content;
-				return new Value<double>(Types.Number, result);
-			});
-			type.DeclareOperation($"[{Operators.Modulo}]", [new("other", Types.Number)], Types.Number, static (@this, arguments, scope, range) =>
-			{
-				Value<double> other = arguments[0].As<double>();
-				double result = @this.As<double>().Content % other.Content;
-				return new Value<double>(Types.Number, result);
-			});
-			type.DeclareOperation($"[{Operators.Less}]", [new("other", Types.Number)], Types.Boolean, static (@this, arguments, scope, range) =>
-			{
-				Value<double> other = arguments[0].As<double>();
-				bool result = @this.As<double>().Content < other.Content;
-				return Value.Boolean(result);
-			});
-			type.DeclareOperation($"[{Operators.Greater}]", [new("other", Types.Number)], Types.Boolean, static (@this, arguments, scope, range) =>
-			{
-				Value<double> other = arguments[0].As<double>();
-				bool result = @this.As<double>().Content > other.Content;
-				return Value.Boolean(result);
-			});
+			type.Represent(typeof(double));
+			type.DeclareNative<double, double>($"[{Operators.Plus}]", [], Types.Number, static @this => +@this);
+			type.DeclareNative<double, double, double>($"[{Operators.Plus}]", [new("other", Types.Number)], Types.Number, static (@this, other) => @this + other);
+			type.DeclareNative<double, double>($"[{Operators.Minus}]", [], Types.Number, static @this => -@this);
+			type.DeclareNative<double, double, double>($"[{Operators.Minus}]", [new("other", Types.Number)], Types.Number, static (@this, other) => @this - other);
+			type.DeclareNative<double, double, double>($"[{Operators.Multiply}]", [new("other", Types.Number)], Types.Number, static (@this, other) => @this * other);
+			type.DeclareNative<double, double, double>($"[{Operators.Divide}]", [new("other", Types.Number)], Types.Number, static (@this, other) => @this / other);
+			type.DeclareNative<double, double, double>($"[{Operators.Modulo}]", [new("other", Types.Number)], Types.Number, static (@this, other) => @this % other);
+			type.DeclareNative<double, double, bool>($"[{Operators.Less}]", [new("other", Types.Number)], Types.Boolean, static (@this, other) => @this < other);
+			type.DeclareNative<double, double, bool>($"[{Operators.Greater}]", [new("other", Types.Number)], Types.Boolean, static (@this, other) => @this > other);
 			type.DeclareOperation("to_string", [], Types.String, static (@this, arguments, scope, range) =>
 			{
 				string result = Value.Format(@this.As<double>().Content, "R");
@@ -342,6 +288,7 @@ internal static class GlobalModule
 		});
 		module.DeclareClass(Types.Character, [], Types.Any, static (type, _) =>
 		{
+			type.Represent(typeof(char));
 			type.DeclareOperation($"[{Operators.Plus}]", [new("offset", Types.Number)], Types.Character, static (@this, arguments, scope, range) =>
 			{
 				return Value.Character(@this.As<char>().Content + arguments[0].As<double>().Content, range);
@@ -440,6 +387,7 @@ internal static class GlobalModule
 		});
 		module.DeclareClass(Types.String, [], $"{Types.ImmutableArray}<{Types.Character}>", static (type, _) =>
 		{
+			type.Represent(typeof(string));
 			type.DeclareOperation($"[{Operators.Spread}]", [], $"{Types.Sequence}<{Types.Character}>", static (@this, arguments, scope, range) =>
 			{
 				string text = @this.As<string>().Content;
@@ -708,6 +656,7 @@ internal static class GlobalModule
 		});
 		module.DeclareClass(Types.Sequence, ["Content"], Types.Any, static (type, generics) =>
 		{
+			type.Seal();
 			type.DeclareOperation("next", [], Types.Boolean, static (@this, arguments, scope, range) =>
 			{
 				return Value.Boolean(@this.As<Sequence>().Content.Next());
@@ -724,24 +673,14 @@ internal static class GlobalModule
 				Value[] elements = @this.As<Value[]>().Content;
 				return new Value<Sequence>($"{Types.Sequence}<{generics[0].Name}>", new Sequence(elements));
 			});
-			type.DeclareOperation(Operators.Indexer, [new("index", Types.Number)], generics[0].Name, static (@this, arguments, scope, range) =>
-			{
-				Value[] elements = @this.As<Value[]>().Content;
-				double index = arguments[0].As<double>().Content;
-				if (!double.IsInteger(index) || index < 0 || index >= elements.Length) throw new OutOfRangeIssue(index, elements.Length, range);
-				return elements[(int) index];
-			});
+			type.DeclareNative<Value, double, Range<Position>, Value>(Operators.Indexer, [new("index", Types.Number)], generics[0].Name, static (@this, index, range) => @this.ReadElement(index, range));
 			type.DeclareOperation("to_string", [], Types.String, static (@this, arguments, scope, range) =>
 			{
 				IEnumerable<Value> elements = @this.RunOperation($"[{Operators.Spread}]", [], scope, range).As<Sequence>().Content.ReadRest();
 				IEnumerable<string> strings = elements.Select(value => value.RunOperation("to_string", [], scope, range).As<string>().Content);
 				return new Value<string>(Types.String, Mangler.Collection(strings));
 			});
-			type.DeclareOperation("length", [], Types.Number, static (@this, arguments, scope, range) =>
-			{
-				Value[] elements = @this.As<Value[]>().Content;
-				return new Value<double>(Types.Number, elements.Length);
-			});
+			type.DeclareNative<Value, double>("length", [], Types.Number, static @this => @this.Unbox<Value[]>().Length);
 			type.DeclareOperation("contains", [new("value", generics[0].Name)], Types.Boolean, static (@this, arguments, scope, range) =>
 			{
 				IEnumerable<Value> elements = @this.RunOperation($"[{Operators.Spread}]", [], scope, range).As<Sequence>().Content.ReadRest();
@@ -815,15 +754,8 @@ internal static class GlobalModule
 		});
 		module.DeclareClass(Types.Array, ["Content"], $"{Types.ImmutableArray}<Content>", static (type, generics) =>
 		{
-			type.DeclareOperation(Operators.Indexer, [new("index", Types.Number), new("value", generics[0].Name)], Types.Null, static (@this, arguments, scope, range) =>
-			{
-				Value[] elements = @this.As<Value[]>().Content;
-				double index = arguments[0].As<double>().Content;
-				Value value = arguments[1];
-				if (!double.IsInteger(index) || index < 0 || index >= elements.Length) throw new OutOfRangeIssue(index, elements.Length, range);
-				elements[(int) index] = value;
-				return Value.Null;
-			});
+			type.Seal();
+			type.DeclareNative<Value, double, Value, Range<Position>, Value>(Operators.Indexer, [new("index", Types.Number), new("value", generics[0].Name)], Types.Null, static (@this, index, value, range) => @this.WriteElement(index, value, range));
 			type.DeclareOperation("reverse", [], Types.Null, static (@this, arguments, scope, range) =>
 			{
 				Array.Reverse(@this.As<Value[]>().Content);
@@ -864,16 +796,7 @@ internal static class GlobalModule
 				Array.Fill(elements, arguments[0], (int) start, (int) (end - start));
 				return Value.Null;
 			});
-			type.DeclareOperation("swap", [new("first", Types.Number), new("second", Types.Number)], Types.Null, static (@this, arguments, scope, range) =>
-			{
-				Value[] elements = @this.As<Value[]>().Content;
-				double first = arguments[0].As<double>().Content;
-				double second = arguments[1].As<double>().Content;
-				if (!double.IsInteger(first) || first < 0 || first >= elements.Length) throw new OutOfRangeIssue(first, elements.Length, range);
-				if (!double.IsInteger(second) || second < 0 || second >= elements.Length) throw new OutOfRangeIssue(second, elements.Length, range);
-				(elements[(int) first], elements[(int) second]) = (elements[(int) second], elements[(int) first]);
-				return Value.Null;
-			});
+			type.DeclareNative<Value, double, double, Range<Position>, Value>("swap", [new("first", Types.Number), new("second", Types.Number)], Types.Null, static (@this, first, second, range) => @this.Swap(first, second, range));
 			type.DeclareStatic("filled", [new("length", Types.Number), new("value", generics[0].Name)], $"{Types.Array}<{generics[0].Name}>", (arguments, scope, range) =>
 			{
 				double length = arguments[0].As<double>().Content;
@@ -885,9 +808,11 @@ internal static class GlobalModule
 		});
 		module.DeclareClass(Types.Function, [], Types.Any, static (type, _) =>
 		{
+			type.Seal();
 		});
 		module.DeclareClass(Types.Type, [], Types.Any, static (type, _) =>
 		{
+			type.Seal();
 			type.DeclareOperation("to_string", [], Types.String, static (@this, arguments, scope, range) =>
 			{
 				Class value = @this.As<Class>().Content;
@@ -896,6 +821,7 @@ internal static class GlobalModule
 		});
 		module.DeclareClass(Types.Template, [], Types.Any, static (type, _) =>
 		{
+			type.Seal();
 			type.DeclareOperation("to_string", [], Types.String, static (@this, arguments, scope, range) =>
 			{
 				Template value = @this.As<Template>().Content;
@@ -904,6 +830,7 @@ internal static class GlobalModule
 		});
 		module.DeclareClass(Types.Iterator, [], Types.Any, static (type, _) =>
 		{
+			type.Seal();
 			type.DeclareStatic("range", [new("maximum", Types.Number)], $"{Types.Sequence}<{Types.Number}>", static (arguments, scope, range) =>
 			{
 				double maximum = arguments[0].As<double>().Content;

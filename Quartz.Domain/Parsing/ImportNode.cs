@@ -14,8 +14,8 @@ public class ImportNode(ValueNode source, IdentifierNode[] members, Range<Positi
 		return $"{Keywords.From} {Source} {Keywords.Use} {Brackets.OpenBrace} {Mangler.List(Members)} {Brackets.CloseBrace}";
 	}
 
-	public override T Accept<T>(IEvaluator<T> evaluator, Scope location)
+	public override TReturn Accept<TContext, TReturn>(IEvaluator<TContext, TReturn> evaluator, TContext context)
 	{
-		return evaluator.Evaluate(location, this);
+		return evaluator.Evaluate(context, this);
 	}
 }

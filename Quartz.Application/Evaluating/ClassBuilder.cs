@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using Quartz.Domain.Evaluating;
 using Quartz.Domain.Exceptions.Semantic;
 using Quartz.Shared.Helpers;
@@ -8,6 +9,16 @@ internal delegate Value OperationConfigurator(Value @this, Value[] arguments, Sc
 
 internal class ClassBuilder(Class type)
 {
+	public void Seal()
+	{
+		type.Seal();
+	}
+
+	public void Represent(Type representation)
+	{
+		type.Represent(representation);
+	}
+
 	public void DeclareVariable(string name, string tag, object value)
 	{
 		Value variable = new Value<object>(tag, value);
@@ -26,13 +37,37 @@ internal class ClassBuilder(Class type)
 		{
 			return configurator.Invoke(arguments[0], [.. arguments.AsSpan(1)], scope, range);
 		}
-		Operation operation = new([new Parameter("this", type.Name), .. parameters], result, SelfOperationWrapper);
+		Operation operation = new DelegateOperation([new Parameter("this", type.Name), .. parameters], result, SelfOperationWrapper);
+		if (!type.TryRegisterOperation(name, operation)) throw new SymbolAlreadyDeclaredIssue($"{name}{operation.Name}", ~Position.Zero);
+	}
+
+	public void DeclareNative<TThis, TResult>(string name, Parameter[] parameters, string result, Expression<Func<TThis, TResult>> body)
+	{
+		Operation operation = new NativeOperation([new Parameter("this", type.Name), .. parameters], result, body);
+		if (!type.TryRegisterOperation(name, operation)) throw new SymbolAlreadyDeclaredIssue($"{name}{operation.Name}", ~Position.Zero);
+	}
+
+	public void DeclareNative<TThis, TOther, TResult>(string name, Parameter[] parameters, string result, Expression<Func<TThis, TOther, TResult>> body)
+	{
+		Operation operation = new NativeOperation([new Parameter("this", type.Name), .. parameters], result, body);
+		if (!type.TryRegisterOperation(name, operation)) throw new SymbolAlreadyDeclaredIssue($"{name}{operation.Name}", ~Position.Zero);
+	}
+
+	public void DeclareNative<TThis, TFirst, TSecond, TResult>(string name, Parameter[] parameters, string result, Expression<Func<TThis, TFirst, TSecond, TResult>> body)
+	{
+		Operation operation = new NativeOperation([new Parameter("this", type.Name), .. parameters], result, body);
+		if (!type.TryRegisterOperation(name, operation)) throw new SymbolAlreadyDeclaredIssue($"{name}{operation.Name}", ~Position.Zero);
+	}
+
+	public void DeclareNative<TThis, TFirst, TSecond, TThird, TResult>(string name, Parameter[] parameters, string result, Expression<Func<TThis, TFirst, TSecond, TThird, TResult>> body)
+	{
+		Operation operation = new NativeOperation([new Parameter("this", type.Name), .. parameters], result, body);
 		if (!type.TryRegisterOperation(name, operation)) throw new SymbolAlreadyDeclaredIssue($"{name}{operation.Name}", ~Position.Zero);
 	}
 
 	public void DeclareStatic(string name, Parameter[] parameters, string result, OperationContent content)
 	{
-		Operation operation = new(parameters, result, content);
+		Operation operation = new DelegateOperation(parameters, result, content);
 		if (!type.TryRegisterStatic(name, operation)) throw new SymbolAlreadyDeclaredIssue($"{name}{operation.Name}", ~Position.Zero);
 	}
 }

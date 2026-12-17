@@ -13,8 +13,8 @@ public abstract class LogicalOperatorNode(IdentifierNode @operator, Node left, N
 		return left.Tag == Types.Boolean && left.As<bool>().Content == Decider;
 	}
 
-	public override T Accept<T>(IEvaluator<T> evaluator, Scope location)
+	public override TReturn Accept<TContext, TReturn>(IEvaluator<TContext, TReturn> evaluator, TContext context)
 	{
-		return evaluator.Evaluate(location, this);
+		return evaluator.Evaluate(context, this);
 	}
 }

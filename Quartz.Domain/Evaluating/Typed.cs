@@ -1,0 +1,156 @@
+using System.Diagnostics.CodeAnalysis;
+using System.Linq.Expressions;
+using Quartz.Domain.Exceptions;
+using Quartz.Domain.Exceptions.Semantic;
+using Quartz.Domain.Parsing;
+using Quartz.Shared.Helpers;
+using static Quartz.Domain.Definitions;
+
+namespace Quartz.Domain.Evaluating;
+
+public record Typed(Expression Content, Class Type, Frame Frame)
+{
+	private static Expression<Func<double, Value>> BoxNumber { get; } = number => new Value<double>(Types.Number, number);
+	private static Expression<Func<bool, Value>> BoxBoolean { get; } = condition => Value.Boolean(condition);
+	private static Expression<Func<char, Value>> BoxCharacter { get; } = character => new Value<char>(Types.Character, character);
+	private static Expression<Func<string, Value>> BoxString { get; } = text => new Value<string>(Types.String, text);
+	private static Expression<Func<Value, Value>> Unwrapping { get; } = value => TypeHelper.Unwrap(value);
+	private static Expression<Func<Value, bool>> Truth { get; } = value => value.Tag == Types.Boolean && value.As<bool>().Content;
+
+	private bool IsExact => Type.IsSealed;
+
+	public bool TryReadClass([NotNullWhen(true)] out Class? type)
+	{
+		type = null;
+		if (!(Content is ConstantExpression constant) || !(constant.Value is Value<Class> value)) return false;
+		type = value.Content;
+		return true;
+	}
+
+	public virtual Class ReadClass()
+	{
+		if (TryReadClass(out Class? type)) return type;
+		throw new InvalidOperationException($"Type expected, got {Type.Name}.");
+	}
+
+	public Expression Box()
+	{
+		if (Content.Type == typeof(double)) return Expression.Invoke(BoxNumber, Content);
+		if (Content.Type == typeof(bool)) return Expression.Invoke(BoxBoolean, Content);
+		if (Content.Type == typeof(char)) return Expression.Invoke(BoxCharacter, Content);
+		if (Content.Type == typeof(string)) return Expression.Invoke(BoxString, Content);
+		return Content;
+	}
+
+	public Expression Represent(System.Type representation)
+	{
+		if (Content.Type == representation) return Content;
+		if (representation == typeof(Value)) return Box();
+		return Expression.Call(Box(), nameof(Value.Unbox), [representation]);
+	}
+
+	public Expression IsTrue()
+	{
+		if (Content.Type == typeof(bool)) return Content;
+		return Expression.Invoke(Truth, Box());
+	}
+
+	public Typed Unwrap()
+	{
+		if (IsExact) return this;
+		return new Typed(Expression.Invoke(Unwrapping, Box()), Frame.Any, Frame);
+	}
+
+	public Typed Unless(Expression decided, Typed otherwise)
+	{
+		if (Type == otherwise.Type && IsExact) return new Typed(Expression.Condition(decided, Content, otherwise.Content), Type, Frame);
+		return new Typed(Expression.Condition(decided, Box(), otherwise.Box()), Frame.Any, Frame);
+	}
+
+	public Typed Fail(Issue issue)
+	{
+		return new Failure(issue, this);
+	}
+
+	public Typed Expect(string tag, Range<Position> range)
+	{
+		Class target = Frame.ReadClass(tag);
+		if (IsExact && !TypeHelper.IsCompatible(tag, Type.Name, Frame.Scope)) return new Typed(Fail(new TypeMismatchIssue(tag, Type.Name, range)).Represent(target.Representation), target, Frame);
+		if (IsExact) return new Typed(Represent(target.Representation), target, Frame);
+		Expression checking = Expression.Call(Box(), new Func<string, Scope, Range<Position>, Value>(Value.Null.Expect).Method, Expression.Constant(tag), Expression.Constant(Frame.Scope), Expression.Constant(range));
+		return Frame.Wrap(checking, tag);
+	}
+
+	public Typed Text(Range<Position> range)
+	{
+		if (Type.Name == Types.String) return this;
+		return Call(new Site("to_string", range), []);
+	}
+
+	public Typed Call(Site site, Typed[] arguments)
+	{
+		if (!IsExact || arguments.Any(argument => !argument.IsExact)) return Dispatch(new OperationBinder(site, Frame.Scope), arguments);
+		string[] tags = [Type.Name, .. arguments.Select(argument => argument.Type.Name)];
+		if (!Type.TryReadOperation(site.Name, tags, out Operation? operation)) return Frame.Block([this, .. arguments]).Fail(site.Refuse(tags));
+		return operation.Compile([this, .. arguments], Frame, site.Range);
+	}
+
+	public Typed CallStatic(Site site, Typed[] arguments)
+	{
+		if (!TryReadClass(out Class? owner)) return Call(site, arguments);
+		if (arguments.Any(argument => !argument.IsExact)) return Dispatch(new OperationBinder(site, Frame.Scope), arguments);
+		string[] tags = [.. arguments.Select(argument => argument.Type.Name)];
+		if (!owner.TryReadStatic(site.Name, tags, out Operation? operation)) return Call(site, arguments);
+		return operation.Compile(arguments, Frame, site.Range);
+	}
+
+	public Typed Member(IdentifierNode member, Range<Position> range)
+	{
+		Expression reading = Expression.Call(Box(), new Func<IdentifierNode, Scope, Range<Position>, Value>(Value.Null.ReadMember).Method, Expression.Constant(member), Expression.Constant(Frame.Scope), Expression.Constant(range));
+		return new Typed(reading, Frame.Any, Frame);
+	}
+
+	public Typed Order(string strict, Typed right, Range<Position> range)
+	{
+		Local held = Frame.Allocate(Type);
+		Local held2 = Frame.Allocate(right.Type);
+		Typed left = held.Read(Frame);
+		Typed other = held2.Read(Frame);
+		Typed order = left.Call(new Site($"[{strict}]", range), [other]);
+		Local held3 = Frame.Allocate(order.Type);
+		Typed result = held3.Read(Frame);
+		Typed equality = left.Call(new Site($"[{Operators.Equal}]", range), [other]);
+		Typed decision = result.Unless(result.IsTrue(), result.Call(new Site($"[{Keywords.Or}]", range), [equality]));
+		Expression content = Expression.Block(held.Initialize(this).Content, held2.Initialize(right).Content, held3.Initialize(order).Content, decision.Content);
+		return decision with { Content = content };
+	}
+
+	public Typed Decide(LogicalOperatorNode node, Typed right)
+	{
+		Local held = Frame.Allocate(Type);
+		Typed left = held.Read(Frame);
+		Expression decided = Expression.Call(Expression.Constant(node), new Func<Value, bool>(node.IsDecidedBy).Method, left.Box());
+		Typed combined = left.Call(new Site($"[{node.Operator.Name}]", node.RangePosition, node.Operator.RangePosition), [right]);
+		Typed decision = left.Unless(decided, combined);
+		return decision with { Content = Expression.Block(held.Initialize(this).Content, decision.Content) };
+	}
+
+	public Typed Branch(Typed then, Typed otherwise)
+	{
+		return Frame.Statement(Expression.IfThenElse(IsTrue(), then.Content, otherwise.Content));
+	}
+
+	public Typed Spread(Range<Position> range)
+	{
+		Site site = new($"[{Operators.Spread}]", range);
+		if (!IsExact) return Dispatch(new SpreadBinder(site, Frame.Scope), []);
+		if (!Type.TryReadOperation(site.Name, [Type.Name], out Operation? operation)) return this;
+		return operation.Compile([this], Frame, site.Range);
+	}
+
+	public Typed Dispatch(OperationBinder binder, Typed[] arguments)
+	{
+		Expression call = Expression.Dynamic(binder, typeof(Value), [Box(), .. arguments.Select(argument => argument.Box())]);
+		return new Typed(call, Frame.Any, Frame);
+	}
+}

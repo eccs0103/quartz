@@ -29,6 +29,19 @@ public class Class(string name, Scope location, string? @base) : Container(name,
 	private Ancestry Hierarchy { get; set; } = new(0, []);
 	private Class? Parent { get; set; } = null;
 	private Scope Statics { get; } = location.GetSubscope("static");
+	public Type Representation { get; private set; } = typeof(Value);
+	public bool IsSealed { get; private set; } = false;
+
+	public void Seal()
+	{
+		IsSealed = true;
+	}
+
+	public void Represent(Type representation)
+	{
+		Representation = representation;
+		Seal();
+	}
 
 	private Ancestry EnsureHierarchy()
 	{

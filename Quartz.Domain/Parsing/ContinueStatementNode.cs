@@ -11,8 +11,8 @@ public class ContinueStatementNode(Range<Position> range) : Node(range)
 		return Keywords.Continue;
 	}
 
-	public override T Accept<T>(IEvaluator<T> evaluator, Scope location)
+	public override TReturn Accept<TContext, TReturn>(IEvaluator<TContext, TReturn> evaluator, TContext context)
 	{
-		return evaluator.Evaluate(location, this);
+		return evaluator.Evaluate(context, this);
 	}
 }

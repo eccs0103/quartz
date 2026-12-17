@@ -12,6 +12,7 @@ internal static class SystemModule
 	{
 		module.DeclareClass(Types.Console, [], Types.Any, static (type, _) =>
 		{
+			type.Seal();
 			type.DeclareStatic("read", [], Types.String, static (arguments, scope, range) =>
 			{
 				string? input = Console.ReadLine();
@@ -41,6 +42,7 @@ internal static class SystemModule
 		});
 		module.DeclareClass(Types.Random, [], Types.Any, static (type, _) =>
 		{
+			type.Seal();
 			type.DeclareOperation("boolean", [], Types.Boolean, static (@this, arguments, scope, range) =>
 			{
 				return Value.Boolean(@this.As<Random>().Content.NextDouble() < 0.5);

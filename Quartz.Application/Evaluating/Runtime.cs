@@ -13,11 +13,11 @@ public class Runtime
 {
 	private Scope Location { get; } = new(Modules.Global);
 	private Dictionary<string, Module> Registry { get; } = [];
-	private Evaluator Evaluator { get; }
+	private Compiler Compiler { get; }
 
 	public Runtime()
 	{
-		Evaluator = new(this);
+		Compiler = new(this);
 		DeclareModule(Modules.Global, GlobalModule.Declare);
 		DeclareModule(Modules.System, SystemModule.Declare);
 	}
@@ -46,8 +46,8 @@ public class Runtime
 	public void Evaluate(Node[] nodes)
 	{
 		Scope workspace = Location.GetSubscope(Types.Workspace);
-		foreach (Node node in nodes) node.Accept(Evaluator, workspace);
-		if (!workspace.TryReadOperator("main", out Operator? @operator) || !@operator.TryReadOperation([], out Operation? main)) throw new SymbolNotFoundIssue("main", Types.Function, ~Position.Zero);
+		foreach (Node node in nodes) new Workspace(workspace).Run(frame => node.Accept(Compiler, frame));
+		if (!workspace.TryReadOperator("main", out Operator? @operator) || !@operator.TryReadOperation([], out Operation? operation) || !(operation is ScriptOperation main)) throw new SymbolNotFoundIssue("main", Types.Function, ~Position.Zero);
 		main.Invoke([], workspace, ~Position.Zero);
 	}
 }
