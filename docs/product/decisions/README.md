@@ -31,7 +31,7 @@ One record per product decision, in the [MADR 4.0](https://adr.github.io/madr/) 
 | [0025](0025-nan-and-infinity-are-words-of-the-language-and-nan-equals-nan.md) | 2026-12-03 | Nan and infinity are words of the language, and nan equals nan | accepted | project author |
 | [0026](0026-the-prompt-runs-a-whole-program-when-an-empty-line-ends-it.md) | 2026-12-03 | The prompt runs a whole program when an empty line ends it | accepted | project author |
 | [0027](0027-quartz-is-called-like-an-operation-with-three-overloads.md) | 2026-12-03 | Quartz is called like an operation with three overloads | accepted | project author |
-| [0028](0028-the-built-in-types-are-written-as-quartz-types.md) | 2026-12-03 | The built-in types are written as Quartz types | accepted | project author |
+| [0028](0028-the-built-in-types-are-written-as-quartz-types.md) | 2026-12-03 | The built-in types are written as Quartz types | superseded by [0054](0054-built-in-types-are-written-in-quartz-and-only-what-quartz-cannot-express-is-native.md) | project author |
 | [0029](0029-and-and-or-stop-early-and-a-type-takes-part-through-and-and-or-symbols.md) | 2026-12-03 | And and or stop early, and a type takes part in them through & and \| | superseded by [0030](0030-and-and-or-are-the-only-logic-operators.md) | project author |
 | [0030](0030-and-and-or-are-the-only-logic-operators.md) | 2026-12-03 | And and or are the only logic operators | superseded by [0033](0033-a-type-takes-part-in-and-and-or-through-operations-named-and-and-or.md) | project author |
 | [0031](0031-a-not-equal-b-is-not-a-equal-b-and-equality-cannot-be-overridden.md) | 2026-12-04 | `a != b` is `!(a = b)`, and equality cannot be overridden | accepted | project author |
@@ -57,3 +57,6 @@ One record per product decision, in the [MADR 4.0](https://adr.github.io/madr/) 
 | [0051](0051-types-are-strict-for-good-and-built-in-constants-cannot-be-overwritten.md) | 2026-12-17 | Types are strict for good, and built-in constants cannot be overwritten | accepted | project author |
 | [0052](0052-a-value-of-a-type-is-made-only-through-the-types-own-builders.md) | 2026-12-17 | A value of a type is made only through the type's own builders | accepted | project author |
 | [0053](0053-named-and-optional-arguments.md) | 2026-12-17 | Named and optional arguments | rejected | project author |
+| [0054](0054-built-in-types-are-written-in-quartz-and-only-what-quartz-cannot-express-is-native.md) | 2026-12-17 | Built-in types are written in Quartz, and only what Quartz cannot express is native | accepted | project author |
+| [0055](0055-a-static-operation-is-marked-with-the-word-static.md) | 2026-12-17 | A static operation is marked with the word `static` | accepted | project author |
+| [0056](0056-a-script-fails-on-purpose-by-throwing-an-error.md) | 2026-12-17 | A script fails on purpose by throwing an Error | accepted | project author |

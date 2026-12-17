@@ -19,9 +19,13 @@ All notable changes to this product vision are documented in this file. The form
 - [0052](decisions/0052-a-value-of-a-type-is-made-only-through-the-types-own-builders.md) A value of a type is made only through the type's own builders
 - [0053](decisions/0053-named-and-optional-arguments.md) Named and optional arguments (rejected)
 - Roadmap: a script can fail on purpose, design open
+- [0054](decisions/0054-built-in-types-are-written-in-quartz-and-only-what-quartz-cannot-express-is-native.md) Built-in types are written in Quartz, and only what Quartz cannot express is native
+- [0055](decisions/0055-a-static-operation-is-marked-with-the-word-static.md) A static operation is marked with the word `static`
+- [0056](decisions/0056-a-script-fails-on-purpose-by-throwing-an-error.md) A script fails on purpose by throwing an Error
 
 ### Changed
 
+- [0028](decisions/0028-the-built-in-types-are-written-as-quartz-types.md) superseded by [0054](decisions/0054-built-in-types-are-written-in-quartz-and-only-what-quartz-cannot-express-is-native.md): bodies move into Quartz; only what Quartz cannot express stays native
 - [0017](decisions/0017-null-is-a-type-and-nullable-is-the-only-union.md) superseded by [0049](decisions/0049-quartz-has-no-unions-and-a-nullable-value-may-point-nowhere.md): `Type?` is a value that may point nowhere, not a union
 - [0001](decisions/0001-quartz-is-free-and-open-source-under-gpl-3-0.md) superseded by [0050](decisions/0050-quartz-is-free-under-gpl-3-0-and-forks-of-the-interpreter-stay-open.md): the reason for GPL-3.0 recorded
 - [0005](decisions/0005-every-value-keeps-its-declared-type-and-built-in-constants-cannot-be-overwritten.md) superseded by [0051](decisions/0051-types-are-strict-for-good-and-built-in-constants-cannot-be-overwritten.md): the reason for strict types recorded

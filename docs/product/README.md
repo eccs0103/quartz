@@ -49,7 +49,7 @@ Updated 2026-12-17 · [Decisions](decisions/README.md) · [Changelog](CHANGELOG.
 14. Built-in names are full words, and an operation lives on the value it acts on, `16.square_root()`; only constants and builders live on a type ([0038](decisions/0038-built-in-names-are-full-words-and-an-operation-lives-on-the-value-it-acts-on.md)).
 15. `nan` and `infinity` are words of the language, and `nan = nan` is `true` ([0025](decisions/0025-nan-and-infinity-are-words-of-the-language-and-nan-equals-nan.md)).
 16. The prompt runs a whole program when an empty line ends it ([0026](decisions/0026-the-prompt-runs-a-whole-program-when-an-empty-line-ends-it.md)).
-17. Every built-in operation is declared one by one, as a script would; only its body is written outside Quartz ([0028](decisions/0028-the-built-in-types-are-written-as-quartz-types.md)).
+17. Built-in types are written in Quartz, bodies included; a declaration that ends in `;` is native, kept only for what Quartz cannot express ([0054](decisions/0054-built-in-types-are-written-in-quartz-and-only-what-quartz-cannot-express-is-native.md)).
 18. `and` and `or` are the only logic operators; they always stop when the answer is known, are never overloaded directly, and a type takes part through operations named `[and]` and `[or]` ([0033](decisions/0033-a-type-takes-part-in-and-and-or-through-operations-named-and-and-or.md)).
 19. `a != b` always means `!(a = b)`, and `=` cannot be overridden ([0031](decisions/0031-a-not-equal-b-is-not-a-equal-b-and-equality-cannot-be-overridden.md)).
 20. `Iterator.range` stops before its end, `[from, to)`, for every step, and a fractional step never drifts ([0032](decisions/0032-a-range-stops-before-its-end.md)).
@@ -64,3 +64,5 @@ Updated 2026-12-17 · [Decisions](decisions/README.md) · [Changelog](CHANGELOG.
 29. `and` and `or` are words because only they stop early; `!` stays a sign ([0047](decisions/0047-and-and-or-are-words-and-not-is-a-sign.md)).
 30. A character is not a one-letter text ([0048](decisions/0048-a-character-is-not-a-one-letter-text.md)).
 31. A type is written `Counter(count Number) { … }`; its constructor is private, and values reach the outside only through its builders, which call `this(…)` ([0052](decisions/0052-a-value-of-a-type-is-made-only-through-the-types-own-builders.md)).
+32. A static operation is marked with the word `static` ([0055](decisions/0055-a-static-operation-is-marked-with-the-word-static.md)).
+33. A script fails on purpose with `throw`, which takes only an `Error` or its children; nothing catches it yet ([0056](decisions/0056-a-script-fails-on-purpose-by-throwing-an-error.md)).
