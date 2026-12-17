@@ -62,3 +62,7 @@ One record per product decision, in the [MADR 4.0](https://adr.github.io/madr/) 
 | [0056](0056-a-script-fails-on-purpose-by-throwing-an-error.md) | 2026-12-17 | A script fails on purpose by throwing an Error | accepted | project author |
 | [0057](0057-every-type-can-be-extended-built-in-types-included.md) | 2026-12-17 | Every type can be extended, built-in types included | accepted | project author |
 | [0058](0058-an-error-names-the-line-to-fix-and-shows-the-way-it-came.md) | 2026-12-17 | An error names the line to fix and shows the way it came | accepted | project author |
+| [0059](0059-a-child-type-gives-its-parent-its-values-on-the-type-line.md) | 2026-12-17 | A child type gives its parent its values on the type line | accepted | project author |
+| [0060](0060-a-type-has-one-list-of-names-and-an-underscore-is-only-a-habit.md) | 2026-12-17 | A type has one list of names, and an underscore is only a habit | accepted | project author |
+| [0061](0061-a-script-starts-at-developer-main.md) | 2026-12-17 | A script starts at `Developer.main()` | accepted | project author |
+| [0062](0062-the-header-writes-types-as-scripts-do.md) | 2026-12-17 | The header writes types as scripts do | accepted | project author |

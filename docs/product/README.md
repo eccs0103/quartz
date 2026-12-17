@@ -68,3 +68,7 @@ Updated 2026-12-17 · [Decisions](decisions/README.md) · [Changelog](CHANGELOG.
 33. A script fails on purpose with `throw`, which takes only an `Error` or its children; nothing catches it yet ([0056](decisions/0056-a-script-fails-on-purpose-by-throwing-an-error.md)).
 34. Every type can be extended, built-in types included; a program pays only for what it extends ([0057](decisions/0057-every-type-can-be-extended-built-in-types-included.md)).
 35. An error names the line to fix and lists the calls on its way; an operation can be marked so its errors name its caller ([0058](decisions/0058-an-error-names-the-line-to-fix-and-shows-the-way-it-came.md)).
+36. A child gives its parent its values on the type line, `from Counter(size * 10)` ([0059](decisions/0059-a-child-type-gives-its-parent-its-values-on-the-type-line.md)).
+37. A type's data and operations share one list of names; `_` is a habit ([0060](decisions/0060-a-type-has-one-list-of-names-and-an-underscore-is-only-a-habit.md)).
+38. A script starts at `Developer.main()` ([0061](decisions/0061-a-script-starts-at-developer-main.md)).
+39. `--header` writes `static` and `()` as scripts do ([0062](decisions/0062-the-header-writes-types-as-scripts-do.md)).

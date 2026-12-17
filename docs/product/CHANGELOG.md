@@ -24,6 +24,10 @@ All notable changes to this product vision are documented in this file. The form
 - [0056](decisions/0056-a-script-fails-on-purpose-by-throwing-an-error.md) A script fails on purpose by throwing an Error
 - [0057](decisions/0057-every-type-can-be-extended-built-in-types-included.md) Every type can be extended, built-in types included
 - [0058](decisions/0058-an-error-names-the-line-to-fix-and-shows-the-way-it-came.md) An error names the line to fix and shows the way it came
+- [0059](decisions/0059-a-child-type-gives-its-parent-its-values-on-the-type-line.md) A child type gives its parent its values on the type line
+- [0060](decisions/0060-a-type-has-one-list-of-names-and-an-underscore-is-only-a-habit.md) A type has one list of names, and an underscore is only a habit
+- [0061](decisions/0061-a-script-starts-at-developer-main.md) A script starts at `Developer.main()`
+- [0062](decisions/0062-the-header-writes-types-as-scripts-do.md) The header writes types as scripts do
 
 ### Changed
 
