@@ -3,7 +3,7 @@ using System.Linq.Expressions;
 
 namespace Quartz.Domain.Evaluating;
 
-public class Loop(Frame parent) : Frame(parent)
+public class Loop(Frame parent) : Frame(parent.Scope, parent)
 {
 	private LabelTarget Exit { get; } = Expression.Label();
 	private LabelTarget Next { get; } = Expression.Label();

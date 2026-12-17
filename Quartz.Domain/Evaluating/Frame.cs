@@ -8,33 +8,17 @@ using static Quartz.Domain.Definitions;
 
 namespace Quartz.Domain.Evaluating;
 
-public class Frame
+public class Frame(Scope scope, Frame? parent)
 {
 	private Dictionary<string, Local> Locals { get; } = [];
-	protected List<ParameterExpression> Slots { get; }
-	private Frame? Parent { get; }
-	public Scope Scope { get; }
-	public Class Any { get; }
-
-	public Frame(Scope scope)
-	{
-		Slots = [];
-		Parent = null;
-		Scope = scope;
-		Any = ReadClass(Types.Any);
-	}
-
-	protected Frame(Frame parent)
-	{
-		Slots = parent.Slots;
-		Parent = parent;
-		Scope = parent.Scope;
-		Any = parent.Any;
-	}
+	protected List<ParameterExpression> Slots { get; } = parent?.Slots ?? [];
+	private Frame? Parent { get; } = parent;
+	public Scope Scope { get; } = scope;
+	public Class Any => ReadClass(Types.Any);
 
 	public Frame GetSubframe()
 	{
-		return new Frame(this);
+		return new Frame(Scope, this);
 	}
 
 	public Loop GetLoop()

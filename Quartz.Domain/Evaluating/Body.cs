@@ -5,7 +5,7 @@ using Quartz.Shared.Helpers;
 
 namespace Quartz.Domain.Evaluating;
 
-public class Body(Scope scope) : Frame(scope)
+public class Body(Scope scope) : Frame(scope, null)
 {
 	private static Expression<Action<Range<Position>>> Guard { get; } = range => CallDepthIssue.Ensure(range);
 	private LabelTarget Exit { get; } = Expression.Label(typeof(Value));

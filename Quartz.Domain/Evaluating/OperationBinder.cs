@@ -13,7 +13,7 @@ public class OperationBinder(Site site, Scope scope) : CallSiteBinder
 	{
 		Value[] values = [.. arguments.OfType<Value>()];
 		string[] tags = [.. values.Select(value => value.Tag)];
-		Frame frame = new(scope);
+		Frame frame = new(scope, null);
 		Typed[] typed = [.. parameters.Zip(tags, frame.Wrap)];
 		Expression test = Expression.Constant(true);
 		foreach ((ParameterExpression parameter, string tag) in parameters.Zip(tags)) test = Expression.AndAlso(test, Expression.Equal(Expression.Property(parameter, nameof(Value.Tag)), Expression.Constant(tag)));
