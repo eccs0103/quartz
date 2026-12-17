@@ -252,7 +252,9 @@ Keyword
 	| "break"
 	| "return"
 	| "from"
-	| "use";
+	| "use"
+	| "static"
+	| "this";
 
 Invocation
 	= "(", [ Arguments ], ")";

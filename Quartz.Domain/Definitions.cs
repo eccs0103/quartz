@@ -21,8 +21,10 @@ public static class Definitions
 		public const string Return = "return";
 		public const string From = "from";
 		public const string Use = "use";
+		public const string Static = "static";
+		public const string This = "this";
 
-		public static string[] All { get; } = [True, False, Null, NotANumber, Infinity, And, Or, If, Else, While, For, In, Continue, Break, Return, From, Use];
+		public static string[] All { get; } = [True, False, Null, NotANumber, Infinity, And, Or, If, Else, While, For, In, Continue, Break, Return, From, Use, Static, This];
 	}
 
 	public static class Types
