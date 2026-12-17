@@ -30,17 +30,24 @@ public class Class(string name, Scope location, string? @base) : Container(name,
 	private Class? Parent { get; set; } = null;
 	private Scope Statics { get; } = location.GetSubscope("static");
 	public Type Representation { get; private set; } = typeof(Value);
-	public bool IsSealed { get; private set; } = false;
-
-	public void Seal()
-	{
-		IsSealed = true;
-	}
-
 	public void Represent(Type representation)
 	{
 		Representation = representation;
-		Seal();
+	}
+
+	// Not simplified: speed assumes a type has no children until the program declares one (owner, 2026-12-17: a compromise chosen over boxing every type). If this ever misbehaves, every type goes back to open and boxed; no type is ever refused as a base.
+	public bool IsExtendedIn(Scope program)
+	{
+		string? origin = null;
+		if (Mangler.IsGeneric(Name, out string? template, out string[]? _)) origin = template;
+		// A copy: Inherits resolves bases, which may register template classes into the scope being scanned.
+		Variable[] variables = [.. program.ScanVariables()];
+		foreach (Variable variable in variables)
+		{
+			if (variable.Value.Content is Class other && other != this && other.Inherits(this)) return true;
+			if (origin != null && variable.Value.Content is Template candidate && candidate.Extends(origin)) return true;
+		}
+		return false;
 	}
 
 	private Ancestry EnsureHierarchy()

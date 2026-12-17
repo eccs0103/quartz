@@ -47,6 +47,11 @@ public class Frame(Scope scope, Frame? parent)
 		return nullable;
 	}
 
+	public bool IsExact(Class type)
+	{
+		return !Mangler.IsNullable(type.Name, out string? _) && !type.IsExtendedIn(Scope);
+	}
+
 	public bool IsVisible(string name)
 	{
 		return TryReadLocal(name, out Local? _) || Scope.TryReadVariable(name, out Variable? _);
@@ -91,7 +96,7 @@ public class Frame(Scope scope, Frame? parent)
 	public Typed CallOperator(IdentifierNode identifier, Typed[] arguments, Range<Position> range)
 	{
 		if (!Scope.TryReadOperator(identifier.Name, out Operator? @operator)) return Throw(new SymbolNotFoundIssue(identifier.Name, "Operator", identifier.RangePosition));
-		if (arguments.Any(argument => !argument.Type.IsSealed))
+		if (arguments.Any(argument => !IsExact(argument.Type)))
 		{
 			Typed callee = new(Expression.Constant(Value.Function(@operator), typeof(Value)), ReadClass(Types.Function), this);
 			return callee.Dispatch(new OperatorBinder(new Site(identifier.Name, range, identifier.RangePosition), Scope), arguments);

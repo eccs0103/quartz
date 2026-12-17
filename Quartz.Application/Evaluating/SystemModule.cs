@@ -10,9 +10,8 @@ internal static class SystemModule
 {
 	public static void Declare(ModuleBuilder module)
 	{
-		module.DeclareClass(Types.Console, [], Types.Any, static (type, _) =>
+		module.DeclareClass(Types.Console, [], Types.Any, typeof(Value), static (type, _) =>
 		{
-			type.Seal();
 			type.DeclareStatic("read", [], Types.String, static (arguments, scope, range) =>
 			{
 				string? input = Console.ReadLine();
@@ -40,9 +39,8 @@ internal static class SystemModule
 				return Value.Null;
 			});
 		});
-		module.DeclareClass(Types.Random, [], Types.Any, static (type, _) =>
+		module.DeclareClass(Types.Random, [], Types.Any, typeof(Value), static (type, _) =>
 		{
-			type.Seal();
 			type.DeclareOperation("boolean", [], Types.Boolean, static (@this, arguments, scope, range) =>
 			{
 				return Value.Boolean(@this.Unbox<Random>().NextDouble() < 0.5);

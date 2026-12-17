@@ -17,7 +17,7 @@ public record Typed(Expression Content, Class Type, Frame Frame)
 	private static Expression<Func<Value, Value>> Unwrapping { get; } = value => TypeHelper.Unwrap(value);
 	private static Expression<Func<Value, bool>> Truth { get; } = value => value.Tag == Types.Boolean && value.Unbox<bool>();
 
-	private bool IsExact => Type.IsSealed;
+	private bool IsExact => Frame.IsExact(Type);
 
 	public bool TryReadClass([NotNullWhen(true)] out Class? type)
 	{

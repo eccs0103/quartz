@@ -12,6 +12,13 @@ public class Template(string name, string[] generics, string? @base, TemplateBui
 		return generics.Length == count;
 	}
 
+	public bool Extends(string template)
+	{
+		if (@base == null) return false;
+		if (Mangler.IsGeneric(@base, out string? origin, out string[]? _)) return origin == template;
+		return @base == template;
+	}
+
 	public Class Assemble(string name, Class[] arguments, Range<Position> range)
 	{
 		if (arguments.Length != generics.Length) throw new ArgumentCountIssue(Name, generics.Length, arguments.Length, range);

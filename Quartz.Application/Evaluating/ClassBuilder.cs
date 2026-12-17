@@ -9,16 +9,6 @@ internal delegate Value OperationConfigurator(Value @this, Value[] arguments, Sc
 
 internal class ClassBuilder(Class type)
 {
-	public void Seal()
-	{
-		type.Seal();
-	}
-
-	public void Represent(Type representation)
-	{
-		type.Represent(representation);
-	}
-
 	public void DeclareVariable(string name, string tag, object value)
 	{
 		Value variable = new Value<object>(tag, value);
