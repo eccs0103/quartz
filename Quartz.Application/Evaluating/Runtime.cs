@@ -43,11 +43,11 @@ public class Runtime
 		return Registry.Values;
 	}
 
-	public void Evaluate(Node[] nodes)
+	public void Evaluate(ModuleNode node)
 	{
 		Scope workspace = Location.GetSubscope(Types.Workspace);
-		foreach (Node node in nodes) new Workspace(workspace).Run(frame => node.Accept(Compiler, frame));
-		if (!workspace.TryReadOperator("main", out Operator? @operator) || !@operator.TryReadOperation([], out Operation? operation) || !(operation is ScriptOperation main)) throw new SymbolNotFoundIssue("main", Types.Function, ~Position.Zero);
+		node.Accept(Compiler, new Frame(workspace, null));
+		if (!workspace.TryReadClass(Types.Developer, out Class? developer, false) || !developer.TryReadStatic("main", [], out Operation? main)) throw new SymbolNotFoundIssue("main", Types.Function, ~Position.Zero);
 		main.Invoke([], workspace, ~Position.Zero);
 	}
 }

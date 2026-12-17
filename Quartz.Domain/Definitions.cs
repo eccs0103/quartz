@@ -45,6 +45,7 @@ public static class Definitions
 		public const string Iterator = "Iterator";
 		public const string Console = "Console";
 		public const string Random = "Random";
+		public const string Developer = "Developer";
 		public const string Workspace = "@Workspace";
 	}
 

@@ -106,8 +106,17 @@ public record Typed(Expression Content, Class Type, Frame Frame)
 
 	public Typed Member(IdentifierNode member, Range<Position> range)
 	{
-		Expression reading = Expression.Call(Box(), new Func<IdentifierNode, Scope, Range<Position>, Value>(Value.Null.ReadMember).Method, Expression.Constant(member), Expression.Constant(Frame.Scope), Expression.Constant(range));
-		return new Typed(reading, Frame.Any, Frame);
+		if (!Frame.TryReadBody(out Body? body)) throw new InvalidOperationException("Member outside an operation.");
+		Expression variable = Expression.Call(Expression.Constant(body.Owner), nameof(Class.ReadData), [], Box(), Expression.Constant(member), Expression.Constant(range));
+		return new Typed(Expression.Property(variable, nameof(Variable.Value)), Frame.Any, Frame);
+	}
+
+	public Typed WriteMember(IdentifierNode member, Typed value, Range<Position> range)
+	{
+		if (!Frame.TryReadBody(out Body? body)) throw new InvalidOperationException("Member outside an operation.");
+		Expression variable = Expression.Call(Expression.Constant(body.Owner), nameof(Class.ReadData), [], Box(), Expression.Constant(member), Expression.Constant(range));
+		Expression assignment = Expression.Call(variable, nameof(Variable.Assign), [], value.Box(), Expression.Constant(Frame.Scope), Expression.Constant(range));
+		return Frame.Statement(assignment);
 	}
 
 	public Typed Order(string strict, Typed right, Range<Position> range)

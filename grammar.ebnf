@@ -1,6 +1,5 @@
 Module
-	= { Import }, { Operation
-	| Data, ";" };
+	= { Import }, { Type };
 
 Import
 	= "from", '"', Literal, '"', "use", "{", Members, "}", ";";
@@ -8,8 +7,12 @@ Import
 Members
 	= Identifier, { ",", Identifier };
 
+Type
+	= Identifier, "(", [ Parameters ], ")", [ "from", Designator, Invocation ], "{", { Data, ";"
+	| Operation }, "}";
+
 Operation
-	= Identifier, "(", [ Parameters ], ")", Tag, Statement;
+	= [ "static" ], Identifier, "(", [ Parameters ], ")", Tag, Statement;
 
 Parameters
 	= Parameter, { ",", Parameter };
@@ -105,6 +108,7 @@ Atomic
 	| "null"
 	| "nan"
 	| "infinity"
+	| "this"
 	| "(", Expression, ")"
 	| "[", [ Arguments ], "]";
 

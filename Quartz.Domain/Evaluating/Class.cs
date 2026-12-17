@@ -1,4 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
+using Quartz.Domain.Exceptions.Semantic;
+using Quartz.Domain.Parsing;
+using Quartz.Shared.Helpers;
 
 namespace Quartz.Domain.Evaluating;
 
@@ -29,6 +32,8 @@ public class Class(string name, Scope location, string? @base) : Container(name,
 	private Ancestry Hierarchy { get; set; } = new(0, []);
 	private Class? Parent { get; set; } = null;
 	private Scope Statics { get; } = location.GetSubscope("static");
+	private HashSet<string> Data { get; } = [];
+	public Operator Constructor { get; } = new(name, location.GetSubscope(name));
 	public Type Representation { get; private set; } = typeof(Value);
 	public void Represent(Type representation)
 	{
@@ -87,6 +92,7 @@ public class Class(string name, Scope location, string? @base) : Container(name,
 
 	public bool TryRegisterOperation(string name, Operation operation)
 	{
+		if (Data.Contains(name)) return false;
 		return Location.TryRegisterOverload(name, operation);
 	}
 
@@ -100,6 +106,7 @@ public class Class(string name, Scope location, string? @base) : Container(name,
 
 	public bool TryRegisterStatic(string name, Operation operation)
 	{
+		if (Data.Contains(name)) return false;
 		return Statics.TryRegisterOverload(name, operation);
 	}
 
@@ -115,11 +122,26 @@ public class Class(string name, Scope location, string? @base) : Container(name,
 		return Location.TryRegisterVariable(name, tag, value, mutable);
 	}
 
-	public bool TryReadVariable(string name, [NotNullWhen(true)] out Variable? variable)
+	public bool TryRegisterData(string name)
 	{
-		if (Location.TryReadVariable(name, out variable, false)) return true;
-		if (TryReadBase(out Class? baseClass)) return baseClass.TryReadVariable(name, out variable);
-		variable = null;
+		if (Location.TryReadVariable(name, out Variable? _, false) || Statics.TryReadVariable(name, out Variable? _, false)) return false;
+		return Data.Add(name);
+	}
+
+	public bool TryReadData(string name, [NotNullWhen(true)] out Class? declaring)
+	{
+		if (TryReadBase(out Class? baseClass) && baseClass.TryReadData(name, out declaring)) return true;
+		declaring = this;
+		if (Data.Contains(name)) return true;
+		declaring = null;
 		return false;
+	}
+
+	public Variable ReadData(Value value, IdentifierNode member, Range<Position> range)
+	{
+		if (!Location.TryReadClass(value.Tag, out Class? type)) throw new SymbolNotFoundIssue(value.Tag, "Type class", range);
+		if (!type.TryReadData(member.Name, out Class? declaring) || !(value is Instance instance) || !instance.Data.TryReadVariable(member.Name, out Variable? variable, false)) throw new SymbolNotFoundIssue(member.Name, "Member variable", member.RangePosition);
+		if (!Inherits(declaring)) throw new InaccessibleSymbolIssue(member.Name, member.RangePosition);
+		return variable;
 	}
 }

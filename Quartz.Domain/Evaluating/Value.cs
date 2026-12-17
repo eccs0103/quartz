@@ -1,6 +1,5 @@
 using System.Globalization;
 using Quartz.Domain.Exceptions.Semantic;
-using Quartz.Domain.Parsing;
 using Quartz.Shared.Helpers;
 using static Quartz.Domain.Definitions;
 
@@ -119,11 +118,9 @@ public abstract class Value(string tag, object content)
 		return this;
 	}
 
-	public Value ReadMember(IdentifierNode member, Scope scope, Range<Position> range)
+	public virtual Instance Extend(string tag)
 	{
-		if (!scope.TryReadClass(Tag, out Class? type)) throw new SymbolNotFoundIssue(Tag, "Type class", range);
-		if (!type.TryReadVariable(member.Name, out Variable? variable) || variable.Value.Content is Container) throw new SymbolNotFoundIssue(member.Name, "Member variable", member.RangePosition);
-		return variable.Value;
+		return new Instance(tag, Content, new Scope(tag));
 	}
 
 	public Value ReadElement(double index, Range<Position> range)

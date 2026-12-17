@@ -13,14 +13,14 @@ public sealed class ParserTests
 	private static Lexer Lexer { get; } = new();
 	private static Parser Parser { get; } = new();
 
-	private static Node[] Read(string code)
+	private static ModuleNode Read(string code)
 	{
 		return Parser.Parse(Lexer.Tokenize(code));
 	}
 
 	private static string Parse(string code)
 	{
-		return string.Join("\n", Read(code)).ReplaceLineEndings("\n");
+		return $"{Read(code)}".ReplaceLineEndings("\n");
 	}
 
 	private static string Body(string statements)
@@ -44,7 +44,9 @@ public sealed class ParserTests
 	[Fact]
 	public void Parse_Nothing_GivesNothing()
 	{
-		Read(string.Empty).ShouldBeEmpty();
+		ModuleNode module = Read(string.Empty);
+		module.Imports.ShouldBeEmpty();
+		module.Types.ShouldBeEmpty();
 	}
 
 	[Fact]
@@ -255,8 +257,8 @@ public sealed class ParserTests
 	[Fact]
 	public void Parse_TemplateAndComparison_GiveDifferentNodes()
 	{
-		DataNode generic = (DataNode) Read("x Any : Array<Number>;")[0];
-		DataNode compare = (DataNode) Read("x Any : a < b;")[0];
+		DataNode generic = Read("T() { x Any : Array<Number>; }").Types[0].Data[0];
+		DataNode compare = Read("T() { x Any : a < b; }").Types[0].Data[0];
 
 		generic.Value.ShouldBeOfType<TemplateNode>();
 		compare.Value.ShouldBeOfType<BinaryOperatorNode>();
@@ -265,7 +267,7 @@ public sealed class ParserTests
 	[Fact]
 	public void Parse_LogicalOperators_GiveTheirNodes()
 	{
-		DataNode disjunction = (DataNode) Read("x Any : a or b and c;")[0];
+		DataNode disjunction = Read("T() { x Any : a or b and c; }").Types[0].Data[0];
 
 		DisjunctionNode node = disjunction.Value.ShouldBeOfType<DisjunctionNode>();
 		node.Right.ShouldBeOfType<ConjunctionNode>();

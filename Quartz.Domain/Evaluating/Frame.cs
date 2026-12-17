@@ -93,9 +93,11 @@ public class Frame(Scope scope, Frame? parent)
 		return variable.Write(value, range);
 	}
 
-	public Typed CallOperator(IdentifierNode identifier, Typed[] arguments, Range<Position> range)
+	public Typed Construct(IdentifierNode identifier, Typed[] arguments, Range<Position> range)
 	{
-		if (!Scope.TryReadOperator(identifier.Name, out Operator? @operator)) return Throw(new SymbolNotFoundIssue(identifier.Name, "Operator", identifier.RangePosition));
+		if (!Scope.TryReadClass(identifier.Name, out Class? type)) return Throw(new SymbolNotFoundIssue(identifier.Name, Types.Type, identifier.RangePosition));
+		if (!TryReadBody(out Body? body) || !body.Owner.Inherits(type)) return Throw(new InaccessibleSymbolIssue(identifier.Name, identifier.RangePosition));
+		Operator @operator = type.Constructor;
 		if (arguments.Any(argument => !IsExact(argument.Type)))
 		{
 			Typed callee = new(Expression.Constant(Value.Function(@operator), typeof(Value)), ReadClass(Types.Function), this);

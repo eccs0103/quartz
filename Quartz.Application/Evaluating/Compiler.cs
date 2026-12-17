@@ -80,6 +80,12 @@ internal class Compiler(Runtime runtime) : IEvaluator<Frame, Typed>
 			Typed index = nodeIndex.Index.Accept(this, frame);
 			return frame.Sequence([held.Initialize(value)], target.Call(new Site(Operators.Indexer, node.RangePosition), [index, held.Read(frame)]));
 		}
+		if (nodeTarget is FieldNode nodeField)
+		{
+			Local held = frame.Allocate(value.Type);
+			Typed target = nodeField.Target.Accept(this, frame).Unwrap();
+			return frame.Sequence([held.Initialize(value)], target.WriteMember(nodeField.Member, held.Read(frame), node.RangePosition));
+		}
 		return value.Fail(new AssignmentTargetIssue(nodeTarget.RangePosition));
 	}
 
@@ -106,7 +112,7 @@ internal class Compiler(Runtime runtime) : IEvaluator<Frame, Typed>
 			Typed target = nodeField.Target.Accept(this, frame).Unwrap();
 			return frame.Sequence(initializations, target.CallStatic(new Site(nodeField.Member.Name, node.RangePosition), arguments));
 		}
-		if (node.Target is IdentifierNode nodeIdentifier) return frame.Sequence(initializations, frame.CallOperator(nodeIdentifier, arguments, node.RangePosition));
+		if (node.Target is IdentifierNode nodeIdentifier) return frame.Sequence(initializations, frame.Construct(nodeIdentifier, arguments, node.RangePosition));
 		return frame.Sequence(initializations, frame.Throw(new NotCallableIssue($"{node.Target}", node.Target.RangePosition)));
 	}
 
@@ -198,6 +204,8 @@ internal class Compiler(Runtime runtime) : IEvaluator<Frame, Typed>
 
 	public Typed Evaluate(Frame frame, OperationNode node)
 	{
+		if (!frame.TryReadBody(out Body? context)) throw new InvalidOperationException("Operation outside a type.");
+		Class type = context.Owner;
 		IdentifierNode nodeIdentifier = node.Identifier;
 		HashSet<string> names = [];
 		foreach (ParameterNode parameter in node.Parameters)
@@ -205,10 +213,19 @@ internal class Compiler(Runtime runtime) : IEvaluator<Frame, Typed>
 			if (!names.Add(parameter.Identifier.Name)) throw new SymbolAlreadyDeclaredIssue(parameter.Identifier.Name, parameter.Identifier.RangePosition);
 		}
 		Parameter[] parameters = [.. node.Parameters.Select(parameter => new Parameter(parameter.Identifier.Name, parameter.Type.Accept(this, frame).ReadClass().Name))];
+		string signature = $"{nodeIdentifier.Name}{Mangler.Parameters(parameters.Select(parameter => parameter.Type))}";
 		Class result = node.Result.Accept(this, frame).ReadClass();
-		Lazy<OperationContent> content = new(() => new Body(frame.Scope).Compile(parameters, body => node.Body.Accept(this, body)));
+		Scope scope = frame.Scope;
+		if (node.IsStatic)
+		{
+			scope = scope.GetSubscope(nodeIdentifier.Name);
+			scope.TryRegisterClass(Keywords.This, type);
+		}
+		else parameters = [new Parameter(Keywords.This, type.Name), .. parameters];
+		Lazy<OperationContent> content = new(() => new Body(scope, type).Compile(parameters, body => node.Body.Accept(this, body)));
 		ScriptOperation operation = new(parameters, result.Name, content);
-		if (!frame.Scope.TryRegisterOverload(nodeIdentifier.Name, operation)) throw new SymbolAlreadyDeclaredIssue($"{nodeIdentifier.Name}{operation.Name}", nodeIdentifier.RangePosition);
+		bool registered = node.IsStatic ? type.TryRegisterStatic(nodeIdentifier.Name, operation) : type.TryRegisterOperation(nodeIdentifier.Name, operation);
+		if (!registered) throw new SymbolAlreadyDeclaredIssue(signature, nodeIdentifier.RangePosition);
 		return frame.Empty();
 	}
 
@@ -235,6 +252,42 @@ internal class Compiler(Runtime runtime) : IEvaluator<Frame, Typed>
 			if (frame.Scope.TryReadClass(member.Name, out Class? known, false) && known == type) continue;
 			if (!frame.Scope.TryRegisterClass(member.Name, type)) throw new SymbolAlreadyDeclaredIssue(member.Name, member.RangePosition);
 		}
+		return frame.Empty();
+	}
+
+	public Typed Evaluate(Frame frame, ModuleNode node)
+	{
+		foreach (ImportNode import in node.Imports) import.Accept(this, frame);
+		Module module = new(Types.Workspace, frame.Scope);
+		foreach (TypeNode nodeType in node.Types)
+		{
+			IdentifierNode nodeIdentifier = nodeType.Identifier;
+			string @base = Types.Any;
+			if (nodeType.Base?.Target is IdentifierNode designator) @base = designator.Name;
+			if (!module.TryRegisterClass(nodeIdentifier.Name, @base, out Class? _)) throw new SymbolAlreadyDeclaredIssue(nodeIdentifier.Name, nodeIdentifier.RangePosition);
+		}
+		foreach (TypeNode nodeType in node.Types) nodeType.Accept(this, frame);
+		return frame.Empty();
+	}
+
+	public Typed Evaluate(Frame frame, TypeNode node)
+	{
+		IdentifierNode nodeIdentifier = node.Identifier;
+		if (!frame.Scope.TryReadClass(nodeIdentifier.Name, out Class? type, false)) throw new SymbolNotFoundIssue(nodeIdentifier.Name, Types.Type, nodeIdentifier.RangePosition);
+		foreach (DataNode data in node.Data)
+		{
+			if (!type.TryRegisterData(data.Identifier.Name)) throw new SymbolAlreadyDeclaredIssue(data.Identifier.Name, data.Identifier.RangePosition);
+		}
+		HashSet<string> names = [];
+		foreach (ParameterNode parameter in node.Parameters)
+		{
+			if (!names.Add(parameter.Identifier.Name)) throw new SymbolAlreadyDeclaredIssue(parameter.Identifier.Name, parameter.Identifier.RangePosition);
+		}
+		Parameter[] parameters = [.. node.Parameters.Select(parameter => new Parameter(parameter.Identifier.Name, parameter.Type.Accept(this, frame).ReadClass().Name))];
+		Constructor constructor = new(frame.Scope, type);
+		Lazy<OperationContent> content = new(() => constructor.Compile(parameters, body => constructor.Build(node.Base?.Accept(this, body), node.Data.Select(data => data.Accept(this, body)))));
+		type.Constructor.TryRegisterOperation(new ScriptOperation(parameters, type.Name, content));
+		foreach (OperationNode operation in node.Operations) operation.Accept(this, constructor);
 		return frame.Empty();
 	}
 }

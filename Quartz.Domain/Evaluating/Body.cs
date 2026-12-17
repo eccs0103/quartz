@@ -5,10 +5,11 @@ using Quartz.Shared.Helpers;
 
 namespace Quartz.Domain.Evaluating;
 
-public class Body(Scope scope) : Frame(scope, null)
+public class Body(Scope scope, Class owner) : Frame(scope, null)
 {
 	private static Expression<Action<Range<Position>>> Guard { get; } = range => CallDepthIssue.Ensure(range);
 	private LabelTarget Exit { get; } = Expression.Label(typeof(Value));
+	public Class Owner { get; } = owner;
 
 	public override bool TryReadBody([NotNullWhen(true)] out Body? body)
 	{

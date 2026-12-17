@@ -28,4 +28,6 @@ public interface IEvaluator<in TContext, out TReturn>
 	public TReturn Evaluate(TContext context, ParameterNode node);
 	public TReturn Evaluate(TContext context, ReturnNode node);
 	public TReturn Evaluate(TContext context, ImportNode node);
+	public TReturn Evaluate(TContext context, ModuleNode node);
+	public TReturn Evaluate(TContext context, TypeNode node);
 }

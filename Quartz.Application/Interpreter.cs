@@ -33,12 +33,12 @@ public class Interpreter(Interpreter.Options options)
 			if (LogLexing && tokens.Length > 0) Console.WriteLine(string.Join<Token>(Environment.NewLine, tokens));
 #endif
 			Console.ForegroundColor = ConsoleColor.Magenta;
-			Node[] trees = Parser.Parse(tokens);
+			ModuleNode tree = Parser.Parse(tokens);
 #if DEBUG
-			if (LogParsing && tokens.Length > 0) Console.WriteLine(string.Join(Environment.NewLine, trees));
+			if (LogParsing && tokens.Length > 0) Console.WriteLine(tree);
 #endif
 			Console.ForegroundColor = ConsoleColor.Yellow;
-			Runtime.Evaluate(trees);
+			Runtime.Evaluate(tree);
 			return true;
 		}
 		catch (Issue issue)

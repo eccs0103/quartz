@@ -10,7 +10,7 @@ namespace Quartz.UnitTests.Evaluating;
 
 public sealed class RuntimeTests
 {
-	private static Node[] Read(string code)
+	private static ModuleNode Read(string code)
 	{
 		return new Parser().Parse(new Lexer().Tokenize(code));
 	}
