@@ -215,6 +215,6 @@ public sealed class ArrayTests
 	[Fact]
 	public void BubbleSort()
 	{
-		Script.Run("from \"system\" use { Console };\nbubble_sort(values Array<Number>) Null {\ncount Number : values.length();\nfor (index Number in Iterator.range(count)) {\nfor (index_2 Number in Iterator.range(index + 1, count)) {\nif (values[index] > values[index_2]) values.swap(index, index_2);\n}\n}\n}\nmain() Null {\nvalues Array<Number> : [5, 1, 4, 2, 8, 0, -3, 7];\nbubble_sort(values);\nConsole.write(values);\n}").ShouldPrint("[-3, 0, 1, 2, 4, 5, 7, 8]");
+		Script.Run("from \"system\" use { Console };\nDeveloper() {\nstatic bubble_sort(values Array<Number>) Null {\ncount Number : values.length();\nfor (index Number in Iterator.range(count)) {\nfor (index_2 Number in Iterator.range(index + 1, count)) {\nif (values[index] > values[index_2]) values.swap(index, index_2);\n}\n}\n}\nstatic main() Null {\nvalues Array<Number> : [5, 1, 4, 2, 8, 0, -3, 7];\nthis.bubble_sort(values);\nConsole.write(values);\n}\n}").ShouldPrint("[-3, 0, 1, 2, 4, 5, 7, 8]");
 	}
 }

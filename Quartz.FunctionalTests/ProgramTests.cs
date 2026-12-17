@@ -31,10 +31,10 @@ public sealed class ProgramTests : IDisposable
 	[Fact]
 	public void Prompt_RunsEachProgramEndedByEmptyLine()
 	{
-		Run run = Command.Start([], "from \"system\" use { Console };\nmain() Null Console.write(1);\n\nmain() Null missing();\n\nfrom \"system\" use { Console };\nmain() Null Console.write(3);", Folder);
+		Run run = Command.Start([], "from \"system\" use { Console };\nDeveloper() { static main() Null Console.write(1); }\n\nDeveloper() { static main() Null missing(); }\n\nfrom \"system\" use { Console };\nDeveloper() { static main() Null Console.write(3); }", Folder);
 
 		run.Exit.ShouldBe(0);
-		run.Output.ShouldBe("1\nOperator 'missing' not found at line 1 column 13\n3\n");
+		run.Output.ShouldBe("1\nType 'missing' not found at line 1 column 34\n3\n");
 	}
 
 	[Fact]
@@ -50,7 +50,7 @@ public sealed class ProgramTests : IDisposable
 	[Fact]
 	public void Path_File_RunsMain()
 	{
-		Run run = Command.Start(["--path", Save("from \"system\" use { Console };\nmain() Null Console.write(\"from file\");")], string.Empty, Folder);
+		Run run = Command.Start(["--path", Save("from \"system\" use { Console };\nDeveloper() { static main() Null Console.write(\"from file\"); }")], string.Empty, Folder);
 
 		run.Exit.ShouldBe(0);
 		run.Output.ShouldBe("from file\n");
@@ -59,7 +59,7 @@ public sealed class ProgramTests : IDisposable
 	[Fact]
 	public void Path_RelativeFile_IsReadFromCurrentFolder()
 	{
-		Save("from \"system\" use { Console };\nmain() Null Console.write(\"relative\");");
+		Save("from \"system\" use { Console };\nDeveloper() { static main() Null Console.write(\"relative\"); }");
 
 		Command.Start(["--path", "script.qrz"], string.Empty, Folder).Output.ShouldBe("relative\n");
 	}
@@ -67,7 +67,7 @@ public sealed class ProgramTests : IDisposable
 	[Fact]
 	public void Path_ReadsInput()
 	{
-		Run run = Command.Start(["--path", Save("from \"system\" use { Console };\nmain() Null Console.write(\"Hi {Console.read()}\");")], "Ada\n", Folder);
+		Run run = Command.Start(["--path", Save("from \"system\" use { Console };\nDeveloper() { static main() Null Console.write(\"Hi {Console.read()}\"); }")], "Ada\n", Folder);
 
 		run.Output.ShouldBe("Hi Ada\n");
 	}
@@ -75,10 +75,10 @@ public sealed class ProgramTests : IDisposable
 	[Fact]
 	public void Path_FailingScript_ExitsWithOne()
 	{
-		Run run = Command.Start(["--path", Save("main() Null missing();")], string.Empty, Folder);
+		Run run = Command.Start(["--path", Save("Developer() { static main() Null missing(); }")], string.Empty, Folder);
 
 		run.Exit.ShouldBe(1);
-		run.Output.ShouldBe("Operator 'missing' not found at line 1 column 13\n");
+		run.Output.ShouldBe("Type 'missing' not found at line 1 column 34\n");
 	}
 
 	[Fact]
@@ -106,7 +106,7 @@ public sealed class ProgramTests : IDisposable
 		Task serving = Task.Run(async () =>
 		{
 			HttpListenerContext context = await listener.GetContextAsync();
-			byte[] body = Encoding.UTF8.GetBytes("from \"system\" use { Console };\nmain() Null Console.write(\"from web\");");
+			byte[] body = Encoding.UTF8.GetBytes("from \"system\" use { Console };\nDeveloper() { static main() Null Console.write(\"from web\"); }");
 			await context.Response.OutputStream.WriteAsync(body);
 			context.Response.Close();
 		});
@@ -159,7 +159,7 @@ public sealed class ProgramTests : IDisposable
 	[Fact]
 	public void Output_IsUtf8WithoutMark()
 	{
-		Run run = Command.Start(["--path", Save("from \"system\" use { Console };\nmain() Null Console.write(\"héllo ✓\");")], string.Empty, Folder);
+		Run run = Command.Start(["--path", Save("from \"system\" use { Console };\nDeveloper() { static main() Null Console.write(\"héllo ✓\"); }")], string.Empty, Folder);
 
 		run.Bytes.ShouldBe(Encoding.UTF8.GetBytes($"héllo ✓{Environment.NewLine}"));
 	}
@@ -167,7 +167,7 @@ public sealed class ProgramTests : IDisposable
 	[Fact]
 	public void Input_IsUtf8()
 	{
-		Run run = Command.Start(["--path", Save("from \"system\" use { Console };\nmain() Null Console.write(Console.read().length());")], "✓é\n", Folder);
+		Run run = Command.Start(["--path", Save("from \"system\" use { Console };\nDeveloper() { static main() Null Console.write(Console.read().length()); }")], "✓é\n", Folder);
 
 		run.Output.ShouldBe("2\n");
 	}
@@ -175,9 +175,9 @@ public sealed class ProgramTests : IDisposable
 	[Fact]
 	public void DeepRecursion_IsReportedNotCrash()
 	{
-		Run run = Command.Start(["--path", Save("down(n Number) Number return down(n + 1);\nmain() Null down(0);")], string.Empty, Folder);
+		Run run = Command.Start(["--path", Save("Developer() {\nstatic down(n Number) Number return this.down(n + 1);\nstatic main() Null this.down(0);\n}")], string.Empty, Folder);
 
 		run.Exit.ShouldBe(1);
-		run.Output.ShouldBe("Call stack is too deep at line 1 column 30\n");
+		run.Output.ShouldBe("Call stack is too deep at line 2 column 37\n");
 	}
 }

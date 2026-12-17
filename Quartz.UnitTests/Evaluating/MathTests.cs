@@ -127,6 +127,6 @@ public sealed class MathTests
 	[Fact]
 	public void Math_IsGone()
 	{
-		Script.Run("from \"system\" use { Math };\nmain() Null { }").ShouldFail("Type 'Math' not found", 1, 21);
+		Script.Run("from \"system\" use { Math };\nDeveloper() { static main() Null { } }").ShouldFail("Type 'Math' not found", 1, 21);
 	}
 }

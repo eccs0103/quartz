@@ -58,6 +58,6 @@ public sealed class IteratorTests
 	[Fact]
 	public void Range_IsBuiltIn()
 	{
-		Script.Run("main() Null { for (x Number in Iterator.range(1)) { } }").ShouldPrint();
+		Script.Run("Developer() { static main() Null { for (x Number in Iterator.range(1)) { } } }").ShouldPrint();
 	}
 }

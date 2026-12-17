@@ -148,10 +148,15 @@ public sealed class DeclarationTests
 
 	[Theory]
 	[InlineData("10 : 20;")]
-	[InlineData("Console.write : 1;")]
 		public void Assign_ToNonVariable_IsRefused(string code)
 	{
 		Script.RunMain(code).ShouldFail("Assignment target must be a variable or an element", 3, 1);
+	}
+
+	[Fact]
+	public void Assign_ToMissingData_IsRefused()
+	{
+		Script.RunMain("Console.write : 1;").ShouldFail("Member variable 'write' not found", 3, 9);
 	}
 
 	[Fact]
@@ -167,20 +172,8 @@ public sealed class DeclarationTests
 	}
 
 	[Fact]
-	public void Declare_TopLevelData_IsVisibleInOperations()
+	public void Declare_ModuleLevelData_IsRefused()
 	{
-		Script.Run("from \"system\" use { Console };\ncounter Number : 1;\nmain() Null { counter : counter + 1; Console.write(counter); }").ShouldPrint("2");
-	}
-
-	[Fact]
-	public void Declare_TopLevelDataRunsInOrder()
-	{
-		Script.Run("value Number : helper();\nhelper() Number { return 3; }\nmain() Null { }").ShouldFail("Operator 'helper' not found", 1, 16);
-	}
-
-	[Fact]
-	public void Declare_DataBelowMain_IsReady()
-	{
-		Script.Run("from \"system\" use { Console };\nmain() Null { Console.write(value); }\nvalue Number : 3;").ShouldPrint("3");
+		Script.Run("counter Number : 1;\nDeveloper() { static main() Null { } }").ShouldFail("Expected (", 1, 7);
 	}
 }

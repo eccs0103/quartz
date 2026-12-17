@@ -154,7 +154,7 @@ public sealed class ControlFlowTests
 	[Fact]
 	public void Return_FromInsideLoops_LeavesOperation()
 	{
-		Script.Run("from \"system\" use { Console };\nfind(values Array<Number>) Number { for (value Number in values) { while (true) { if (value > 1) return value; break; } } return -1; }\nmain() Null { Console.write(find([1, 5, 9])); Console.write(find([0])); }").ShouldPrint("5", "-1");
+		Script.Run("from \"system\" use { Console };\nDeveloper() {\nstatic find(values Array<Number>) Number { for (value Number in values) { while (true) { if (value > 1) return value; break; } } return -1; }\nstatic main() Null { Console.write(this.find([1, 5, 9])); Console.write(this.find([0])); }\n}").ShouldPrint("5", "-1");
 	}
 
 	[Fact]
@@ -176,13 +176,13 @@ public sealed class ControlFlowTests
 	[Fact]
 	public void BreakInOperation_DoesNotLeaveCallersLoop()
 	{
-		Script.Run("from \"system\" use { Console };\nhelper() Null { break; }\nmain() Null { while (true) { helper(); } }").ShouldFail("Unhandled break", 2, 17);
+		Script.Run("from \"system\" use { Console };\nDeveloper() {\nstatic helper() Null { break; }\nstatic main() Null { while (true) { this.helper(); } }\n}").ShouldFail("Unhandled break", 3, 24);
 	}
 
 	[Fact]
 	public void ContinueInOperation_DoesNotContinueCallersLoop()
 	{
-		Script.Run("helper() Null { continue; }\nmain() Null { for (x Number in [1]) helper(); }").ShouldFail("Unhandled continue", 1, 17);
+		Script.Run("Developer() {\nstatic helper() Null { continue; }\nstatic main() Null { for (x Number in [1]) this.helper(); }\n}").ShouldFail("Unhandled continue", 2, 24);
 	}
 
 	[Fact]

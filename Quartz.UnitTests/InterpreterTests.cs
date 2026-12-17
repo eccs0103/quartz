@@ -36,19 +36,19 @@ public sealed class InterpreterTests
 	[Fact]
 	public void Run_Success_GivesTrue()
 	{
-		Script.Run("main() Null { }").ShouldPrint();
+		Script.Run("Developer() { static main() Null { } }").ShouldPrint();
 	}
 
 	[Fact]
 	public void Run_Issue_PrintsMessageAndGivesFalse()
 	{
-		Script.Run("main() Null { $ }").ShouldFail("Unexpected character '$'", 1, 15);
+		Script.Run("Developer() { static main() Null { $ } }").ShouldFail("Unexpected character '$'", 1, 36);
 	}
 
 	[Fact]
 	public void Run_OutputBeforeIssue_IsKept()
 	{
-		Script.Run("from \"system\" use { Console };\nmain() Null { Console.write(1); Console.write(missing); }").Output.ShouldBe("1\nVariable 'missing' not found at line 2 column 47\n");
+		Script.Run("from \"system\" use { Console };\nDeveloper() { static main() Null { Console.write(1); Console.write(missing); } }").Output.ShouldBe("1\nVariable 'missing' not found at line 2 column 68\n");
 	}
 
 	[Fact]
@@ -56,7 +56,7 @@ public sealed class InterpreterTests
 	{
 		Interpreter interpreter = new(new Interpreter.Options(true, true));
 
-		(bool success, string _) = Capture(() => interpreter.Run("main() Null { }"), string.Empty);
+		(bool success, string _) = Capture(() => interpreter.Run("Developer() { static main() Null { } }"), string.Empty);
 
 		success.ShouldBeTrue();
 	}
@@ -68,7 +68,7 @@ public sealed class InterpreterTests
 		try
 		{
 			string path = Path.Combine(folder, "script.qrz");
-			File.WriteAllText(path, "from \"system\" use { Console };\nmain() Null Console.write(\"from file\");");
+			File.WriteAllText(path, "from \"system\" use { Console };\nDeveloper() { static main() Null Console.write(\"from file\"); }");
 
 			Capture(() => new Interpreter().RunScriptMode(path), string.Empty).ShouldBe((true, "from file\n"));
 		}
@@ -85,9 +85,9 @@ public sealed class InterpreterTests
 		try
 		{
 			string path = Path.Combine(folder, "script.qrz");
-			File.WriteAllText(path, "main() Null missing();");
+			File.WriteAllText(path, "Developer() { static main() Null missing(); }");
 
-			Capture(() => new Interpreter().RunScriptMode(path), string.Empty).ShouldBe((false, "Operator 'missing' not found at line 1 column 13\n"));
+			Capture(() => new Interpreter().RunScriptMode(path), string.Empty).ShouldBe((false, "Type 'missing' not found at line 1 column 34\n"));
 		}
 		finally
 		{
@@ -110,7 +110,7 @@ public sealed class InterpreterTests
 	[Fact]
 	public void RunInteractiveMode_RunsEachProgram()
 	{
-		string input = "from \"system\" use { Console };\nmain() Null Console.write(1);\n\nmain() Null Console.write(2);\n\nfrom \"system\" use { Console };\nmain() Null Console.write(3);\n";
+		string input = "from \"system\" use { Console };\nDeveloper() { static main() Null Console.write(1); }\n\nDeveloper() { static main() Null Console.write(2); }\n\nfrom \"system\" use { Console };\nDeveloper() { static main() Null Console.write(3); }\n";
 
 		(bool _, string output) = Capture(() =>
 		{
@@ -118,13 +118,13 @@ public sealed class InterpreterTests
 			return true;
 		}, input);
 
-		output.ShouldBe("1\nVariable 'Console' not found at line 1 column 13\n3\n");
+		output.ShouldBe("1\nVariable 'Console' not found at line 1 column 34\n3\n");
 	}
 
 	[Fact]
 	public void RunInteractiveMode_ProgramReadsFollowingLines()
 	{
-		string input = "from \"system\" use { Console };\nmain() Null Console.write(Console.read());\n";
+		string input = "from \"system\" use { Console };\nDeveloper() { static main() Null Console.write(Console.read()); }\n";
 
 		(bool _, string output) = Capture(() =>
 		{
@@ -132,7 +132,7 @@ public sealed class InterpreterTests
 			return true;
 		}, input);
 
-		output.ShouldBe("No input left to read at line 2 column 27\n");
+		output.ShouldBe("No input left to read at line 2 column 48\n");
 	}
 
 	[Fact]

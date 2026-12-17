@@ -25,13 +25,12 @@ public sealed class ParserTests
 
 	private static string Body(string statements)
 	{
-		string tree = Parse($"main() Null {{ {statements} }}");
-		return tree.Substring("main() Null ".Length);
+		return $"{Read($"T() {{ main() Null {{ {statements} }} }}").Types[0].Operations[0].Body}".ReplaceLineEndings("\n");
 	}
 
 	private static string Expression(string expression)
 	{
-		return Parse($"x Any : {expression};").Substring("x Any: ".Length);
+		return $"{Read($"T() {{ x Any : {expression}; }}").Types[0].Data[0].Value}".ReplaceLineEndings("\n");
 	}
 
 	private static string Fail(string code)
@@ -39,7 +38,7 @@ public sealed class ParserTests
 		return Should.Throw<ParsingIssue>(() => Read(code)).Message;
 	}
 
-	#region Program
+	#region Module
 
 	[Fact]
 	public void Parse_Nothing_GivesNothing()
@@ -50,21 +49,53 @@ public sealed class ParserTests
 	}
 
 	[Fact]
-	public void Parse_ImportsThenOperationsAndData()
+	public void Parse_ImportsThenTypes()
 	{
-		Parse("from \"system\" use { Console, Math };\nfrom \"system\" use { Random };\nlimit Number : 3;\nmain() Null ;\nflag Boolean;").ShouldBe("from \"system\" use { Console, Math }\nfrom \"system\" use { Random }\nlimit Number: 3\nmain() Null {\n}\nflag Boolean");
+		Parse("from \"system\" use { Console, Math };\nfrom \"system\" use { Random };\nCounter(count Number) from Base(count) { limit Number : 3; static main() Null ; flag Boolean; }\nEmpty() { }").ShouldBe("from \"system\" use { Console, Math }\nfrom \"system\" use { Random }\nCounter(count Number) from Base(count) {\n  limit Number: 3\n  flag Boolean\n  static main() Null {\n  }\n}\nEmpty() {\n}");
 	}
 
 	[Theory]
-	[InlineData("main() Null { }\nfrom \"system\" use { Console };", "Expected identifier for variable name at line 2 column 1")]
-	[InlineData("Console.write(1);", "Expected identifier for type at line 1 column 8")]
+	[InlineData("T() { }\nfrom \"system\" use { Console };", "Expected type name at line 2 column 1")]
+	[InlineData("Console.write(1);", "Expected ( at line 1 column 7")]
 	[InlineData("write(1);", "Expected identifier at line 1 column 7")]
-	[InlineData("x Number : 1", "Expected ; at line 1 column 12")]
-	[InlineData("x Number : 1 y Number;", "Expected ; at line 1 column 14")]
-	[InlineData("if (true) { }", "Expected identifier at line 1 column 1")]
-	[InlineData("5;", "Expected identifier for variable name at line 1 column 1")]
-	[InlineData("main() Null { inner() Null { } }", "Expected ; at line 1 column 23")]
+	[InlineData("x Number : 1", "Expected ( at line 1 column 1")]
+	[InlineData("main() Null { }", "Expected { at line 1 column 8")]
+	[InlineData("T() { x Number : 1 y Number; }", "Expected ; at line 1 column 20")]
+	[InlineData("if (true) { }", "Expected type name at line 1 column 1")]
+	[InlineData("5;", "Expected type name at line 1 column 1")]
+	[InlineData("T() { main() Null { inner() Null { } } }", "Expected ; at line 1 column 29")]
+	[InlineData("T() { U() { } }", "Expected identifier for type at line 1 column 11")]
 	public void Parse_LooseCode_IsRefused(string code, string message)
+	{
+		Fail(code).ShouldBe(message);
+	}
+
+	[Theory]
+	[InlineData("this() { }", "Expected type name at line 1 column 1")]
+	[InlineData("static() { }", "Expected type name at line 1 column 1")]
+	[InlineData("T(this Number) { }", "Expected identifier at line 1 column 3")]
+	[InlineData("T() from this() { }", "Expected identifier expression at line 1 column 10")]
+	[InlineData("T() { this Number; }", "Expected identifier for variable name at line 1 column 7")]
+	[InlineData("T() { static Number; }", "Expected ( at line 1 column 19")]
+	[InlineData("T() { static this() Null { } }", "Expected identifier at line 1 column 14")]
+	[InlineData("T() { f(static Number) Null { } }", "Expected identifier at line 1 column 9")]
+	[InlineData("T() { f() Null { this Number; } }", "Expected ; at line 1 column 23")]
+	[InlineData("T() { f() Null { for (this Number in x) { } } }", "Expected variable for for-loop at line 1 column 23")]
+	[InlineData("T() { f() this { } }", "Expected identifier for type at line 1 column 11")]
+	public void Parse_KeywordAsName_IsRefused(string code, string message)
+	{
+		Fail(code).ShouldBe(message);
+	}
+
+	[Theory]
+	[InlineData("T", "Expected ( at line 1 column 1")]
+	[InlineData("T(", "Expected ) at line 1 column 2")]
+	[InlineData("T()", "Expected { at line 1 column 3")]
+	[InlineData("T() from { }", "Expected identifier expression at line 1 column 10")]
+	[InlineData("T() from U { }", "Expected ( at line 1 column 10")]
+	[InlineData("T() from U() ;", "Expected { at line 1 column 14")]
+	[InlineData("T() { ", "Expected } at line 1 column 5")]
+	public void Parse_BrokenTypeLine_IsRefused(string code, string message)
 	{
 		Fail(code).ShouldBe(message);
 	}
@@ -95,35 +126,41 @@ public sealed class ParserTests
 
 	#endregion
 
-	#region Function
+	#region Operation
 
 	[Fact]
-	public void Parse_Function_WithParameters()
+	public void Parse_Operation_WithParameters()
 	{
-		Parse("add(left Number, right Number?) Number return left;").ShouldBe("add(left Number, right Nullable<Number>) Number return left");
+		Parse("T() { add(left Number, right Number?) Number return left; }").ShouldBe("T() {\n  add(left Number, right Nullable<Number>) Number return left\n}");
 	}
 
 	[Fact]
-	public void Parse_Function_WithGenericTypes()
+	public void Parse_Operation_WithGenericTypes()
 	{
-		Parse("sum(values Array<Number>, pairs Array<Array<String?>>) Sequence<Number> ;").ShouldBe("sum(values Array<Number>, pairs Array<Array<Nullable<String>>>) Sequence<Number> {\n}");
+		Parse("T() { sum(values Array<Number>, pairs Array<Array<String?>>) Sequence<Number> ; }").ShouldBe("T() {\n  sum(values Array<Number>, pairs Array<Array<Nullable<String>>>) Sequence<Number> {\n  }\n}");
+	}
+
+	[Fact]
+	public void Parse_StaticOperation_UsesThis()
+	{
+		Parse("T() { static make() T return this(); }").ShouldBe("T() {\n  static make() T return this()\n}");
 	}
 
 	[Theory]
-	[InlineData("main() { }", "Expected identifier for type at line 1 column 8")]
-	[InlineData("main()", "Expected identifier for type at line 1 column 6")]
-	[InlineData("main() Null", "Expected statement at line 1 column 11")]
-	[InlineData("main(x) Null { }", "Expected identifier for type at line 1 column 6")]
-	[InlineData("main(x Number,) Null { }", "Expected identifier at line 1 column 14")]
-	[InlineData("main(x Number y Number) Null { }", "Unexpected y at line 1 column 15")]
-	[InlineData("main(1) Null { }", "Expected identifier at line 1 column 6")]
-	[InlineData("main( Null { }", "Expected ) at line 1 column 14")]
-	[InlineData("main() Array<Number Null { }", "Expected > at line 1 column 21")]
-	[InlineData("main() Array<Number] Null { }", "Expected > at line 1 column 20")]
-	[InlineData("main() Null? ? { }", "Unexpected ? at line 1 column 14")]
-	public void Parse_BrokenFunction_IsRefused(string code, string message)
+	[InlineData("main() { }", "Expected identifier for type at line 2 column 8")]
+	[InlineData("main()", "Expected identifier for type at line 2 column 6")]
+	[InlineData("main() Null", "Expected statement at line 2 column 11")]
+	[InlineData("main(x) Null { }", "Expected identifier for type at line 2 column 6")]
+	[InlineData("main(x Number,) Null { }", "Expected identifier at line 2 column 14")]
+	[InlineData("main(x Number y Number) Null { }", "Unexpected y at line 2 column 15")]
+	[InlineData("main(1) Null { }", "Expected identifier at line 2 column 6")]
+	[InlineData("main( Null { }", "Expected ) at line 2 column 14")]
+	[InlineData("main() Array<Number Null { }", "Expected > at line 2 column 21")]
+	[InlineData("main() Array<Number] Null { }", "Expected > at line 2 column 20")]
+	[InlineData("main() Null? ? { }", "Unexpected ? at line 2 column 14")]
+	public void Parse_BrokenOperation_IsRefused(string code, string message)
 	{
-		Fail(code).ShouldBe(message);
+		Fail($"T() {{\n{code}\n}}").ShouldBe(message);
 	}
 
 	#endregion
@@ -173,37 +210,37 @@ public sealed class ParserTests
 	}
 
 	[Theory]
-	[InlineData("main() Null { x Number : 1 }", "Expected ; at line 1 column 26")]
-	[InlineData("main() Null { f() }", "Expected ; at line 1 column 17")]
-	[InlineData("main() Null { break }", "Expected ; at line 1 column 19")]
-	[InlineData("main() Null { return 1 }", "Expected ; at line 1 column 22")]
-	[InlineData("main() Null { return }", "Expected expression at line 1 column 20")]
-	[InlineData("main() Null { return 1 2; }", "Expected ; at line 1 column 24")]
-	[InlineData("x Array<Number", "Expected > at line 1 column 14")]
-	[InlineData("main() Null { x Number : ; }", "Unexpected ; at line 1 column 26")]
-	[InlineData("main() Null { if true { } }", "Expected ( at line 1 column 16")]
-	[InlineData("main() Null { if (true { } }", "Expected ) at line 1 column 26")]
-	[InlineData("main() Null { if () { } }", "Expected expression at line 1 column 18")]
-	[InlineData("main() Null { if (true) }", "Expected statement at line 1 column 23")]
-	[InlineData("main() Null { if (true) { } else }", "Expected statement at line 1 column 32")]
-	[InlineData("main() Null { while true { } }", "Expected ( at line 1 column 19")]
-	[InlineData("main() Null { while (true) }", "Expected statement at line 1 column 26")]
-	[InlineData("main() Null { for x { } }", "Expected ( at line 1 column 17")]
-	[InlineData("main() Null { for (x in y) { } }", "Expected identifier for type at line 1 column 22")]
-	[InlineData("main() Null { for (x Number y) { } }", "Expected in at line 1 column 27")]
-	[InlineData("main() Null { for (x Number in) { } }", "Expected expression at line 1 column 30")]
-	[InlineData("main() Null { for (Number in y) { } }", "Expected identifier for type at line 1 column 27")]
-	[InlineData("main() Null { for (1 Number in y) { } }", "Expected variable for for-loop at line 1 column 20")]
-	[InlineData("main() Null { { }", "Expected } at line 1 column 17")]
-	[InlineData("main() Null { (1 + 2; }", "Expected ) at line 1 column 21")]
-	[InlineData("main() Null { x : ; }", "Expected ; at line 1 column 17")]
-	[InlineData("main() Null { 10 + if; }", "Unexpected if at line 1 column 20")]
-	[InlineData("main() Null { else; }", "Unexpected else at line 1 column 15")]
-	[InlineData("main() Null { ) }", "Unexpected ) at line 1 column 15")]
-	[InlineData("main() Null { } }", "Expected identifier for variable name at line 1 column 17")]
+	[InlineData("main() Null { x Number : 1 }", "Expected ; at line 2 column 26")]
+	[InlineData("main() Null { f() }", "Expected ; at line 2 column 17")]
+	[InlineData("main() Null { break }", "Expected ; at line 2 column 19")]
+	[InlineData("main() Null { return 1 }", "Expected ; at line 2 column 22")]
+	[InlineData("main() Null { return }", "Expected expression at line 2 column 20")]
+	[InlineData("main() Null { return 1 2; }", "Expected ; at line 2 column 24")]
+	[InlineData("x Array<Number", "Expected > at line 2 column 14")]
+	[InlineData("main() Null { x Number : ; }", "Unexpected ; at line 2 column 26")]
+	[InlineData("main() Null { if true { } }", "Expected ( at line 2 column 16")]
+	[InlineData("main() Null { if (true { } }", "Expected ) at line 2 column 26")]
+	[InlineData("main() Null { if () { } }", "Expected expression at line 2 column 18")]
+	[InlineData("main() Null { if (true) }", "Expected statement at line 2 column 23")]
+	[InlineData("main() Null { if (true) { } else }", "Expected statement at line 2 column 32")]
+	[InlineData("main() Null { while true { } }", "Expected ( at line 2 column 19")]
+	[InlineData("main() Null { while (true) }", "Expected statement at line 2 column 26")]
+	[InlineData("main() Null { for x { } }", "Expected ( at line 2 column 17")]
+	[InlineData("main() Null { for (x in y) { } }", "Expected identifier for type at line 2 column 22")]
+	[InlineData("main() Null { for (x Number y) { } }", "Expected in at line 2 column 27")]
+	[InlineData("main() Null { for (x Number in) { } }", "Expected expression at line 2 column 30")]
+	[InlineData("main() Null { for (Number in y) { } }", "Expected identifier for type at line 2 column 27")]
+	[InlineData("main() Null { for (1 Number in y) { } }", "Expected variable for for-loop at line 2 column 20")]
+	[InlineData("main() Null { { }", "Expected } at line 3 column 1")]
+	[InlineData("main() Null { (1 + 2; }", "Expected ) at line 2 column 21")]
+	[InlineData("main() Null { x : ; }", "Expected ; at line 2 column 17")]
+	[InlineData("main() Null { 10 + if; }", "Unexpected if at line 2 column 20")]
+	[InlineData("main() Null { else; }", "Unexpected else at line 2 column 15")]
+	[InlineData("main() Null { ) }", "Unexpected ) at line 2 column 15")]
+	[InlineData("main() Null { } }", "Expected type name at line 3 column 1")]
 	public void Parse_BrokenStatement_IsRefused(string code, string message)
 	{
-		Fail(code).ShouldBe(message);
+		Fail($"T() {{\n{code}\n}}").ShouldBe(message);
 	}
 
 	#endregion
@@ -287,58 +324,58 @@ public sealed class ParserTests
 	}
 
 	[Theory]
-	[InlineData("x Any : (1 2);", "Unexpected 2 at line 1 column 12")]
-	[InlineData("x Any : f(1 2);", "Unexpected 2 at line 1 column 13")]
-	[InlineData("x Any : [1 2];", "Unexpected 2 at line 1 column 12")]
-	[InlineData("x Any : [1, ];", "Expected expression at line 1 column 11")]
-	[InlineData("x Any : a[];", "Expected expression at line 1 column 10")]
-	[InlineData("x Any : a[1 2];", "Unexpected 2 at line 1 column 13")]
-	[InlineData("x Any : \"{1 2}\";", "Unexpected 2 at line 1 column 13")]
-	[InlineData("x Any : a.;", "Expected member name at line 1 column 11")]
-	[InlineData("x Any : a.1;", "Expected member name at line 1 column 11")]
-	[InlineData("x Any : --a;", "Unexpected - at line 1 column 10")]
-	[InlineData("x Any : !!a;", "Unexpected ! at line 1 column 10")]
-	[InlineData("x Any : 1 +;", "Unexpected ; at line 1 column 12")]
-	[InlineData("x Any : * 2;", "Unexpected * at line 1 column 9")]
-	[InlineData("x Any : ();", "Expected expression at line 1 column 9")]
-	[InlineData("x Any : );", "Unexpected ) at line 1 column 9")]
-	[InlineData("x Any : 1 ? 2;", "Expected ; at line 1 column 11")]
-	[InlineData("x Any : a : b;", "Expected ; at line 1 column 11")]
-	[InlineData("x Any : {1};", "Unexpected { at line 1 column 9")]
-	[InlineData("x Any : and;", "Unexpected and at line 1 column 9")]
-	[InlineData("x Any : (1;", "Expected ) at line 1 column 11")]
-	[InlineData("x Any : [1;", "Expected ] at line 1 column 11")]
-	[InlineData("x Any : f(1;", "Expected ) at line 1 column 12")]
+	[InlineData("x Any : (1 2);", "Unexpected 2 at line 2 column 12")]
+	[InlineData("x Any : f(1 2);", "Unexpected 2 at line 2 column 13")]
+	[InlineData("x Any : [1 2];", "Unexpected 2 at line 2 column 12")]
+	[InlineData("x Any : [1, ];", "Expected expression at line 2 column 11")]
+	[InlineData("x Any : a[];", "Expected expression at line 2 column 10")]
+	[InlineData("x Any : a[1 2];", "Unexpected 2 at line 2 column 13")]
+	[InlineData("x Any : \"{1 2}\";", "Unexpected 2 at line 2 column 13")]
+	[InlineData("x Any : a.;", "Expected member name at line 2 column 11")]
+	[InlineData("x Any : a.1;", "Expected member name at line 2 column 11")]
+	[InlineData("x Any : --a;", "Unexpected - at line 2 column 10")]
+	[InlineData("x Any : !!a;", "Unexpected ! at line 2 column 10")]
+	[InlineData("x Any : 1 +;", "Unexpected ; at line 2 column 12")]
+	[InlineData("x Any : * 2;", "Unexpected * at line 2 column 9")]
+	[InlineData("x Any : ();", "Expected expression at line 2 column 9")]
+	[InlineData("x Any : );", "Unexpected ) at line 2 column 9")]
+	[InlineData("x Any : 1 ? 2;", "Expected ; at line 2 column 11")]
+	[InlineData("x Any : a : b;", "Expected ; at line 2 column 11")]
+	[InlineData("x Any : {1};", "Unexpected { at line 2 column 9")]
+	[InlineData("x Any : and;", "Unexpected and at line 2 column 9")]
+	[InlineData("x Any : (1;", "Expected ) at line 2 column 11")]
+	[InlineData("x Any : [1;", "Expected ] at line 2 column 11")]
+	[InlineData("x Any : f(1;", "Expected ) at line 2 column 12")]
 	public void Parse_BrokenExpression_IsRefused(string code, string message)
 	{
-		Fail(code).ShouldBe(message);
+		Fail($"T() {{\n{code}\n}}").ShouldBe(message);
 	}
 
 	#endregion
 
-	#region Type
+	#region Tag
 
 	[Theory]
 	[InlineData("x Number?;", "x Nullable<Number>")]
 	[InlineData("x Array<Number>?;", "x Nullable<Array<Number>>")]
 	[InlineData("x Array<Number?>;", "x Array<Nullable<Number>>")]
 	[InlineData("x Map<String, Array<Number>>;", "x Map<String, Array<Number>>")]
-	public void Parse_Type(string code, string expected)
+	public void Parse_Tag(string code, string expected)
 	{
-		Parse(code).ShouldBe(expected);
+		$"{Read($"T() {{ {code} }}").Types[0].Data[0]}".ShouldBe(expected);
 	}
 
 	[Theory]
-	[InlineData("x Number??;", "Expected ; at line 1 column 10")]
-	[InlineData("x Array<>;", "Expected identifier for type at line 1 column 9")]
-	[InlineData("x Array<Number,>;", "Expected identifier for type at line 1 column 16")]
-	[InlineData("x Array<1>;", "Expected identifier for type at line 1 column 9")]
-	[InlineData("x 1;", "Expected identifier for type at line 1 column 3")]
-	[InlineData("x;", "Expected identifier for type at line 1 column 2")]
-	[InlineData("1 Number;", "Expected identifier for variable name at line 1 column 1")]
-	public void Parse_BrokenType_IsRefused(string code, string message)
+	[InlineData("x Number??;", "Expected ; at line 2 column 10")]
+	[InlineData("x Array<>;", "Expected identifier for type at line 2 column 9")]
+	[InlineData("x Array<Number,>;", "Expected identifier for type at line 2 column 16")]
+	[InlineData("x Array<1>;", "Expected identifier for type at line 2 column 9")]
+	[InlineData("x 1;", "Expected identifier for type at line 2 column 3")]
+	[InlineData("x;", "Expected identifier for type at line 2 column 2")]
+	[InlineData("1 Number;", "Expected identifier for variable name at line 2 column 1")]
+	public void Parse_BrokenTag_IsRefused(string code, string message)
 	{
-		Fail(code).ShouldBe(message);
+		Fail($"T() {{\n{code}\n}}").ShouldBe(message);
 	}
 
 	#endregion
@@ -346,14 +383,14 @@ public sealed class ParserTests
 	#region Spacing
 
 	[Theory]
-	[InlineData("main()Null{x Number:1+2*f(a,b)[0].c;}")]
-	[InlineData("main ( ) Null { x Number : 1 + 2 * f ( a , b ) [ 0 ] . c ; }")]
-	[InlineData("main\t(\t)\tNull\t{\tx\tNumber\t:\t1\t+\t2\t*\tf\t(\ta\t,\tb\t)\t[\t0\t]\t.\tc\t;\t}")]
-	[InlineData("main\n(\n)\nNull\n{\nx\nNumber\n:\n1\n+\n2\n*\nf\n(\na\n,\nb\n)\n[\n0\n]\n.\nc\n;\n}")]
-	[InlineData("main//a\r\n(//b\r\n)//c\r\nNull//d\r\n{//e\r\nx//f\r\nNumber//g\r\n://h\r\n1//i\r\n+//j\r\n2//k\r\n*//l\r\nf//m\r\n(//n\r\na//o\r\n,//p\r\nb//q\r\n)//r\r\n[//s\r\n0//t\r\n]//u\r\n.//v\r\nc//w\r\n;//x\r\n}//y")]
+	[InlineData("T(){main()Null{x Number:1+2*f(a,b)[0].c;}}")]
+	[InlineData("T ( ) { main ( ) Null { x Number : 1 + 2 * f ( a , b ) [ 0 ] . c ; } }")]
+	[InlineData("T\t(\t)\t{\tmain\t(\t)\tNull\t{\tx\tNumber\t:\t1\t+\t2\t*\tf\t(\ta\t,\tb\t)\t[\t0\t]\t.\tc\t;\t}\t}")]
+	[InlineData("T\n(\n)\n{\nmain\n(\n)\nNull\n{\nx\nNumber\n:\n1\n+\n2\n*\nf\n(\na\n,\nb\n)\n[\n0\n]\n.\nc\n;\n}\n}")]
+	[InlineData("T//0\r\n(//1\r\n)//2\r\n{//3\r\nmain//a\r\n(//b\r\n)//c\r\nNull//d\r\n{//e\r\nx//f\r\nNumber//g\r\n://h\r\n1//i\r\n+//j\r\n2//k\r\n*//l\r\nf//m\r\n(//n\r\na//o\r\n,//p\r\nb//q\r\n)//r\r\n[//s\r\n0//t\r\n]//u\r\n.//v\r\nc//w\r\n;//x\r\n}//y\r\n}//z")]
 	public void Parse_SpacingAndComments_DoNotChangeTree(string code)
 	{
-		Parse(code).ShouldBe("main() Null {\n  x Number: 1 + 2 * f(a, b)[0].c\n}");
+		Parse(code).ShouldBe("T() {\n  main() Null {\n    x Number: 1 + 2 * f(a, b)[0].c\n  }\n}");
 	}
 
 	#endregion

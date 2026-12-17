@@ -39,7 +39,7 @@ public static class Script
 
 	public static Outcome RunMain(string body, string input)
 	{
-		return Run($"{Imports}\nmain() Null {{\n{body}\n}}", input);
+		return Run($"{Imports}\nDeveloper() {{ static main() Null {{\n{body}\n}} }}", input);
 	}
 
 	public static Outcome Write(string expression)

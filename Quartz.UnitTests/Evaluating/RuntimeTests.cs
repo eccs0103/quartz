@@ -21,22 +21,22 @@ public sealed class RuntimeTests
 		Runtime first = new();
 		Runtime second = new();
 
-		Should.NotThrow(() => first.Evaluate(Read("main() Null { }")));
-		Should.NotThrow(() => second.Evaluate(Read("main() Null { }")));
+		Should.NotThrow(() => first.Evaluate(Read("Developer() { static main() Null { } }")));
+		Should.NotThrow(() => second.Evaluate(Read("Developer() { static main() Null { } }")));
 	}
 
 	[Fact]
 	public void Evaluate_EachProgramStartsEmpty()
 	{
 		Runtime runtime = new();
-		runtime.Evaluate(Read("value Number : 1;\nmain() Null { }"));
+		runtime.Evaluate(Read("Value() { }\nDeveloper() { static main() Null { } }"));
 
-		Should.NotThrow(() => runtime.Evaluate(Read("value String : \"again\";\nmain() Null { }")));
+		Should.NotThrow(() => runtime.Evaluate(Read("Value() { }\nDeveloper() { static main() Null { } }")));
 	}
 
 	[Fact]
 	public void Evaluate_WithoutMain_Throws()
 	{
-		Should.Throw<SymbolNotFoundIssue>(() => new Runtime().Evaluate(Read("helper() Null { }"))).Message.ShouldBe("Function 'main' not found at line 1 column 1");
+		Should.Throw<SymbolNotFoundIssue>(() => new Runtime().Evaluate(Read("Helper() { static helper() Null { } }"))).Message.ShouldBe("Function 'main' not found at line 1 column 1");
 	}
 }

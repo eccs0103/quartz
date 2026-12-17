@@ -149,7 +149,7 @@ public sealed class OperatorTests
 	[Fact]
 	public void Logic_StopsWhenAnswerIsKnown()
 	{
-		Script.Run("from \"system\" use { Console };\nside(value Boolean) Boolean { Console.write(\"ran\"); return value; }\nmain() Null {\nConsole.write(false and side(true));\nConsole.write(true or side(true));\nConsole.write(true and side(false));\nConsole.write(false or side(true));\n}").ShouldPrint("false", "true", "ran", "false", "ran", "true");
+		Script.Run("from \"system\" use { Console };\nDeveloper() {\nstatic side(value Boolean) Boolean { Console.write(\"ran\"); return value; }\nstatic main() Null {\nConsole.write(false and this.side(true));\nConsole.write(true or this.side(true));\nConsole.write(true and this.side(false));\nConsole.write(false or this.side(true));\n}\n}").ShouldPrint("false", "true", "ran", "false", "ran", "true");
 	}
 
 	[Fact]
