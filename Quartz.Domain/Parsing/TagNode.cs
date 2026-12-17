@@ -3,7 +3,7 @@ using Quartz.Shared.Helpers;
 
 namespace Quartz.Domain.Parsing;
 
-public class TypeNode(IdentifierNode target, Range<Position> range) : IdentifierNode(target.Name, range)
+public class TagNode(IdentifierNode target, Range<Position> range) : IdentifierNode(target.Name, range)
 {
 	public IdentifierNode Target { get; } = target;
 

@@ -20,10 +20,10 @@ public class Parser
 	public Node[] Parse(Token[] tokens)
 	{
 		Walker walker = new(tokens);
-		return [.. ParseProgram(walker)];
+		return [.. ParseModule(walker)];
 	}
 
-	private IEnumerable<Node> ParseProgram(Walker walker)
+	private IEnumerable<Node> ParseModule(Walker walker)
 	{
 		while (walker.Peek(out Token? token) && token.Represents(Types.Keyword, Definitions.Keywords.From)) yield return ParseImport(walker);
 
@@ -31,11 +31,11 @@ public class Parser
 		{
 			if (walker.Peek(out Token? token1, 1) && token1.Represents(Types.Bracket, Definitions.Brackets.OpenParen))
 			{
-				yield return ParseFunction(walker);
+				yield return ParseOperation(walker);
 				continue;
 			}
 
-			Node declaration = ParseDeclaration(walker);
+			Node declaration = ParseData(walker);
 			if (!walker.Peek(out Token? token2)) throw new ExpectedIssue(Definitions.Separators.Semicolon, ~walker.RangePosition.End);
 			if (!token2.Represents(Types.Separator, Definitions.Separators.Semicolon)) throw new ExpectedIssue(Definitions.Separators.Semicolon, token2.RangePosition);
 			walker.Index++;
@@ -84,7 +84,7 @@ public class Parser
 		}
 	}
 
-	private FunctionNode ParseFunction(Walker walker)
+	private OperationNode ParseOperation(Walker walker)
 	{
 		IdentifierNode identifier = ParseIdentifier(walker, "identifier");
 
@@ -96,11 +96,11 @@ public class Parser
 		if (subwalker.InRange) parameters = [.. ParseParameters(subwalker)];
 		subwalker.Leave();
 
-		IdentifierNode result = ParseType(walker);
+		IdentifierNode result = ParseTag(walker);
 
 		Node body = ParseStatement(walker);
 
-		return new FunctionNode(identifier, parameters, result, body, identifier.RangePosition >> body.RangePosition);
+		return new OperationNode(identifier, parameters, result, body, identifier.RangePosition >> body.RangePosition);
 	}
 
 	private IEnumerable<ParameterNode> ParseParameters(Walker walker)
@@ -117,7 +117,7 @@ public class Parser
 	{
 		IdentifierNode identifier = ParseIdentifier(walker, "identifier");
 
-		IdentifierNode type = ParseType(walker);
+		IdentifierNode type = ParseTag(walker);
 
 		return new ParameterNode(type, identifier, identifier.RangePosition >> type.RangePosition);
 	}
@@ -155,7 +155,7 @@ public class Parser
 		if (token1.Represents(Types.Keyword, Definitions.Keywords.Break)) return ParseBreakStatement(walker);
 		if (token1.Represents(Types.Keyword, Definitions.Keywords.Continue)) return ParseContinueStatement(walker);
 
-		if (token1.Represents(Types.Identifier) && walker.Peek(out Token? token2, 1) && token2.Represents(Types.Identifier)) return ParseDeclaration(walker);
+		if (token1.Represents(Types.Identifier) && walker.Peek(out Token? token2, 1) && token2.Represents(Types.Identifier)) return ParseData(walker);
 
 		if (walker.Attempt(() => ParseAssignment(walker), out AssignmentNode? assignment)) return assignment;
 
@@ -178,16 +178,16 @@ public class Parser
 		return new ContinueStatementNode(token.RangePosition);
 	}
 
-	private DeclarationNode ParseDeclaration(Walker walker)
+	private DataNode ParseData(Walker walker)
 	{
 		IdentifierNode identifier = ParseIdentifier(walker, "identifier for variable name");
 
-		IdentifierNode type = ParseType(walker);
-		if (!walker.Peek(out Token? token) || !token.Represents(Types.Operator, Definitions.Operators.Colon)) return new DeclarationNode(type, identifier, null, identifier.RangePosition >> type.RangePosition);
+		IdentifierNode type = ParseTag(walker);
+		if (!walker.Peek(out Token? token) || !token.Represents(Types.Operator, Definitions.Operators.Colon)) return new DataNode(type, identifier, null, identifier.RangePosition >> type.RangePosition);
 		walker.Index++;
 
 		Node value = ParseExpression(walker);
-		return new DeclarationNode(type, identifier, value, identifier.RangePosition >> value.RangePosition);
+		return new DataNode(type, identifier, value, identifier.RangePosition >> value.RangePosition);
 	}
 
 	private AssignmentNode ParseAssignment(Walker walker)
@@ -262,7 +262,7 @@ public class Parser
 		Walker subwalker = walker.GetSubwalker(open, close);
 		IdentifierNode item = ParseIdentifier(subwalker, "variable for for-loop");
 
-		IdentifierNode type = ParseType(subwalker);
+		IdentifierNode type = ParseTag(subwalker);
 		if (!subwalker.Peek(out Token? token3) || !token3.Represents(Types.Keyword, Definitions.Keywords.In)) throw new ExpectedIssue(Definitions.Keywords.In, ~type.RangePosition.End);
 		subwalker.Index++;
 
@@ -273,7 +273,7 @@ public class Parser
 		return new ForStatementNode(item, type, iterator, body, token1.RangePosition >> body.RangePosition);
 	}
 
-	private IdentifierNode ParseType(Walker walker)
+	private IdentifierNode ParseTag(Walker walker)
 	{
 		IdentifierNode type = ParseIdentifier(walker, "identifier for type");
 
@@ -281,11 +281,11 @@ public class Parser
 
 		if (walker.Peek(out Token? token2) && token2.Represents(Types.Operator, Definitions.Operators.Question))
 		{
-			type = new TemplateNode(new IdentifierNode(Definitions.Types.Nullable, type.RangePosition), [new TypeNode(type, type.RangePosition)], type.RangePosition >> token2.RangePosition);
+			type = new TemplateNode(new IdentifierNode(Definitions.Types.Nullable, type.RangePosition), [new TagNode(type, type.RangePosition)], type.RangePosition >> token2.RangePosition);
 			walker.Index++;
 		}
 
-		return new TypeNode(type, type.RangePosition);
+		return new TagNode(type, type.RangePosition);
 	}
 
 	private ReturnNode ParseReturnStatement(Walker walker)
@@ -546,7 +546,7 @@ public class Parser
 	{
 		while (true)
 		{
-			yield return ParseType(walker);
+			yield return ParseTag(walker);
 			if (!walker.Peek(out Token? token) || !token.Represents(Types.Separator, Definitions.Separators.Comma)) break;
 			walker.Index++;
 		}

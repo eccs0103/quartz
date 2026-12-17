@@ -8,8 +8,8 @@ public interface IEvaluator<in TContext, out TReturn>
 	public TReturn Evaluate(TContext context, StringNode node);
 	public TReturn Evaluate(TContext context, IdentifierNode node);
 	public TReturn Evaluate(TContext context, TemplateNode node);
-	public TReturn Evaluate(TContext context, TypeNode node);
-	public TReturn Evaluate(TContext context, DeclarationNode node);
+	public TReturn Evaluate(TContext context, TagNode node);
+	public TReturn Evaluate(TContext context, DataNode node);
 	public TReturn Evaluate(TContext context, AssignmentNode node);
 	public TReturn Evaluate(TContext context, ArrayNode node);
 	public TReturn Evaluate(TContext context, IndexNode node);
@@ -24,7 +24,7 @@ public interface IEvaluator<in TContext, out TReturn>
 	public TReturn Evaluate(TContext context, ForStatementNode node);
 	public TReturn Evaluate(TContext context, BreakStatementNode node);
 	public TReturn Evaluate(TContext context, ContinueStatementNode node);
-	public TReturn Evaluate(TContext context, FunctionNode node);
+	public TReturn Evaluate(TContext context, OperationNode node);
 	public TReturn Evaluate(TContext context, ParameterNode node);
 	public TReturn Evaluate(TContext context, ReturnNode node);
 	public TReturn Evaluate(TContext context, ImportNode node);

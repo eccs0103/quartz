@@ -255,8 +255,8 @@ public sealed class ParserTests
 	[Fact]
 	public void Parse_TemplateAndComparison_GiveDifferentNodes()
 	{
-		DeclarationNode generic = (DeclarationNode) Read("x Any : Array<Number>;")[0];
-		DeclarationNode compare = (DeclarationNode) Read("x Any : a < b;")[0];
+		DataNode generic = (DataNode) Read("x Any : Array<Number>;")[0];
+		DataNode compare = (DataNode) Read("x Any : a < b;")[0];
 
 		generic.Value.ShouldBeOfType<TemplateNode>();
 		compare.Value.ShouldBeOfType<BinaryOperatorNode>();
@@ -265,7 +265,7 @@ public sealed class ParserTests
 	[Fact]
 	public void Parse_LogicalOperators_GiveTheirNodes()
 	{
-		DeclarationNode disjunction = (DeclarationNode) Read("x Any : a or b and c;")[0];
+		DataNode disjunction = (DataNode) Read("x Any : a or b and c;")[0];
 
 		DisjunctionNode node = disjunction.Value.ShouldBeOfType<DisjunctionNode>();
 		node.Right.ShouldBeOfType<ConjunctionNode>();

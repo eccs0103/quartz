@@ -46,7 +46,7 @@ internal class Compiler(Runtime runtime) : IEvaluator<Frame, Typed>
 		return frame.Constant(Types.Type, type2);
 	}
 
-	public Typed Evaluate(Frame frame, TypeNode node)
+	public Typed Evaluate(Frame frame, TagNode node)
 	{
 		IdentifierNode nodeTarget = node.Target;
 		if (!(nodeTarget is TemplateNode) && !frame.IsVisible(nodeTarget.Name)) return frame.Throw(new SymbolNotFoundIssue(nodeTarget.Name, Types.Type, nodeTarget.RangePosition));
@@ -55,7 +55,7 @@ internal class Compiler(Runtime runtime) : IEvaluator<Frame, Typed>
 		return type;
 	}
 
-	public Typed Evaluate(Frame frame, DeclarationNode node)
+	public Typed Evaluate(Frame frame, DataNode node)
 	{
 		Typed type = node.Type.Accept(this, frame);
 		if (!type.TryReadClass(out Class? tag)) return type;
@@ -196,7 +196,7 @@ internal class Compiler(Runtime runtime) : IEvaluator<Frame, Typed>
 		return loop.Skip();
 	}
 
-	public Typed Evaluate(Frame frame, FunctionNode node)
+	public Typed Evaluate(Frame frame, OperationNode node)
 	{
 		IdentifierNode nodeIdentifier = node.Identifier;
 		HashSet<string> names = [];

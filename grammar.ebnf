@@ -1,6 +1,6 @@
-Program
-	= { Import }, { Function
-	| Declaration, ";" };
+Module
+	= { Import }, { Operation
+	| Data, ";" };
 
 Import
 	= "from", '"', Literal, '"', "use", "{", Members, "}", ";";
@@ -8,14 +8,14 @@ Import
 Members
 	= Identifier, { ",", Identifier };
 
-Function
-	= Identifier, "(", [ Parameters ], ")", Type, Statement;
+Operation
+	= Identifier, "(", [ Parameters ], ")", Tag, Statement;
 
 Parameters
 	= Parameter, { ",", Parameter };
 
 Parameter
-	= Identifier, Type;
+	= Identifier, Tag;
 
 Statement
 	= ( [ SimpleStatement ], ";" )
@@ -28,7 +28,7 @@ Statement
 SimpleStatement
 	= BreakStatement
 	| ContinueStatement
-	| Declaration
+	| Data
 	| Assignment
 	| Expression;
 
@@ -38,8 +38,8 @@ BreakStatement
 ContinueStatement
 	= "continue";
 
-Declaration
-	= Identifier, Type, [ ":", Expression ];
+Data
+	= Identifier, Tag, [ ":", Expression ];
 
 Assignment
 	= Primary, ":", Expression;
@@ -54,9 +54,9 @@ WhileStatement
 	= "while", "(", Expression, ")", Statement;
 
 ForStatement
-	= "for", "(", Identifier, Type, "in", Expression, ")", Statement;
+	= "for", "(", Identifier, Tag, "in", Expression, ")", Statement;
 
-Type
+Tag
 	= Identifier, [ Template ], [ "?" ];
 
 ReturnStatement
@@ -150,7 +150,7 @@ Template
 	= "<", Generics, ">";
 
 Generics
-	= Type, { ",", Type };
+	= Tag, { ",", Tag };
 
 Boolean
 	= "true"
