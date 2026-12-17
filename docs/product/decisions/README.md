@@ -60,3 +60,5 @@ One record per product decision, in the [MADR 4.0](https://adr.github.io/madr/) 
 | [0054](0054-built-in-types-are-written-in-quartz-and-only-what-quartz-cannot-express-is-native.md) | 2026-12-17 | Built-in types are written in Quartz, and only what Quartz cannot express is native | accepted | project author |
 | [0055](0055-a-static-operation-is-marked-with-the-word-static.md) | 2026-12-17 | A static operation is marked with the word `static` | accepted | project author |
 | [0056](0056-a-script-fails-on-purpose-by-throwing-an-error.md) | 2026-12-17 | A script fails on purpose by throwing an Error | accepted | project author |
+| [0057](0057-every-type-can-be-extended-built-in-types-included.md) | 2026-12-17 | Every type can be extended, built-in types included | accepted | project author |
+| [0058](0058-an-error-names-the-line-to-fix-and-shows-the-way-it-came.md) | 2026-12-17 | An error names the line to fix and shows the way it came | accepted | project author |

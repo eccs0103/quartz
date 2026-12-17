@@ -22,6 +22,8 @@ All notable changes to this product vision are documented in this file. The form
 - [0054](decisions/0054-built-in-types-are-written-in-quartz-and-only-what-quartz-cannot-express-is-native.md) Built-in types are written in Quartz, and only what Quartz cannot express is native
 - [0055](decisions/0055-a-static-operation-is-marked-with-the-word-static.md) A static operation is marked with the word `static`
 - [0056](decisions/0056-a-script-fails-on-purpose-by-throwing-an-error.md) A script fails on purpose by throwing an Error
+- [0057](decisions/0057-every-type-can-be-extended-built-in-types-included.md) Every type can be extended, built-in types included
+- [0058](decisions/0058-an-error-names-the-line-to-fix-and-shows-the-way-it-came.md) An error names the line to fix and shows the way it came
 
 ### Changed
 

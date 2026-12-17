@@ -66,3 +66,5 @@ Updated 2026-12-17 · [Decisions](decisions/README.md) · [Changelog](CHANGELOG.
 31. A type is written `Counter(count Number) { … }`; its constructor is private, and values reach the outside only through its builders, which call `this(…)` ([0052](decisions/0052-a-value-of-a-type-is-made-only-through-the-types-own-builders.md)).
 32. A static operation is marked with the word `static` ([0055](decisions/0055-a-static-operation-is-marked-with-the-word-static.md)).
 33. A script fails on purpose with `throw`, which takes only an `Error` or its children; nothing catches it yet ([0056](decisions/0056-a-script-fails-on-purpose-by-throwing-an-error.md)).
+34. Every type can be extended, built-in types included; a program pays only for what it extends ([0057](decisions/0057-every-type-can-be-extended-built-in-types-included.md)).
+35. An error names the line to fix and lists the calls on its way; an operation can be marked so its errors name its caller ([0058](decisions/0058-an-error-names-the-line-to-fix-and-shows-the-way-it-came.md)).
