@@ -10,7 +10,7 @@ public abstract class LogicalOperatorNode(IdentifierNode @operator, Node left, N
 
 	public bool IsDecidedBy(Value left)
 	{
-		return left.Tag == Types.Boolean && left.As<bool>().Content == Decider;
+		return left.Tag == Types.Boolean && left.Unbox<bool>() == Decider;
 	}
 
 	public override TReturn Accept<TContext, TReturn>(IEvaluator<TContext, TReturn> evaluator, TContext context)

@@ -10,12 +10,12 @@ namespace Quartz.Domain.Evaluating;
 
 public record Typed(Expression Content, Class Type, Frame Frame)
 {
-	private static Expression<Func<double, Value>> BoxNumber { get; } = number => new Value<double>(Types.Number, number);
+	private static Expression<Func<double, Value>> BoxNumber { get; } = number => Value.Number(number);
 	private static Expression<Func<bool, Value>> BoxBoolean { get; } = condition => Value.Boolean(condition);
-	private static Expression<Func<char, Value>> BoxCharacter { get; } = character => new Value<char>(Types.Character, character);
-	private static Expression<Func<string, Value>> BoxString { get; } = text => new Value<string>(Types.String, text);
+	private static Expression<Func<char, Value>> BoxCharacter { get; } = character => Value.Character(character);
+	private static Expression<Func<string, Value>> BoxString { get; } = text => Value.String(text);
 	private static Expression<Func<Value, Value>> Unwrapping { get; } = value => TypeHelper.Unwrap(value);
-	private static Expression<Func<Value, bool>> Truth { get; } = value => value.Tag == Types.Boolean && value.As<bool>().Content;
+	private static Expression<Func<Value, bool>> Truth { get; } = value => value.Tag == Types.Boolean && value.Unbox<bool>();
 
 	private bool IsExact => Type.IsSealed;
 

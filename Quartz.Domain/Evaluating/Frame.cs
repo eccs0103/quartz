@@ -109,7 +109,7 @@ public class Frame
 		if (!Scope.TryReadOperator(identifier.Name, out Operator? @operator)) return Throw(new SymbolNotFoundIssue(identifier.Name, "Operator", identifier.RangePosition));
 		if (arguments.Any(argument => !argument.Type.IsSealed))
 		{
-			Typed callee = new(Expression.Constant(new Value<Operator>(Types.Function, @operator), typeof(Value)), ReadClass(Types.Function), this);
+			Typed callee = new(Expression.Constant(Value.Function(@operator), typeof(Value)), ReadClass(Types.Function), this);
 			return callee.Dispatch(new OperatorBinder(new Site(identifier.Name, range, identifier.RangePosition), Scope), arguments);
 		}
 		string[] tags = [.. arguments.Select(argument => argument.Type.Name)];
@@ -132,8 +132,8 @@ public class Frame
 	{
 		Class type = ReadClass(tag);
 		if (type.Representation == value.GetType()) return new Typed(Expression.Constant(value), type, this);
-		if (value is Class content) return new Typed(Expression.Constant(new Value<Class>(tag, content)), type, this);
-		return new Typed(Expression.Constant(new Value<object>(tag, value)), type, this);
+		if (value is Class content) return new Typed(Expression.Constant(Value.Type(content), typeof(Value)), type, this);
+		return new Typed(Expression.Constant(Value.From(tag, value)), type, this);
 	}
 
 	public Typed Concatenate(IEnumerable<Typed> parts)

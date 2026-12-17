@@ -21,17 +21,67 @@ public abstract class Value(string tag, object content)
 		return False;
 	}
 
+	public static Value Number(double number)
+	{
+		return new Value<double>(Types.Number, number);
+	}
+
+	public static Value Character(char character)
+	{
+		return new Value<char>(Types.Character, character);
+	}
+
 	public static Value Character(double code, Range<Position> range)
 	{
 		if (!double.IsInteger(code) || code < char.MinValue || code > char.MaxValue) throw new OutOfRangeIssue($"Code {Format(code, "R")}", char.MinValue, char.MaxValue + 1, range);
-		return new Value<char>(Types.Character, (char) code);
+		return Character((char) code);
+	}
+
+	public static Value String(string text)
+	{
+		return new Value<string>(Types.String, text);
+	}
+
+	public static Value Array(string content, Value[] elements)
+	{
+		return new Value<Value[]>(Mangler.Generics(Types.Array, [content]), elements);
 	}
 
 	public static Value Array(Value[] elements)
 	{
 		string tag = elements.Length > 0 ? elements[0].Tag : Types.Any;
 		if (elements.Any(element => element.Tag != tag)) tag = Types.Any;
-		return new Value<Value[]>(Mangler.Generics(Types.Array, [tag]), elements);
+		return Array(tag, elements);
+	}
+
+	public static Value Sequence(string content, Sequence sequence)
+	{
+		return new Value<Sequence>(Mangler.Generics(Types.Sequence, [content]), sequence);
+	}
+
+	public static Value Type(Class type)
+	{
+		return new Value<Class>(Types.Type, type);
+	}
+
+	public static Value Template(Template template)
+	{
+		return new Value<Template>(Types.Template, template);
+	}
+
+	public static Value Function(Operator @operator)
+	{
+		return new Value<Operator>(Types.Function, @operator);
+	}
+
+	public static Value Function(Operation operation)
+	{
+		return new Value<Operation>(Types.Function, operation);
+	}
+
+	public static Value Random(Random random)
+	{
+		return new Value<Random>(Types.Random, random);
 	}
 
 	public static Value From(string tag, object content)
@@ -39,10 +89,10 @@ public abstract class Value(string tag, object content)
 		switch (content)
 		{
 		case Value value: return value;
-		case double number: return new Value<double>(tag, number);
+		case double number: return Number(number);
 		case bool boolean: return Boolean(boolean);
-		case char character: return new Value<char>(tag, character);
-		case string text: return new Value<string>(tag, text);
+		case char character: return Character(character);
+		case string text: return String(text);
 		default: return new Value<object>(tag, content);
 		}
 	}

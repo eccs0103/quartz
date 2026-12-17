@@ -45,22 +45,22 @@ public class Scope
 
 	public bool TryRegisterClass(string name, Class type)
 	{
-		return TryRegisterVariable(name, Types.Type, new Value<Class>(Types.Type, type));
+		return TryRegisterVariable(name, Types.Type, Value.Type(type));
 	}
 
 	public bool TryRegisterTemplate(string name, Template template)
 	{
-		return TryRegisterVariable(name, Types.Template, new Value<Template>(Types.Template, template));
+		return TryRegisterVariable(name, Types.Template, Value.Template(template));
 	}
 
 	public bool TryRegisterOperator(string name, Operator @operator)
 	{
-		return TryRegisterVariable(name, Types.Function, new Value<Operator>(Types.Function, @operator));
+		return TryRegisterVariable(name, Types.Function, Value.Function(@operator));
 	}
 
 	public bool TryRegisterOperation(string name, Operation operation)
 	{
-		return TryRegisterVariable(name, Types.Function, new Value<Operation>(Types.Function, operation));
+		return TryRegisterVariable(name, Types.Function, Value.Function(operation));
 	}
 
 	public bool TryRegisterOverload(string name, Operation operation)
