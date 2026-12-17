@@ -16,6 +16,8 @@ All notable changes to this product vision are documented in this file. The form
 - [0049](decisions/0049-quartz-has-no-unions-and-a-nullable-value-may-point-nowhere.md) Quartz has no unions, and a nullable value may point nowhere
 - [0050](decisions/0050-quartz-is-free-under-gpl-3-0-and-forks-of-the-interpreter-stay-open.md) Quartz is free under GPL-3.0, and forks of the interpreter stay open
 - [0051](decisions/0051-types-are-strict-for-good-and-built-in-constants-cannot-be-overwritten.md) Types are strict for good, and built-in constants cannot be overwritten
+- [0052](decisions/0052-a-value-of-a-type-is-made-only-through-the-types-own-builders.md) A value of a type is made only through the type's own builders
+- [0053](decisions/0053-named-and-optional-arguments.md) Named and optional arguments (rejected)
 - Roadmap: a script can fail on purpose, design open
 
 ### Changed

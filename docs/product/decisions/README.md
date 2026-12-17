@@ -55,3 +55,5 @@ One record per product decision, in the [MADR 4.0](https://adr.github.io/madr/) 
 | [0049](0049-quartz-has-no-unions-and-a-nullable-value-may-point-nowhere.md) | 2026-12-17 | Quartz has no unions, and a nullable value may point nowhere | accepted | project author |
 | [0050](0050-quartz-is-free-under-gpl-3-0-and-forks-of-the-interpreter-stay-open.md) | 2026-12-17 | Quartz is free under GPL-3.0, and forks of the interpreter stay open | accepted | project author |
 | [0051](0051-types-are-strict-for-good-and-built-in-constants-cannot-be-overwritten.md) | 2026-12-17 | Types are strict for good, and built-in constants cannot be overwritten | accepted | project author |
+| [0052](0052-a-value-of-a-type-is-made-only-through-the-types-own-builders.md) | 2026-12-17 | A value of a type is made only through the type's own builders | accepted | project author |
+| [0053](0053-named-and-optional-arguments.md) | 2026-12-17 | Named and optional arguments | rejected | project author |

@@ -29,6 +29,7 @@ Updated 2026-12-17 · [Decisions](decisions/README.md) · [Changelog](CHANGELOG.
 ## Non-goals
 
 - Free nesting: no operation inside an operation, no loose code in a module (rule 8).
+- Named or optional arguments: overloads instead ([0053](decisions/0053-named-and-optional-arguments.md)).
 
 ## Rules in force
 
@@ -62,3 +63,4 @@ Updated 2026-12-17 · [Decisions](decisions/README.md) · [Changelog](CHANGELOG.
 28. Imports and deconstruction share one form, `from … use { … }` ([0046](decisions/0046-imports-and-deconstruction-share-one-form.md)).
 29. `and` and `or` are words because only they stop early; `!` stays a sign ([0047](decisions/0047-and-and-or-are-words-and-not-is-a-sign.md)).
 30. A character is not a one-letter text ([0048](decisions/0048-a-character-is-not-a-one-letter-text.md)).
+31. A type is written `Counter(count Number) { … }`; its constructor is private, and values reach the outside only through its builders, which call `this(…)` ([0052](decisions/0052-a-value-of-a-type-is-made-only-through-the-types-own-builders.md)).
