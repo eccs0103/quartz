@@ -1,26 +1,32 @@
-Any {
+Any() {
 	[=](other Any) Boolean;
 	is_equal(other Any) Boolean;
 	to_string() String;
 }
 
-Null from Any {
+Null(value Null) from Any() {
 	to_string() String;
 }
 
-Nullable<Content> from Any {
+Nullable<Content>(value Nullable<Content>) from Any() {
 	to_string() String;
 	get_value() Content;
 }
 
-Boolean from Any {
+Boolean(value Boolean) from Any() {
 	[!]() Boolean;
 	[and](other Boolean) Boolean;
 	[or](other Boolean) Boolean;
 	to_string() String;
 }
 
-Number from Any {
+Number(value Number) from Any() {
+	static pi() Number;
+	static e() Number;
+	static tau() Number;
+	static maximum_value() Number;
+	static minimum_value() Number;
+	static epsilon() Number;
 	[+]() Number;
 	[+](other Number) Number;
 	[-]() Number;
@@ -69,15 +75,9 @@ Number from Any {
 	interpolate(end Number, amount Number) Number;
 	ratio(minimum Number, maximum Number) Number;
 	rescale(from_minimum Number, from_maximum Number, to_minimum Number, to_maximum Number) Number;
-	pi() Number;
-	e() Number;
-	tau() Number;
-	maximum_value() Number;
-	minimum_value() Number;
-	epsilon() Number;
 }
 
-Character from Any {
+Character(value Character) from Any() {
 	[+](offset Number) Character;
 	[+](other Character) String;
 	[+](other String) String;
@@ -101,7 +101,17 @@ Character from Any {
 	clamp(minimum Character, maximum Character) Character;
 }
 
-String from ImmutableArray<Character> {
+String(value String) from ImmutableArray<Character>(value) {
+	static empty() String;
+	static new_line() String;
+	static join(separator Character, values ImmutableArray<Boolean>) String;
+	static join(separator String, values ImmutableArray<Boolean>) String;
+	static join(separator Character, values ImmutableArray<Number>) String;
+	static join(separator String, values ImmutableArray<Number>) String;
+	static join(separator Character, values ImmutableArray<Character>) String;
+	static join(separator String, values ImmutableArray<Character>) String;
+	static join(separator Character, values ImmutableArray<String>) String;
+	static join(separator String, values ImmutableArray<String>) String;
 	[...]() Sequence<Character>;
 	[](index Number) Character;
 	[+](other Character) String;
@@ -143,24 +153,14 @@ String from ImmutableArray<Character> {
 	split(separator Character, count Number) Array<String>;
 	split(separator String, count Number) Array<String>;
 	to_number() Number;
-	empty() String;
-	new_line() String;
-	join(separator Character, values ImmutableArray<Boolean>) String;
-	join(separator String, values ImmutableArray<Boolean>) String;
-	join(separator Character, values ImmutableArray<Number>) String;
-	join(separator String, values ImmutableArray<Number>) String;
-	join(separator Character, values ImmutableArray<Character>) String;
-	join(separator String, values ImmutableArray<Character>) String;
-	join(separator Character, values ImmutableArray<String>) String;
-	join(separator String, values ImmutableArray<String>) String;
 }
 
-Sequence<Content> from Any {
+Sequence<Content>(value Sequence<Content>) from Any() {
 	next() Boolean;
 	current() Content;
 }
 
-ImmutableArray<Content> from Any {
+ImmutableArray<Content>(value ImmutableArray<Content>) from Any() {
 	[...]() Sequence<Content>;
 	[](index Number) Content;
 	to_string() String;
@@ -174,7 +174,8 @@ ImmutableArray<Content> from Any {
 	slice(start Number, end Number) Array<Content>;
 }
 
-Array<Content> from ImmutableArray<Content> {
+Array<Content>(value Array<Content>) from ImmutableArray<Content>(value) {
+	static filled(length Number, value Content) Array<Content>;
 	[](index Number, value Content) Null;
 	reverse() Null;
 	sort() Null;
@@ -182,24 +183,23 @@ Array<Content> from ImmutableArray<Content> {
 	fill(value Content, start Number) Null;
 	fill(value Content, start Number, end Number) Null;
 	swap(first Number, second Number) Null;
-	filled(length Number, value Content) Array<Content>;
 }
 
-Function from Any {
+Function(value Function) from Any() {
 }
 
-Type from Any {
+Type(value Type) from Any() {
 	to_string() String;
 }
 
-Template from Any {
+Template(value Template) from Any() {
 	to_string() String;
 }
 
-Iterator from Any {
-	range(maximum Number) Sequence<Number>;
-	range(minimum Number, maximum Number) Sequence<Number>;
-	range(minimum Character, maximum Character) Sequence<Character>;
-	range(minimum Number, maximum Number, step Number) Sequence<Number>;
-	range(minimum Character, maximum Character, step Number) Sequence<Character>;
+Iterator(value Iterator) from Any() {
+	static range(maximum Number) Sequence<Number>;
+	static range(minimum Number, maximum Number) Sequence<Number>;
+	static range(minimum Character, maximum Character) Sequence<Character>;
+	static range(minimum Number, maximum Number, step Number) Sequence<Number>;
+	static range(minimum Character, maximum Character, step Number) Sequence<Character>;
 }

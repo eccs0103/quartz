@@ -16,7 +16,9 @@ public static class Reflection
 		foreach (Module module in runtime.ReadModules())
 		{
 			List<string> blocks = [];
-			foreach (Container container in GetScope(module).ScanVariables(false).Select(variable => variable.Value.Content).OfType<Container>())
+			// A copy: reading a base registers template classes into the scope being scanned.
+			Container[] containers = [.. GetScope(module).ScanVariables(false).Select(variable => variable.Value.Content).OfType<Container>()];
+			foreach (Container container in containers)
 			{
 				if (container is Class type && !Mangler.IsGeneric(type.Name, out string? _, out string[]? _)) blocks.Add(FormatClass(type));
 				if (container is Template template) blocks.Add(FormatTemplate(template));
@@ -33,49 +35,51 @@ public static class Reflection
 		return $"{name}{Headers.Extension}";
 	}
 
-	private static string FormatClass(Class type, string? alias = null)
+	private static string FormatClass(Class type)
 	{
 		StringBuilder builder = new();
 
-		string name = alias ?? type.Name;
-		builder.Append(name);
+		Operation constructor = GetScope(type.Constructor).ScanVariables(false).Select(variable => variable.Value.Content).OfType<Operation>().First();
+		builder.Append($"{type.Name}{Mangler.Parameters(constructor.Parameters)}");
 
 		if (type.Name != Types.Any)
 		{
 			string @base = GetBase(type);
-			builder.Append($" from {@base}");
+			if (!GetScope(type).TryReadClass(@base, out Class? parent)) throw new InvalidOperationException($"Class '{@base}' is not registered.");
+			Operation constructor2 = GetScope(parent.Constructor).ScanVariables(false).Select(variable => variable.Value.Content).OfType<Operation>().First();
+			builder.Append($" from {@base}({Mangler.List(constructor2.Parameters.Select(parameter => parameter.Name))})");
 		}
 
 		builder.AppendLine(" {");
 
+		foreach (Variable variable in GetPropertyValue<Scope>(type, typeof(Class), "Statics").ScanVariables(false))
+		{
+			if (variable.Value.Content is Operator @operator) AppendOperatorSignatures(builder, @operator, true);
+		}
 		Scope scope = GetScope(type);
 		foreach (Variable variable in scope.ScanVariables(false))
 		{
 			if (variable.Value.Content is Operator @operator)
 			{
-				AppendOperatorSignatures(builder, @operator, 1);
+				AppendOperatorSignatures(builder, @operator, false);
 				continue;
 			}
 			if (variable.Tag is Types.Type or Types.Template) continue;
 			builder.AppendLine($"\t{variable.Name} {variable.Tag};");
-		}
-		foreach (Variable variable in GetPropertyValue<Scope>(type, typeof(Class), "Statics").ScanVariables(false))
-		{
-			if (variable.Value.Content is Operator @operator) AppendOperatorSignatures(builder, @operator, 0);
 		}
 
 		builder.Append('}');
 		return builder.ToString();
 	}
 
-	private static void AppendOperatorSignatures(StringBuilder builder, Operator @operator, int skip)
+	private static void AppendOperatorSignatures(StringBuilder builder, Operator @operator, bool @static)
 	{
 		HashSet<string> signatures = [];
 		Scope scope = GetScope(@operator);
 		foreach (Variable variable in scope.ScanVariables(false))
 		{
 			if (!(variable.Value.Content is Operation operation)) continue;
-			string formatted = FormatOperation(@operator.Name, operation, skip);
+			string formatted = FormatOperation(@operator.Name, operation, @static);
 			if (!signatures.Add(formatted)) continue;
 			builder.AppendLine($"\t{formatted};");
 		}
@@ -86,14 +90,14 @@ public static class Reflection
 		string[] generics = GetGenerics(template);
 		Class[] arguments = [.. generics.Select(generic => new Class(generic, new Scope(generic), null))];
 		string name = Mangler.Generics(template.Name, generics);
-		Class assembled = template.Assemble(template.Name, arguments, ~Position.Zero);
-		return FormatClass(assembled, name);
+		Class assembled = template.Assemble(name, arguments, ~Position.Zero);
+		return FormatClass(assembled);
 	}
 
-	private static string FormatOperation(string name, Operation operation, int skip)
+	private static string FormatOperation(string name, Operation operation, bool @static)
 	{
-		IEnumerable<Parameter> parameters = operation.Parameters.Skip(skip);
-		return $"{name}{Mangler.Parameters(parameters)} {operation.Result}";
+		if (@static) return $"{Keywords.Static} {name}{Mangler.Parameters(operation.Parameters)} {operation.Result}";
+		return $"{name}{Mangler.Parameters(operation.Parameters.Skip(1))} {operation.Result}";
 	}
 
 	private static Scope GetScope(Container container)

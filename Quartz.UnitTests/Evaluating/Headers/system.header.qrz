@@ -1,11 +1,12 @@
-Console from Any {
-	read() String;
-	read(message String) String;
-	write() Null;
-	write(value Any) Null;
+Console(value Console) from Any() {
+	static read() String;
+	static read(message String) String;
+	static write() Null;
+	static write(value Any) Null;
 }
 
-Random from Any {
+Random(value Random) from Any() {
+	static shared() Random;
 	boolean() Boolean;
 	boolean(factor Number) Boolean;
 	number() Number;
@@ -24,5 +25,4 @@ Random from Any {
 	shuffle(values Array<Number>) Null;
 	shuffle(values Array<Character>) Null;
 	shuffle(values Array<String>) Null;
-	shared() Random;
 }

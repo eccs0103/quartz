@@ -148,7 +148,7 @@ public sealed class InterpreterTests
 
 			success.ShouldBeTrue();
 			output.ShouldBe($"{Path.Combine(folder, "global.header.qrz")}\n{Path.Combine(folder, "system.header.qrz")}\n");
-			File.ReadAllText(Path.Combine(folder, "global.header.qrz")).ShouldStartWith("Any {\n");
+			File.ReadAllText(Path.Combine(folder, "global.header.qrz")).ShouldStartWith("Any() {\n");
 		}
 		finally
 		{
