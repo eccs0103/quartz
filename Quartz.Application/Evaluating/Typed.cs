@@ -1,14 +1,15 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Linq.Expressions;
+using Quartz.Domain.Evaluating;
 using Quartz.Domain.Exceptions;
 using Quartz.Domain.Exceptions.Semantic;
 using Quartz.Domain.Parsing;
 using Quartz.Shared.Helpers;
 using static Quartz.Domain.Definitions;
 
-namespace Quartz.Domain.Evaluating;
+namespace Quartz.Application.Evaluating;
 
-public record Typed(Expression Content, Class Type, Frame Frame)
+internal record Typed(Expression Content, Class Type, Frame Frame)
 {
 	private static Expression<Func<Value, bool>> Truth { get; } = value => value.Tag == Types.Boolean && value.Unbox<bool>();
 
@@ -87,7 +88,7 @@ public record Typed(Expression Content, Class Type, Frame Frame)
 		if (!IsExact || arguments.Any(argument => !argument.IsExact)) return Dispatch(new OperationBinder(site, Frame.Scope), arguments);
 		string[] tags = [Type.Name, .. arguments.Select(argument => argument.Type.Name)];
 		if (!Type.TryReadOperation(site.Name, tags, out Operation? operation)) return Frame.Block([this, .. arguments]).Fail(site.Refuse(tags));
-		return operation.Compile([this, .. arguments], Frame, site.Range);
+		return Frame.Call(operation, [this, .. arguments], site.Range);
 	}
 
 	public Typed CallStatic(Site site, Typed[] arguments)
@@ -96,7 +97,7 @@ public record Typed(Expression Content, Class Type, Frame Frame)
 		if (arguments.Any(argument => !argument.IsExact)) return Dispatch(new OperationBinder(site, Frame.Scope), arguments);
 		string[] tags = [.. arguments.Select(argument => argument.Type.Name)];
 		if (!owner.TryReadStatic(site.Name, tags, out Operation? operation)) return Call(site, arguments);
-		return operation.Compile(arguments, Frame, site.Range);
+		return Frame.Call(operation, arguments, site.Range);
 	}
 
 	public Typed Member(IdentifierNode member, Range<Position> range)
@@ -150,7 +151,7 @@ public record Typed(Expression Content, Class Type, Frame Frame)
 		Site site = new(Mangler.Operator(Operators.Spread), range);
 		if (!IsExact) return Dispatch(new SpreadBinder(site, Frame.Scope), []);
 		if (!Type.TryReadOperation(site.Name, [Type.Name], out Operation? operation)) return this;
-		return operation.Compile([this], Frame, site.Range);
+		return Frame.Call(operation, [this], site.Range);
 	}
 
 	public Typed Dispatch(OperationBinder binder, Typed[] arguments)

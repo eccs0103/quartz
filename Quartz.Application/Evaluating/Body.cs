@@ -1,11 +1,12 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Linq.Expressions;
+using Quartz.Domain.Evaluating;
 using Quartz.Domain.Exceptions.Semantic;
 using Quartz.Shared.Helpers;
 
-namespace Quartz.Domain.Evaluating;
+namespace Quartz.Application.Evaluating;
 
-public class Body(Scope scope, Class owner) : Frame(scope, null)
+internal class Body(Scope scope, Class owner) : Frame(scope, null)
 {
 	private LabelTarget Exit { get; } = Expression.Label(typeof(Value));
 	public Class Owner { get; } = owner;

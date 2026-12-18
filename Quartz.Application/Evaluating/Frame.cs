@@ -1,14 +1,15 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Linq.Expressions;
+using Quartz.Domain.Evaluating;
 using Quartz.Domain.Exceptions;
 using Quartz.Domain.Exceptions.Semantic;
 using Quartz.Domain.Parsing;
 using Quartz.Shared.Helpers;
 using static Quartz.Domain.Definitions;
 
-namespace Quartz.Domain.Evaluating;
+namespace Quartz.Application.Evaluating;
 
-public class Frame(Scope scope, Frame? parent)
+internal class Frame(Scope scope, Frame? parent)
 {
 	private Dictionary<string, Local> Locals { get; } = [];
 	protected List<ParameterExpression> Slots { get; } = parent?.Slots ?? [];
@@ -80,14 +81,16 @@ public class Frame(Scope scope, Frame? parent)
 	{
 		if (TryReadLocal(name, out Local? local)) return local.Read(this);
 		if (!Scope.TryReadVariable(name, out Variable? variable)) return Throw(new SymbolNotFoundIssue(name, "Variable", range));
-		return variable.Read(this);
+		if (!variable.Mutable) return Wrap(Expression.Constant(variable.Value, typeof(Value)), variable.Value.Tag);
+		return Wrap(Expression.Property(Expression.Constant(variable), nameof(Variable.Value)), variable.Tag);
 	}
 
 	public Typed Write(string name, Typed value, Range<Position> range)
 	{
 		if (TryReadLocal(name, out Local? local)) return local.Write(value, range);
 		if (!Scope.TryReadVariable(name, out Variable? variable)) return value.Fail(new SymbolNotFoundIssue(name, "Variable", range));
-		return variable.Write(value, range);
+		Expression assignment = Expression.Call(Expression.Constant(variable), new Action<Value, Scope, Range<Position>>(variable.Assign).Method, value.Box(), Expression.Constant(value.Frame.Scope), Expression.Constant(range));
+		return value.Frame.Statement(assignment);
 	}
 
 	public Typed Construct(IdentifierNode identifier, Typed[] arguments, Range<Position> range)
@@ -102,7 +105,24 @@ public class Frame(Scope scope, Frame? parent)
 		}
 		string[] tags = [.. arguments.Select(argument => argument.Type.Name)];
 		if (!@operator.TryReadOperation(tags, out Operation? operation)) return Throw(new NoMatchingOverloadIssue(identifier.Name, tags, identifier.RangePosition));
-		return operation.Compile(arguments, this, range);
+		return Call(operation, arguments, range);
+	}
+
+	public Typed Call(Operation operation, Typed[] arguments, Range<Position> range)
+	{
+		if (!(operation is NativeOperation native))
+		{
+			Expression values1 = Expression.NewArrayInit(typeof(Value), arguments.Select(argument => argument.Box()));
+			Expression call1 = Expression.Call(Expression.Constant(operation), new OperationContent(operation.Invoke).Method, values1, Expression.Constant(Scope), Expression.Constant(range));
+			return Wrap(call1, operation.Result);
+		}
+		IEnumerable<Expression> values2 = native.Body.Parameters.Zip(arguments, (parameter, argument) => argument.Represent(parameter.Type));
+		if (native.Body.Parameters.Count > arguments.Length) values2 = values2.Append(Expression.Constant(range));
+		Expression call2 = Expression.Invoke(native.Body, values2);
+		if (call2.Type.IsValueType) return Wrap(call2, operation.Result);
+		// A built-in asked for one oversized block (a huge repeat, pad or filled array); nothing else was allocated, so running on is safe.
+		Expression memory = Expression.Throw(Expression.Constant(new MemoryIssue(range)), call2.Type);
+		return Wrap(Expression.TryCatch(call2, Expression.Catch(typeof(OutOfMemoryException), memory)), operation.Result);
 	}
 
 	public virtual Typed Define(string name, Class type, Typed value)

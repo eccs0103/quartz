@@ -1,9 +1,9 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Linq.Expressions;
 
-namespace Quartz.Domain.Evaluating;
+namespace Quartz.Application.Evaluating;
 
-public class Loop(Frame parent) : Frame(parent.Scope, parent)
+internal class Loop(Frame parent) : Frame(parent.Scope, parent)
 {
 	private LabelTarget Exit { get; } = Expression.Label();
 	private LabelTarget Next { get; } = Expression.Label();

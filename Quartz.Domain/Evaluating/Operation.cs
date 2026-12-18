@@ -10,7 +10,5 @@ public abstract class Operation(Parameter[] parameters, string result)
 	public string Name => Mangler.Parameters(Parameters.Select(parameter => parameter.Type));
 	public string Result { get; } = result;
 
-	public abstract Typed Compile(Typed[] arguments, Frame frame, Range<Position> range);
-
 	public abstract Value Invoke(Value[] arguments, Scope scope, Range<Position> range);
 }

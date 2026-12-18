@@ -1,4 +1,3 @@
-using System.Linq.Expressions;
 using Quartz.Domain.Exceptions.Semantic;
 using Quartz.Shared.Helpers;
 
@@ -28,12 +27,5 @@ public class DelegateOperation(Parameter[] parameters, string result, OperationC
 		{
 			throw new MemoryIssue(range);
 		}
-	}
-
-	public override Typed Compile(Typed[] arguments, Frame frame, Range<Position> range)
-	{
-		Expression values = Expression.NewArrayInit(typeof(Value), arguments.Select(argument => argument.Box()));
-		Expression call = Expression.Call(Expression.Constant(this), new OperationContent(Invoke).Method, values, Expression.Constant(frame.Scope), Expression.Constant(range));
-		return frame.Wrap(call, Result);
 	}
 }

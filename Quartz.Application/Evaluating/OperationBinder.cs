@@ -2,10 +2,11 @@ using System.Collections.ObjectModel;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq.Expressions;
 using System.Runtime.CompilerServices;
+using Quartz.Domain.Evaluating;
 
-namespace Quartz.Domain.Evaluating;
+namespace Quartz.Application.Evaluating;
 
-public class OperationBinder(Site site, Scope scope) : CallSiteBinder
+internal class OperationBinder(Site site, Scope scope) : CallSiteBinder
 {
 	protected Site Site { get; } = site;
 
@@ -21,9 +22,9 @@ public class OperationBinder(Site site, Scope scope) : CallSiteBinder
 		if (TryReadOwned(values[0], [.. tags.Skip(1)], out Operation? owned))
 		{
 			test = Expression.AndAlso(test, Expression.ReferenceEqual(Expression.Property(parameters[0], nameof(Value.Content)), Expression.Constant(values[0].Content)));
-			result = owned.Compile([.. typed.Skip(1)], frame, Site.Range).Box();
+			result = frame.Call(owned, [.. typed.Skip(1)], Site.Range).Box();
 		}
-		else if (TryReadOperation(tags, out Operation? operation)) result = operation.Compile(typed, frame, Site.Range).Box();
+		else if (TryReadOperation(tags, out Operation? operation)) result = frame.Call(operation, typed, Site.Range).Box();
 		return Expression.IfThen(test, Expression.Return(exit, result));
 	}
 
@@ -46,7 +47,7 @@ public class OperationBinder(Site site, Scope scope) : CallSiteBinder
 	}
 }
 
-public class SpreadBinder(Site site, Scope scope) : OperationBinder(site, scope)
+internal class SpreadBinder(Site site, Scope scope) : OperationBinder(site, scope)
 {
 	protected override Expression Miss(ParameterExpression receiver, string[] tags)
 	{
@@ -54,7 +55,7 @@ public class SpreadBinder(Site site, Scope scope) : OperationBinder(site, scope)
 	}
 }
 
-public class OperatorBinder(Site site, Scope scope) : OperationBinder(site, scope)
+internal class OperatorBinder(Site site, Scope scope) : OperationBinder(site, scope)
 {
 	protected override Expression Miss(ParameterExpression receiver, string[] tags)
 	{

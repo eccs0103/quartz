@@ -1,8 +1,9 @@
 using System.Linq.Expressions;
+using Quartz.Domain.Evaluating;
 
-namespace Quartz.Domain.Evaluating;
+namespace Quartz.Application.Evaluating;
 
-public class Constructor(Scope scope, Class owner) : Body(scope, owner)
+internal class Constructor(Scope scope, Class owner) : Body(scope, owner)
 {
 	private static Expression<Func<string, Instance>> Root { get; } = tag => new Instance(tag, new Scope(tag));
 	private ParameterExpression Slot { get; } = Expression.Variable(typeof(Instance));

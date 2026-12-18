@@ -1,10 +1,11 @@
 using System.Linq.Expressions;
+using Quartz.Domain.Evaluating;
 using Quartz.Domain.Exceptions.Semantic;
 using Quartz.Shared.Helpers;
 
-namespace Quartz.Domain.Evaluating;
+namespace Quartz.Application.Evaluating;
 
-public class Local(ParameterExpression slot, Class type)
+internal class Local(ParameterExpression slot, Class type)
 {
 	private ParameterExpression Slot { get; } = slot;
 	private Class Type { get; } = type;
@@ -26,7 +27,7 @@ public class Local(ParameterExpression slot, Class type)
 	}
 }
 
-public class ReadOnlyLocal(ParameterExpression slot, Class type, string name) : Local(slot, type)
+internal class ReadOnlyLocal(ParameterExpression slot, Class type, string name) : Local(slot, type)
 {
 	public override Typed Write(Typed value, Range<Position> range)
 	{
