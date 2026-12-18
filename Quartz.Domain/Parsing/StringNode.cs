@@ -10,7 +10,7 @@ public class StringNode(Node[] parts, Range<Position> range) : Node(range)
 
 	private static string Render(Node part)
 	{
-		if (part is ValueNode { Value: string text }) return text;
+		if (part is ValueNode { Value: string }) return $"{part}";
 		return $"{Brackets.OpenBrace}{part}{Brackets.CloseBrace}";
 	}
 

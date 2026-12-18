@@ -141,6 +141,7 @@ public sealed class OperationTests
 	[InlineData("static main() Null { x Number : 1; x(); }", "Type 'x' not found", 2, 36)]
 	[InlineData("static main() Null (1)();", "'1' is not callable", 2, 21)]
 	[InlineData("static main() Null \"a\"();", "'\"a\"' is not callable", 2, 20)]
+	[InlineData("static main() Null \"a\\\"b\\tc\"();", "'\"a\\\"b\\tc\"' is not callable", 2, 20)]
 	[InlineData("static main() Null Number(5);", "Symbol 'Number' is not accessible", 2, 20)]
 	[InlineData("static main() Null Number();", "Symbol 'Number' is not accessible", 2, 20)]
 	public void Call_Wrong_IsRefused(string code, string message, int line, int column)

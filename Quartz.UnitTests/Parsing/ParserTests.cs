@@ -316,8 +316,8 @@ public sealed class ParserTests
 	[InlineData("\"a{b}c\"", "\"a{b}c\"")]
 	[InlineData("\"{}\"", "\"\"")]
 	[InlineData("\"{1 + 2}{x}\"", "\"{1 + 2}{x}\"")]
-	[InlineData("\"tab\\tnew\\nline\"", "\"tab\tnew\nline\"")]
-	[InlineData("\"\\{x\\}\"", "\"{x}\"")]
+	[InlineData("\"tab\\tnew\\nline\"", "\"tab\\tnew\\nline\"")]
+	[InlineData("\"\\{x\\}\"", "\"\\{x\\}\"")]
 	public void Parse_Text(string code, string expected)
 	{
 		Expression(code).ShouldBe(expected);

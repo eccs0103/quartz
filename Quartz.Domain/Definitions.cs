@@ -94,6 +94,7 @@ public static class Definitions
 		public const string CloseBracket = "]";
 		public const string Quote = "\"";
 		public const string Apostrophe = "'";
+		public const string Backslash = "\\";
 	}
 
 	public static class Separators

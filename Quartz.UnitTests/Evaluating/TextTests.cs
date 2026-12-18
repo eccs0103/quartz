@@ -53,6 +53,12 @@ public sealed class TextTests
 	}
 
 	[Fact]
+	public void Text_ZeroBeforeDigits()
+	{
+		Script.Write("\"\\012\".length()").ShouldPrint("3");
+	}
+
+	[Fact]
 	public void Hole_UsesData()
 	{
 		Script.RunMain("first String : \"John\";\nage Number : 30;\nConsole.write(\"{first} is {age + 1}\");").ShouldPrint("John is 31");
