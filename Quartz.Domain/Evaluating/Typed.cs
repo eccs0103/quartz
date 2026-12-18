@@ -10,11 +10,6 @@ namespace Quartz.Domain.Evaluating;
 
 public record Typed(Expression Content, Class Type, Frame Frame)
 {
-	private static Expression<Func<double, Value>> BoxNumber { get; } = number => Value.Number(number);
-	private static Expression<Func<bool, Value>> BoxBoolean { get; } = condition => Value.Boolean(condition);
-	private static Expression<Func<char, Value>> BoxCharacter { get; } = character => Value.Character(character);
-	private static Expression<Func<string, Value>> BoxString { get; } = text => Value.String(text);
-	private static Expression<Func<Value, Value>> Unwrapping { get; } = value => TypeHelper.Unwrap(value);
 	private static Expression<Func<Value, bool>> Truth { get; } = value => value.Tag == Types.Boolean && value.Unbox<bool>();
 
 	private bool IsExact => Frame.IsExact(Type);
@@ -35,10 +30,10 @@ public record Typed(Expression Content, Class Type, Frame Frame)
 
 	public Expression Box()
 	{
-		if (Content.Type == typeof(double)) return Expression.Invoke(BoxNumber, Content);
-		if (Content.Type == typeof(bool)) return Expression.Invoke(BoxBoolean, Content);
-		if (Content.Type == typeof(char)) return Expression.Invoke(BoxCharacter, Content);
-		if (Content.Type == typeof(string)) return Expression.Invoke(BoxString, Content);
+		if (Content.Type == typeof(double)) return Expression.Call(new Func<double, Value>(Value.Number).Method, Content);
+		if (Content.Type == typeof(bool)) return Expression.Call(new Func<bool, Value>(Value.Boolean).Method, Content);
+		if (Content.Type == typeof(char)) return Expression.Call(new Func<char, Value>(Value.Character).Method, Content);
+		if (Content.Type == typeof(string)) return Expression.Call(new Func<string, Value>(Value.String).Method, Content);
 		return Content;
 	}
 
@@ -58,7 +53,7 @@ public record Typed(Expression Content, Class Type, Frame Frame)
 	public Typed Unwrap()
 	{
 		if (IsExact) return this;
-		return new Typed(Expression.Invoke(Unwrapping, Box()), Frame.Any, Frame);
+		return new Typed(Expression.Call(new Func<Value, Value>(TypeHelper.Unwrap).Method, Box()), Frame.Any, Frame);
 	}
 
 	public Typed Unless(Expression decided, Typed otherwise)

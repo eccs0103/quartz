@@ -7,7 +7,6 @@ namespace Quartz.Domain.Evaluating;
 
 public class Body(Scope scope, Class owner) : Frame(scope, null)
 {
-	private static Expression<Action<Range<Position>>> Guard { get; } = range => CallDepthIssue.Ensure(range);
 	private LabelTarget Exit { get; } = Expression.Label(typeof(Value));
 	public Class Owner { get; } = owner;
 
@@ -27,7 +26,7 @@ public class Body(Scope scope, Class owner) : Frame(scope, null)
 		ParameterExpression arguments = Expression.Parameter(typeof(Value[]));
 		ParameterExpression caller = Expression.Parameter(typeof(Scope));
 		ParameterExpression range = Expression.Parameter(typeof(Range<Position>));
-		List<Expression> prologue = [Expression.Invoke(Guard, range)];
+		List<Expression> prologue = [Expression.Call(new Action<Range<Position>>(CallDepthIssue.Ensure).Method, range)];
 		for (int index = 0; index < parameters.Length; index++)
 		{
 			Local parameter = Declare(parameters[index].Name, ReadClass(parameters[index].Type), false);

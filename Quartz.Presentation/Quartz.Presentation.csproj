@@ -8,6 +8,7 @@
 		<InvariantGlobalization>true</InvariantGlobalization>
 		<PublishReadyToRun>true</PublishReadyToRun>
 		<ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
+		<TieredPGO>false</TieredPGO>
 	</PropertyGroup>
 
 	<ItemGroup>
