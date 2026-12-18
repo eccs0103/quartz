@@ -2,7 +2,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Text;
 using static Quartz.Domain.Definitions;
 
-namespace Quartz.Domain.Evaluating;
+namespace Quartz.Domain;
 
 public static class Mangler
 {

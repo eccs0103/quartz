@@ -1,4 +1,4 @@
-using Quartz.Domain.Evaluating;
+using Quartz.Domain;
 using Shouldly;
 using Xunit;
 

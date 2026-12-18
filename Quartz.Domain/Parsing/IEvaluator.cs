@@ -1,6 +1,4 @@
-using Quartz.Domain.Parsing;
-
-namespace Quartz.Domain.Evaluating;
+namespace Quartz.Domain.Parsing;
 
 public interface IEvaluator<in TContext, out TReturn>
 {
