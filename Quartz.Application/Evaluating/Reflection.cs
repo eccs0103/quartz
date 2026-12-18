@@ -39,8 +39,8 @@ public static class Reflection
 	{
 		StringBuilder builder = new();
 
-		Operation constructor = GetScope(type.Constructor).ScanVariables(false).Select(variable => variable.Value.Content).OfType<Operation>().First();
-		builder.Append($"{type.Name}{Mangler.Parameters(constructor.Parameters)}");
+		Operation constructor1 = GetScope(type.Constructor).ScanVariables(false).Select(variable => variable.Value.Content).OfType<Operation>().First();
+		builder.Append($"{type.Name}{Mangler.Parameters(constructor1.Parameters)}");
 
 		if (type.Name != Types.Any)
 		{

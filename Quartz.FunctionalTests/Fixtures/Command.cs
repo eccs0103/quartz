@@ -21,7 +21,7 @@ public static class Command
 		using Process process = Process.Start(information) ?? throw new InvalidOperationException("Quartz did not start.");
 		using MemoryStream output = new();
 		using MemoryStream error = new();
-		Task copying = process.StandardOutput.BaseStream.CopyToAsync(output);
+		Task copying1 = process.StandardOutput.BaseStream.CopyToAsync(output);
 		Task copying2 = process.StandardError.BaseStream.CopyToAsync(error);
 		byte[] bytes = new UTF8Encoding(false).GetBytes(input);
 		process.StandardInput.BaseStream.Write(bytes);
@@ -31,7 +31,7 @@ public static class Command
 			process.Kill(true);
 			throw new TimeoutException("Quartz did not stop within a minute.");
 		}
-		Task.WaitAll(copying, copying2);
+		Task.WaitAll(copying1, copying2);
 		return new Run(process.ExitCode, output.ToArray(), Encoding.UTF8.GetString(error.ToArray()).ReplaceLineEndings("\n"));
 	}
 

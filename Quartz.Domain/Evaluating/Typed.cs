@@ -121,16 +121,16 @@ public record Typed(Expression Content, Class Type, Frame Frame)
 
 	public Typed Order(string strict, Typed right, Range<Position> range)
 	{
-		Local held = Frame.Allocate(Type);
+		Local held1 = Frame.Allocate(Type);
 		Local held2 = Frame.Allocate(right.Type);
-		Typed left = held.Read(Frame);
+		Typed left = held1.Read(Frame);
 		Typed other = held2.Read(Frame);
 		Typed order = left.Call(new Site($"[{strict}]", range), [other]);
 		Local held3 = Frame.Allocate(order.Type);
 		Typed result = held3.Read(Frame);
 		Typed equality = left.Call(new Site($"[{Operators.Equal}]", range), [other]);
 		Typed decision = result.Unless(result.IsTrue(), result.Call(new Site($"[{Keywords.Or}]", range), [equality]));
-		Expression content = Expression.Block(held.Initialize(this).Content, held2.Initialize(right).Content, held3.Initialize(order).Content, decision.Content);
+		Expression content = Expression.Block(held1.Initialize(this).Content, held2.Initialize(right).Content, held3.Initialize(order).Content, decision.Content);
 		return decision with { Content = content };
 	}
 

@@ -6,8 +6,8 @@ namespace Quartz.Domain.Evaluating;
 
 public class Local(ParameterExpression slot, Class type)
 {
-	protected ParameterExpression Slot { get; } = slot;
-	protected Class Type { get; } = type;
+	private ParameterExpression Slot { get; } = slot;
+	private Class Type { get; } = type;
 
 	public Typed Read(Frame frame)
 	{

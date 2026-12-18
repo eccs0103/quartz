@@ -2,6 +2,7 @@ using System.Diagnostics.CodeAnalysis;
 using Quartz.Domain.Exceptions.Semantic;
 using Quartz.Domain.Parsing;
 using Quartz.Shared.Helpers;
+using static Quartz.Domain.Definitions;
 
 namespace Quartz.Domain.Evaluating;
 
@@ -31,7 +32,7 @@ public class Class(string name, Scope location, string? @base) : Container(name,
 	private bool HierarchyInitialized { get; set; } = false;
 	private Ancestry Hierarchy { get; set; } = new(0, []);
 	private Class? Parent { get; set; } = null;
-	private Scope Statics { get; } = location.GetSubscope("static");
+	private Scope Statics { get; } = location.GetSubscope(Keywords.Static);
 	private HashSet<string> Data { get; } = [];
 	public Operator Constructor { get; } = new(name, location.GetSubscope(name));
 	private Type Representation { get; set; } = typeof(Value);
@@ -66,7 +67,7 @@ public class Class(string name, Scope location, string? @base) : Container(name,
 		if (HierarchyInitialized) return Hierarchy;
 		HierarchyInitialized = true;
 		Ancestry parent = new(-1, []);
-		if (TryReadBase(out Class? @base)) parent = @base.EnsureHierarchy();
+		if (TryReadBase(out Class? baseClass)) parent = baseClass.EnsureHierarchy();
 		return Hierarchy = parent.Extend(Id);
 	}
 

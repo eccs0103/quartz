@@ -11,7 +11,7 @@ namespace Quartz.Application.Parsing;
 
 internal class Walker(Token[] tokens, Range<uint> range)
 {
-	public Range<uint> RangeIndex { get; } = range;
+	private Range<uint> RangeIndex { get; } = range;
 	private StrongBox<uint> IndexWrapper { get; set; } = new(0);
 
 	public uint Index
@@ -104,9 +104,9 @@ internal class Walker(Token[] tokens, Range<uint> range)
 
 	public Token Leave()
 	{
-		if (Peek(out Token? token)) throw new UnexpectedIssue(token.Value, token.RangePosition);
-		Token closing = tokens[RangeIndex.End];
+		if (Peek(out Token? token1)) throw new UnexpectedIssue(token1.Value, token1.RangePosition);
+		Token token2 = tokens[RangeIndex.End];
 		Index++;
-		return closing;
+		return token2;
 	}
 }

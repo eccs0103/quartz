@@ -31,7 +31,7 @@ internal class Compiler(Runtime runtime) : IEvaluator<Frame, Typed>
 		if (!frame.Scope.TryReadTemplate(nodeTarget.Name, out Template? template)) return frame.Throw(new SymbolNotFoundIssue(nodeTarget.Name, Types.Template, nodeTarget.RangePosition));
 		if (frame.Scope.TryReadVariable(node.Name, out Variable? variable))
 		{
-			if (variable.Value is Value<Class> type) return frame.Constant(Types.Type, type.Content);
+			if (variable.Value is Value<Class> type1) return frame.Constant(Types.Type, type1.Content);
 			return frame.Throw(new InvalidSymbolUsageIssue(node.Name, "Class", node.RangePosition));
 		}
 		Class[] generics = new Class[node.Generics.Length];

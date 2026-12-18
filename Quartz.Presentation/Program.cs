@@ -3,7 +3,7 @@ using Quartz.Application;
 
 namespace Quartz.Presentation;
 
-class Program
+internal class Program
 {
 	private const string PathOption = "--path";
 	private const string HeaderOption = "--header";

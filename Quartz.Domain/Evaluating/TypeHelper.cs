@@ -19,7 +19,7 @@ public static class TypeHelper
 
 	public static bool IsOptional(string tag)
 	{
-		return tag == Types.Null || Mangler.IsNullable(tag, out _);
+		return tag == Types.Null || Mangler.IsNullable(tag, out string? _);
 	}
 
 	public static Value Unwrap(Value value)
