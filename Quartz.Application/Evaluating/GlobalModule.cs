@@ -14,7 +14,7 @@ internal static class GlobalModule
 	{
 		module.DeclareClass(Types.Any, [], null, typeof(Value), static (type, _) =>
 		{
-			type.DeclareOperation($"[{Operators.Equal}]", [new("other", Types.Any)], Types.Boolean, static (@this, arguments, scope, range) =>
+			type.DeclareOperation(Mangler.Operator(Operators.Equal), [new("other", Types.Any)], Types.Boolean, static (@this, arguments, scope, range) =>
 			{
 				Value other = arguments[0];
 				Value isEqual = @this.RunOperation("is_equal", [other], scope, range);
@@ -53,9 +53,9 @@ internal static class GlobalModule
 		});
 		module.DeclareClass(Types.Boolean, [], Types.Any, typeof(bool), static (type, _) =>
 		{
-			type.DeclareNative<bool, bool>($"[{Operators.Not}]", [], Types.Boolean, static @this => !@this);
-			type.DeclareNative<bool, bool, bool>($"[{Keywords.And}]", [new("other", Types.Boolean)], Types.Boolean, static (@this, other) => @this && other);
-			type.DeclareNative<bool, bool, bool>($"[{Keywords.Or}]", [new("other", Types.Boolean)], Types.Boolean, static (@this, other) => @this || other);
+			type.DeclareNative<bool, bool>(Mangler.Operator(Operators.Not), [], Types.Boolean, static @this => !@this);
+			type.DeclareNative<bool, bool, bool>(Mangler.Operator(Keywords.And), [new("other", Types.Boolean)], Types.Boolean, static (@this, other) => @this && other);
+			type.DeclareNative<bool, bool, bool>(Mangler.Operator(Keywords.Or), [new("other", Types.Boolean)], Types.Boolean, static (@this, other) => @this || other);
 			type.DeclareOperation("to_string", [], Types.String, static (@this, arguments, scope, range) =>
 			{
 				if (@this.Unbox<bool>()) return Value.String(Keywords.True);
@@ -64,15 +64,15 @@ internal static class GlobalModule
 		});
 		module.DeclareClass(Types.Number, [], Types.Any, typeof(double), static (type, _) =>
 		{
-			type.DeclareNative<double, double>($"[{Operators.Plus}]", [], Types.Number, static @this => +@this);
-			type.DeclareNative<double, double, double>($"[{Operators.Plus}]", [new("other", Types.Number)], Types.Number, static (@this, other) => @this + other);
-			type.DeclareNative<double, double>($"[{Operators.Minus}]", [], Types.Number, static @this => -@this);
-			type.DeclareNative<double, double, double>($"[{Operators.Minus}]", [new("other", Types.Number)], Types.Number, static (@this, other) => @this - other);
-			type.DeclareNative<double, double, double>($"[{Operators.Multiply}]", [new("other", Types.Number)], Types.Number, static (@this, other) => @this * other);
-			type.DeclareNative<double, double, double>($"[{Operators.Divide}]", [new("other", Types.Number)], Types.Number, static (@this, other) => @this / other);
-			type.DeclareNative<double, double, double>($"[{Operators.Modulo}]", [new("other", Types.Number)], Types.Number, static (@this, other) => @this % other);
-			type.DeclareNative<double, double, bool>($"[{Operators.Less}]", [new("other", Types.Number)], Types.Boolean, static (@this, other) => @this < other);
-			type.DeclareNative<double, double, bool>($"[{Operators.Greater}]", [new("other", Types.Number)], Types.Boolean, static (@this, other) => @this > other);
+			type.DeclareNative<double, double>(Mangler.Operator(Operators.Plus), [], Types.Number, static @this => +@this);
+			type.DeclareNative<double, double, double>(Mangler.Operator(Operators.Plus), [new("other", Types.Number)], Types.Number, static (@this, other) => @this + other);
+			type.DeclareNative<double, double>(Mangler.Operator(Operators.Minus), [], Types.Number, static @this => -@this);
+			type.DeclareNative<double, double, double>(Mangler.Operator(Operators.Minus), [new("other", Types.Number)], Types.Number, static (@this, other) => @this - other);
+			type.DeclareNative<double, double, double>(Mangler.Operator(Operators.Multiply), [new("other", Types.Number)], Types.Number, static (@this, other) => @this * other);
+			type.DeclareNative<double, double, double>(Mangler.Operator(Operators.Divide), [new("other", Types.Number)], Types.Number, static (@this, other) => @this / other);
+			type.DeclareNative<double, double, double>(Mangler.Operator(Operators.Modulo), [new("other", Types.Number)], Types.Number, static (@this, other) => @this % other);
+			type.DeclareNative<double, double, bool>(Mangler.Operator(Operators.Less), [new("other", Types.Number)], Types.Boolean, static (@this, other) => @this < other);
+			type.DeclareNative<double, double, bool>(Mangler.Operator(Operators.Greater), [new("other", Types.Number)], Types.Boolean, static (@this, other) => @this > other);
 			type.DeclareOperation("to_string", [], Types.String, static (@this, arguments, scope, range) =>
 			{
 				string result = Value.Format(@this.Unbox<double>(), "R");
@@ -285,35 +285,35 @@ internal static class GlobalModule
 		});
 		module.DeclareClass(Types.Character, [], Types.Any, typeof(char), static (type, _) =>
 		{
-			type.DeclareOperation($"[{Operators.Plus}]", [new("offset", Types.Number)], Types.Character, static (@this, arguments, scope, range) =>
+			type.DeclareOperation(Mangler.Operator(Operators.Plus), [new("offset", Types.Number)], Types.Character, static (@this, arguments, scope, range) =>
 			{
 				return Value.Character(@this.Unbox<char>() + arguments[0].Unbox<double>(), range);
 			});
-			type.DeclareOperation($"[{Operators.Plus}]", [new("other", Types.Character)], Types.String, static (@this, arguments, scope, range) =>
+			type.DeclareOperation(Mangler.Operator(Operators.Plus), [new("other", Types.Character)], Types.String, static (@this, arguments, scope, range) =>
 			{
 				string result = string.Concat(@this.Unbox<char>(), arguments[0].Unbox<char>());
 				return Value.String(result);
 			});
-			type.DeclareOperation($"[{Operators.Plus}]", [new("other", Types.String)], Types.String, static (@this, arguments, scope, range) =>
+			type.DeclareOperation(Mangler.Operator(Operators.Plus), [new("other", Types.String)], Types.String, static (@this, arguments, scope, range) =>
 			{
 				Value<string> other = arguments[0].As<string>();
 				string result = @this.Unbox<char>().ToString() + other.Content;
 				return Value.String(result);
 			});
-			type.DeclareOperation($"[{Operators.Minus}]", [new("offset", Types.Number)], Types.Character, static (@this, arguments, scope, range) =>
+			type.DeclareOperation(Mangler.Operator(Operators.Minus), [new("offset", Types.Number)], Types.Character, static (@this, arguments, scope, range) =>
 			{
 				return Value.Character(@this.Unbox<char>() - arguments[0].Unbox<double>(), range);
 			});
-			type.DeclareOperation($"[{Operators.Minus}]", [new("other", Types.Character)], Types.Number, static (@this, arguments, scope, range) =>
+			type.DeclareOperation(Mangler.Operator(Operators.Minus), [new("other", Types.Character)], Types.Number, static (@this, arguments, scope, range) =>
 			{
 				return Value.Number(@this.Unbox<char>() - arguments[0].Unbox<char>());
 			});
-			type.DeclareOperation($"[{Operators.Less}]", [new("other", Types.Character)], Types.Boolean, static (@this, arguments, scope, range) =>
+			type.DeclareOperation(Mangler.Operator(Operators.Less), [new("other", Types.Character)], Types.Boolean, static (@this, arguments, scope, range) =>
 			{
 				char other = arguments[0].Unbox<char>();
 				return Value.Boolean(@this.Unbox<char>() < other);
 			});
-			type.DeclareOperation($"[{Operators.Greater}]", [new("other", Types.Character)], Types.Boolean, static (@this, arguments, scope, range) =>
+			type.DeclareOperation(Mangler.Operator(Operators.Greater), [new("other", Types.Character)], Types.Boolean, static (@this, arguments, scope, range) =>
 			{
 				char other = arguments[0].Unbox<char>();
 				return Value.Boolean(@this.Unbox<char>() > other);
@@ -383,7 +383,7 @@ internal static class GlobalModule
 		});
 		module.DeclareClass(Types.String, [], $"{Types.ImmutableArray}<{Types.Character}>", typeof(string), static (type, _) =>
 		{
-			type.DeclareOperation($"[{Operators.Spread}]", [], $"{Types.Sequence}<{Types.Character}>", static (@this, arguments, scope, range) =>
+			type.DeclareOperation(Mangler.Operator(Operators.Spread), [], $"{Types.Sequence}<{Types.Character}>", static (@this, arguments, scope, range) =>
 			{
 				string text = @this.Unbox<string>();
 				Sequence sequence = new(text.Select(character => Value.Character(character)));
@@ -396,23 +396,23 @@ internal static class GlobalModule
 				if (!double.IsInteger(index) || index < 0 || index >= text.Length) throw new OutOfRangeIssue(index, text.Length, range);
 				return Value.Character(text[(int) index]);
 			});
-			type.DeclareOperation($"[{Operators.Plus}]", [new("other", Types.Character)], Types.String, static (@this, arguments, scope, range) =>
+			type.DeclareOperation(Mangler.Operator(Operators.Plus), [new("other", Types.Character)], Types.String, static (@this, arguments, scope, range) =>
 			{
 				Value<char> other = arguments[0].As<char>();
 				string result = @this.Unbox<string>() + other.Content;
 				return Value.String(result);
 			});
-			type.DeclareOperation($"[{Operators.Plus}]", [new("other", Types.String)], Types.String, static (@this, arguments, scope, range) =>
+			type.DeclareOperation(Mangler.Operator(Operators.Plus), [new("other", Types.String)], Types.String, static (@this, arguments, scope, range) =>
 			{
 				Value<string> other = arguments[0].As<string>();
 				string result = @this.Unbox<string>() + other.Content;
 				return Value.String(result);
 			});
-			type.DeclareOperation($"[{Operators.Less}]", [new("other", Types.String)], Types.Boolean, static (@this, arguments, scope, range) =>
+			type.DeclareOperation(Mangler.Operator(Operators.Less), [new("other", Types.String)], Types.Boolean, static (@this, arguments, scope, range) =>
 			{
 				return Value.Boolean(string.CompareOrdinal(@this.Unbox<string>(), arguments[0].Unbox<string>()) < 0);
 			});
-			type.DeclareOperation($"[{Operators.Greater}]", [new("other", Types.String)], Types.Boolean, static (@this, arguments, scope, range) =>
+			type.DeclareOperation(Mangler.Operator(Operators.Greater), [new("other", Types.String)], Types.Boolean, static (@this, arguments, scope, range) =>
 			{
 				return Value.Boolean(string.CompareOrdinal(@this.Unbox<string>(), arguments[0].Unbox<string>()) > 0);
 			});
@@ -611,42 +611,42 @@ internal static class GlobalModule
 			type.DeclareStatic("join", [new("separator", Types.Character), new("values", $"{Types.ImmutableArray}<{Types.Boolean}>")], Types.String, static (arguments, scope, range) =>
 			{
 				string separator = arguments[0].Unbox<char>().ToString();
-				return Value.String(string.Join(separator, arguments[1].RunOperation($"[{Operators.Spread}]", [], scope, range).Unbox<Sequence>().ReadRest().Select(value => value.RunOperation("to_string", [], scope, range).Unbox<string>())));
+				return Value.String(string.Join(separator, arguments[1].RunOperation(Mangler.Operator(Operators.Spread), [], scope, range).Unbox<Sequence>().ReadRest().Select(value => value.RunOperation("to_string", [], scope, range).Unbox<string>())));
 			});
 			type.DeclareStatic("join", [new("separator", Types.String), new("values", $"{Types.ImmutableArray}<{Types.Boolean}>")], Types.String, static (arguments, scope, range) =>
 			{
 				string separator = arguments[0].Unbox<string>();
-				return Value.String(string.Join(separator, arguments[1].RunOperation($"[{Operators.Spread}]", [], scope, range).Unbox<Sequence>().ReadRest().Select(value => value.RunOperation("to_string", [], scope, range).Unbox<string>())));
+				return Value.String(string.Join(separator, arguments[1].RunOperation(Mangler.Operator(Operators.Spread), [], scope, range).Unbox<Sequence>().ReadRest().Select(value => value.RunOperation("to_string", [], scope, range).Unbox<string>())));
 			});
 			type.DeclareStatic("join", [new("separator", Types.Character), new("values", $"{Types.ImmutableArray}<{Types.Number}>")], Types.String, static (arguments, scope, range) =>
 			{
 				string separator = arguments[0].Unbox<char>().ToString();
-				return Value.String(string.Join(separator, arguments[1].RunOperation($"[{Operators.Spread}]", [], scope, range).Unbox<Sequence>().ReadRest().Select(value => value.RunOperation("to_string", [], scope, range).Unbox<string>())));
+				return Value.String(string.Join(separator, arguments[1].RunOperation(Mangler.Operator(Operators.Spread), [], scope, range).Unbox<Sequence>().ReadRest().Select(value => value.RunOperation("to_string", [], scope, range).Unbox<string>())));
 			});
 			type.DeclareStatic("join", [new("separator", Types.String), new("values", $"{Types.ImmutableArray}<{Types.Number}>")], Types.String, static (arguments, scope, range) =>
 			{
 				string separator = arguments[0].Unbox<string>();
-				return Value.String(string.Join(separator, arguments[1].RunOperation($"[{Operators.Spread}]", [], scope, range).Unbox<Sequence>().ReadRest().Select(value => value.RunOperation("to_string", [], scope, range).Unbox<string>())));
+				return Value.String(string.Join(separator, arguments[1].RunOperation(Mangler.Operator(Operators.Spread), [], scope, range).Unbox<Sequence>().ReadRest().Select(value => value.RunOperation("to_string", [], scope, range).Unbox<string>())));
 			});
 			type.DeclareStatic("join", [new("separator", Types.Character), new("values", $"{Types.ImmutableArray}<{Types.Character}>")], Types.String, static (arguments, scope, range) =>
 			{
 				string separator = arguments[0].Unbox<char>().ToString();
-				return Value.String(string.Join(separator, arguments[1].RunOperation($"[{Operators.Spread}]", [], scope, range).Unbox<Sequence>().ReadRest().Select(value => value.RunOperation("to_string", [], scope, range).Unbox<string>())));
+				return Value.String(string.Join(separator, arguments[1].RunOperation(Mangler.Operator(Operators.Spread), [], scope, range).Unbox<Sequence>().ReadRest().Select(value => value.RunOperation("to_string", [], scope, range).Unbox<string>())));
 			});
 			type.DeclareStatic("join", [new("separator", Types.String), new("values", $"{Types.ImmutableArray}<{Types.Character}>")], Types.String, static (arguments, scope, range) =>
 			{
 				string separator = arguments[0].Unbox<string>();
-				return Value.String(string.Join(separator, arguments[1].RunOperation($"[{Operators.Spread}]", [], scope, range).Unbox<Sequence>().ReadRest().Select(value => value.RunOperation("to_string", [], scope, range).Unbox<string>())));
+				return Value.String(string.Join(separator, arguments[1].RunOperation(Mangler.Operator(Operators.Spread), [], scope, range).Unbox<Sequence>().ReadRest().Select(value => value.RunOperation("to_string", [], scope, range).Unbox<string>())));
 			});
 			type.DeclareStatic("join", [new("separator", Types.Character), new("values", $"{Types.ImmutableArray}<{Types.String}>")], Types.String, static (arguments, scope, range) =>
 			{
 				string separator = arguments[0].Unbox<char>().ToString();
-				return Value.String(string.Join(separator, arguments[1].RunOperation($"[{Operators.Spread}]", [], scope, range).Unbox<Sequence>().ReadRest().Select(value => value.RunOperation("to_string", [], scope, range).Unbox<string>())));
+				return Value.String(string.Join(separator, arguments[1].RunOperation(Mangler.Operator(Operators.Spread), [], scope, range).Unbox<Sequence>().ReadRest().Select(value => value.RunOperation("to_string", [], scope, range).Unbox<string>())));
 			});
 			type.DeclareStatic("join", [new("separator", Types.String), new("values", $"{Types.ImmutableArray}<{Types.String}>")], Types.String, static (arguments, scope, range) =>
 			{
 				string separator = arguments[0].Unbox<string>();
-				return Value.String(string.Join(separator, arguments[1].RunOperation($"[{Operators.Spread}]", [], scope, range).Unbox<Sequence>().ReadRest().Select(value => value.RunOperation("to_string", [], scope, range).Unbox<string>())));
+				return Value.String(string.Join(separator, arguments[1].RunOperation(Mangler.Operator(Operators.Spread), [], scope, range).Unbox<Sequence>().ReadRest().Select(value => value.RunOperation("to_string", [], scope, range).Unbox<string>())));
 			});
 		});
 		module.DeclareClass(Types.Sequence, ["Content"], Types.Any, typeof(Value), static (type, generics) =>
@@ -662,7 +662,7 @@ internal static class GlobalModule
 		});
 		module.DeclareClass(Types.ImmutableArray, ["Content"], Types.Any, typeof(Value), static (type, generics) =>
 		{
-			type.DeclareOperation($"[{Operators.Spread}]", [], $"{Types.Sequence}<{generics[0].Name}>", (@this, arguments, scope, range) =>
+			type.DeclareOperation(Mangler.Operator(Operators.Spread), [], $"{Types.Sequence}<{generics[0].Name}>", (@this, arguments, scope, range) =>
 			{
 				Value[] elements = @this.Unbox<Value[]>();
 				return Value.Sequence(generics[0].Name, new Sequence(elements));
@@ -670,23 +670,23 @@ internal static class GlobalModule
 			type.DeclareNative<Value, double, Range<Position>, Value>(Operators.Indexer, [new("index", Types.Number)], generics[0].Name, static (@this, index, range) => @this.ReadElement(index, range));
 			type.DeclareOperation("to_string", [], Types.String, static (@this, arguments, scope, range) =>
 			{
-				IEnumerable<Value> elements = @this.RunOperation($"[{Operators.Spread}]", [], scope, range).Unbox<Sequence>().ReadRest();
+				IEnumerable<Value> elements = @this.RunOperation(Mangler.Operator(Operators.Spread), [], scope, range).Unbox<Sequence>().ReadRest();
 				IEnumerable<string> strings = elements.Select(value => value.RunOperation("to_string", [], scope, range).Unbox<string>());
 				return Value.String(Mangler.Collection(strings));
 			});
 			type.DeclareNative<Value, double>("length", [], Types.Number, static @this => @this.Unbox<Value[]>().Length);
 			type.DeclareOperation("contains", [new("value", generics[0].Name)], Types.Boolean, static (@this, arguments, scope, range) =>
 			{
-				IEnumerable<Value> elements = @this.RunOperation($"[{Operators.Spread}]", [], scope, range).Unbox<Sequence>().ReadRest();
-				return Value.Boolean(elements.Any(element => element.RunOperation($"[{Operators.Equal}]", [arguments[0]], scope, range).Unbox<bool>()));
+				IEnumerable<Value> elements = @this.RunOperation(Mangler.Operator(Operators.Spread), [], scope, range).Unbox<Sequence>().ReadRest();
+				return Value.Boolean(elements.Any(element => element.RunOperation(Mangler.Operator(Operators.Equal), [arguments[0]], scope, range).Unbox<bool>()));
 			});
 			type.DeclareOperation("index_of", [new("value", generics[0].Name)], $"{Types.Number}?", static (@this, arguments, scope, range) =>
 			{
-				IEnumerable<Value> elements = @this.RunOperation($"[{Operators.Spread}]", [], scope, range).Unbox<Sequence>().ReadRest();
+				IEnumerable<Value> elements = @this.RunOperation(Mangler.Operator(Operators.Spread), [], scope, range).Unbox<Sequence>().ReadRest();
 				int index = 0;
 				foreach (Value element in elements)
 				{
-					if (element.RunOperation($"[{Operators.Equal}]", [arguments[0]], scope, range).Unbox<bool>()) return Value.Number(index);
+					if (element.RunOperation(Mangler.Operator(Operators.Equal), [arguments[0]], scope, range).Unbox<bool>()) return Value.Number(index);
 					index++;
 				}
 				return Value.Null;
@@ -696,11 +696,11 @@ internal static class GlobalModule
 				int length = (int) @this.RunOperation("length", [], scope, range).Unbox<double>();
 				double start = arguments[1].Unbox<double>();
 				if (!double.IsInteger(start) || start < 0 || start > length) throw new OutOfRangeIssue(start, length + 1, range);
-				IEnumerable<Value> elements = @this.RunOperation($"[{Operators.Spread}]", [], scope, range).Unbox<Sequence>().ReadRest();
+				IEnumerable<Value> elements = @this.RunOperation(Mangler.Operator(Operators.Spread), [], scope, range).Unbox<Sequence>().ReadRest();
 				int index = (int) start;
 				foreach (Value element in elements.Skip(index))
 				{
-					if (element.RunOperation($"[{Operators.Equal}]", [arguments[0]], scope, range).Unbox<bool>()) return Value.Number(index);
+					if (element.RunOperation(Mangler.Operator(Operators.Equal), [arguments[0]], scope, range).Unbox<bool>()) return Value.Number(index);
 					index++;
 				}
 				return Value.Null;
@@ -711,7 +711,7 @@ internal static class GlobalModule
 				for (int index = length - 1; index >= 0; index--)
 				{
 					Value element = @this.RunOperation(Operators.Indexer, [Value.Number(index)], scope, range);
-					if (element.RunOperation($"[{Operators.Equal}]", [arguments[0]], scope, range).Unbox<bool>()) return Value.Number(index);
+					if (element.RunOperation(Mangler.Operator(Operators.Equal), [arguments[0]], scope, range).Unbox<bool>()) return Value.Number(index);
 				}
 				return Value.Null;
 			});
@@ -723,7 +723,7 @@ internal static class GlobalModule
 				for (int index = (int) start; index >= 0; index--)
 				{
 					Value element = @this.RunOperation(Operators.Indexer, [Value.Number(index)], scope, range);
-					if (element.RunOperation($"[{Operators.Equal}]", [arguments[0]], scope, range).Unbox<bool>()) return Value.Number(index);
+					if (element.RunOperation(Mangler.Operator(Operators.Equal), [arguments[0]], scope, range).Unbox<bool>()) return Value.Number(index);
 				}
 				return Value.Null;
 			});
@@ -732,7 +732,7 @@ internal static class GlobalModule
 				int length = (int) @this.RunOperation("length", [], scope, range).Unbox<double>();
 				double start = arguments[0].Unbox<double>();
 				if (!double.IsInteger(start) || start < 0 || start > length) throw new OutOfRangeIssue($"Index {Value.Format(start, "R")}", 0, length + 1, range);
-				IEnumerable<Value> elements = @this.RunOperation($"[{Operators.Spread}]", [], scope, range).Unbox<Sequence>().ReadRest();
+				IEnumerable<Value> elements = @this.RunOperation(Mangler.Operator(Operators.Spread), [], scope, range).Unbox<Sequence>().ReadRest();
 				return Value.Array(generics[0].Name, [.. elements.Skip((int) start)]);
 			});
 			type.DeclareOperation("slice", [new("start", Types.Number), new("end", Types.Number)], $"{Types.Array}<{generics[0].Name}>", (@this, arguments, scope, range) =>
@@ -742,7 +742,7 @@ internal static class GlobalModule
 				double end = arguments[1].Unbox<double>();
 				if (!double.IsInteger(start) || start < 0 || start > length) throw new OutOfRangeIssue($"Index {Value.Format(start, "R")}", 0, length + 1, range);
 				if (!double.IsInteger(end) || end < start || end > length) throw new OutOfRangeIssue($"Index {Value.Format(end, "R")}", (int) start, length + 1, range);
-				IEnumerable<Value> elements = @this.RunOperation($"[{Operators.Spread}]", [], scope, range).Unbox<Sequence>().ReadRest();
+				IEnumerable<Value> elements = @this.RunOperation(Mangler.Operator(Operators.Spread), [], scope, range).Unbox<Sequence>().ReadRest();
 				return Value.Array(generics[0].Name, [.. elements.Skip((int) start).Take((int) (end - start))]);
 			});
 		});
@@ -761,8 +761,8 @@ internal static class GlobalModule
 				{
 					// nan is neither less nor greater than any number, which breaks the sort; C# order puts it first.
 					if (left.Content is double number && right.Content is double other) return number.CompareTo(other);
-					if (left.RunOperation($"[{Operators.Less}]", [right], scope, range).Unbox<bool>()) return -1;
-					if (right.RunOperation($"[{Operators.Less}]", [left], scope, range).Unbox<bool>()) return 1;
+					if (left.RunOperation(Mangler.Operator(Operators.Less), [right], scope, range).Unbox<bool>()) return -1;
+					if (right.RunOperation(Mangler.Operator(Operators.Less), [left], scope, range).Unbox<bool>()) return 1;
 					return 0;
 				}));
 				queue.EnqueueRange(elements.Select(element => (element, element)));

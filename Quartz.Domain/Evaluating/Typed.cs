@@ -121,11 +121,11 @@ public record Typed(Expression Content, Class Type, Frame Frame)
 		Local held2 = Frame.Allocate(right.Type);
 		Typed left = held1.Read(Frame);
 		Typed other = held2.Read(Frame);
-		Typed order = left.Call(new Site($"[{strict}]", range), [other]);
+		Typed order = left.Call(new Site(Mangler.Operator(strict), range), [other]);
 		Local held3 = Frame.Allocate(order.Type);
 		Typed result = held3.Read(Frame);
-		Typed equality = left.Call(new Site($"[{Operators.Equal}]", range), [other]);
-		Typed decision = result.Unless(result.IsTrue(), result.Call(new Site($"[{Keywords.Or}]", range), [equality]));
+		Typed equality = left.Call(new Site(Mangler.Operator(Operators.Equal), range), [other]);
+		Typed decision = result.Unless(result.IsTrue(), result.Call(new Site(Mangler.Operator(Keywords.Or), range), [equality]));
 		Expression content = Expression.Block(held1.Initialize(this).Content, held2.Initialize(right).Content, held3.Initialize(order).Content, decision.Content);
 		return decision with { Content = content };
 	}
@@ -135,7 +135,7 @@ public record Typed(Expression Content, Class Type, Frame Frame)
 		Local held = Frame.Allocate(Type);
 		Typed left = held.Read(Frame);
 		Expression decided = Expression.Call(Expression.Constant(node), new Func<Value, bool>(node.IsDecidedBy).Method, left.Box());
-		Typed combined = left.Call(new Site($"[{node.Operator.Name}]", node.RangePosition, node.Operator.RangePosition), [right]);
+		Typed combined = left.Call(new Site(Mangler.Operator(node.Operator.Name), node.RangePosition, node.Operator.RangePosition), [right]);
 		Typed decision = left.Unless(decided, combined);
 		return decision with { Content = Expression.Block(held.Initialize(this).Content, decision.Content) };
 	}
@@ -147,7 +147,7 @@ public record Typed(Expression Content, Class Type, Frame Frame)
 
 	public Typed Spread(Range<Position> range)
 	{
-		Site site = new($"[{Operators.Spread}]", range);
+		Site site = new(Mangler.Operator(Operators.Spread), range);
 		if (!IsExact) return Dispatch(new SpreadBinder(site, Frame.Scope), []);
 		if (!Type.TryReadOperation(site.Name, [Type.Name], out Operation? operation)) return this;
 		return operation.Compile([this], Frame, site.Range);

@@ -1,5 +1,6 @@
 using Quartz.Domain.Evaluating;
 using Quartz.Shared.Helpers;
+using static Quartz.Domain.Definitions;
 
 namespace Quartz.Domain.Parsing;
 
@@ -10,12 +11,12 @@ public class StringNode(Node[] parts, Range<Position> range) : Node(range)
 	private static string Render(Node part)
 	{
 		if (part is ValueNode { Value: string text }) return text;
-		return $"{{{part}}}";
+		return $"{Brackets.OpenBrace}{part}{Brackets.CloseBrace}";
 	}
 
 	public override string ToString()
 	{
-		return $"\"{string.Concat(Parts.Select(Render))}\"";
+		return $"{Brackets.Quote}{string.Concat(Parts.Select(Render))}{Brackets.Quote}";
 	}
 
 	public override TReturn Accept<TContext, TReturn>(IEvaluator<TContext, TReturn> evaluator, TContext context)

@@ -1,5 +1,6 @@
 using Quartz.Domain.Evaluating;
 using Quartz.Shared.Helpers;
+using static Quartz.Domain.Definitions;
 
 namespace Quartz.Domain.Parsing;
 
@@ -10,7 +11,7 @@ public class AssignmentNode(Node target, Node value, Range<Position> range) : No
 
 	public override string ToString()
 	{
-		return $"{Target}: {Value}";
+		return $"{Target}{Operators.Colon} {Value}";
 	}
 
 	public override TReturn Accept<TContext, TReturn>(IEvaluator<TContext, TReturn> evaluator, TContext context)

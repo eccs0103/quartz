@@ -390,7 +390,7 @@ public class Parser
 	private Node ParseRelation(Walker walker)
 	{
 		Node left = ParseAdditive(walker);
-		while (walker.Peek(out Token? token) && token.Represents(Types.Operator, Definitions.Operators.NotEqual, Definitions.Operators.Equal, Definitions.Operators.LessOrEqual, Definitions.Operators.GreaterOrEqual, Definitions.Brackets.OpenAngle, Definitions.Brackets.CloseAngle))
+		while (walker.Peek(out Token? token) && token.Represents(Types.Operator, Definitions.Operators.NotEqual, Definitions.Operators.Equal, Definitions.Operators.LessOrEqual, Definitions.Operators.GreaterOrEqual, Definitions.Operators.Less, Definitions.Operators.Greater))
 		{
 			IdentifierNode @operator = new(token.Value, token.RangePosition);
 			walker.Index++;

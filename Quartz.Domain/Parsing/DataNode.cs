@@ -1,5 +1,6 @@
 using Quartz.Domain.Evaluating;
 using Quartz.Shared.Helpers;
+using static Quartz.Domain.Definitions;
 
 namespace Quartz.Domain.Parsing;
 
@@ -12,7 +13,7 @@ public class DataNode(IdentifierNode type, IdentifierNode identifier, Node? valu
 	public override string ToString()
 	{
 		if (Value == null) return $"{Identifier} {Type}";
-		return $"{Identifier} {Type}: {Value}";
+		return $"{Identifier} {Type}{Operators.Colon} {Value}";
 	}
 
 	public override TReturn Accept<TContext, TReturn>(IEvaluator<TContext, TReturn> evaluator, TContext context)

@@ -1,5 +1,6 @@
 using Quartz.Domain.Evaluating;
 using Quartz.Shared.Helpers;
+using static Quartz.Domain.Definitions;
 
 namespace Quartz.Domain.Parsing;
 
@@ -12,7 +13,7 @@ public class ForStatementNode(IdentifierNode identifier, IdentifierNode type, No
 
 	public override string ToString()
 	{
-		return $"for ({Identifier} {Type} in {Collection}) {Body}";
+		return $"{Keywords.For} {Brackets.OpenParen}{Identifier} {Type} {Keywords.In} {Collection}{Brackets.CloseParen} {Body}";
 	}
 
 	public override TReturn Accept<TContext, TReturn>(IEvaluator<TContext, TReturn> evaluator, TContext context)

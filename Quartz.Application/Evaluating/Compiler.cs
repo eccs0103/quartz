@@ -125,7 +125,7 @@ internal class Compiler(Runtime runtime) : IEvaluator<Frame, Typed>
 	public Typed Evaluate(Frame frame, UnaryOperatorNode node)
 	{
 		Typed target = node.Target.Accept(this, frame).Unwrap();
-		return target.Call(new Site($"[{node.Operator.Name}]", node.RangePosition, node.Operator.RangePosition), []);
+		return target.Call(new Site(Mangler.Operator(node.Operator.Name), node.RangePosition, node.Operator.RangePosition), []);
 	}
 
 	public Typed Evaluate(Frame frame, BinaryOperatorNode node)
@@ -135,14 +135,14 @@ internal class Compiler(Runtime runtime) : IEvaluator<Frame, Typed>
 		Typed right = node.Right.Accept(this, frame).Unwrap();
 		if (nodeOperator.Name == Operators.NotEqual)
 		{
-			Typed equality = left.Call(new Site($"[{Operators.Equal}]", node.RangePosition), [right]);
-			return equality.Call(new Site($"[{Operators.Not}]", node.RangePosition), []);
+			Typed equality = left.Call(new Site(Mangler.Operator(Operators.Equal), node.RangePosition), [right]);
+			return equality.Call(new Site(Mangler.Operator(Operators.Not), node.RangePosition), []);
 		}
 		string? strict = null;
 		if (nodeOperator.Name == Operators.LessOrEqual) strict = Operators.Less;
 		if (nodeOperator.Name == Operators.GreaterOrEqual) strict = Operators.Greater;
 		if (strict != null) return left.Order(strict, right, node.RangePosition);
-		return left.Call(new Site($"[{nodeOperator.Name}]", node.RangePosition, nodeOperator.RangePosition), [right]);
+		return left.Call(new Site(Mangler.Operator(nodeOperator.Name), node.RangePosition, nodeOperator.RangePosition), [right]);
 	}
 
 	public Typed Evaluate(Frame frame, LogicalOperatorNode node)

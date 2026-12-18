@@ -1,5 +1,6 @@
 using Quartz.Domain.Evaluating;
 using Quartz.Shared.Helpers;
+using static Quartz.Domain.Definitions;
 
 namespace Quartz.Domain.Parsing;
 
@@ -10,7 +11,7 @@ public class WhileStatementNode(Node condition, Node body, Range<Position> range
 
 	public override string ToString()
 	{
-		return $"while ({Condition}) {Body}";
+		return $"{Keywords.While} {Brackets.OpenParen}{Condition}{Brackets.CloseParen} {Body}";
 	}
 
 	public override TReturn Accept<TContext, TReturn>(IEvaluator<TContext, TReturn> evaluator, TContext context)

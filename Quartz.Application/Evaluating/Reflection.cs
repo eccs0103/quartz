@@ -44,7 +44,7 @@ public static class Reflection
 			string @base = GetBase(type);
 			if (!GetScope(type).TryReadClass(@base, out Class? parent)) throw new InvalidOperationException($"Class '{@base}' is not registered.");
 			Operation constructor2 = GetScope(parent.Constructor).ScanVariables(false).Select(variable => variable.Value.Content).OfType<Operation>().First();
-			line += $" from {@base}{Mangler.Parameters(constructor2.Parameters.Select(parameter => parameter.Name))}";
+			line += $" {Keywords.From} {@base}{Mangler.Parameters(constructor2.Parameters.Select(parameter => parameter.Name))}";
 		}
 
 		List<string> members = [];
@@ -64,7 +64,7 @@ public static class Reflection
 			members.Add($"{variable.Name} {variable.Tag}");
 		}
 
-		return $"{line} {Mangler.Block(members.Select(member => $"{member};"), "\t")}";
+		return $"{line} {Mangler.Block(members.Select(member => $"{member}{Separators.Semicolon}"), "\t")}";
 	}
 
 	private static IEnumerable<string> FormatSignatures(Operator @operator, bool @static)
