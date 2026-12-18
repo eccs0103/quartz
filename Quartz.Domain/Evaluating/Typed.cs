@@ -41,7 +41,7 @@ public record Typed(Expression Content, Class Type, Frame Frame)
 	{
 		if (Content.Type == representation) return Content;
 		if (representation == typeof(Value)) return Box();
-		return Expression.Call(Box(), nameof(Value.Unbox), [representation]);
+		return Expression.Call(Box(), new Func<object>(Value.Null.Unbox<object>).Method.GetGenericMethodDefinition().MakeGenericMethod(representation));
 	}
 
 	public Expression IsTrue()
@@ -102,14 +102,15 @@ public record Typed(Expression Content, Class Type, Frame Frame)
 	public Typed Member(IdentifierNode member, Range<Position> range)
 	{
 		if (!Frame.TryReadBody(out Body? body)) throw new InvalidOperationException("Member outside an operation.");
-		Expression variable = Expression.Call(Expression.Constant(body.Owner), nameof(Class.ReadData), [], Box(), Expression.Constant(member), Expression.Constant(range));
+		Expression variable = Expression.Call(Expression.Constant(body.Owner), new Func<Value, IdentifierNode, Range<Position>, Variable>(body.Owner.ReadData).Method, Box(), Expression.Constant(member), Expression.Constant(range));
 		return new Typed(Expression.Property(variable, nameof(Variable.Value)), Frame.Any, Frame);
 	}
 
 	public Typed WriteMember(IdentifierNode member, Typed value, Range<Position> range)
 	{
 		if (!Frame.TryReadBody(out Body? body)) throw new InvalidOperationException("Member outside an operation.");
-		Expression variable = Expression.Call(Expression.Constant(body.Owner), nameof(Class.ReadData), [], Box(), Expression.Constant(member), Expression.Constant(range));
+		Expression variable = Expression.Call(Expression.Constant(body.Owner), new Func<Value, IdentifierNode, Range<Position>, Variable>(body.Owner.ReadData).Method, Box(), Expression.Constant(member), Expression.Constant(range));
+		// Not uniform: no Variable instance exists while compiling, and C# has no open-instance method group (17 of 18 sites use a delegate's .Method).
 		Expression assignment = Expression.Call(variable, nameof(Variable.Assign), [], value.Box(), Expression.Constant(Frame.Scope), Expression.Constant(range));
 		return Frame.Statement(assignment);
 	}

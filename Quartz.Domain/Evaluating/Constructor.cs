@@ -23,7 +23,7 @@ public class Constructor(Scope scope, Class owner) : Body(scope, owner)
 	{
 		Slots.Add(Slot);
 		Expression created = Expression.Invoke(Root, Expression.Constant(Owner.Name));
-		if (parent != null) created = Expression.Call(parent.Box(), nameof(Value.Extend), [], Expression.Constant(Owner.Name));
+		if (parent != null) created = Expression.Call(parent.Box(), new Func<string, Instance>(Value.Null.Extend).Method, Expression.Constant(Owner.Name));
 		Typed instance = new(Slot, Owner, this);
 		return Block([Statement(Expression.Assign(Slot, created)), .. data, Leave(instance)]);
 	}
