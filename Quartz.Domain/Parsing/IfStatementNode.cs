@@ -1,4 +1,3 @@
-using System.Text;
 using Quartz.Domain.Evaluating;
 using Quartz.Shared.Helpers;
 
@@ -12,15 +11,8 @@ public class IfStatementNode(Node condition, Node then, Node? @else, Range<Posit
 
 	public override string ToString()
 	{
-		StringBuilder builder = new();
-		builder.Append($"if ({Condition}) ");
-		builder.Append(Then);
-		if (Else != null)
-		{
-			builder.Append(" else ");
-			builder.Append(Else);
-		}
-		return builder.ToString();
+		if (Else == null) return $"if ({Condition}) {Then}";
+		return $"if ({Condition}) {Then} else {Else}";
 	}
 
 	public override TReturn Accept<TContext, TReturn>(IEvaluator<TContext, TReturn> evaluator, TContext context)

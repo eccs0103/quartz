@@ -40,11 +40,8 @@ public class Frame(Scope scope, Frame? parent)
 
 	public Class ReadClass(string tag)
 	{
-		if (Scope.TryReadClass(tag, out Class? type)) return type;
-		if (!Mangler.IsNullable(tag, out string? inner) || !Scope.TryReadTemplate(Types.Nullable, out Template? template)) throw new InvalidOperationException($"Class '{tag}' is not registered.");
-		Class nullable = template.Assemble(tag, [ReadClass(inner)], ~Position.Zero);
-		Scope.TryRegisterClass(tag, nullable);
-		return nullable;
+		if (!Scope.TryReadClass(tag, out Class? type)) throw new InvalidOperationException($"Class '{tag}' is not registered.");
+		return type;
 	}
 
 	public bool IsExact(Class type)

@@ -1,5 +1,4 @@
 using System.Reflection;
-using System.Text;
 using Quartz.Domain.Evaluating;
 using Quartz.Shared.Helpers;
 using static Quartz.Domain.Definitions;
@@ -37,52 +36,40 @@ public static class Reflection
 
 	private static string FormatClass(Class type)
 	{
-		StringBuilder builder = new();
-
 		Operation constructor1 = GetScope(type.Constructor).ScanVariables(false).Select(variable => variable.Value.Content).OfType<Operation>().First();
-		builder.Append($"{type.Name}{Mangler.Parameters(constructor1.Parameters)}");
+		string line = $"{type.Name}{Mangler.Parameters(constructor1.Parameters)}";
 
 		if (type.Name != Types.Any)
 		{
 			string @base = GetBase(type);
 			if (!GetScope(type).TryReadClass(@base, out Class? parent)) throw new InvalidOperationException($"Class '{@base}' is not registered.");
 			Operation constructor2 = GetScope(parent.Constructor).ScanVariables(false).Select(variable => variable.Value.Content).OfType<Operation>().First();
-			builder.Append($" from {@base}({Mangler.List(constructor2.Parameters.Select(parameter => parameter.Name))})");
+			line += $" from {@base}{Mangler.Parameters(constructor2.Parameters.Select(parameter => parameter.Name))}";
 		}
 
-		builder.AppendLine(" {");
-
+		List<string> members = [];
 		foreach (Variable variable in GetPropertyValue<Scope>(type, typeof(Class), "Statics").ScanVariables(false))
 		{
-			if (variable.Value.Content is Operator @operator) AppendOperatorSignatures(builder, @operator, true);
+			if (variable.Value.Content is Operator @operator) members.AddRange(FormatSignatures(@operator, true));
 		}
 		Scope scope = GetScope(type);
 		foreach (Variable variable in scope.ScanVariables(false))
 		{
 			if (variable.Value.Content is Operator @operator)
 			{
-				AppendOperatorSignatures(builder, @operator, false);
+				members.AddRange(FormatSignatures(@operator, false));
 				continue;
 			}
 			if (variable.Tag is Types.Type or Types.Template) continue;
-			builder.AppendLine($"\t{variable.Name} {variable.Tag};");
+			members.Add($"{variable.Name} {variable.Tag}");
 		}
 
-		builder.Append('}');
-		return builder.ToString();
+		return $"{line} {Mangler.Block(members.Select(member => $"{member};"), "\t")}";
 	}
 
-	private static void AppendOperatorSignatures(StringBuilder builder, Operator @operator, bool @static)
+	private static IEnumerable<string> FormatSignatures(Operator @operator, bool @static)
 	{
-		HashSet<string> signatures = [];
-		Scope scope = GetScope(@operator);
-		foreach (Variable variable in scope.ScanVariables(false))
-		{
-			if (!(variable.Value.Content is Operation operation)) continue;
-			string formatted = FormatOperation(@operator.Name, operation, @static);
-			if (!signatures.Add(formatted)) continue;
-			builder.AppendLine($"\t{formatted};");
-		}
+		return GetScope(@operator).ScanVariables(false).Select(variable => variable.Value.Content).OfType<Operation>().Select(operation => FormatOperation(@operator.Name, operation, @static)).Distinct();
 	}
 
 	private static string FormatTemplate(Template template)

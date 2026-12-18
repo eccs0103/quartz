@@ -20,6 +20,12 @@ public static class Mangler
 		return $"[{List(items)}]";
 	}
 
+	public static string Block<T>(IEnumerable<T> items, string indent)
+	{
+		string lines = string.Concat(items.Select(item => $"{Environment.NewLine}{item}"));
+		return $"{Brackets.OpenBrace}{lines.Replace(Environment.NewLine, $"{Environment.NewLine}{indent}")}{Environment.NewLine}{Brackets.CloseBrace}";
+	}
+
 	public static string Generics<T>(string target, IEnumerable<T> generics)
 	{
 		return $"{target}<{List(generics)}>";
@@ -27,6 +33,12 @@ public static class Mangler
 
 	public static bool IsGeneric(string tag, [NotNullWhen(true)] out string? template, [NotNullWhen(true)] out string[]? arguments)
 	{
+		if (tag.EndsWith('?'))
+		{
+			template = Types.Nullable;
+			arguments = [tag.Substring(0, tag.Length - 1)];
+			return true;
+		}
 		int separator = tag.IndexOf('<');
 		if (!tag.EndsWith('>') || separator <= 0)
 		{
@@ -67,17 +79,9 @@ public static class Mangler
 
 	public static bool IsNullable(string tag, [NotNullWhen(true)] out string? inner)
 	{
-		if (tag.EndsWith('?'))
-		{
-			inner = tag.Substring(0, tag.Length - 1);
-			return true;
-		}
-		if (tag.StartsWith($"{Types.Nullable}<", StringComparison.Ordinal) && tag.EndsWith('>'))
-		{
-			inner = tag.Substring(Types.Nullable.Length + 1, tag.Length - Types.Nullable.Length - 2);
-			return true;
-		}
 		inner = null;
-		return false;
+		if (!IsGeneric(tag, out string? template, out string[]? arguments) || template != Types.Nullable || arguments.Length != 1) return false;
+		inner = arguments[0];
+		return true;
 	}
 }
