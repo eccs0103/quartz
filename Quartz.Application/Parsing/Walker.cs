@@ -1,6 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
-using System.Text;
 using Quartz.Domain.Exceptions;
 using Quartz.Domain.Exceptions.Parsing;
 using Quartz.Domain.Lexing;
@@ -38,13 +37,7 @@ internal class Walker(Token[] tokens, Range<uint> range)
 
 	public override string ToString()
 	{
-		StringBuilder builder = new();
-		for (uint index = RangeIndex.Begin; index < RangeIndex.End; index++)
-		{
-			if (index != RangeIndex.Begin) builder.Append(' ');
-			builder.Append(tokens[index].Value);
-		}
-		return builder.ToString();
+		return string.Join(' ', tokens.Skip((int) RangeIndex.Begin).Take((int) (RangeIndex.End - RangeIndex.Begin)).Select(token => token.Value));
 	}
 
 	public bool Peek([NotNullWhen(true)] out Token? token)
