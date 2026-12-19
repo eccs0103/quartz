@@ -35,6 +35,7 @@ internal class Body(Scope scope, Class owner) : Frame(scope, null)
 		}
 		Typed body = statements.Invoke(this);
 		Expression content = Expression.Block(Slots, [.. prologue, body.Content, Expression.Label(Exit, Expression.Constant(Value.Null))]);
+		// Not simplified: the JIT here is ≈70% of a many-small-programs run, but interpreting loop-free bodies first gives two run modes chosen by body shape (owner, 2026-12-19: breaks uniform).
 		return Expression.Lambda<OperationContent>(content, arguments, caller, range).Compile();
 	}
 }

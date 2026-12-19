@@ -43,6 +43,7 @@ public class Scope
 		return Variables.TryAdd(name, new Variable(name, tag, value, mutable));
 	}
 
+	// Not simplified: one register method per kind, like Class and Module; a merged TryRegisterVariable(name, value) breaks that family (owner, 2026-12-19).
 	public bool TryRegisterClass(string name, Class type)
 	{
 		Value value = Value.Type(type);
@@ -110,6 +111,7 @@ public class Scope
 		return true;
 	}
 
+	// Not simplified: one reader per kind, like Class and Module; a generic TryRead<T> breaks that family and TryReadClass stays special (owner, 2026-12-19).
 	public bool TryReadTemplate(string name, [NotNullWhen(true)] out Template? template, bool deep = true)
 	{
 		if (TryReadVariable(name, out Variable? variable, deep) && variable.Value is Value<Template> typed)
