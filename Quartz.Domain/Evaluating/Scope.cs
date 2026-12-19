@@ -38,29 +38,33 @@ public class Scope
 		return $"<{Path}>";
 	}
 
-	public bool TryRegisterVariable(string name, string tag, Value value, bool mutable = false)
+	public bool TryRegisterVariable(string name, Tag tag, Value value, bool mutable = false)
 	{
 		return Variables.TryAdd(name, new Variable(name, tag, value, mutable));
 	}
 
 	public bool TryRegisterClass(string name, Class type)
 	{
-		return TryRegisterVariable(name, Types.Type, Value.Type(type));
+		Value value = Value.Type(type);
+		return TryRegisterVariable(name, value.Tag, value);
 	}
 
 	public bool TryRegisterTemplate(string name, Template template)
 	{
-		return TryRegisterVariable(name, Types.Template, Value.Template(template));
+		Value value = Value.Template(template);
+		return TryRegisterVariable(name, value.Tag, value);
 	}
 
 	public bool TryRegisterOperator(string name, Operator @operator)
 	{
-		return TryRegisterVariable(name, Types.Function, Value.Function(@operator));
+		Value value = Value.Function(@operator);
+		return TryRegisterVariable(name, value.Tag, value);
 	}
 
 	public bool TryRegisterOperation(string name, Operation operation)
 	{
-		return TryRegisterVariable(name, Types.Function, Value.Function(operation));
+		Value value = Value.Function(operation);
+		return TryRegisterVariable(name, value.Tag, value);
 	}
 
 	public bool TryRegisterOverload(string name, Operation operation)
@@ -78,29 +82,32 @@ public class Scope
 		if (Variables.TryGetValue(name, out variable)) return true;
 		if (deep && Parent != null && Parent.TryReadVariable(name, out variable)) return true;
 		variable = null;
-		if (!Mangler.IsGeneric(name, out string? template, out string[]? parameters) || !TryReadTemplate(template, out Template? definition, deep)) return false;
-		Class[] arguments = new Class[parameters.Length];
-		for (int index = 0; index < parameters.Length; index++)
-		{
-			if (!TryReadClass(parameters[index], out Class? generic, deep)) return false;
-			arguments[index] = generic;
-		}
-		if (!definition.Accepts(arguments.Length)) return false;
-		Class type = definition.Assemble(name, arguments, ~Position.Zero);
-		if (TryRegisterClass(name, type) && TryReadVariable(name, out variable, false)) return true;
-		variable = null;
 		return false;
 	}
 
-	public bool TryReadClass(string name, [NotNullWhen(true)] out Class? type, bool deep = true)
+	public bool TryReadClass(Tag tag, [NotNullWhen(true)] out Class? type, bool deep = true)
 	{
-		if (TryReadVariable(name, out Variable? variable, deep) && variable.Value is Value<Class> typed)
+		type = null;
+		if (Variables.TryGetValue(tag.Name, out Variable? variable))
 		{
+			if (!(variable.Value is Value<Class> typed)) return false;
 			type = typed.Content;
 			return true;
 		}
-		type = null;
-		return false;
+		// Parents first: a template class is built in the outermost scope that can build it, never in a scope someone is scanning.
+		if (deep && Parent != null && Parent.TryReadClass(tag, out type)) return true;
+		if (tag.Arguments.Length == 0 || !TryReadTemplate(tag.Template, out Template? definition, deep)) return false;
+		Class[] arguments = new Class[tag.Arguments.Length];
+		for (int index = 0; index < arguments.Length; index++)
+		{
+			if (!TryReadClass(tag.Arguments[index], out Class? generic, deep)) return false;
+			arguments[index] = generic;
+		}
+		if (!definition.Accepts(arguments.Length)) return false;
+		Class assembled = definition.Assemble(tag, arguments, ~Position.Zero);
+		if (!TryRegisterClass(tag.Name, assembled)) return false;
+		type = assembled;
+		return true;
 	}
 
 	public bool TryReadTemplate(string name, [NotNullWhen(true)] out Template? template, bool deep = true)

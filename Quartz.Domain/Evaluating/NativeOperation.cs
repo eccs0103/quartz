@@ -3,7 +3,7 @@ using Quartz.Shared.Helpers;
 
 namespace Quartz.Domain.Evaluating;
 
-public class NativeOperation(Parameter[] parameters, string result, LambdaExpression body) : Operation(parameters, result)
+public class NativeOperation(Parameter[] parameters, Tag result, LambdaExpression body) : Operation(parameters, result)
 {
 	public LambdaExpression Body { get; } = body;
 	private Lazy<Delegate> Content { get; } = new(body.Compile);

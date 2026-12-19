@@ -13,8 +13,8 @@ public class OperationNode(bool isStatic, IdentifierNode identifier, ParameterNo
 
 	public override string ToString()
 	{
-		if (IsStatic) return $"{Keywords.Static} {Identifier}{Mangler.Parameters(Parameters)} {Result} {Body}";
-		return $"{Identifier}{Mangler.Parameters(Parameters)} {Result} {Body}";
+		if (IsStatic) return $"{Keywords.Static} {Identifier}{Notation.Parameters(Parameters)} {Result} {Body}";
+		return $"{Identifier}{Notation.Parameters(Parameters)} {Result} {Body}";
 	}
 
 	public override TReturn Accept<TContext, TReturn>(IEvaluator<TContext, TReturn> evaluator, TContext context)

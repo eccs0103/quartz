@@ -8,7 +8,7 @@ public class ArrayNode(Node[] elements, Range<Position> range) : Node(range)
 
 	public override string ToString()
 	{
-		return Mangler.Collection(Elements);
+		return Notation.Collection(Elements);
 	}
 
 	public override TReturn Accept<TContext, TReturn>(IEvaluator<TContext, TReturn> evaluator, TContext context)

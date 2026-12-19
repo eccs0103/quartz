@@ -6,7 +6,7 @@ using static Quartz.Domain.Definitions;
 
 namespace Quartz.Domain.Evaluating;
 
-public class Class(string name, Scope location, string? @base) : Container(name, location)
+public class Class(Tag tag, Scope location, Tag? @base) : Container(tag.Name, location)
 {
 	// Not simplified: constant-time subtype test (display table); a parent walk is O(depth): 10 vs 158 ns per check at depth 32.
 	private record struct Ancestry(int Depth, int[] Display)
@@ -34,7 +34,8 @@ public class Class(string name, Scope location, string? @base) : Container(name,
 	private Class? Parent { get; set; } = null;
 	private Scope Statics { get; } = location.GetSubscope(Keywords.Static);
 	private HashSet<string> Data { get; } = [];
-	public Operator Constructor { get; } = new(name, location.GetSubscope(name));
+	public Tag Tag { get; } = tag;
+	public Operator Constructor { get; } = new(tag.Name, location.GetSubscope(tag.Name));
 	private Type Representation { get; set; } = typeof(Value);
 	public void Represent(Type representation)
 	{
@@ -45,7 +46,7 @@ public class Class(string name, Scope location, string? @base) : Container(name,
 	public bool IsExtendedIn(Scope program)
 	{
 		string? origin = null;
-		if (Mangler.IsGeneric(Name, out string? template, out string[]? _)) origin = template;
+		if (Tag.Arguments.Length > 0) origin = Tag.Template;
 		// A copy: Inherits resolves bases, which may register template classes into the scope being scanned.
 		Variable[] variables = [.. program.ScanVariables()];
 		foreach (Variable variable in variables)
@@ -103,7 +104,7 @@ public class Class(string name, Scope location, string? @base) : Container(name,
 		return Location.TryRegisterOverload(name, operation);
 	}
 
-	public bool TryReadOperation(string name, string[] parameters, [NotNullWhen(true)] out Operation? operation)
+	public bool TryReadOperation(string name, Tag[] parameters, [NotNullWhen(true)] out Operation? operation)
 	{
 		if (TryReadOperator(name, out Operator? @operator) && @operator.TryReadOperation(parameters, out operation)) return true;
 		if (TryReadBase(out Class? baseClass)) return baseClass.TryReadOperation(name, parameters, out operation);
@@ -117,14 +118,14 @@ public class Class(string name, Scope location, string? @base) : Container(name,
 		return Statics.TryRegisterOverload(name, operation);
 	}
 
-	public bool TryReadStatic(string name, string[] parameters, [NotNullWhen(true)] out Operation? operation)
+	public bool TryReadStatic(string name, Tag[] parameters, [NotNullWhen(true)] out Operation? operation)
 	{
 		if (Statics.TryReadOperator(name, out Operator? @operator, false)) return @operator.TryReadOperation(parameters, out operation);
 		operation = null;
 		return false;
 	}
 
-	public bool TryRegisterVariable(string name, string tag, Value value, bool mutable)
+	public bool TryRegisterVariable(string name, Tag tag, Value value, bool mutable)
 	{
 		return Location.TryRegisterVariable(name, tag, value, mutable);
 	}
@@ -146,7 +147,7 @@ public class Class(string name, Scope location, string? @base) : Container(name,
 
 	public Variable ReadData(Value value, IdentifierNode member, Range<Position> range)
 	{
-		if (!Location.TryReadClass(value.Tag, out Class? type)) throw new SymbolNotFoundIssue(value.Tag, "Type class", range);
+		if (!Location.TryReadClass(value.Tag, out Class? type)) throw new SymbolNotFoundIssue(value.Tag.Name, "Type class", range);
 		if (!type.TryReadData(member.Name, out Class? declaring) || !(value is Instance instance) || !instance.Data.TryReadVariable(member.Name, out Variable? variable, false)) throw new SymbolNotFoundIssue(member.Name, "Member variable", member.RangePosition);
 		if (!Inherits(declaring)) throw new InaccessibleSymbolIssue(member.Name, member.RangePosition);
 		return variable;

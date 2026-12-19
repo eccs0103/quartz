@@ -8,7 +8,7 @@ public class BlockNode(Node[] statements, Range<Position> range) : Node(range)
 
 	public override string ToString()
 	{
-		return Mangler.Block(Statements, "  ");
+		return Notation.Block(Statements, "  ");
 	}
 
 	public override TReturn Accept<TContext, TReturn>(IEvaluator<TContext, TReturn> evaluator, TContext context)

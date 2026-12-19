@@ -2,7 +2,7 @@ using Quartz.Shared.Helpers;
 
 namespace Quartz.Domain.Evaluating;
 
-public class ScriptOperation(Parameter[] parameters, string result, Lazy<OperationContent> content) : Operation(parameters, result)
+public class ScriptOperation(Parameter[] parameters, Tag result, Lazy<OperationContent> content) : Operation(parameters, result)
 {
 	private Lazy<OperationContent> Content { get; } = content;
 

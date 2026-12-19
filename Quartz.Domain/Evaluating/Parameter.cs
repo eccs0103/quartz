@@ -1,10 +1,10 @@
 namespace Quartz.Domain.Evaluating;
 
-public record Parameter(string Name, string Type)
+public record Parameter(string Name, Tag Type)
 {
-	public bool Accepts(string tag, Scope scope)
+	public bool Accepts(Tag tag, Scope scope)
 	{
-		return TypeHelper.IsCompatible(Type, tag, scope);
+		return Type.Accepts(tag, scope);
 	}
 
 	public override string ToString()

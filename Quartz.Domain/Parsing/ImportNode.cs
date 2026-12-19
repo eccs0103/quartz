@@ -10,7 +10,7 @@ public class ImportNode(ValueNode source, IdentifierNode[] members, Range<Positi
 
 	public override string ToString()
 	{
-		return $"{Keywords.From} {Brackets.Quote}{Source}{Brackets.Quote} {Keywords.Use} {Brackets.OpenBrace} {Mangler.List(Members)} {Brackets.CloseBrace}";
+		return $"{Keywords.From} {Brackets.Quote}{Source}{Brackets.Quote} {Keywords.Use} {Brackets.OpenBrace} {Notation.List(Members)} {Brackets.CloseBrace}";
 	}
 
 	public override TReturn Accept<TContext, TReturn>(IEvaluator<TContext, TReturn> evaluator, TContext context)

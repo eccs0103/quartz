@@ -3,7 +3,7 @@ using Quartz.Shared.Helpers;
 
 namespace Quartz.Domain.Evaluating;
 
-public class DelegateOperation(Parameter[] parameters, string result, OperationContent content) : Operation(parameters, result)
+public class DelegateOperation(Parameter[] parameters, Tag result, OperationContent content) : Operation(parameters, result)
 {
 	public override Value Invoke(Value[] arguments, Scope scope, Range<Position> range)
 	{
@@ -12,7 +12,7 @@ public class DelegateOperation(Parameter[] parameters, string result, OperationC
 			if (index == arguments.Length) throw new ArgumentCountIssue(Name, Parameters.Length, index, range);
 			Parameter expected = Parameters[index];
 			Value provided = arguments[index];
-			if (!expected.Accepts(provided.Tag, scope)) throw new TypeMismatchIssue(expected.Type, provided.Tag, range);
+			if (!expected.Accepts(provided.Tag, scope)) throw new TypeMismatchIssue(expected.Type.Name, provided.Tag.Name, range);
 		}
 		Value[] results = arguments;
 		if (arguments.Length > Parameters.Length) results = [.. arguments.AsSpan(0, Parameters.Length)];
@@ -20,7 +20,7 @@ public class DelegateOperation(Parameter[] parameters, string result, OperationC
 		try
 		{
 			Value result = content.Invoke(results, scope, range);
-			if (!TypeHelper.IsCompatible(Result, result.Tag, scope)) throw new TypeMismatchIssue(Result, result.Tag, range);
+			if (!Result.Accepts(result.Tag, scope)) throw new TypeMismatchIssue(Result.Name, result.Tag.Name, range);
 			return result;
 		}
 		catch (OutOfMemoryException)

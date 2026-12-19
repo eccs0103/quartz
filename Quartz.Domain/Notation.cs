@@ -1,10 +1,9 @@
-using System.Diagnostics.CodeAnalysis;
 using System.Text;
 using static Quartz.Domain.Definitions;
 
 namespace Quartz.Domain;
 
-public static class Mangler
+public static class Notation
 {
 	private static Dictionary<char, char> Escapes { get; } = new()
 	{
@@ -64,64 +63,5 @@ public static class Mangler
 			builder.Append(Escapes.Single(pair => pair.Value == text[cursor]).Key);
 		}
 		return builder.ToString();
-	}
-
-	public static string Generics<T>(string target, IEnumerable<T> generics)
-	{
-		return $"{target}{Brackets.OpenAngle}{List(generics)}{Brackets.CloseAngle}";
-	}
-
-	public static bool IsGeneric(string tag, [NotNullWhen(true)] out string? template, [NotNullWhen(true)] out string[]? arguments)
-	{
-		if (tag.EndsWith(Operators.Question, StringComparison.Ordinal))
-		{
-			template = Types.Nullable;
-			arguments = [tag.Substring(0, tag.Length - 1)];
-			return true;
-		}
-		int separator = tag.IndexOf(Brackets.OpenAngle, StringComparison.Ordinal);
-		if (!tag.EndsWith(Brackets.CloseAngle, StringComparison.Ordinal) || separator <= 0)
-		{
-			template = null;
-			arguments = null;
-			return false;
-		}
-
-		template = tag.Substring(0, separator);
-		string content = tag.Substring(separator + 1, tag.Length - separator - 2);
-
-		List<string> found = [];
-		int brackets = 0;
-		int start = 0;
-		for (int cursor = 0; cursor < content.Length; cursor++)
-		{
-			if (content[cursor] == Brackets.OpenAngle[0])
-			{
-				brackets++;
-				continue;
-			}
-			if (content[cursor] == Brackets.CloseAngle[0])
-			{
-				brackets--;
-				continue;
-			}
-			if (content[cursor] == Separators.Comma[0] && brackets == 0)
-			{
-				found.Add(content.Substring(start, cursor - start).Trim());
-				start = cursor + 1;
-			}
-		}
-		found.Add(content.Substring(start).Trim());
-		arguments = [.. found];
-
-		return true;
-	}
-
-	public static bool IsNullable(string tag, [NotNullWhen(true)] out string? inner)
-	{
-		inner = null;
-		if (!IsGeneric(tag, out string? template, out string[]? arguments) || template != Types.Nullable || arguments.Length != 1) return false;
-		inner = arguments[0];
-		return true;
 	}
 }

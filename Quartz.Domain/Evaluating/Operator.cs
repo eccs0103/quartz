@@ -9,9 +9,9 @@ public class Operator(string name, Scope location) : Container(name, location)
 		return Location.TryRegisterOperation(operation.Name, operation);
 	}
 
-	public bool TryReadOperation(string[] tags, [NotNullWhen(true)] out Operation? operation)
+	public bool TryReadOperation(Tag[] tags, [NotNullWhen(true)] out Operation? operation)
 	{
-		if (Location.TryReadOperation(Mangler.Parameters(tags), out operation, false)) return true;
+		if (Location.TryReadOperation(Notation.Parameters(tags), out operation, false)) return true;
 		foreach (Variable variable in Location.ScanVariables(false))
 		{
 			if (!(variable.Value.Content is Operation overload)) continue;

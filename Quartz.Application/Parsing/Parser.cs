@@ -1,6 +1,5 @@
 using System.Globalization;
 using Quartz.Domain;
-using Quartz.Domain.Evaluating;
 using Quartz.Domain.Exceptions.Parsing;
 using Quartz.Domain.Lexing;
 using Quartz.Domain.Parsing;
@@ -543,7 +542,7 @@ public class Parser
 	private ValueNode ParseLiteral(Walker walker)
 	{
 		if (!walker.Peek(out Token? token) || !token.Represents(Types.Literal)) throw new ExpectedIssue("text", walker.RangePosition);
-		ValueNode literal = new(Definitions.Types.String, Mangler.Unescape(token.Value), token.RangePosition);
+		ValueNode literal = new(Definitions.Types.String, Notation.Unescape(token.Value), token.RangePosition);
 		walker.Index++;
 
 		return literal;
@@ -565,7 +564,7 @@ public class Parser
 	private ValueNode ParseCharacter(Walker walker)
 	{
 		if (!walker.Peek(out Token? token) || !token.Represents(Types.Character)) throw new ExpectedIssue("character", walker.RangePosition);
-		ValueNode character = new(Definitions.Types.Character, Mangler.Unescape(token.Value.Substring(1, token.Value.Length - 2)).Single(), token.RangePosition);
+		ValueNode character = new(Definitions.Types.Character, Notation.Unescape(token.Value.Substring(1, token.Value.Length - 2)).Single(), token.RangePosition);
 		walker.Index++;
 
 		return character;

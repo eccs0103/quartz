@@ -40,7 +40,7 @@ internal class Frame(Scope scope, Frame? parent)
 		return Parent != null && Parent.TryReadBody(out body);
 	}
 
-	public Class ReadClass(string tag)
+	public Class ReadClass(Tag tag)
 	{
 		if (!Scope.TryReadClass(tag, out Class? type)) throw new InvalidOperationException($"Class '{tag}' is not registered.");
 		return type;
@@ -48,7 +48,7 @@ internal class Frame(Scope scope, Frame? parent)
 
 	public bool IsExact(Class type)
 	{
-		return !Mangler.IsNullable(type.Name, out string? _) && !type.IsExtendedIn(Scope);
+		return !type.Tag.TryReadInner(out Tag? _) && !type.IsExtendedIn(Scope);
 	}
 
 	public bool IsVisible(string name)
@@ -104,8 +104,8 @@ internal class Frame(Scope scope, Frame? parent)
 			Typed callee = new(Expression.Constant(Value.Function(@operator), typeof(Value)), ReadClass(Types.Function), this);
 			return callee.Dispatch(new OperatorBinder(new Site(identifier.Name, range, identifier.RangePosition), Scope), arguments);
 		}
-		string[] tags = [.. arguments.Select(argument => argument.Type.Name)];
-		if (!@operator.TryReadOperation(tags, out Operation? operation)) return Throw(new NoMatchingOverloadIssue(identifier.Name, tags, identifier.RangePosition));
+		Tag[] tags = [.. arguments.Select(argument => argument.Type.Tag)];
+		if (!@operator.TryReadOperation(tags, out Operation? operation)) return Throw(new NoMatchingOverloadIssue(identifier.Name, [.. tags.Select(tag => tag.Name)], identifier.RangePosition));
 		return Call(operation, arguments, range);
 	}
 
@@ -137,7 +137,7 @@ internal class Frame(Scope scope, Frame? parent)
 		return last with { Content = Expression.Block([.. before.Select(item => item.Content), last.Content]) };
 	}
 
-	public Typed Constant(string tag, object value)
+	public Typed Constant(Tag tag, object value)
 	{
 		Class type = ReadClass(tag);
 		if (type.RepresentationIn(Scope) == value.GetType()) return new Typed(Expression.Constant(value), type, this);
@@ -157,7 +157,7 @@ internal class Frame(Scope scope, Frame? parent)
 		return new Typed(Expression.Call(new Func<Value[], Value>(Value.Array).Method, values), Any, this);
 	}
 
-	public Typed Wrap(Expression value, string tag)
+	public Typed Wrap(Expression value, Tag tag)
 	{
 		Class type = ReadClass(tag);
 		return new Typed(new Typed(value, Any, this).Represent(type.RepresentationIn(Scope)), type, this);

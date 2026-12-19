@@ -42,7 +42,7 @@ internal class Compiler(Runtime runtime) : IEvaluator<Frame, Typed>
 			if (!generic.TryReadClass(out Class? argument)) return generic;
 			generics[index] = argument;
 		}
-		Class type2 = template.Assemble(node.Name, generics, node.RangePosition);
+		Class type2 = template.Assemble(Tag.Parse(node.Name), generics, node.RangePosition);
 		if (!frame.Scope.TryRegisterClass(node.Name, type2)) return frame.Throw(new SymbolAlreadyDeclaredIssue(node.Name, node.RangePosition));
 		return frame.Constant(Types.Type, type2);
 	}
@@ -61,10 +61,10 @@ internal class Compiler(Runtime runtime) : IEvaluator<Frame, Typed>
 		Typed type = node.Type.Accept(this, frame);
 		if (!type.TryReadClass(out Class? tag)) return type;
 		IdentifierNode nodeIdentifier = node.Identifier;
-		if (node.Value == null && !TypeHelper.IsOptional(tag.Name)) return frame.Throw(new VariableNotInitializedIssue(nodeIdentifier.Name, nodeIdentifier.RangePosition));
+		if (node.Value == null && !tag.Tag.IsOptional()) return frame.Throw(new VariableNotInitializedIssue(nodeIdentifier.Name, nodeIdentifier.RangePosition));
 		Typed value = frame.Constant(Types.Null, Value.Empty);
 		if (node.Value != null) value = node.Value.Accept(this, frame);
-		Typed accepted = value.Expect(tag.Name, node.Value?.RangePosition ?? nodeIdentifier.RangePosition);
+		Typed accepted = value.Expect(tag.Tag, node.Value?.RangePosition ?? nodeIdentifier.RangePosition);
 		if (frame.IsDeclared(nodeIdentifier.Name)) return accepted.Fail(new SymbolAlreadyDeclaredIssue(nodeIdentifier.Name, nodeIdentifier.RangePosition));
 		return frame.Define(nodeIdentifier.Name, tag, accepted);
 	}
@@ -126,7 +126,7 @@ internal class Compiler(Runtime runtime) : IEvaluator<Frame, Typed>
 	public Typed Evaluate(Frame frame, UnaryOperatorNode node)
 	{
 		Typed target = node.Target.Accept(this, frame).Unwrap();
-		return target.Call(new Site(Mangler.Operator(node.Operator.Name), node.RangePosition, node.Operator.RangePosition), []);
+		return target.Call(new Site(Notation.Operator(node.Operator.Name), node.RangePosition, node.Operator.RangePosition), []);
 	}
 
 	public Typed Evaluate(Frame frame, BinaryOperatorNode node)
@@ -136,14 +136,14 @@ internal class Compiler(Runtime runtime) : IEvaluator<Frame, Typed>
 		Typed right = node.Right.Accept(this, frame).Unwrap();
 		if (nodeOperator.Name == Operators.NotEqual)
 		{
-			Typed equality = left.Call(new Site(Mangler.Operator(Operators.Equal), node.RangePosition), [right]);
-			return equality.Call(new Site(Mangler.Operator(Operators.Not), node.RangePosition), []);
+			Typed equality = left.Call(new Site(Notation.Operator(Operators.Equal), node.RangePosition), [right]);
+			return equality.Call(new Site(Notation.Operator(Operators.Not), node.RangePosition), []);
 		}
 		string? strict = null;
 		if (nodeOperator.Name == Operators.LessOrEqual) strict = Operators.Less;
 		if (nodeOperator.Name == Operators.GreaterOrEqual) strict = Operators.Greater;
 		if (strict != null) return left.Order(strict, right, node.RangePosition);
-		return left.Call(new Site(Mangler.Operator(nodeOperator.Name), node.RangePosition, nodeOperator.RangePosition), [right]);
+		return left.Call(new Site(Notation.Operator(nodeOperator.Name), node.RangePosition, nodeOperator.RangePosition), [right]);
 	}
 
 	public Typed Evaluate(Frame frame, LogicalOperatorNode node)
@@ -184,7 +184,7 @@ internal class Compiler(Runtime runtime) : IEvaluator<Frame, Typed>
 		Local held = frame.Allocate(generator.Type);
 		Loop loop = frame.GetLoop();
 		Typed next = held.Read(loop).Call(new Site("next", node.RangePosition), []).Expect(Types.Boolean, node.RangePosition);
-		Typed current = held.Read(loop).Call(new Site("current", node.RangePosition), []).Expect(tag.Name, node.Collection.RangePosition);
+		Typed current = held.Read(loop).Call(new Site("current", node.RangePosition), []).Expect(tag.Tag, node.Collection.RangePosition);
 		Frame iteration = loop.GetSubframe();
 		Local variable = iteration.Declare(node.Identifier.Name, tag, false);
 		Typed body = node.Body.Accept(this, iteration);
@@ -213,8 +213,8 @@ internal class Compiler(Runtime runtime) : IEvaluator<Frame, Typed>
 		{
 			if (!names.Add(parameter.Identifier.Name)) throw new SymbolAlreadyDeclaredIssue(parameter.Identifier.Name, parameter.Identifier.RangePosition);
 		}
-		Parameter[] parameters = [.. node.Parameters.Select(parameter => new Parameter(parameter.Identifier.Name, parameter.Type.Accept(this, frame).ReadClass().Name))];
-		string signature = $"{nodeIdentifier.Name}{Mangler.Parameters(parameters.Select(parameter => parameter.Type))}";
+		Parameter[] parameters = [.. node.Parameters.Select(parameter => new Parameter(parameter.Identifier.Name, parameter.Type.Accept(this, frame).ReadClass().Tag))];
+		string signature = $"{nodeIdentifier.Name}{Notation.Parameters(parameters.Select(parameter => parameter.Type))}";
 		Class result = node.Result.Accept(this, frame).ReadClass();
 		Scope scope = frame.Scope;
 		if (node.IsStatic)
@@ -222,9 +222,9 @@ internal class Compiler(Runtime runtime) : IEvaluator<Frame, Typed>
 			scope = scope.GetSubscope(nodeIdentifier.Name);
 			scope.TryRegisterClass(Keywords.This, type);
 		}
-		else parameters = [new Parameter(Keywords.This, type.Name), .. parameters];
+		else parameters = [new Parameter(Keywords.This, type.Tag), .. parameters];
 		Lazy<OperationContent> content = new(() => new Body(scope, type).Compile(parameters, body => node.Body.Accept(this, body)));
-		ScriptOperation operation = new(parameters, result.Name, content);
+		ScriptOperation operation = new(parameters, result.Tag, content);
 		bool registered = node.IsStatic ? type.TryRegisterStatic(nodeIdentifier.Name, operation) : type.TryRegisterOperation(nodeIdentifier.Name, operation);
 		if (!registered) throw new SymbolAlreadyDeclaredIssue(signature, nodeIdentifier.RangePosition);
 		return frame.Empty();
@@ -284,10 +284,10 @@ internal class Compiler(Runtime runtime) : IEvaluator<Frame, Typed>
 		{
 			if (!names.Add(parameter.Identifier.Name)) throw new SymbolAlreadyDeclaredIssue(parameter.Identifier.Name, parameter.Identifier.RangePosition);
 		}
-		Parameter[] parameters = [.. node.Parameters.Select(parameter => new Parameter(parameter.Identifier.Name, parameter.Type.Accept(this, frame).ReadClass().Name))];
+		Parameter[] parameters = [.. node.Parameters.Select(parameter => new Parameter(parameter.Identifier.Name, parameter.Type.Accept(this, frame).ReadClass().Tag))];
 		Constructor constructor = new(frame.Scope, type);
 		Lazy<OperationContent> content = new(() => constructor.Compile(parameters, body => constructor.Build(node.Base?.Accept(this, body), node.Data.Select(data => data.Accept(this, body)))));
-		type.Constructor.TryRegisterOperation(new ScriptOperation(parameters, type.Name, content));
+		type.Constructor.TryRegisterOperation(new ScriptOperation(parameters, type.Tag, content));
 		foreach (OperationNode operation in node.Operations) operation.Accept(this, constructor);
 		return frame.Empty();
 	}

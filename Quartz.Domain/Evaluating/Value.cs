@@ -5,13 +5,23 @@ using static Quartz.Domain.Definitions;
 
 namespace Quartz.Domain.Evaluating;
 
-public abstract class Value(string tag, object content)
+public abstract class Value(Tag tag, object content)
 {
 	public static object Empty { get; } = new();
-	public static Value Null { get; } = new Value<object>(Types.Null, Empty);
-	public static Value True { get; } = new Value<bool>(Types.Boolean, true);
-	public static Value False { get; } = new Value<bool>(Types.Boolean, false);
-	public string Tag { get; } = tag;
+	private static Tag NullTag { get; } = new(Types.Null);
+	private static Tag BooleanTag { get; } = new(Types.Boolean);
+	private static Tag NumberTag { get; } = new(Types.Number);
+	private static Tag CharacterTag { get; } = new(Types.Character);
+	private static Tag StringTag { get; } = new(Types.String);
+	private static Tag TypeTag { get; } = new(Types.Type);
+	private static Tag TemplateTag { get; } = new(Types.Template);
+	private static Tag FunctionTag { get; } = new(Types.Function);
+	private static Tag RandomTag { get; } = new(Types.Random);
+	private static Tag AnyTag { get; } = new(Types.Any);
+	public static Value Null { get; } = new Value<object>(NullTag, Empty);
+	public static Value True { get; } = new Value<bool>(BooleanTag, true);
+	public static Value False { get; } = new Value<bool>(BooleanTag, false);
+	public Tag Tag { get; } = tag;
 	public object Content { get; } = content;
 
 	public static Value Boolean(bool condition)
@@ -22,12 +32,12 @@ public abstract class Value(string tag, object content)
 
 	public static Value Number(double number)
 	{
-		return new Value<double>(Types.Number, number);
+		return new Value<double>(NumberTag, number);
 	}
 
 	public static Value Character(char character)
 	{
-		return new Value<char>(Types.Character, character);
+		return new Value<char>(CharacterTag, character);
 	}
 
 	public static Value Character(double code, Range<Position> range)
@@ -38,52 +48,52 @@ public abstract class Value(string tag, object content)
 
 	public static Value String(string text)
 	{
-		return new Value<string>(Types.String, text);
+		return new Value<string>(StringTag, text);
 	}
 
-	public static Value Array(string content, Value[] elements)
+	public static Value Array(Tag content, Value[] elements)
 	{
-		return new Value<Value[]>(Mangler.Generics(Types.Array, [content]), elements);
+		return new Value<Value[]>(new Tag(Types.Array, [content]), elements);
 	}
 
 	public static Value Array(Value[] elements)
 	{
-		string tag = elements.Length > 0 ? elements[0].Tag : Types.Any;
-		if (elements.Any(element => element.Tag != tag)) tag = Types.Any;
+		Tag tag = elements.Length > 0 ? elements[0].Tag : AnyTag;
+		if (elements.Any(element => element.Tag != tag)) tag = AnyTag;
 		return Array(tag, elements);
 	}
 
-	public static Value Sequence(string content, Sequence sequence)
+	public static Value Sequence(Tag content, Sequence sequence)
 	{
-		return new Value<Sequence>(Mangler.Generics(Types.Sequence, [content]), sequence);
+		return new Value<Sequence>(new Tag(Types.Sequence, [content]), sequence);
 	}
 
 	public static Value Type(Class type)
 	{
-		return new Value<Class>(Types.Type, type);
+		return new Value<Class>(TypeTag, type);
 	}
 
 	public static Value Template(Template template)
 	{
-		return new Value<Template>(Types.Template, template);
+		return new Value<Template>(TemplateTag, template);
 	}
 
 	public static Value Function(Operator @operator)
 	{
-		return new Value<Operator>(Types.Function, @operator);
+		return new Value<Operator>(FunctionTag, @operator);
 	}
 
 	public static Value Function(Operation operation)
 	{
-		return new Value<Operation>(Types.Function, operation);
+		return new Value<Operation>(FunctionTag, operation);
 	}
 
 	public static Value Random(Random random)
 	{
-		return new Value<Random>(Types.Random, random);
+		return new Value<Random>(RandomTag, random);
 	}
 
-	public static Value From(string tag, object content)
+	public static Value From(Tag tag, object content)
 	{
 		switch (content)
 		{
@@ -112,15 +122,22 @@ public abstract class Value(string tag, object content)
 		throw new InvalidCastException($"Unable to convert '{Content}' from {Content.GetType().Name} to {typeof(T).Name}");
 	}
 
-	public Value Expect(string tag, Scope scope, Range<Position> range)
+	public Value Expect(Tag tag, Scope scope, Range<Position> range)
 	{
-		if (!TypeHelper.IsCompatible(tag, Tag, scope)) throw new TypeMismatchIssue(tag, Tag, range);
+		if (!tag.Accepts(Tag, scope)) throw new TypeMismatchIssue(tag.Name, Tag.Name, range);
 		return this;
 	}
 
-	public virtual Instance Extend(string tag)
+	public virtual Instance Extend(Tag tag)
 	{
-		return new Instance(tag, Content, new Scope(tag));
+		return new Instance(tag, Content, new Scope(tag.Name));
+	}
+
+	public Value Unwrap()
+	{
+		if (Content == Empty) return Null;
+		if (!Tag.TryReadInner(out Tag? inner)) return this;
+		return new Value<object>(inner, Content);
 	}
 
 	public Value ReadElement(double index, Range<Position> range)
@@ -156,17 +173,17 @@ public abstract class Value(string tag, object content)
 	public Value RunOperation(string name, Value[] arguments, Scope location, Range<Position> range)
 	{
 		// Not uniform: indexed loop instead of a Select spread, −19% allocations and −13% evaluate time per operation call.
-		string[] types = new string[arguments.Length + 1];
+		Tag[] types = new Tag[arguments.Length + 1];
 		types[0] = Tag;
 		for (int index = 0; index < arguments.Length; index++) types[index + 1] = arguments[index].Tag;
-		if (!location.TryReadClass(Tag, out Class? type)) throw new SymbolNotFoundIssue(Tag, "Type class", range);
+		if (!location.TryReadClass(Tag, out Class? type)) throw new SymbolNotFoundIssue(Tag.Name, "Type class", range);
 
-		if (!type.TryReadOperation(name, types, out Operation? operation)) throw new NoMatchingOverloadIssue(name, types, range);
+		if (!type.TryReadOperation(name, types, out Operation? operation)) throw new NoMatchingOverloadIssue(name, [.. types.Select(type => type.Name)], range);
 		return operation.Invoke([this, .. arguments], location, range);
 	}
 }
 
-public class Value<T>(string tag, T content) : Value(tag, content)
+public class Value<T>(Tag tag, T content) : Value(tag, content)
 	where T : notnull
 {
 	public new T Content { get; } = content;

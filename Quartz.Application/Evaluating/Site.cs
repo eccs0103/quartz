@@ -1,3 +1,4 @@
+using Quartz.Domain.Evaluating;
 using Quartz.Domain.Exceptions.Semantic;
 using Quartz.Shared.Helpers;
 
@@ -9,8 +10,8 @@ internal record Site(string Name, Range<Position> Range, Range<Position> Miss)
 	{
 	}
 
-	public NoMatchingOverloadIssue Refuse(string[] tags)
+	public NoMatchingOverloadIssue Refuse(Tag[] tags)
 	{
-		return new NoMatchingOverloadIssue(Name, tags, Miss);
+		return new NoMatchingOverloadIssue(Name, [.. tags.Select(tag => tag.Name)], Miss);
 	}
 }

@@ -12,7 +12,7 @@ namespace Quartz.Application.Evaluating;
 
 internal record Typed(Expression Content, Class Type, Frame Frame)
 {
-	private static Expression<Func<Value, bool>> Truth { get; } = value => value.Tag == Types.Boolean && value.Unbox<bool>();
+	private static Expression<Func<Value, bool>> Truth { get; } = value => value.Tag.Name == Types.Boolean && value.Unbox<bool>();
 
 	private bool IsExact => Frame.IsExact(Type);
 
@@ -55,7 +55,7 @@ internal record Typed(Expression Content, Class Type, Frame Frame)
 	public Typed Unwrap()
 	{
 		if (IsExact) return this;
-		return new Typed(Expression.Call(new Func<Value, Value>(TypeHelper.Unwrap).Method, Box()), Frame.Any, Frame);
+		return new Typed(Expression.Call(Box(), new Func<Value>(Value.Null.Unwrap).Method), Frame.Any, Frame);
 	}
 
 	public Typed Unless(Expression decided, Typed otherwise)
@@ -69,12 +69,12 @@ internal record Typed(Expression Content, Class Type, Frame Frame)
 		return new Failure(issue, this);
 	}
 
-	public Typed Expect(string tag, Range<Position> range)
+	public Typed Expect(Tag tag, Range<Position> range)
 	{
 		Class target = Frame.ReadClass(tag);
-		if (IsExact && !TypeHelper.IsCompatible(tag, Type.Name, Frame.Scope)) return new Typed(Fail(new TypeMismatchIssue(tag, Type.Name, range)).Represent(target.RepresentationIn(Frame.Scope)), target, Frame);
+		if (IsExact && !tag.Accepts(Type.Tag, Frame.Scope)) return new Typed(Fail(new TypeMismatchIssue(tag.Name, Type.Name, range)).Represent(target.RepresentationIn(Frame.Scope)), target, Frame);
 		if (IsExact) return new Typed(Represent(target.RepresentationIn(Frame.Scope)), target, Frame);
-		Expression checking = Expression.Call(Box(), new Func<string, Scope, Range<Position>, Value>(Value.Null.Expect).Method, Expression.Constant(tag), Expression.Constant(Frame.Scope), Expression.Constant(range));
+		Expression checking = Expression.Call(Box(), new Func<Tag, Scope, Range<Position>, Value>(Value.Null.Expect).Method, Expression.Constant(tag), Expression.Constant(Frame.Scope), Expression.Constant(range));
 		return Frame.Wrap(checking, tag);
 	}
 
@@ -87,7 +87,7 @@ internal record Typed(Expression Content, Class Type, Frame Frame)
 	public Typed Call(Site site, Typed[] arguments)
 	{
 		if (!IsExact || arguments.Any(argument => !argument.IsExact)) return Dispatch(new OperationBinder(site, Frame.Scope), arguments);
-		string[] tags = [Type.Name, .. arguments.Select(argument => argument.Type.Name)];
+		Tag[] tags = [Type.Tag, .. arguments.Select(argument => argument.Type.Tag)];
 		if (!Type.TryReadOperation(site.Name, tags, out Operation? operation)) return Frame.Block([this, .. arguments]).Fail(site.Refuse(tags));
 		return Frame.Call(operation, [this, .. arguments], site.Range);
 	}
@@ -96,7 +96,7 @@ internal record Typed(Expression Content, Class Type, Frame Frame)
 	{
 		if (!TryReadClass(out Class? owner)) return Call(site, arguments);
 		if (arguments.Any(argument => !argument.IsExact)) return Dispatch(new OperationBinder(site, Frame.Scope), arguments);
-		string[] tags = [.. arguments.Select(argument => argument.Type.Name)];
+		Tag[] tags = [.. arguments.Select(argument => argument.Type.Tag)];
 		if (!owner.TryReadStatic(site.Name, tags, out Operation? operation)) return Call(site, arguments);
 		return Frame.Call(operation, arguments, site.Range);
 	}
@@ -123,11 +123,11 @@ internal record Typed(Expression Content, Class Type, Frame Frame)
 		Local held2 = Frame.Allocate(right.Type);
 		Typed left = held1.Read(Frame);
 		Typed other = held2.Read(Frame);
-		Typed order = left.Call(new Site(Mangler.Operator(strict), range), [other]);
+		Typed order = left.Call(new Site(Notation.Operator(strict), range), [other]);
 		Local held3 = Frame.Allocate(order.Type);
 		Typed result = held3.Read(Frame);
-		Typed equality = left.Call(new Site(Mangler.Operator(Operators.Equal), range), [other]);
-		Typed decision = result.Unless(result.IsTrue(), result.Call(new Site(Mangler.Operator(Keywords.Or), range), [equality]));
+		Typed equality = left.Call(new Site(Notation.Operator(Operators.Equal), range), [other]);
+		Typed decision = result.Unless(result.IsTrue(), result.Call(new Site(Notation.Operator(Keywords.Or), range), [equality]));
 		Expression content = Expression.Block(held1.Initialize(this).Content, held2.Initialize(right).Content, held3.Initialize(order).Content, decision.Content);
 		return decision with { Content = content };
 	}
@@ -137,7 +137,7 @@ internal record Typed(Expression Content, Class Type, Frame Frame)
 		Local held = Frame.Allocate(Type);
 		Typed left = held.Read(Frame);
 		Expression decided = Expression.Call(Expression.Constant(node), new Func<Value, bool>(node.IsDecidedBy).Method, left.Box());
-		Typed combined = left.Call(new Site(Mangler.Operator(node.Operator.Name), node.RangePosition, node.Operator.RangePosition), [right]);
+		Typed combined = left.Call(new Site(Notation.Operator(node.Operator.Name), node.RangePosition, node.Operator.RangePosition), [right]);
 		Typed decision = left.Unless(decided, combined);
 		return decision with { Content = Expression.Block(held.Initialize(this).Content, decision.Content) };
 	}
@@ -149,9 +149,9 @@ internal record Typed(Expression Content, Class Type, Frame Frame)
 
 	public Typed Spread(Range<Position> range)
 	{
-		Site site = new(Mangler.Operator(Operators.Spread), range);
+		Site site = new(Notation.Operator(Operators.Spread), range);
 		if (!IsExact) return Dispatch(new SpreadBinder(site, Frame.Scope), []);
-		if (!Type.TryReadOperation(site.Name, [Type.Name], out Operation? operation)) return this;
+		if (!Type.TryReadOperation(site.Name, [Type.Tag], out Operation? operation)) return this;
 		return Frame.Call(operation, [this], site.Range);
 	}
 

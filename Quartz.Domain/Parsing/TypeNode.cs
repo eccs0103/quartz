@@ -13,8 +13,8 @@ public class TypeNode(IdentifierNode identifier, ParameterNode[] parameters, Inv
 
 	public override string ToString()
 	{
-		if (Base == null) return $"{Identifier}{Mangler.Parameters(Parameters)} {Mangler.Block(Data.Concat<Node>(Operations), "  ")}";
-		return $"{Identifier}{Mangler.Parameters(Parameters)} {Keywords.From} {Base} {Mangler.Block(Data.Concat<Node>(Operations), "  ")}";
+		if (Base == null) return $"{Identifier}{Notation.Parameters(Parameters)} {Notation.Block(Data.Concat<Node>(Operations), "  ")}";
+		return $"{Identifier}{Notation.Parameters(Parameters)} {Keywords.From} {Base} {Notation.Block(Data.Concat<Node>(Operations), "  ")}";
 	}
 
 	public override TReturn Accept<TContext, TReturn>(IEvaluator<TContext, TReturn> evaluator, TContext context)

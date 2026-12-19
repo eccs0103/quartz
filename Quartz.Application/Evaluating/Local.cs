@@ -22,7 +22,7 @@ internal class Local(ParameterExpression slot, Class type)
 
 	public virtual Typed Write(Typed value, Range<Position> range)
 	{
-		Typed accepted = value.Expect(Type.Name, range);
+		Typed accepted = value.Expect(Type.Tag, range);
 		return value.Frame.Statement(Expression.Assign(Slot, accepted.Content));
 	}
 }

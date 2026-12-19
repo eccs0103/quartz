@@ -20,7 +20,7 @@ public static class Reflection
 			Container[] containers = [.. GetScope(module).ScanVariables(false).Select(variable => variable.Value.Content).OfType<Container>()];
 			foreach (Container container in containers)
 			{
-				if (container is Class type && !Mangler.IsGeneric(type.Name, out string? _, out string[]? _)) blocks.Add(FormatClass(type));
+				if (container is Class type && type.Tag.Arguments.Length == 0) blocks.Add(FormatClass(type));
 				if (container is Template template) blocks.Add(FormatTemplate(template));
 			}
 			string content = string.Join("\n\n", blocks).ReplaceLineEndings("\n");
@@ -38,14 +38,14 @@ public static class Reflection
 	private static string FormatClass(Class type)
 	{
 		Operation constructor1 = GetScope(type.Constructor).ScanVariables(false).Select(variable => variable.Value.Content).OfType<Operation>().First();
-		string line = $"{type.Name}{Mangler.Parameters(constructor1.Parameters)}";
+		string line = $"{type.Name}{Notation.Parameters(constructor1.Parameters)}";
 
 		if (type.Name != Types.Any)
 		{
-			string @base = GetBase(type);
+			Tag @base = GetBase(type);
 			if (!GetScope(type).TryReadClass(@base, out Class? parent)) throw new InvalidOperationException($"Class '{@base}' is not registered.");
 			Operation constructor2 = GetScope(parent.Constructor).ScanVariables(false).Select(variable => variable.Value.Content).OfType<Operation>().First();
-			line += $" {Keywords.From} {@base}{Mangler.Parameters(constructor2.Parameters.Select(parameter => parameter.Name))}";
+			line += $" {Keywords.From} {@base}{Notation.Parameters(constructor2.Parameters.Select(parameter => parameter.Name))}";
 		}
 
 		List<string> members = [];
@@ -61,11 +61,11 @@ public static class Reflection
 				members.AddRange(FormatSignatures(@operator, false));
 				continue;
 			}
-			if (variable.Tag is Types.Type or Types.Template) continue;
+			if (variable.Tag.Name is Types.Type or Types.Template) continue;
 			members.Add($"{variable.Name} {variable.Tag}");
 		}
 
-		return $"{line} {Mangler.Block(members.Select(member => $"{member}{Separators.Semicolon}"), "\t")}";
+		return $"{line} {Notation.Block(members.Select(member => $"{member}{Separators.Semicolon}"), "\t")}";
 	}
 
 	private static IEnumerable<string> FormatSignatures(Operator @operator, bool @static)
@@ -76,16 +76,16 @@ public static class Reflection
 	private static string FormatTemplate(Template template)
 	{
 		string[] generics = GetGenerics(template);
-		Class[] arguments = [.. generics.Select(generic => new Class(generic, new Scope(generic), null))];
-		string name = Mangler.Generics(template.Name, generics);
-		Class assembled = template.Assemble(name, arguments, ~Position.Zero);
+		Class[] arguments = [.. generics.Select(generic => new Class(new Tag(generic), new Scope(generic), null))];
+		Tag tag = new(template.Name, [.. arguments.Select(argument => argument.Tag)]);
+		Class assembled = template.Assemble(tag, arguments, ~Position.Zero);
 		return FormatClass(assembled);
 	}
 
 	private static string FormatOperation(string name, Operation operation, bool @static)
 	{
-		if (@static) return $"{Keywords.Static} {name}{Mangler.Parameters(operation.Parameters)} {operation.Result}";
-		return $"{name}{Mangler.Parameters(operation.Parameters.Skip(1))} {operation.Result}";
+		if (@static) return $"{Keywords.Static} {name}{Notation.Parameters(operation.Parameters)} {operation.Result}";
+		return $"{name}{Notation.Parameters(operation.Parameters.Skip(1))} {operation.Result}";
 	}
 
 	private static Scope GetScope(Container container)
@@ -93,9 +93,9 @@ public static class Reflection
 		return GetPropertyValue<Scope>(container, typeof(Container), "Location");
 	}
 
-	private static string GetBase(Class type)
+	private static Tag GetBase(Class type)
 	{
-		return GetFieldValue<string>(type, typeof(Class), "<base>P");
+		return GetFieldValue<Tag>(type, typeof(Class), "<base>P");
 	}
 
 	private static string[] GetGenerics(Template template)

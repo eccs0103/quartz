@@ -9,7 +9,7 @@ public class InvocationNode(Node target, Node[] arguments, Range<Position> range
 
 	public override string ToString()
 	{
-		return $"{Target}{Mangler.Parameters(Arguments)}";
+		return $"{Target}{Notation.Parameters(Arguments)}";
 	}
 
 	public override TReturn Accept<TContext, TReturn>(IEvaluator<TContext, TReturn> evaluator, TContext context)
