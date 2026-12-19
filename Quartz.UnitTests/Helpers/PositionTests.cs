@@ -2,7 +2,7 @@ using Quartz.Shared.Helpers;
 using Shouldly;
 using Xunit;
 
-namespace Quartz.UnitTests.Shared;
+namespace Quartz.UnitTests.Helpers;
 
 public sealed class PositionTests
 {

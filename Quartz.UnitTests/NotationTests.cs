@@ -2,7 +2,7 @@ using Quartz.Domain;
 using Shouldly;
 using Xunit;
 
-namespace Quartz.UnitTests.Evaluating;
+namespace Quartz.UnitTests;
 
 public sealed class NotationTests
 {
