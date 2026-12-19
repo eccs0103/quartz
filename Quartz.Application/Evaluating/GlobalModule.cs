@@ -486,13 +486,13 @@ internal static class GlobalModule
 			{
 				return Value.Boolean(@this.Unbox<string>().EndsWith(arguments[0].Unbox<string>(), StringComparison.Ordinal));
 			});
-			type.DeclareOperation("index_of", [new("value", Tags.String)], Tag.Parse($"{Types.Number}{Operators.Question}"), static (@this, arguments, scope, range) =>
+			type.DeclareOperation("index_of", [new("value", Tags.String)], new Tag(Types.Nullable, [Tags.Number]), static (@this, arguments, scope, range) =>
 			{
 				int found = @this.Unbox<string>().IndexOf(arguments[0].Unbox<string>(), StringComparison.Ordinal);
 				if (found < 0) return Value.Null;
 				return Value.Number(found);
 			});
-			type.DeclareOperation("index_of", [new("value", Tags.String), new("start", Tags.Number)], Tag.Parse($"{Types.Number}{Operators.Question}"), static (@this, arguments, scope, range) =>
+			type.DeclareOperation("index_of", [new("value", Tags.String), new("start", Tags.Number)], new Tag(Types.Nullable, [Tags.Number]), static (@this, arguments, scope, range) =>
 			{
 				string text = @this.Unbox<string>();
 				double start = arguments[1].Unbox<double>();
@@ -501,13 +501,13 @@ internal static class GlobalModule
 				if (found < 0) return Value.Null;
 				return Value.Number(found);
 			});
-			type.DeclareOperation("last_index_of", [new("value", Tags.String)], Tag.Parse($"{Types.Number}{Operators.Question}"), static (@this, arguments, scope, range) =>
+			type.DeclareOperation("last_index_of", [new("value", Tags.String)], new Tag(Types.Nullable, [Tags.Number]), static (@this, arguments, scope, range) =>
 			{
 				int found = @this.Unbox<string>().LastIndexOf(arguments[0].Unbox<string>(), StringComparison.Ordinal);
 				if (found < 0) return Value.Null;
 				return Value.Number(found);
 			});
-			type.DeclareOperation("last_index_of", [new("value", Tags.String), new("start", Tags.Number)], Tag.Parse($"{Types.Number}{Operators.Question}"), static (@this, arguments, scope, range) =>
+			type.DeclareOperation("last_index_of", [new("value", Tags.String), new("start", Tags.Number)], new Tag(Types.Nullable, [Tags.Number]), static (@this, arguments, scope, range) =>
 			{
 				string text = @this.Unbox<string>();
 				string value = arguments[0].Unbox<string>();
@@ -681,7 +681,7 @@ internal static class GlobalModule
 				IEnumerable<Value> elements = @this.RunOperation(Notation.Operator(Operators.Spread), [], scope, range).Unbox<Sequence>().ReadRest();
 				return Value.Boolean(elements.Any(element => element.RunOperation(Notation.Operator(Operators.Equal), [arguments[0]], scope, range).Unbox<bool>()));
 			});
-			type.DeclareOperation("index_of", [new("value", generics[0].Tag)], Tag.Parse($"{Types.Number}{Operators.Question}"), static (@this, arguments, scope, range) =>
+			type.DeclareOperation("index_of", [new("value", generics[0].Tag)], new Tag(Types.Nullable, [Tags.Number]), static (@this, arguments, scope, range) =>
 			{
 				IEnumerable<Value> elements = @this.RunOperation(Notation.Operator(Operators.Spread), [], scope, range).Unbox<Sequence>().ReadRest();
 				int index = 0;
@@ -692,7 +692,7 @@ internal static class GlobalModule
 				}
 				return Value.Null;
 			});
-			type.DeclareOperation("index_of", [new("value", generics[0].Tag), new("start", Tags.Number)], Tag.Parse($"{Types.Number}{Operators.Question}"), static (@this, arguments, scope, range) =>
+			type.DeclareOperation("index_of", [new("value", generics[0].Tag), new("start", Tags.Number)], new Tag(Types.Nullable, [Tags.Number]), static (@this, arguments, scope, range) =>
 			{
 				int length = (int) @this.RunOperation("length", [], scope, range).Unbox<double>();
 				double start = arguments[1].Unbox<double>();
@@ -706,7 +706,7 @@ internal static class GlobalModule
 				}
 				return Value.Null;
 			});
-			type.DeclareOperation("last_index_of", [new("value", generics[0].Tag)], Tag.Parse($"{Types.Number}{Operators.Question}"), static (@this, arguments, scope, range) =>
+			type.DeclareOperation("last_index_of", [new("value", generics[0].Tag)], new Tag(Types.Nullable, [Tags.Number]), static (@this, arguments, scope, range) =>
 			{
 				int length = (int) @this.RunOperation("length", [], scope, range).Unbox<double>();
 				for (int index = length - 1; index >= 0; index--)
@@ -716,7 +716,7 @@ internal static class GlobalModule
 				}
 				return Value.Null;
 			});
-			type.DeclareOperation("last_index_of", [new("value", generics[0].Tag), new("start", Tags.Number)], Tag.Parse($"{Types.Number}{Operators.Question}"), static (@this, arguments, scope, range) =>
+			type.DeclareOperation("last_index_of", [new("value", generics[0].Tag), new("start", Tags.Number)], new Tag(Types.Nullable, [Tags.Number]), static (@this, arguments, scope, range) =>
 			{
 				int length = (int) @this.RunOperation("length", [], scope, range).Unbox<double>();
 				double start = arguments[1].Unbox<double>();

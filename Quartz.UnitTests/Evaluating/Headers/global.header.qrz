@@ -135,10 +135,10 @@ String(value String) from ImmutableArray<Character>(value) {
 	starts_with(value String) Boolean;
 	ends_with(value Character) Boolean;
 	ends_with(value String) Boolean;
-	index_of(value String) Number?;
-	index_of(value String, start Number) Number?;
-	last_index_of(value String) Number?;
-	last_index_of(value String, start Number) Number?;
+	index_of(value String) Nullable<Number>;
+	index_of(value String, start Number) Nullable<Number>;
+	last_index_of(value String) Nullable<Number>;
+	last_index_of(value String, start Number) Nullable<Number>;
 	slice(start Number) String;
 	slice(start Number, end Number) String;
 	replace(pattern Character, replacement Character) String;
@@ -166,10 +166,10 @@ ImmutableArray<Content>(value ImmutableArray<Content>) from Any() {
 	to_string() String;
 	length() Number;
 	contains(value Content) Boolean;
-	index_of(value Content) Number?;
-	index_of(value Content, start Number) Number?;
-	last_index_of(value Content) Number?;
-	last_index_of(value Content, start Number) Number?;
+	index_of(value Content) Nullable<Number>;
+	index_of(value Content, start Number) Nullable<Number>;
+	last_index_of(value Content) Nullable<Number>;
+	last_index_of(value Content, start Number) Nullable<Number>;
 	slice(start Number) Array<Content>;
 	slice(start Number, end Number) Array<Content>;
 }

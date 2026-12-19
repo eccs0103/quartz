@@ -38,7 +38,7 @@ public class Tag : IEquatable<Tag>
 
 	public static Tag Parse(string text)
 	{
-		if (text.EndsWith(Operators.Question, StringComparison.Ordinal)) return new Tag(Types.Nullable, [Parse(text.Substring(0, text.Length - 1))], text);
+		if (text.EndsWith(Operators.Question, StringComparison.Ordinal)) return new Tag(Types.Nullable, [Parse(text.Substring(0, text.Length - 1))]);
 		int open = text.IndexOf(Brackets.OpenAngle, StringComparison.Ordinal);
 		if (!text.EndsWith(Brackets.CloseAngle, StringComparison.Ordinal) || open <= 0) return new Tag(text);
 
