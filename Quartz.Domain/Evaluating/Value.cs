@@ -8,19 +8,9 @@ namespace Quartz.Domain.Evaluating;
 public abstract class Value(Tag tag, object content)
 {
 	public static object Empty { get; } = new();
-	private static Tag NullTag { get; } = new(Types.Null);
-	private static Tag BooleanTag { get; } = new(Types.Boolean);
-	private static Tag NumberTag { get; } = new(Types.Number);
-	private static Tag CharacterTag { get; } = new(Types.Character);
-	private static Tag StringTag { get; } = new(Types.String);
-	private static Tag TypeTag { get; } = new(Types.Type);
-	private static Tag TemplateTag { get; } = new(Types.Template);
-	private static Tag FunctionTag { get; } = new(Types.Function);
-	private static Tag RandomTag { get; } = new(Types.Random);
-	private static Tag AnyTag { get; } = new(Types.Any);
-	public static Value Null { get; } = new Value<object>(NullTag, Empty);
-	public static Value True { get; } = new Value<bool>(BooleanTag, true);
-	public static Value False { get; } = new Value<bool>(BooleanTag, false);
+	public static Value Null { get; } = new Value<object>(Tags.Null, Empty);
+	public static Value True { get; } = new Value<bool>(Tags.Boolean, true);
+	public static Value False { get; } = new Value<bool>(Tags.Boolean, false);
 	public Tag Tag { get; } = tag;
 	public object Content { get; } = content;
 
@@ -32,12 +22,12 @@ public abstract class Value(Tag tag, object content)
 
 	public static Value Number(double number)
 	{
-		return new Value<double>(NumberTag, number);
+		return new Value<double>(Tags.Number, number);
 	}
 
 	public static Value Character(char character)
 	{
-		return new Value<char>(CharacterTag, character);
+		return new Value<char>(Tags.Character, character);
 	}
 
 	public static Value Character(double code, Range<Position> range)
@@ -48,7 +38,7 @@ public abstract class Value(Tag tag, object content)
 
 	public static Value String(string text)
 	{
-		return new Value<string>(StringTag, text);
+		return new Value<string>(Tags.String, text);
 	}
 
 	public static Value Array(Tag content, Value[] elements)
@@ -58,8 +48,8 @@ public abstract class Value(Tag tag, object content)
 
 	public static Value Array(Value[] elements)
 	{
-		Tag tag = elements.Length > 0 ? elements[0].Tag : AnyTag;
-		if (elements.Any(element => element.Tag != tag)) tag = AnyTag;
+		Tag tag = elements.Length > 0 ? elements[0].Tag : Tags.Any;
+		if (elements.Any(element => element.Tag != tag)) tag = Tags.Any;
 		return Array(tag, elements);
 	}
 
@@ -70,27 +60,27 @@ public abstract class Value(Tag tag, object content)
 
 	public static Value Type(Class type)
 	{
-		return new Value<Class>(TypeTag, type);
+		return new Value<Class>(Tags.Type, type);
 	}
 
 	public static Value Template(Template template)
 	{
-		return new Value<Template>(TemplateTag, template);
+		return new Value<Template>(Tags.Template, template);
 	}
 
 	public static Value Function(Operator @operator)
 	{
-		return new Value<Operator>(FunctionTag, @operator);
+		return new Value<Operator>(Tags.Function, @operator);
 	}
 
 	public static Value Function(Operation operation)
 	{
-		return new Value<Operation>(FunctionTag, operation);
+		return new Value<Operation>(Tags.Function, operation);
 	}
 
 	public static Value Random(Random random)
 	{
-		return new Value<Random>(RandomTag, random);
+		return new Value<Random>(Tags.Random, random);
 	}
 
 	public static Value From(Tag tag, object content)

@@ -24,12 +24,6 @@ public class Tag : IEquatable<Tag>
 	{
 	}
 
-	// A string converts by parsing it: hot paths compare and pass Tag values, never strings.
-	public static implicit operator Tag(string text)
-	{
-		return Parse(text);
-	}
-
 	public static bool operator ==(Tag? left, Tag? right)
 	{
 		if (ReferenceEquals(left, right)) return true;

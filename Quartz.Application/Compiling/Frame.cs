@@ -16,7 +16,7 @@ internal class Frame(Scope scope, Frame? parent)
 	protected List<ParameterExpression> Slots { get; } = parent?.Slots ?? [];
 	private Frame? Parent { get; } = parent;
 	public Scope Scope { get; } = scope;
-	public Class Any => ReadClass(Types.Any);
+	public Class Any => ReadClass(Tags.Any);
 
 	public Frame GetSubframe()
 	{
@@ -96,12 +96,12 @@ internal class Frame(Scope scope, Frame? parent)
 
 	public Typed Construct(IdentifierNode identifier, Typed[] arguments, Range<Position> range)
 	{
-		if (!Scope.TryReadClass(identifier.Name, out Class? type)) return Throw(new SymbolNotFoundIssue(identifier.Name, Types.Type, identifier.RangePosition));
+		if (!Scope.TryReadClass(Tag.Parse(identifier.Name), out Class? type)) return Throw(new SymbolNotFoundIssue(identifier.Name, Types.Type, identifier.RangePosition));
 		if (!TryReadBody(out Body? body) || !body.Owner.Inherits(type)) return Throw(new InaccessibleSymbolIssue(identifier.Name, identifier.RangePosition));
 		Operator @operator = type.Constructor;
 		if (arguments.Any(argument => !IsExact(argument.Type)))
 		{
-			Typed callee = new(Expression.Constant(Value.Function(@operator), typeof(Value)), ReadClass(Types.Function), this);
+			Typed callee = new(Expression.Constant(Value.Function(@operator), typeof(Value)), ReadClass(Tags.Function), this);
 			return callee.Dispatch(new OperatorBinder(new Site(identifier.Name, range, identifier.RangePosition), Scope), arguments);
 		}
 		Tag[] tags = [.. arguments.Select(argument => argument.Type.Tag)];
@@ -148,7 +148,7 @@ internal class Frame(Scope scope, Frame? parent)
 	public Typed Concatenate(IEnumerable<Typed> parts)
 	{
 		Expression texts = Expression.NewArrayInit(typeof(string), parts.Select(part => part.Represent(typeof(string))));
-		return new Typed(Expression.Call(new Func<string[], string>(string.Concat).Method, texts), ReadClass(Types.String), this);
+		return new Typed(Expression.Call(new Func<string[], string>(string.Concat).Method, texts), ReadClass(Tags.String), this);
 	}
 
 	public Typed Array(IEnumerable<Typed> elements)
@@ -165,7 +165,7 @@ internal class Frame(Scope scope, Frame? parent)
 
 	public Typed Statement(Expression content)
 	{
-		return new Typed(content, ReadClass(Types.Null), this);
+		return new Typed(content, ReadClass(Tags.Null), this);
 	}
 
 	public Typed Empty()

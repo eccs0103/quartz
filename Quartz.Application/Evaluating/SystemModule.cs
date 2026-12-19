@@ -11,15 +11,15 @@ internal static class SystemModule
 {
 	public static void Declare(ModuleBuilder module)
 	{
-		module.DeclareClass(Types.Console, [], Types.Any, typeof(Value), static (type, _) =>
+		module.DeclareClass(Types.Console, [], Tags.Any, typeof(Value), static (type, _) =>
 		{
-			type.DeclareStatic("read", [], Types.String, static (arguments, scope, range) =>
+			type.DeclareStatic("read", [], Tags.String, static (arguments, scope, range) =>
 			{
 				string? input = Console.ReadLine();
 				if (input == null) throw new EndOfInputIssue(range);
 				return Value.String(input);
 			});
-			type.DeclareStatic("read", [new("message", Types.String)], Types.String, static (arguments, scope, range) =>
+			type.DeclareStatic("read", [new("message", Tags.String)], Tags.String, static (arguments, scope, range) =>
 			{
 				Value<string> message = arguments[0].As<string>();
 				Console.Write(message.Content);
@@ -27,12 +27,12 @@ internal static class SystemModule
 				if (input == null) throw new EndOfInputIssue(range);
 				return Value.String(input);
 			});
-			type.DeclareStatic("write", [], Types.Null, static (arguments, scope, range) =>
+			type.DeclareStatic("write", [], Tags.Null, static (arguments, scope, range) =>
 			{
 				Console.WriteLine();
 				return Value.Null;
 			});
-			type.DeclareStatic("write", [new("value", Types.Any)], Types.Null, static (arguments, scope, range) =>
+			type.DeclareStatic("write", [new("value", Tags.Any)], Tags.Null, static (arguments, scope, range) =>
 			{
 				Value value = arguments[0];
 				Value text = value.RunOperation("to_string", [], scope, range).As<string>();
@@ -40,47 +40,47 @@ internal static class SystemModule
 				return Value.Null;
 			});
 		});
-		module.DeclareClass(Types.Random, [], Types.Any, typeof(Value), static (type, _) =>
+		module.DeclareClass(Types.Random, [], Tags.Any, typeof(Value), static (type, _) =>
 		{
-			type.DeclareOperation("boolean", [], Types.Boolean, static (@this, arguments, scope, range) =>
+			type.DeclareOperation("boolean", [], Tags.Boolean, static (@this, arguments, scope, range) =>
 			{
 				return Value.Boolean(@this.Unbox<Random>().NextDouble() < 0.5);
 			});
-			type.DeclareOperation("boolean", [new("factor", Types.Number)], Types.Boolean, static (@this, arguments, scope, range) =>
+			type.DeclareOperation("boolean", [new("factor", Tags.Number)], Tags.Boolean, static (@this, arguments, scope, range) =>
 			{
 				double factor = arguments[0].Unbox<double>();
 				if (!(factor >= 0 && factor <= 1)) throw new InvalidArgumentIssue("factor", "must be between 0 and 1", range);
 				return Value.Boolean(@this.Unbox<Random>().NextDouble() < factor);
 			});
-			type.DeclareOperation("number", [], Types.Number, static (@this, arguments, scope, range) =>
+			type.DeclareOperation("number", [], Tags.Number, static (@this, arguments, scope, range) =>
 			{
 				return Value.Number(@this.Unbox<Random>().NextDouble());
 			});
-			type.DeclareOperation("number", [new("maximum", Types.Number)], Types.Number, static (@this, arguments, scope, range) =>
+			type.DeclareOperation("number", [new("maximum", Tags.Number)], Tags.Number, static (@this, arguments, scope, range) =>
 			{
 				double maximum = arguments[0].Unbox<double>();
 				if (!(maximum >= 0)) throw new InvalidArgumentIssue("maximum", "must not be less than 0", range);
 				return Value.Number(@this.Unbox<Random>().NextDouble() * maximum);
 			});
-			type.DeclareOperation("number", [new("minimum", Types.Number), new("maximum", Types.Number)], Types.Number, static (@this, arguments, scope, range) =>
+			type.DeclareOperation("number", [new("minimum", Tags.Number), new("maximum", Tags.Number)], Tags.Number, static (@this, arguments, scope, range) =>
 			{
 				double minimum = arguments[0].Unbox<double>();
 				double maximum = arguments[1].Unbox<double>();
 				if (!(maximum >= minimum)) throw new InvalidArgumentIssue("maximum", "must not be less than 'minimum'", range);
 				return Value.Number(@this.Unbox<Random>().NextDouble() * (maximum - minimum) + minimum);
 			});
-			type.DeclareOperation("integer", [], Types.Number, static (@this, arguments, scope, range) =>
+			type.DeclareOperation("integer", [], Tags.Number, static (@this, arguments, scope, range) =>
 			{
 				return Value.Number(Floor(@this.Unbox<Random>().NextDouble() * (9007199254740992 - -9007199254740991) + -9007199254740991));
 			});
-			type.DeclareOperation("integer", [new("maximum", Types.Number)], Types.Number, static (@this, arguments, scope, range) =>
+			type.DeclareOperation("integer", [new("maximum", Tags.Number)], Tags.Number, static (@this, arguments, scope, range) =>
 			{
 				double maximum = arguments[0].Unbox<double>();
 				if (!double.IsInteger(maximum)) throw new InvalidArgumentIssue("maximum", "must be a whole number", range);
 				if (!(maximum >= 0)) throw new InvalidArgumentIssue("maximum", "must not be less than 0", range);
 				return Value.Number(Floor(@this.Unbox<Random>().NextDouble() * (maximum + 1)));
 			});
-			type.DeclareOperation("integer", [new("minimum", Types.Number), new("maximum", Types.Number)], Types.Number, static (@this, arguments, scope, range) =>
+			type.DeclareOperation("integer", [new("minimum", Tags.Number), new("maximum", Tags.Number)], Tags.Number, static (@this, arguments, scope, range) =>
 			{
 				double minimum = arguments[0].Unbox<double>();
 				double maximum = arguments[1].Unbox<double>();
@@ -89,14 +89,14 @@ internal static class SystemModule
 				if (!(maximum >= minimum)) throw new InvalidArgumentIssue("maximum", "must not be less than 'minimum'", range);
 				return Value.Number(Floor(@this.Unbox<Random>().NextDouble() * (maximum + 1 - minimum) + minimum));
 			});
-			type.DeclareOperation("character", [new("minimum", Types.Character), new("maximum", Types.Character)], Types.Character, static (@this, arguments, scope, range) =>
+			type.DeclareOperation("character", [new("minimum", Tags.Character), new("maximum", Tags.Character)], Tags.Character, static (@this, arguments, scope, range) =>
 			{
 				char minimum = arguments[0].Unbox<char>();
 				char maximum = arguments[1].Unbox<char>();
 				if (!(maximum >= minimum)) throw new InvalidArgumentIssue("maximum", "must not be less than 'minimum'", range);
 				return Value.Character(Floor(@this.Unbox<Random>().NextDouble() * (maximum + 1 - minimum) + minimum), range);
 			});
-			type.DeclareOperation("range", [new("minimum", Types.Number), new("maximum", Types.Number)], new Tag(Types.Sequence, [Types.Number]), static (@this, arguments, scope, range) =>
+			type.DeclareOperation("range", [new("minimum", Tags.Number), new("maximum", Tags.Number)], new Tag(Types.Sequence, [Tags.Number]), static (@this, arguments, scope, range) =>
 			{
 				double minimum = arguments[0].Unbox<double>();
 				double maximum = arguments[1].Unbox<double>();
@@ -104,55 +104,55 @@ internal static class SystemModule
 				@this.Unbox<Random>().Shuffle(elements);
 				return Value.Sequence(new Tag(Types.Number), new Sequence(elements));
 			});
-			type.DeclareOperation("item", [new("values", new Tag(Types.ImmutableArray, [Types.Boolean]))], Types.Boolean, static (@this, arguments, scope, range) =>
+			type.DeclareOperation("item", [new("values", new Tag(Types.ImmutableArray, [Tags.Boolean]))], Tags.Boolean, static (@this, arguments, scope, range) =>
 			{
 				int length = (int) arguments[0].RunOperation("length", [], scope, range).Unbox<double>();
 				if (length == 0) throw new InvalidArgumentIssue("values", "must not be empty", range);
 				Value index = Value.Number(@this.Unbox<Random>().Next(length));
 				return arguments[0].RunOperation(Operators.Indexer, [index], scope, range);
 			});
-			type.DeclareOperation("item", [new("values", new Tag(Types.ImmutableArray, [Types.Number]))], Types.Number, static (@this, arguments, scope, range) =>
+			type.DeclareOperation("item", [new("values", new Tag(Types.ImmutableArray, [Tags.Number]))], Tags.Number, static (@this, arguments, scope, range) =>
 			{
 				int length = (int) arguments[0].RunOperation("length", [], scope, range).Unbox<double>();
 				if (length == 0) throw new InvalidArgumentIssue("values", "must not be empty", range);
 				Value index = Value.Number(@this.Unbox<Random>().Next(length));
 				return arguments[0].RunOperation(Operators.Indexer, [index], scope, range);
 			});
-			type.DeclareOperation("item", [new("values", new Tag(Types.ImmutableArray, [Types.Character]))], Types.Character, static (@this, arguments, scope, range) =>
+			type.DeclareOperation("item", [new("values", new Tag(Types.ImmutableArray, [Tags.Character]))], Tags.Character, static (@this, arguments, scope, range) =>
 			{
 				int length = (int) arguments[0].RunOperation("length", [], scope, range).Unbox<double>();
 				if (length == 0) throw new InvalidArgumentIssue("values", "must not be empty", range);
 				Value index = Value.Number(@this.Unbox<Random>().Next(length));
 				return arguments[0].RunOperation(Operators.Indexer, [index], scope, range);
 			});
-			type.DeclareOperation("item", [new("values", new Tag(Types.ImmutableArray, [Types.String]))], Types.String, static (@this, arguments, scope, range) =>
+			type.DeclareOperation("item", [new("values", new Tag(Types.ImmutableArray, [Tags.String]))], Tags.String, static (@this, arguments, scope, range) =>
 			{
 				int length = (int) arguments[0].RunOperation("length", [], scope, range).Unbox<double>();
 				if (length == 0) throw new InvalidArgumentIssue("values", "must not be empty", range);
 				Value index = Value.Number(@this.Unbox<Random>().Next(length));
 				return arguments[0].RunOperation(Operators.Indexer, [index], scope, range);
 			});
-			type.DeclareOperation("shuffle", [new("values", new Tag(Types.Array, [Types.Boolean]))], Types.Null, static (@this, arguments, scope, range) =>
+			type.DeclareOperation("shuffle", [new("values", new Tag(Types.Array, [Tags.Boolean]))], Tags.Null, static (@this, arguments, scope, range) =>
 			{
 				@this.Unbox<Random>().Shuffle(arguments[0].Unbox<Value[]>());
 				return Value.Null;
 			});
-			type.DeclareOperation("shuffle", [new("values", new Tag(Types.Array, [Types.Number]))], Types.Null, static (@this, arguments, scope, range) =>
+			type.DeclareOperation("shuffle", [new("values", new Tag(Types.Array, [Tags.Number]))], Tags.Null, static (@this, arguments, scope, range) =>
 			{
 				@this.Unbox<Random>().Shuffle(arguments[0].Unbox<Value[]>());
 				return Value.Null;
 			});
-			type.DeclareOperation("shuffle", [new("values", new Tag(Types.Array, [Types.Character]))], Types.Null, static (@this, arguments, scope, range) =>
+			type.DeclareOperation("shuffle", [new("values", new Tag(Types.Array, [Tags.Character]))], Tags.Null, static (@this, arguments, scope, range) =>
 			{
 				@this.Unbox<Random>().Shuffle(arguments[0].Unbox<Value[]>());
 				return Value.Null;
 			});
-			type.DeclareOperation("shuffle", [new("values", new Tag(Types.Array, [Types.String]))], Types.Null, static (@this, arguments, scope, range) =>
+			type.DeclareOperation("shuffle", [new("values", new Tag(Types.Array, [Tags.String]))], Tags.Null, static (@this, arguments, scope, range) =>
 			{
 				@this.Unbox<Random>().Shuffle(arguments[0].Unbox<Value[]>());
 				return Value.Null;
 			});
-			type.DeclareStatic("shared", [], Types.Random, static (arguments, scope, range) =>
+			type.DeclareStatic("shared", [], Tags.Random, static (arguments, scope, range) =>
 			{
 				return Value.Random(Random.Shared);
 			});
