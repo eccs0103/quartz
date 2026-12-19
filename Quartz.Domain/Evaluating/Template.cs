@@ -25,7 +25,7 @@ public class Template(string name, string[] generics, Tag? @base, TemplateBuilde
 		{
 			if (!scope.TryRegisterClass(generics[index], arguments[index])) throw new SymbolAlreadyDeclaredIssue(generics[index], ~Position.Zero);
 		}
-		Class type = new(tag, scope, @base?.Substitute(generics, arguments));
+		Class type = new(tag, scope, @base?.Substitute(generics, [.. arguments.Select(argument => argument.Tag)]));
 		builder.Invoke(type, arguments);
 		return type;
 	}
