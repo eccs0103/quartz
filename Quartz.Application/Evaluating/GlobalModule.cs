@@ -205,11 +205,11 @@ internal static class GlobalModule
 			});
 			type.DeclareOperation("to_degrees", [], Tags.Number, static (@this, arguments, scope, range) =>
 			{
-				return Value.Number(@this.Unbox<double>() * 180 / PI);
+				return Value.Number(double.RadiansToDegrees(@this.Unbox<double>()));
 			});
 			type.DeclareOperation("to_radians", [], Tags.Number, static (@this, arguments, scope, range) =>
 			{
-				return Value.Number(@this.Unbox<double>() * PI / 180);
+				return Value.Number(double.DegreesToRadians(@this.Unbox<double>()));
 			});
 			type.DeclareOperation("minimum", [new("other", Tags.Number)], Tags.Number, static (@this, arguments, scope, range) =>
 			{

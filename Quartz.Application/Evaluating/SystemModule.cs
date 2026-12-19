@@ -71,7 +71,8 @@ internal static class SystemModule
 			});
 			type.DeclareOperation("integer", [], Tags.Number, static (@this, arguments, scope, range) =>
 			{
-				return Value.Number(Floor(@this.Unbox<Random>().NextDouble() * (9007199254740992 - -9007199254740991) + -9007199254740991));
+				double limit = 9007199254740991;
+				return Value.Number(Floor(@this.Unbox<Random>().NextDouble() * (limit + 1 + limit) - limit));
 			});
 			type.DeclareOperation("integer", [new("maximum", Tags.Number)], Tags.Number, static (@this, arguments, scope, range) =>
 			{

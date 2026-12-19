@@ -1,10 +1,12 @@
 using System.Text;
 using Quartz.Application;
+using Quartz.Domain;
 
 namespace Quartz.Presentation;
 
 internal class Program
 {
+	private const string Name = "quartz";
 	private const string PathOption = "--path";
 	private const string HeaderOption = "--header";
 
@@ -47,10 +49,10 @@ internal class Program
 			return;
 		}
 
-		Console.Error.WriteLine($"No overload of quartz takes ({string.Join(", ", arguments)}). Use one of:");
-		Console.Error.WriteLine("\tquartz");
-		Console.Error.WriteLine($"\tquartz {PathOption} <path>");
-		Console.Error.WriteLine($"\tquartz {HeaderOption}");
+		Console.Error.WriteLine($"No overload of {Name} takes ({Notation.List(arguments)}). Use one of:");
+		Console.Error.WriteLine($"\t{Name}");
+		Console.Error.WriteLine($"\t{Name} {PathOption} <path>");
+		Console.Error.WriteLine($"\t{Name} {HeaderOption}");
 		Environment.ExitCode = 1;
 	}
 }
