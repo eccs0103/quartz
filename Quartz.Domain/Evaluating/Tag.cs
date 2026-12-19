@@ -45,26 +45,26 @@ public class Tag : IEquatable<Tag>
 	public static Tag Parse(string text)
 	{
 		if (text.EndsWith(Operators.Question, StringComparison.Ordinal)) return new Tag(Types.Nullable, [Parse(text.Substring(0, text.Length - 1))], text);
-		int separator = text.IndexOf(Brackets.OpenAngle, StringComparison.Ordinal);
-		if (!text.EndsWith(Brackets.CloseAngle, StringComparison.Ordinal) || separator <= 0) return new Tag(text);
+		int open = text.IndexOf(Brackets.OpenAngle, StringComparison.Ordinal);
+		if (!text.EndsWith(Brackets.CloseAngle, StringComparison.Ordinal) || open <= 0) return new Tag(text);
 
-		string content = text.Substring(separator + 1, text.Length - separator - 2);
+		string content = text.Substring(open + 1, text.Length - open - 2);
 		List<Tag> arguments = [];
-		int brackets = 0;
+		int depth = 0;
 		int start = 0;
 		for (int cursor = 0; cursor < content.Length; cursor++)
 		{
 			if (content[cursor] == Brackets.OpenAngle[0])
 			{
-				brackets++;
+				depth++;
 				continue;
 			}
 			if (content[cursor] == Brackets.CloseAngle[0])
 			{
-				brackets--;
+				depth--;
 				continue;
 			}
-			if (content[cursor] == Separators.Comma[0] && brackets == 0)
+			if (content[cursor] == Separators.Comma[0] && depth == 0)
 			{
 				arguments.Add(Parse(content.Substring(start, cursor - start).Trim()));
 				start = cursor + 1;
@@ -72,7 +72,7 @@ public class Tag : IEquatable<Tag>
 		}
 		arguments.Add(Parse(content.Substring(start).Trim()));
 
-		return new Tag(text.Substring(0, separator), [.. arguments], text);
+		return new Tag(text.Substring(0, open), [.. arguments], text);
 	}
 
 	public bool TryReadInner([NotNullWhen(true)] out Tag? inner)
@@ -88,16 +88,16 @@ public class Tag : IEquatable<Tag>
 		return Name == Types.Null || TryReadInner(out Tag? _);
 	}
 
-	public bool Accepts(Tag value, Scope scope)
+	public bool Accepts(Tag other, Scope scope)
 	{
 		if (Name == Types.Any) return true;
-		if (this == value) return true;
+		if (this == other) return true;
 		if (TryReadInner(out Tag? inner))
 		{
-			if (value.Name == Types.Null) return true;
-			return inner.Accepts(value, scope);
+			if (other.Name == Types.Null) return true;
+			return inner.Accepts(other, scope);
 		}
-		if (scope.TryReadClass(this, out Class? target) && scope.TryReadClass(value, out Class? type)) return type.Inherits(target);
+		if (scope.TryReadClass(this, out Class? target) && scope.TryReadClass(other, out Class? type)) return type.Inherits(target);
 		return false;
 	}
 
