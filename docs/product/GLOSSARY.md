@@ -32,5 +32,5 @@ Text about Quartz uses only these four. *Same* may be swapped for the term. *A k
 | Workspace | The top level of a script: its operations, its data and the types it imported.                            |
 | Template  | A type that takes other types, written with angle brackets, such as `Array<Number>`.                      |
 | Null      | The type that holds only `null`.                                                                          |
-| Nullable  | The union of a type and `Null`, written `Type?` or `Nullable<Type>`. The only union.                      |
+| Nullable  | The union of a type and `Null`, written `Nullable<Type>`. The only union.                                 |
 | Sequence  | A stream of values read one at a time, for example by `for … in`; `Iterator.range(1, 11)` makes one.      |

@@ -2,7 +2,7 @@
 
 > For people who want to write small programs in a simple, strictly typed language, Quartz is a custom-built programming language that runs scripts from a prompt, files or the web, and catches type and `null` mistakes at the line that causes them.
 
-Updated 2026-12-17 · [Decisions](decisions/README.md) · [Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md) · [Glossary](GLOSSARY.md)
+Updated 2026-12-19 · [Decisions](decisions/README.md) · [Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md) · [Glossary](GLOSSARY.md)
 
 ## Target users
 
@@ -17,7 +17,7 @@ Updated 2026-12-17 · [Decisions](decisions/README.md) · [Changelog](CHANGELOG.
 
 ## Product
 
-- Built-in types: numbers, text, characters, booleans, read-only arrays, arrays, sequences, and nullable `Type?` values. A text is a read-only array of characters.
+- Built-in types: numbers, text, characters, booleans, read-only arrays, arrays, sequences, and nullable `Nullable<Type>` values. A text is a read-only array of characters.
 - Operations with typed data in and out; `if`, `while`, `for … in`, `break`, `continue`, `return`.
 - A built-in `Iterator` for counting (numbers or characters, any step), a `system` module with `Console` and `Random`, and everyday operations on numbers, characters, texts and arrays (math, search, slice, sort, split, trim and more), each called on its value and in every useful shape.
 - An interactive prompt, a script from disk or a web address, and `--header` (rule 6).
@@ -35,13 +35,13 @@ Updated 2026-12-17 · [Decisions](decisions/README.md) · [Changelog](CHANGELOG.
 
 1. Quartz keeps the smallest structure that covers the whole language: fewest special cases, similar parts always alike ([0042](decisions/0042-quartz-keeps-the-smallest-structure-that-covers-the-whole-language.md)).
 2. Quartz is free under GPL-3.0; scripts are their authors', forks of the interpreter stay open ([0050](decisions/0050-quartz-is-free-under-gpl-3-0-and-forks-of-the-interpreter-stay-open.md)).
-3. `null` exists only where the script writes it or declares `Type?`; other data starts with a value ([0004](decisions/0004-null-exists-only-where-the-script-writes-or-declares-it.md)).
+3. `null` exists only where the script writes it or declares `Nullable<Type>`; other data starts with a value ([0004](decisions/0004-null-exists-only-where-the-script-writes-or-declares-it.md)).
 4. Types are strict for good: every value keeps its declared type, and built-in constants cannot be overwritten ([0051](decisions/0051-types-are-strict-for-good-and-built-in-constants-cannot-be-overwritten.md)).
 5. Every error says where in the script it happened ([0007](decisions/0007-every-error-says-where-in-the-script-it-happened.md)).
 6. `quartz` has three overloads: the prompt, `--path <path>` (one script and its `main`) and `--header`; any other call is an error ([0027](decisions/0027-quartz-is-called-like-an-operation-with-three-overloads.md)).
 7. Before 1.0, a release may break old scripts; upgrading is at the user's risk ([0011](decisions/0011-before-1-0-a-release-may-break-old-scripts.md)).
 8. A module opens with imports and holds types; a type holds operations and private data; an operation holds running code and its own data ([0014](decisions/0014-a-module-holds-only-types-and-may-open-with-imports.md)).
-9. No unions: `Null` holds only `null`, `Type?` holds a `Type` or points nowhere, and several types mean several overloads ([0049](decisions/0049-quartz-has-no-unions-and-a-nullable-value-may-point-nowhere.md)).
+9. No unions: `Null` holds only `null`, `Nullable<Type>` holds a `Type` or points nowhere, and several types mean several overloads ([0049](decisions/0049-quartz-has-no-unions-and-a-nullable-value-may-point-nowhere.md)).
 10. A text or a character ends with its line ([0019](decisions/0019-a-text-or-a-character-ends-with-its-line.md)).
 11. A search that finds nothing gives `null` ([0020](decisions/0020-a-search-that-finds-nothing-gives-null.md)).
 12. A text takes data in braces, `"Hello {name}"`; there is one kind of text ([0022](decisions/0022-a-text-takes-data-in-braces.md)).
@@ -72,3 +72,4 @@ Updated 2026-12-17 · [Decisions](decisions/README.md) · [Changelog](CHANGELOG.
 37. A type's data and operations share one list of names; `_` is a habit ([0060](decisions/0060-a-type-has-one-list-of-names-and-an-underscore-is-only-a-habit.md)).
 38. A script starts at `Developer.main()` ([0061](decisions/0061-a-script-starts-at-developer-main.md)).
 39. `--header` writes `static` and `()` as scripts do ([0062](decisions/0062-the-header-writes-types-as-scripts-do.md)).
+40. Quartz writes a nullable type only as `Nullable<Type>`; a script's `Type?` is read as it, never refused and never suggested ([0063](decisions/0063-a-nullable-type-is-written-nullable-and-the-short-form-is-only-read.md)).

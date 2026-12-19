@@ -48,7 +48,7 @@ Developer() {
 		Console.write(message);
 
 		// Nullable type
-		version Number?;
+		version Nullable<Number>;
 		Console.write(version); // null
 		version : 1.1;
 		Console.write(version); // 1.1

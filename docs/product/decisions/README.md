@@ -66,3 +66,4 @@ One record per product decision, in the [MADR 4.0](https://adr.github.io/madr/) 
 | [0060](0060-a-type-has-one-list-of-names-and-an-underscore-is-only-a-habit.md) | 2026-12-17 | A type has one list of names, and an underscore is only a habit | accepted | project author |
 | [0061](0061-a-script-starts-at-developer-main.md) | 2026-12-17 | A script starts at `Developer.main()` | accepted | project author |
 | [0062](0062-the-header-writes-types-as-scripts-do.md) | 2026-12-17 | The header writes types as scripts do | accepted | project author |
+| [0063](0063-a-nullable-type-is-written-nullable-and-the-short-form-is-only-read.md) | 2026-12-19 | A nullable type is written `Nullable<Type>`, and the short form is only read | accepted | project author |

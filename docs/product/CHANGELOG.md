@@ -2,6 +2,16 @@
 
 All notable changes to this product vision are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 2026-12-19
+
+### Added
+
+- [0063](decisions/0063-a-nullable-type-is-written-nullable-and-the-short-form-is-only-read.md) A nullable type is written `Nullable<Type>`, and the short form is only read
+
+### Changed
+
+- Product and rules 3 and 9 now write `Nullable<Type>` ([0063](decisions/0063-a-nullable-type-is-written-nullable-and-the-short-form-is-only-read.md))
+
 ## 2026-12-17
 
 ### Added
