@@ -8,7 +8,7 @@ using Quartz.Domain.Parsing;
 using Quartz.Shared.Helpers;
 using static Quartz.Domain.Definitions;
 
-namespace Quartz.Application.Evaluating;
+namespace Quartz.Application.Compiling;
 
 internal record Typed(Expression Content, Class Type, Frame Frame)
 {

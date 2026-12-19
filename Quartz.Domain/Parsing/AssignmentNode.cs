@@ -13,8 +13,8 @@ public class AssignmentNode(Node target, Node value, Range<Position> range) : No
 		return $"{Target}{Operators.Colon} {Value}";
 	}
 
-	public override TReturn Accept<TContext, TReturn>(IEvaluator<TContext, TReturn> evaluator, TContext context)
+	public override TReturn Accept<TContext, TReturn>(IVisitor<TContext, TReturn> visitor, TContext context)
 	{
-		return evaluator.Evaluate(context, this);
+		return visitor.Visit(context, this);
 	}
 }

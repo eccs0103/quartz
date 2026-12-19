@@ -8,7 +8,7 @@ using Quartz.Domain.Parsing;
 using Quartz.Shared.Helpers;
 using static Quartz.Domain.Definitions;
 
-namespace Quartz.Application.Evaluating;
+namespace Quartz.Application.Compiling;
 
 internal class Frame(Scope scope, Frame? parent)
 {

@@ -1,3 +1,4 @@
+using Quartz.Application.Evaluating;
 using Quartz.Domain;
 using Quartz.Domain.Evaluating;
 using Quartz.Domain.Exceptions.Flow;
@@ -6,27 +7,27 @@ using Quartz.Domain.Exceptions.Semantic;
 using Quartz.Domain.Parsing;
 using static Quartz.Domain.Definitions;
 
-namespace Quartz.Application.Evaluating;
+namespace Quartz.Application.Compiling;
 
-internal class Compiler(Runtime runtime) : IEvaluator<Frame, Typed>
+internal class Compiler(Runtime runtime) : IVisitor<Frame, Typed>
 {
-	public Typed Evaluate(Frame frame, ValueNode node)
+	public Typed Visit(Frame frame, ValueNode node)
 	{
 		object value = node.Value ?? Value.Empty;
 		return frame.Constant(node.Tag, value);
 	}
 
-	public Typed Evaluate(Frame frame, StringNode node)
+	public Typed Visit(Frame frame, StringNode node)
 	{
 		return frame.Concatenate(node.Parts.Select(part => part.Accept(this, frame).Unwrap().Text(part.RangePosition)));
 	}
 
-	public Typed Evaluate(Frame frame, IdentifierNode node)
+	public Typed Visit(Frame frame, IdentifierNode node)
 	{
 		return frame.Read(node.Name, node.RangePosition);
 	}
 
-	public Typed Evaluate(Frame frame, TemplateNode node)
+	public Typed Visit(Frame frame, TemplateNode node)
 	{
 		IdentifierNode nodeTarget = node.Target;
 		if (!frame.Scope.TryReadTemplate(nodeTarget.Name, out Template? template)) return frame.Throw(new SymbolNotFoundIssue(nodeTarget.Name, Types.Template, nodeTarget.RangePosition));
@@ -47,7 +48,7 @@ internal class Compiler(Runtime runtime) : IEvaluator<Frame, Typed>
 		return frame.Constant(Types.Type, type2);
 	}
 
-	public Typed Evaluate(Frame frame, TagNode node)
+	public Typed Visit(Frame frame, TagNode node)
 	{
 		IdentifierNode nodeTarget = node.Target;
 		if (!(nodeTarget is TemplateNode) && !frame.IsVisible(nodeTarget.Name)) return frame.Throw(new SymbolNotFoundIssue(nodeTarget.Name, Types.Type, nodeTarget.RangePosition));
@@ -56,7 +57,7 @@ internal class Compiler(Runtime runtime) : IEvaluator<Frame, Typed>
 		return type;
 	}
 
-	public Typed Evaluate(Frame frame, DataNode node)
+	public Typed Visit(Frame frame, DataNode node)
 	{
 		Typed type = node.Type.Accept(this, frame);
 		if (!type.TryReadClass(out Class? tag)) return type;
@@ -69,7 +70,7 @@ internal class Compiler(Runtime runtime) : IEvaluator<Frame, Typed>
 		return frame.Define(nodeIdentifier.Name, tag, accepted);
 	}
 
-	public Typed Evaluate(Frame frame, AssignmentNode node)
+	public Typed Visit(Frame frame, AssignmentNode node)
 	{
 		Typed value = node.Value.Accept(this, frame);
 		Node nodeTarget = node.Target;
@@ -90,19 +91,19 @@ internal class Compiler(Runtime runtime) : IEvaluator<Frame, Typed>
 		return value.Fail(new AssignmentTargetIssue(nodeTarget.RangePosition));
 	}
 
-	public Typed Evaluate(Frame frame, ArrayNode node)
+	public Typed Visit(Frame frame, ArrayNode node)
 	{
 		return frame.Array(node.Elements.Select(element => element.Accept(this, frame)));
 	}
 
-	public Typed Evaluate(Frame frame, IndexNode node)
+	public Typed Visit(Frame frame, IndexNode node)
 	{
 		Typed target = node.Target.Accept(this, frame);
 		Typed index = node.Index.Accept(this, frame);
 		return target.Call(new Site(Operators.Indexer, node.RangePosition), [index]);
 	}
 
-	public Typed Evaluate(Frame frame, InvocationNode node)
+	public Typed Visit(Frame frame, InvocationNode node)
 	{
 		Typed[] values = [.. node.Arguments.Select(argument => argument.Accept(this, frame).Unwrap())];
 		Local[] held = [.. values.Select(value => frame.Allocate(value.Type))];
@@ -117,19 +118,19 @@ internal class Compiler(Runtime runtime) : IEvaluator<Frame, Typed>
 		return frame.Sequence(initializations, frame.Throw(new NotCallableIssue($"{node.Target}", node.Target.RangePosition)));
 	}
 
-	public Typed Evaluate(Frame frame, FieldNode node)
+	public Typed Visit(Frame frame, FieldNode node)
 	{
 		Typed target = node.Target.Accept(this, frame).Unwrap();
 		return target.Member(node.Member, node.Target.RangePosition);
 	}
 
-	public Typed Evaluate(Frame frame, UnaryOperatorNode node)
+	public Typed Visit(Frame frame, UnaryOperatorNode node)
 	{
 		Typed target = node.Target.Accept(this, frame).Unwrap();
 		return target.Call(new Site(Notation.Operator(node.Operator.Name), node.RangePosition, node.Operator.RangePosition), []);
 	}
 
-	public Typed Evaluate(Frame frame, BinaryOperatorNode node)
+	public Typed Visit(Frame frame, BinaryOperatorNode node)
 	{
 		IdentifierNode nodeOperator = node.Operator;
 		Typed left = node.Left.Accept(this, frame).Unwrap();
@@ -146,20 +147,20 @@ internal class Compiler(Runtime runtime) : IEvaluator<Frame, Typed>
 		return left.Call(new Site(Notation.Operator(nodeOperator.Name), node.RangePosition, nodeOperator.RangePosition), [right]);
 	}
 
-	public Typed Evaluate(Frame frame, LogicalOperatorNode node)
+	public Typed Visit(Frame frame, LogicalOperatorNode node)
 	{
 		Typed left = node.Left.Accept(this, frame).Unwrap();
 		Typed right = node.Right.Accept(this, frame).Unwrap();
 		return left.Decide(node, right);
 	}
 
-	public Typed Evaluate(Frame frame, BlockNode node)
+	public Typed Visit(Frame frame, BlockNode node)
 	{
 		Frame block = frame.GetSubframe();
 		return block.Block(node.Statements.Select(statement => statement.Accept(this, block)));
 	}
 
-	public Typed Evaluate(Frame frame, IfStatementNode node)
+	public Typed Visit(Frame frame, IfStatementNode node)
 	{
 		Typed condition = node.Condition.Accept(this, frame).Expect(Types.Boolean, node.Condition.RangePosition);
 		Typed then = node.Then.Accept(this, frame);
@@ -168,7 +169,7 @@ internal class Compiler(Runtime runtime) : IEvaluator<Frame, Typed>
 		return condition.Branch(then, otherwise);
 	}
 
-	public Typed Evaluate(Frame frame, WhileStatementNode node)
+	public Typed Visit(Frame frame, WhileStatementNode node)
 	{
 		Loop loop = frame.GetLoop();
 		Typed condition = node.Condition.Accept(this, loop).Expect(Types.Boolean, node.Condition.RangePosition);
@@ -176,7 +177,7 @@ internal class Compiler(Runtime runtime) : IEvaluator<Frame, Typed>
 		return loop.Repeat(condition, body);
 	}
 
-	public Typed Evaluate(Frame frame, ForStatementNode node)
+	public Typed Visit(Frame frame, ForStatementNode node)
 	{
 		Typed type = node.Type.Accept(this, frame);
 		if (!type.TryReadClass(out Class? tag)) return type;
@@ -191,19 +192,19 @@ internal class Compiler(Runtime runtime) : IEvaluator<Frame, Typed>
 		return frame.Block([held.Initialize(generator), loop.Repeat(next, iteration.Block([variable.Initialize(current), body]))]);
 	}
 
-	public Typed Evaluate(Frame frame, BreakStatementNode node)
+	public Typed Visit(Frame frame, BreakStatementNode node)
 	{
 		if (!frame.TryReadLoop(out Loop? loop)) return frame.Throw(new BreakSignal(node.RangePosition));
 		return loop.Leave();
 	}
 
-	public Typed Evaluate(Frame frame, ContinueStatementNode node)
+	public Typed Visit(Frame frame, ContinueStatementNode node)
 	{
 		if (!frame.TryReadLoop(out Loop? loop)) return frame.Throw(new ContinueSignal(node.RangePosition));
 		return loop.Skip();
 	}
 
-	public Typed Evaluate(Frame frame, OperationNode node)
+	public Typed Visit(Frame frame, OperationNode node)
 	{
 		if (!frame.TryReadBody(out Body? context)) throw new InvalidOperationException("Operation outside a type.");
 		Class type = context.Owner;
@@ -230,19 +231,19 @@ internal class Compiler(Runtime runtime) : IEvaluator<Frame, Typed>
 		return frame.Empty();
 	}
 
-	public Typed Evaluate(Frame frame, ParameterNode node)
+	public Typed Visit(Frame frame, ParameterNode node)
 	{
 		return frame.Empty();
 	}
 
-	public Typed Evaluate(Frame frame, ReturnNode node)
+	public Typed Visit(Frame frame, ReturnNode node)
 	{
 		Typed value = frame.Constant(Types.Null, Value.Empty);
 		if (node.Value != null) value = node.Value.Accept(this, frame);
 		return frame.Return(value);
 	}
 
-	public Typed Evaluate(Frame frame, ImportNode node)
+	public Typed Visit(Frame frame, ImportNode node)
 	{
 		ValueNode source = node.Source;
 		if (!(source.Value is string name)) throw new SymbolNotFoundIssue($"{source}", "Module", source.RangePosition);
@@ -256,7 +257,7 @@ internal class Compiler(Runtime runtime) : IEvaluator<Frame, Typed>
 		return frame.Empty();
 	}
 
-	public Typed Evaluate(Frame frame, ModuleNode node)
+	public Typed Visit(Frame frame, ModuleNode node)
 	{
 		foreach (ImportNode import in node.Imports) import.Accept(this, frame);
 		Module module = new(Types.Workspace, frame.Scope);
@@ -271,7 +272,7 @@ internal class Compiler(Runtime runtime) : IEvaluator<Frame, Typed>
 		return frame.Empty();
 	}
 
-	public Typed Evaluate(Frame frame, TypeNode node)
+	public Typed Visit(Frame frame, TypeNode node)
 	{
 		IdentifierNode nodeIdentifier = node.Identifier;
 		if (!frame.Scope.TryReadClass(nodeIdentifier.Name, out Class? type, false)) throw new SymbolNotFoundIssue(nodeIdentifier.Name, Types.Type, nodeIdentifier.RangePosition);

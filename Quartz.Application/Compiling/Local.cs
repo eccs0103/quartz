@@ -3,7 +3,7 @@ using Quartz.Domain.Evaluating;
 using Quartz.Domain.Exceptions.Semantic;
 using Quartz.Shared.Helpers;
 
-namespace Quartz.Application.Evaluating;
+namespace Quartz.Application.Compiling;
 
 internal class Local(ParameterExpression slot, Class type)
 {

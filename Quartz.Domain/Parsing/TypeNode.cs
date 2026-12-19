@@ -17,8 +17,8 @@ public class TypeNode(IdentifierNode identifier, ParameterNode[] parameters, Inv
 		return $"{Identifier}{Notation.Parameters(Parameters)} {Keywords.From} {Base} {Notation.Block(Data.Concat<Node>(Operations), "  ")}";
 	}
 
-	public override TReturn Accept<TContext, TReturn>(IEvaluator<TContext, TReturn> evaluator, TContext context)
+	public override TReturn Accept<TContext, TReturn>(IVisitor<TContext, TReturn> visitor, TContext context)
 	{
-		return evaluator.Evaluate(context, this);
+		return visitor.Visit(context, this);
 	}
 }

@@ -13,8 +13,8 @@ public class FieldNode(Node target, IdentifierNode member, Range<Position> range
 		return $"{Target}{Operators.Dot}{Member}";
 	}
 
-	public override TReturn Accept<TContext, TReturn>(IEvaluator<TContext, TReturn> evaluator, TContext context)
+	public override TReturn Accept<TContext, TReturn>(IVisitor<TContext, TReturn> visitor, TContext context)
 	{
-		return evaluator.Evaluate(context, this);
+		return visitor.Visit(context, this);
 	}
 }

@@ -1,4 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
+using Quartz.Application.Compiling;
 using Quartz.Domain.Evaluating;
 using Quartz.Domain.Exceptions.Semantic;
 using Quartz.Domain.Parsing;

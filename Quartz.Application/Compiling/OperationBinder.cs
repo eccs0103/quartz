@@ -4,7 +4,7 @@ using System.Linq.Expressions;
 using System.Runtime.CompilerServices;
 using Quartz.Domain.Evaluating;
 
-namespace Quartz.Application.Evaluating;
+namespace Quartz.Application.Compiling;
 
 internal class OperationBinder(Site site, Scope scope) : CallSiteBinder
 {

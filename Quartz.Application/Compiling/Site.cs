@@ -2,7 +2,7 @@ using Quartz.Domain.Evaluating;
 using Quartz.Domain.Exceptions.Semantic;
 using Quartz.Shared.Helpers;
 
-namespace Quartz.Application.Evaluating;
+namespace Quartz.Application.Compiling;
 
 internal record Site(string Name, Range<Position> Range, Range<Position> Miss)
 {

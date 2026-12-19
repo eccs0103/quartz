@@ -1,7 +1,7 @@
 using System.Linq.Expressions;
 using Quartz.Domain.Evaluating;
 
-namespace Quartz.Application.Evaluating;
+namespace Quartz.Application.Compiling;
 
 internal class Constructor(Scope scope, Class owner) : Body(scope, owner)
 {
