@@ -26,7 +26,8 @@ Statement
 	| IfStatement
 	| WhileStatement
 	| ForStatement
-	| ReturnStatement;
+	| ReturnStatement
+	| ThrowStatement;
 
 SimpleStatement
 	= BreakStatement
@@ -64,6 +65,9 @@ Tag
 
 ReturnStatement
 	= "return", [ Expression ], ";";
+
+ThrowStatement
+	= "throw", Expression, ";";
 
 Expression
 	= Disjunction;
@@ -255,6 +259,7 @@ Keyword
 	| "continue"
 	| "break"
 	| "return"
+	| "throw"
 	| "from"
 	| "use"
 	| "static"

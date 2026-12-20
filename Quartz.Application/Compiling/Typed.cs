@@ -69,6 +69,11 @@ internal record Typed(Expression Content, Class Type, Frame Frame)
 		return new Failure(issue, this);
 	}
 
+	public Typed Raise(Typed message, Range<Position> range)
+	{
+		return Frame.Statement(Expression.Call(new Action<string, Range<Position>>(ThrownIssue.Raise).Method, message.Represent(typeof(string)), Expression.Constant(range)));
+	}
+
 	public Typed Expect(Tag tag, Range<Position> range)
 	{
 		Class target = Frame.ReadClass(tag);

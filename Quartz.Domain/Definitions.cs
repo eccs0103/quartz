@@ -19,12 +19,13 @@ public static class Definitions
 		public const string Continue = "continue";
 		public const string Break = "break";
 		public const string Return = "return";
+		public const string Throw = "throw";
 		public const string From = "from";
 		public const string Use = "use";
 		public const string Static = "static";
 		public const string This = "this";
 
-		public static string[] All { get; } = [True, False, Null, NotANumber, Infinity, And, Or, If, Else, While, For, In, Continue, Break, Return, From, Use, Static, This];
+		public static string[] All { get; } = [True, False, Null, NotANumber, Infinity, And, Or, If, Else, While, For, In, Continue, Break, Return, Throw, From, Use, Static, This];
 	}
 
 	public static class Types
@@ -43,6 +44,7 @@ public static class Definitions
 		public const string Type = "Type";
 		public const string Template = "Template";
 		public const string Iterator = "Iterator";
+		public const string Error = "Error";
 		public const string Console = "Console";
 		public const string Random = "Random";
 		public const string Developer = "Developer";

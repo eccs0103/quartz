@@ -78,6 +78,11 @@ public abstract class Value(Tag tag, object content)
 		return new Value<Operation>(Tags.Function, operation);
 	}
 
+	public static Value Error(string message)
+	{
+		return new Value<string>(Tags.Error, message);
+	}
+
 	public static Value Random(Random random)
 	{
 		return new Value<Random>(Tags.Random, random);

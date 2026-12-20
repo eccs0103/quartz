@@ -243,6 +243,13 @@ internal class Compiler(Runtime runtime) : IVisitor<Frame, Typed>
 		return frame.Return(value);
 	}
 
+	public Typed Visit(Frame frame, ThrowNode node)
+	{
+		Typed error = node.Value.Accept(this, frame).Expect(Tags.Error, node.Value.RangePosition);
+		Typed message = error.Call(new Site("message", node.Value.RangePosition), []).Expect(Tags.String, node.Value.RangePosition);
+		return error.Raise(message, node.RangePosition);
+	}
+
 	public Typed Visit(Frame frame, ImportNode node)
 	{
 		ValueNode source = node.Source;

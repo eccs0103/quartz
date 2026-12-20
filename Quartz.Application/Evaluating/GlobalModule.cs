@@ -861,5 +861,16 @@ internal static class GlobalModule
 				return Value.Sequence(new Tag(Types.Character), sequence);
 			});
 		});
+		module.DeclareClass(Types.Error, [], Tags.Any, typeof(string), static (type, _) =>
+		{
+			type.DeclareOperation("message", [], Tags.String, static (@this, arguments, scope, range) =>
+			{
+				return Value.String(@this.Unbox<string>());
+			});
+			type.DeclareStatic("new", [new("message", Tags.String)], Tags.Error, static (arguments, scope, range) =>
+			{
+				return Value.Error(arguments[0].Unbox<string>());
+			});
+		});
 	}
 }

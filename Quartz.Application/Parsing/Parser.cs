@@ -182,6 +182,7 @@ public class Parser
 		if (token1.Represents(Types.Keyword, Definitions.Keywords.While)) return ParseWhileStatement(walker);
 		if (token1.Represents(Types.Keyword, Definitions.Keywords.For)) return ParseForStatement(walker);
 		if (token1.Represents(Types.Keyword, Definitions.Keywords.Return)) return ParseReturnStatement(walker);
+		if (token1.Represents(Types.Keyword, Definitions.Keywords.Throw)) return ParseThrowStatement(walker);
 
 		if (token1.Represents(Types.Bracket, Definitions.Brackets.OpenBrace)) return ParseBlock(walker);
 
@@ -351,6 +352,20 @@ public class Parser
 		walker.Index++;
 
 		return new ReturnNode(expression, token1.RangePosition >> token3.RangePosition);
+	}
+
+	private ThrowNode ParseThrowStatement(Walker walker)
+	{
+		if (!walker.Peek(out Token? token1) || !token1.Represents(Types.Keyword, Definitions.Keywords.Throw)) throw new ExpectedIssue(Definitions.Keywords.Throw, walker.RangePosition);
+		walker.Index++;
+
+		Node expression = ParseExpression(walker);
+
+		if (!walker.Peek(out Token? token2)) throw new ExpectedIssue(Definitions.Separators.Semicolon, ~walker.RangePosition.End);
+		if (!token2.Represents(Types.Separator, Definitions.Separators.Semicolon)) throw new ExpectedIssue(Definitions.Separators.Semicolon, token2.RangePosition);
+		walker.Index++;
+
+		return new ThrowNode(expression, token1.RangePosition >> token2.RangePosition);
 	}
 
 	private Node ParseExpression(Walker walker)
