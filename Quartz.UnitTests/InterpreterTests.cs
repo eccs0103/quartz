@@ -48,7 +48,7 @@ public sealed class InterpreterTests
 	[Fact]
 	public void Run_OutputBeforeIssue_IsKept()
 	{
-		Script.Run("from \"system\" use { Console };\nDeveloper() { static main() Null { Console.write(1); Console.write(missing); } }").Output.ShouldBe("1\nVariable 'missing' not found at line 2 column 68\n");
+		Script.Run("from \"system\" use { Console };\nDeveloper() { static main() Null { Console.write(1); Console.write(missing); } }").Output.ShouldBe("1\nError: Variable 'missing' not found\n    at script.qrz, Developer.main (line 2 column 68)\n");
 	}
 
 	[Fact]
@@ -87,7 +87,7 @@ public sealed class InterpreterTests
 			string path = Path.Combine(folder, "script.qrz");
 			File.WriteAllText(path, "Developer() { static main() Null missing(); }");
 
-			Capture(() => new Interpreter().RunScriptMode(path), string.Empty).ShouldBe((false, "Type 'missing' not found at line 1 column 34\n"));
+			Capture(() => new Interpreter().RunScriptMode(path), string.Empty).ShouldBe((false, $"Error: Type 'missing' not found\n    at {path}, Developer.main (line 1 column 34)\n"));
 		}
 		finally
 		{
@@ -118,7 +118,7 @@ public sealed class InterpreterTests
 			return true;
 		}, input);
 
-		output.ShouldBe("1\nVariable 'Console' not found at line 1 column 34\n3\n");
+		output.ShouldBe("1\nError: Variable 'Console' not found\n    at prompt, Developer.main (line 1 column 34)\n3\n");
 	}
 
 	[Fact]
@@ -132,7 +132,7 @@ public sealed class InterpreterTests
 			return true;
 		}, input);
 
-		output.ShouldBe("No input left to read at line 2 column 48\n");
+		output.ShouldBe("Error: No input left to read\n    at prompt, Developer.main (line 2 column 48)\n");
 	}
 
 	[Fact]

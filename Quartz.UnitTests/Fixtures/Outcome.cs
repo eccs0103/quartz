@@ -14,12 +14,16 @@ public record Outcome(bool Success, string Output)
 	{
 		Success.ShouldBeFalse(Output);
 		string[] lines = Output.TrimEnd('\n').Split('\n');
-		lines[lines.Length - 1].ShouldStartWith($"{message} at line ");
+		int header = Array.FindLastIndex(lines, line => !line.StartsWith(' '));
+		lines[header].ShouldEndWith($": {message}", Case.Sensitive, Output);
 	}
 
 	public void ShouldFail(string message, int line, int column)
 	{
 		Success.ShouldBeFalse(Output);
-		Output.ShouldEndWith($"{message} at line {line} column {column}\n");
+		string[] lines = Output.TrimEnd('\n').Split('\n');
+		int header = Array.FindLastIndex(lines, text => !text.StartsWith(' '));
+		lines[header].ShouldEndWith($": {message}", Case.Sensitive, Output);
+		lines[header + 1].ShouldEndWith($"(line {line} column {column})", Case.Sensitive, Output);
 	}
 }

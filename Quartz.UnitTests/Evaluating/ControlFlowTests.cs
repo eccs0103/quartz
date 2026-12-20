@@ -1,3 +1,4 @@
+using Shouldly;
 using Quartz.UnitTests.Fixtures;
 using Xunit;
 
@@ -189,5 +190,50 @@ public sealed class ControlFlowTests
 	public void EmptyStatementsAndBlocks_AreAllowed()
 	{
 		Script.RunMain(";;{}{ ; }\nif (true) ; else ;\nwhile (false) ;\nfor (x Number in [1]) ;\nConsole.write(\"ok\");").ShouldPrint("ok");
+	}
+
+	[Fact]
+	public void Throw_Error_StopsWithItsMessage()
+	{
+		Script.RunMain("Console.write(\"before\");\nthrow Error.new(\"Broken {1 + 1}\");\nConsole.write(\"after\");").ShouldFail("Broken 2", 4, 1);
+	}
+
+	[Fact]
+	public void Throw_InsideOperation_NamesThrowLine()
+	{
+		Script.Run("Developer() {\nstatic check(value Number) Number {\nif (value < 0) throw Error.new(\"Negative\");\nreturn value;\n}\nstatic main() Null this.check(-1);\n}").ShouldFail("Negative", 3, 16);
+	}
+
+	[Fact]
+	public void Throw_ChildOfError_UsesItsMessage()
+	{
+		Script.Run("Loud(message String) from Error(Error.new(message)) {\nstatic of(message String) Loud return this(message);\nmessage() String return \"LOUD\";\n}\nDeveloper() {\nstatic main() Null throw Loud.of(\"quiet\");\n}").ShouldFail("LOUD", 6, 20);
+	}
+
+	[Theory]
+	[InlineData("throw 5;", "Expected type 'Error', but got 'Number'", 7)]
+	[InlineData("throw \"text\";", "Expected type 'Error', but got 'String'", 7)]
+	[InlineData("throw null;", "Expected type 'Error', but got 'Null'", 7)]
+	public void Throw_NotError_IsRefused(string code, string message, int column)
+	{
+		Script.RunMain(code).ShouldFail(message, 3, column);
+	}
+
+	[Fact]
+	public void Error_Message_ReadsBack()
+	{
+		Script.RunMain("Console.write(Error.new(\"text\").message());").ShouldPrint("text");
+	}
+
+	[Fact]
+	public void Throw_ListsCallsFromThrowOutward()
+	{
+		Script.Run("Developer() {\nstatic check(value Number) Number {\nif (value < 0) throw Error.new(\"Negative\");\nreturn value;\n}\nstatic main() Null this.check(-1);\n}").Output.ShouldBe("Error: Negative\n    at script.qrz, Developer.check (line 3 column 16)\n    at script.qrz, Developer.main (line 6 column 20)\n");
+	}
+
+	[Fact]
+	public void Throw_InRecursion_CollapsesRepeatedCalls()
+	{
+		Script.Run("Developer() {\nstatic down(count Number) Null {\nif (count = 0) throw Error.new(\"Bottom\");\nthis.down(count - 1);\n}\nstatic main() Null this.down(3);\n}").Output.ShouldBe("Error: Bottom\n    at script.qrz, Developer.down (line 3 column 16)\n    at script.qrz, Developer.down (line 4 column 1)\n    [previous line repeated 2 more times]\n    at script.qrz, Developer.main (line 6 column 20)\n");
 	}
 }

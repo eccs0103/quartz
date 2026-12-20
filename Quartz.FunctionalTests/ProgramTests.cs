@@ -34,7 +34,7 @@ public sealed class ProgramTests : IDisposable
 		Run run = Command.Start([], "from \"system\" use { Console };\nDeveloper() { static main() Null Console.write(1); }\n\nDeveloper() { static main() Null missing(); }\n\nfrom \"system\" use { Console };\nDeveloper() { static main() Null Console.write(3); }", Folder);
 
 		run.Exit.ShouldBe(0);
-		run.Output.ShouldBe("1\nType 'missing' not found at line 1 column 34\n3\n");
+		run.Output.ShouldBe("1\nError: Type 'missing' not found\n    at prompt, Developer.main (line 1 column 34)\n3\n");
 	}
 
 	[Fact]
@@ -75,10 +75,11 @@ public sealed class ProgramTests : IDisposable
 	[Fact]
 	public void Path_FailingScript_ExitsWithOne()
 	{
-		Run run = Command.Start(["--path", Save("Developer() { static main() Null missing(); }")], string.Empty, Folder);
+		string path = Save("Developer() { static main() Null missing(); }");
+		Run run = Command.Start(["--path", path], string.Empty, Folder);
 
 		run.Exit.ShouldBe(1);
-		run.Output.ShouldBe("Type 'missing' not found at line 1 column 34\n");
+		run.Output.ShouldBe($"Error: Type 'missing' not found\n    at {path}, Developer.main (line 1 column 34)\n");
 	}
 
 	[Fact]
@@ -175,9 +176,11 @@ public sealed class ProgramTests : IDisposable
 	[Fact]
 	public void DeepRecursion_IsReportedNotCrash()
 	{
-		Run run = Command.Start(["--path", Save("Developer() {\nstatic down(n Number) Number return this.down(n + 1);\nstatic main() Null this.down(0);\n}")], string.Empty, Folder);
+		string path = Save("Developer() {\nstatic down(n Number) Number return this.down(n + 1);\nstatic main() Null this.down(0);\n}");
+		Run run = Command.Start(["--path", path], string.Empty, Folder);
 
 		run.Exit.ShouldBe(1);
-		run.Output.ShouldBe("Call stack is too deep at line 2 column 37\n");
+		run.Output.ShouldStartWith($"Error: Call stack is too deep\n    at {path}, Developer.down (line 2 column 37)\n    [previous line repeated ");
+		run.Output.ShouldEndWith($" more times]\n    at {path}, Developer.main (line 3 column 20)\n");
 	}
 }

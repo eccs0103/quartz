@@ -209,6 +209,12 @@ public sealed class ParserTests
 		Body("return; return 1 + 2;").ShouldBe("{\n  return\n  return 1 + 2\n}");
 	}
 
+	[Fact]
+	public void Parse_Throws()
+	{
+		Body("throw Error.new(\"no\");").ShouldBe("{\n  throw Error.new(\"no\")\n}");
+	}
+
 	[Theory]
 	[InlineData("main() Null { x Number : 1 }", "Expected ; at line 2 column 26")]
 	[InlineData("main() Null { f() }", "Expected ; at line 2 column 17")]
@@ -216,6 +222,8 @@ public sealed class ParserTests
 	[InlineData("main() Null { return 1 }", "Expected ; at line 2 column 22")]
 	[InlineData("main() Null { return }", "Expected expression at line 2 column 20")]
 	[InlineData("main() Null { return 1 2; }", "Expected ; at line 2 column 24")]
+	[InlineData("main() Null { throw Error.new(\"no\") }", "Expected ; at line 2 column 35")]
+	[InlineData("main() Null { throw; }", "Unexpected ; at line 2 column 20")]
 	[InlineData("x Array<Number", "Expected > at line 2 column 14")]
 	[InlineData("main() Null { x Number : ; }", "Unexpected ; at line 2 column 26")]
 	[InlineData("main() Null { if true { } }", "Expected ( at line 2 column 16")]

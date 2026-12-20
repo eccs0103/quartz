@@ -60,6 +60,7 @@ public sealed class LexerTests
 	[InlineData("continue")]
 	[InlineData("break")]
 	[InlineData("return")]
+	[InlineData("throw")]
 	[InlineData("from")]
 	[InlineData("use")]
 	public void Tokenize_Keyword(string word)
