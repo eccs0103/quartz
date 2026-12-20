@@ -99,6 +99,12 @@ public sealed class TypeTests
 	}
 
 	[Fact]
+	public void Child_OfBuiltInType_UsesParentOperations()
+	{
+		Script.Run($"{Imports}Meters(value Number) from Number(value) {{\nstatic of(value Number) Meters return this(value);\n}}\nDeveloper() {{\nstatic main() Null {{ length Meters : Meters.of(5); Console.write(length + 1); Console.write(1 + length); Console.write(length.clamp(0, 3)); }}\n}}").ShouldPrint("6", "6", "3");
+	}
+
+	[Fact]
 	public void Type_DeclaredTwice_IsRefused()
 	{
 		Script.Run("Box() { }\nBox() { }\nDeveloper() { static main() Null { } }").ShouldFail("Symbol 'Box' is already declared", 2, 1);

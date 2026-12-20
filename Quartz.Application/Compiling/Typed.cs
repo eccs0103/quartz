@@ -88,7 +88,7 @@ internal record Typed(Expression Content, Class Type, Frame Frame)
 	{
 		if (!IsExact || arguments.Any(argument => !argument.IsExact)) return Dispatch(new OperationBinder(site, Frame.Scope), arguments);
 		Tag[] tags = [Type.Tag, .. arguments.Select(argument => argument.Type.Tag)];
-		if (!Type.TryReadOperation(site.Name, tags, out Operation? operation)) return Frame.Block([this, .. arguments]).Fail(site.Refuse(tags));
+		if (!Type.TryReadOperation(site.Name, tags, Frame.Scope, out Operation? operation)) return Frame.Block([this, .. arguments]).Fail(site.Refuse(tags));
 		return Frame.Call(operation, [this, .. arguments], site.Range);
 	}
 
@@ -97,7 +97,7 @@ internal record Typed(Expression Content, Class Type, Frame Frame)
 		if (!TryReadClass(out Class? owner)) return Call(site, arguments);
 		if (arguments.Any(argument => !argument.IsExact)) return Dispatch(new OperationBinder(site, Frame.Scope), arguments);
 		Tag[] tags = [.. arguments.Select(argument => argument.Type.Tag)];
-		if (!owner.TryReadStatic(site.Name, tags, out Operation? operation)) return Call(site, arguments);
+		if (!owner.TryReadStatic(site.Name, tags, Frame.Scope, out Operation? operation)) return Call(site, arguments);
 		return Frame.Call(operation, arguments, site.Range);
 	}
 
@@ -151,7 +151,7 @@ internal record Typed(Expression Content, Class Type, Frame Frame)
 	{
 		Site site = new(Notation.Operator(Operators.Spread), range);
 		if (!IsExact) return Dispatch(new SpreadBinder(site, Frame.Scope), []);
-		if (!Type.TryReadOperation(site.Name, [Type.Tag], out Operation? operation)) return this;
+		if (!Type.TryReadOperation(site.Name, [Type.Tag], Frame.Scope, out Operation? operation)) return this;
 		return Frame.Call(operation, [this], site.Range);
 	}
 

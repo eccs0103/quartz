@@ -48,7 +48,7 @@ public class Runtime
 	{
 		Scope workspace = Location.GetSubscope(Types.Workspace);
 		node.Accept(Compiler, new Frame(workspace, null));
-		if (!workspace.TryReadClass(new Tag(Types.Developer), out Class? developer, false) || !developer.TryReadStatic("main", [], out Operation? main)) throw new SymbolNotFoundIssue("main", Types.Function, ~Position.Zero);
+		if (!workspace.TryReadClass(new Tag(Types.Developer), out Class? developer, false) || !developer.TryReadStatic("main", [], workspace, out Operation? main)) throw new SymbolNotFoundIssue("main", Types.Function, ~Position.Zero);
 		main.Invoke([], workspace, ~Position.Zero);
 	}
 }

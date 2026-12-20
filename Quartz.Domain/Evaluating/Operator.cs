@@ -9,14 +9,14 @@ public class Operator(string name, Scope location) : Container(name, location)
 		return Location.TryRegisterOperation(operation.Name, operation);
 	}
 
-	public bool TryReadOperation(Tag[] tags, [NotNullWhen(true)] out Operation? operation)
+	public bool TryReadOperation(Tag[] tags, Scope scope, [NotNullWhen(true)] out Operation? operation)
 	{
 		if (Location.TryReadOperation(Notation.Parameters(tags), out operation, false)) return true;
 		foreach (Variable variable in Location.ScanVariables(false))
 		{
 			if (!(variable.Value.Content is Operation overload)) continue;
 			if (tags.Length != overload.Parameters.Length) continue;
-			if (tags.Zip(overload.Parameters).Any(pair => !pair.Second.Accepts(pair.First, Location))) continue;
+			if (tags.Zip(overload.Parameters).Any(pair => !pair.Second.Accepts(pair.First, scope))) continue;
 			operation = overload;
 			return true;
 		}

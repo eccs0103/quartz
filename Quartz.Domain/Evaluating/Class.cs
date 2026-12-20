@@ -104,10 +104,10 @@ public class Class(Tag tag, Scope location, Tag? @base) : Container(tag.Name, lo
 		return Location.TryRegisterOverload(name, operation);
 	}
 
-	public bool TryReadOperation(string name, Tag[] parameters, [NotNullWhen(true)] out Operation? operation)
+	public bool TryReadOperation(string name, Tag[] parameters, Scope scope, [NotNullWhen(true)] out Operation? operation)
 	{
-		if (TryReadOperator(name, out Operator? @operator) && @operator.TryReadOperation(parameters, out operation)) return true;
-		if (TryReadBase(out Class? baseClass)) return baseClass.TryReadOperation(name, parameters, out operation);
+		if (TryReadOperator(name, out Operator? @operator) && @operator.TryReadOperation(parameters, scope, out operation)) return true;
+		if (TryReadBase(out Class? baseClass)) return baseClass.TryReadOperation(name, parameters, scope, out operation);
 		operation = null;
 		return false;
 	}
@@ -118,9 +118,9 @@ public class Class(Tag tag, Scope location, Tag? @base) : Container(tag.Name, lo
 		return Statics.TryRegisterOverload(name, operation);
 	}
 
-	public bool TryReadStatic(string name, Tag[] parameters, [NotNullWhen(true)] out Operation? operation)
+	public bool TryReadStatic(string name, Tag[] parameters, Scope scope, [NotNullWhen(true)] out Operation? operation)
 	{
-		if (Statics.TryReadOperator(name, out Operator? @operator, false)) return @operator.TryReadOperation(parameters, out operation);
+		if (Statics.TryReadOperator(name, out Operator? @operator, false)) return @operator.TryReadOperation(parameters, scope, out operation);
 		operation = null;
 		return false;
 	}
