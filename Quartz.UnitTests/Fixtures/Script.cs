@@ -22,7 +22,7 @@ public static class Script
 		Console.SetIn(new StringReader(input));
 		try
 		{
-			bool success = Interpreter.Run(code);
+			bool success = Interpreter.Run(code, "script.qrz");
 			return new Outcome(success, writer.ToString().ReplaceLineEndings("\n"));
 		}
 		finally

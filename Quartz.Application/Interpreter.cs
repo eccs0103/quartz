@@ -15,6 +15,7 @@ public class Interpreter(Interpreter.Options options)
 	private static Lexer Lexer { get; } = new();
 	private static Parser Parser { get; } = new();
 	private static Runtime Runtime { get; } = new();
+	private const string Prompt = "prompt";
 	private bool LogLexing { get; } = options.LogLexing;
 	private bool LogParsing { get; } = options.LogParsing;
 
@@ -22,7 +23,7 @@ public class Interpreter(Interpreter.Options options)
 	{
 	}
 
-	public bool Run(string input)
+	public bool Run(string input, string name)
 	{
 		ConsoleColor foreground = Console.ForegroundColor;
 		try
@@ -43,7 +44,7 @@ public class Interpreter(Interpreter.Options options)
 		}
 		catch (Issue issue)
 		{
-			Console.WriteLine(issue.Message);
+			Console.WriteLine(issue.Describe(name));
 			return false;
 		}
 		catch (Exception exception)
@@ -78,14 +79,14 @@ public class Interpreter(Interpreter.Options options)
 
 	public void RunInteractiveMode()
 	{
-		foreach (string program in Source.ReadPrograms()) Run(program);
+		foreach (string program in Source.ReadPrograms()) Run(program, Prompt);
 	}
 
 	public bool RunScriptMode(string path)
 	{
 		try
 		{
-			return Run(Source.Fetch(path));
+			return Run(Source.Fetch(path), path);
 		}
 		catch (Exception exception)
 		{

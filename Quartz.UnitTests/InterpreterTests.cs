@@ -56,7 +56,7 @@ public sealed class InterpreterTests
 	{
 		Interpreter interpreter = new(new Interpreter.Options(true, true));
 
-		(bool success, string _) = Capture(() => interpreter.Run("Developer() { static main() Null { } }"), string.Empty);
+		(bool success, string _) = Capture(() => interpreter.Run("Developer() { static main() Null { } }", "script.qrz"), string.Empty);
 
 		success.ShouldBeTrue();
 	}

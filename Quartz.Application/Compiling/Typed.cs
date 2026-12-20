@@ -71,7 +71,9 @@ internal record Typed(Expression Content, Class Type, Frame Frame)
 
 	public Typed Raise(Typed message, Range<Position> range)
 	{
-		return Frame.Statement(Expression.Call(new Action<string, Range<Position>>(ThrownIssue.Raise).Method, message.Represent(typeof(string)), Expression.Constant(range)));
+		Expression type = Expression.Constant(Type.Name);
+		if (!IsExact) type = Expression.Property(Expression.Property(Box(), nameof(Value.Tag)), nameof(Tag.Name));
+		return Frame.Statement(Expression.Call(new Action<string, string, Range<Position>>(ThrownIssue.Raise).Method, type, message.Represent(typeof(string)), Expression.Constant(range)));
 	}
 
 	public Typed Expect(Tag tag, Range<Position> range)
