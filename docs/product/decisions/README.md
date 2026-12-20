@@ -61,9 +61,10 @@ One record per product decision, in the [MADR 4.0](https://adr.github.io/madr/) 
 | [0055](0055-a-static-operation-is-marked-with-the-word-static.md) | 2026-12-17 | A static operation is marked with the word `static` | accepted | project author |
 | [0056](0056-a-script-fails-on-purpose-by-throwing-an-error.md) | 2026-12-17 | A script fails on purpose by throwing an Error | accepted | project author |
 | [0057](0057-every-type-can-be-extended-built-in-types-included.md) | 2026-12-17 | Every type can be extended, built-in types included | accepted | project author |
-| [0058](0058-an-error-names-the-line-to-fix-and-shows-the-way-it-came.md) | 2026-12-17 | An error names the line to fix and shows the way it came | accepted | project author |
+| [0058](0058-an-error-names-the-line-to-fix-and-shows-the-way-it-came.md) | 2026-12-17 | An error names the line to fix and shows the way it came | superseded by [0064](0064-an-error-starts-with-its-type-and-message-then-lists-the-calls-from-the-throw-outward.md) | project author |
 | [0059](0059-a-child-type-gives-its-parent-its-values-on-the-type-line.md) | 2026-12-17 | A child type gives its parent its values on the type line | accepted | project author |
 | [0060](0060-a-type-has-one-list-of-names-and-an-underscore-is-only-a-habit.md) | 2026-12-17 | A type has one list of names, and an underscore is only a habit | accepted | project author |
 | [0061](0061-a-script-starts-at-developer-main.md) | 2026-12-17 | A script starts at `Developer.main()` | accepted | project author |
 | [0062](0062-the-header-writes-types-as-scripts-do.md) | 2026-12-17 | The header writes types as scripts do | accepted | project author |
 | [0063](0063-a-nullable-type-is-written-nullable-and-the-short-form-is-only-read.md) | 2026-12-19 | A nullable type is written `Nullable<Type>`, and the short form is only read | accepted | project author |
+| [0064](0064-an-error-starts-with-its-type-and-message-then-lists-the-calls-from-the-throw-outward.md) | 2026-12-20 | An error starts with its type and message, then lists the calls from the throw outward | accepted | project author |

@@ -2,7 +2,7 @@
 
 > For people who want to write small programs in a simple, strictly typed language, Quartz is a custom-built programming language that runs scripts from a prompt, files or the web, and catches type and `null` mistakes at the line that causes them.
 
-Updated 2026-12-19 · [Decisions](decisions/README.md) · [Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md) · [Glossary](GLOSSARY.md)
+Updated 2026-12-20 · [Decisions](decisions/README.md) · [Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md) · [Glossary](GLOSSARY.md)
 
 ## Target users
 
@@ -67,7 +67,7 @@ Updated 2026-12-19 · [Decisions](decisions/README.md) · [Changelog](CHANGELOG.
 32. A static operation is marked with the word `static` ([0055](decisions/0055-a-static-operation-is-marked-with-the-word-static.md)).
 33. A script fails on purpose with `throw`, which takes only an `Error` or its children; nothing catches it yet ([0056](decisions/0056-a-script-fails-on-purpose-by-throwing-an-error.md)).
 34. Every type can be extended, built-in types included; a program pays only for what it extends ([0057](decisions/0057-every-type-can-be-extended-built-in-types-included.md)).
-35. An error names the line to fix and lists the calls on its way; an operation can be marked so its errors name its caller ([0058](decisions/0058-an-error-names-the-line-to-fix-and-shows-the-way-it-came.md)).
+35. An error starts with its type and message, then lists the calls from the line that threw outward; an operation marked `@BlameCaller` names its caller's line ([0064](decisions/0064-an-error-starts-with-its-type-and-message-then-lists-the-calls-from-the-throw-outward.md)).
 36. A child gives its parent its values on the type line, `from Counter(size * 10)` ([0059](decisions/0059-a-child-type-gives-its-parent-its-values-on-the-type-line.md)).
 37. A type's data and operations share one list of names; `_` is a habit ([0060](decisions/0060-a-type-has-one-list-of-names-and-an-underscore-is-only-a-habit.md)).
 38. A script starts at `Developer.main()` ([0061](decisions/0061-a-script-starts-at-developer-main.md)).

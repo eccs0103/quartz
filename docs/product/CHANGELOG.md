@@ -2,6 +2,16 @@
 
 All notable changes to this product vision are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 2026-12-20
+
+### Added
+
+- [0064](decisions/0064-an-error-starts-with-its-type-and-message-then-lists-the-calls-from-the-throw-outward.md) An error starts with its type and message, then lists the calls from the throw outward
+
+### Changed
+
+- [0058](decisions/0058-an-error-names-the-line-to-fix-and-shows-the-way-it-came.md) superseded by [0064](decisions/0064-an-error-starts-with-its-type-and-message-then-lists-the-calls-from-the-throw-outward.md): type and message first, the line that threw at the top; the mark is named `@BlameCaller`
+
 ## 2026-12-19
 
 ### Added
