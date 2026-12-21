@@ -9,7 +9,7 @@ internal delegate void ClassConfigurator(ClassBuilder type, Class[] generics);
 
 internal class ModuleBuilder(Module module)
 {
-	public void DeclareClass(string name, string[] generics, Tag? @base, Type representation, ClassConfigurator configurator)
+	public void DeclareClass(string name, string[] generics, Parameter[] parameters, Tag? @base, Type representation, ClassConfigurator configurator)
 	{
 		Expression<Func<Value, Value>> identity = static value => value;
 		if (generics.Length > 0)
@@ -17,9 +17,14 @@ internal class ModuleBuilder(Module module)
 			void TemplateConstructor(Class type, Scope scope)
 			{
 				type.Represent(representation);
-				type.Constructor.TryRegisterOperation(new NativeOperation([new Parameter("value", type.Tag)], type.Tag, identity));
-				Class[] parameters = [.. generics.Select(generic => scope.TryReadClass(new Tag(generic), out Class? argument, false) ? argument : throw new SymbolNotFoundIssue(generic, "Type class", ~Position.Zero))];
-				configurator.Invoke(new ClassBuilder(type), parameters);
+				Tag tag = type.Tag;
+				Expression<Func<Value>> root = () => new Instance(tag, new Scope(name));
+				Operation constructor = new NativeOperation([], tag, root);
+				Parameter[] formals = [.. parameters.Select(parameter => new Parameter(parameter.Name, scope.TryReadClass(parameter.Type, out Class? known) ? known.Tag : throw new SymbolNotFoundIssue(parameter.Type.Name, "Type class", ~Position.Zero)))];
+				if (formals.Length > 0) constructor = new NativeOperation(formals, tag, identity);
+				type.Constructor.TryRegisterOperation(constructor);
+				Class[] arguments = [.. generics.Select(generic => scope.TryReadClass(new Tag(generic), out Class? argument, false) ? argument : throw new SymbolNotFoundIssue(generic, "Type class", ~Position.Zero))];
+				configurator.Invoke(new ClassBuilder(type), arguments);
 			}
 			if (!module.TryRegisterTemplate(name, generics, @base, TemplateConstructor)) throw new SymbolAlreadyDeclaredIssue(name, ~Position.Zero);
 			return;
@@ -29,8 +34,8 @@ internal class ModuleBuilder(Module module)
 		type.Represent(representation);
 		Tag tag = type.Tag;
 		Expression<Func<Value>> root = () => new Instance(tag, new Scope(name));
-		Operation constructor = new NativeOperation([new Parameter("value", tag)], tag, identity);
-		if (@base == null) constructor = new NativeOperation([], tag, root);
+		Operation constructor = new NativeOperation([], tag, root);
+		if (parameters.Length > 0) constructor = new NativeOperation(parameters, tag, identity);
 		type.Constructor.TryRegisterOperation(constructor);
 		configurator.Invoke(new ClassBuilder(type), []);
 	}

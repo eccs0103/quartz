@@ -13,7 +13,7 @@ internal static class GlobalModule
 {
 	public static void Declare(ModuleBuilder module)
 	{
-		module.DeclareClass(Types.Any, [], null, typeof(Value), static (type, _) =>
+		module.DeclareClass(Types.Any, [], [], null, typeof(Value), static (type, _) =>
 		{
 			type.DeclareOperation(Notation.Operator(Operators.Equal), [new("other", Tags.Any)], Tags.Boolean, static (@this, arguments, scope, range) =>
 			{
@@ -34,14 +34,14 @@ internal static class GlobalModule
 				return Value.String($"[instance {@this.Tag}]");
 			});
 		});
-		module.DeclareClass(Types.Null, [], Tags.Any, typeof(Value), static (type, _) =>
+		module.DeclareClass(Types.Null, [], [new("value", Tags.Null)], Tags.Any, typeof(Value), static (type, _) =>
 		{
 			type.DeclareOperation("to_string", [], Tags.String, static (@this, arguments, scope, range) =>
 			{
 				return Value.String(Keywords.Null);
 			});
 		});
-		module.DeclareClass(Types.Nullable, ["Content"], Tags.Any, typeof(Value), static (type, generics) =>
+		module.DeclareClass(Types.Nullable, ["C"], [new("value", new Tag(Types.Nullable, [new Tag("C")]))], Tags.Any, typeof(Value), static (type, generics) =>
 		{
 			type.DeclareOperation("to_string", [], Tags.String, static (@this, arguments, scope, range) =>
 			{
@@ -52,7 +52,7 @@ internal static class GlobalModule
 				return @this.Unwrap();
 			});
 		});
-		module.DeclareClass(Types.Boolean, [], Tags.Any, typeof(bool), static (type, _) =>
+		module.DeclareClass(Types.Boolean, [], [new("value", Tags.Boolean)], Tags.Any, typeof(bool), static (type, _) =>
 		{
 			type.DeclareNative<bool, bool>(Notation.Operator(Operators.Not), [], Tags.Boolean, static @this => !@this);
 			type.DeclareNative<bool, bool, bool>(Notation.Operator(Keywords.And), [new("other", Tags.Boolean)], Tags.Boolean, static (@this, other) => @this && other);
@@ -63,7 +63,7 @@ internal static class GlobalModule
 				return Value.String(Keywords.False);
 			});
 		});
-		module.DeclareClass(Types.Number, [], Tags.Any, typeof(double), static (type, _) =>
+		module.DeclareClass(Types.Number, [], [new("value", Tags.Number)], Tags.Any, typeof(double), static (type, _) =>
 		{
 			type.DeclareNative<double, double>(Notation.Operator(Operators.Plus), [], Tags.Number, static @this => +@this);
 			type.DeclareNative<double, double, double>(Notation.Operator(Operators.Plus), [new("other", Tags.Number)], Tags.Number, static (@this, other) => @this + other);
@@ -284,7 +284,7 @@ internal static class GlobalModule
 				return Value.Number(double.BitIncrement(1) - 1);
 			});
 		});
-		module.DeclareClass(Types.Character, [], Tags.Any, typeof(char), static (type, _) =>
+		module.DeclareClass(Types.Character, [], [new("value", Tags.Character)], Tags.Any, typeof(char), static (type, _) =>
 		{
 			type.DeclareOperation(Notation.Operator(Operators.Plus), [new("offset", Tags.Number)], Tags.Character, static (@this, arguments, scope, range) =>
 			{
@@ -382,7 +382,7 @@ internal static class GlobalModule
 				return Value.Character((char) Min(Max(value, minimum), maximum));
 			});
 		});
-		module.DeclareClass(Types.String, [], new Tag(Types.ImmutableArray, [Tags.Character]), typeof(string), static (type, _) =>
+		module.DeclareClass(Types.String, [], [new("value", Tags.String)], new Tag(Types.Array, [Tags.Character]), typeof(string), static (type, _) =>
 		{
 			type.DeclareOperation(Notation.Operator(Operators.Spread), [], new Tag(Types.Sequence, [Tags.Character]), static (@this, arguments, scope, range) =>
 			{
@@ -609,48 +609,48 @@ internal static class GlobalModule
 			{
 				return Value.String("\n");
 			});
-			type.DeclareStatic("join", [new("separator", Tags.Character), new("values", new Tag(Types.ImmutableArray, [Tags.Boolean]))], Tags.String, static (arguments, scope, range) =>
+			type.DeclareStatic("join", [new("separator", Tags.Character), new("values", new Tag(Types.Array, [Tags.Boolean]))], Tags.String, static (arguments, scope, range) =>
 			{
 				string separator = arguments[0].Unbox<char>().ToString();
 				return Value.String(string.Join(separator, arguments[1].RunOperation(Notation.Operator(Operators.Spread), [], scope, range).Unbox<Sequence>().ReadRest().Select(value => value.RunOperation("to_string", [], scope, range).Unbox<string>())));
 			});
-			type.DeclareStatic("join", [new("separator", Tags.String), new("values", new Tag(Types.ImmutableArray, [Tags.Boolean]))], Tags.String, static (arguments, scope, range) =>
+			type.DeclareStatic("join", [new("separator", Tags.String), new("values", new Tag(Types.Array, [Tags.Boolean]))], Tags.String, static (arguments, scope, range) =>
 			{
 				string separator = arguments[0].Unbox<string>();
 				return Value.String(string.Join(separator, arguments[1].RunOperation(Notation.Operator(Operators.Spread), [], scope, range).Unbox<Sequence>().ReadRest().Select(value => value.RunOperation("to_string", [], scope, range).Unbox<string>())));
 			});
-			type.DeclareStatic("join", [new("separator", Tags.Character), new("values", new Tag(Types.ImmutableArray, [Tags.Number]))], Tags.String, static (arguments, scope, range) =>
+			type.DeclareStatic("join", [new("separator", Tags.Character), new("values", new Tag(Types.Array, [Tags.Number]))], Tags.String, static (arguments, scope, range) =>
 			{
 				string separator = arguments[0].Unbox<char>().ToString();
 				return Value.String(string.Join(separator, arguments[1].RunOperation(Notation.Operator(Operators.Spread), [], scope, range).Unbox<Sequence>().ReadRest().Select(value => value.RunOperation("to_string", [], scope, range).Unbox<string>())));
 			});
-			type.DeclareStatic("join", [new("separator", Tags.String), new("values", new Tag(Types.ImmutableArray, [Tags.Number]))], Tags.String, static (arguments, scope, range) =>
+			type.DeclareStatic("join", [new("separator", Tags.String), new("values", new Tag(Types.Array, [Tags.Number]))], Tags.String, static (arguments, scope, range) =>
 			{
 				string separator = arguments[0].Unbox<string>();
 				return Value.String(string.Join(separator, arguments[1].RunOperation(Notation.Operator(Operators.Spread), [], scope, range).Unbox<Sequence>().ReadRest().Select(value => value.RunOperation("to_string", [], scope, range).Unbox<string>())));
 			});
-			type.DeclareStatic("join", [new("separator", Tags.Character), new("values", new Tag(Types.ImmutableArray, [Tags.Character]))], Tags.String, static (arguments, scope, range) =>
+			type.DeclareStatic("join", [new("separator", Tags.Character), new("values", new Tag(Types.Array, [Tags.Character]))], Tags.String, static (arguments, scope, range) =>
 			{
 				string separator = arguments[0].Unbox<char>().ToString();
 				return Value.String(string.Join(separator, arguments[1].RunOperation(Notation.Operator(Operators.Spread), [], scope, range).Unbox<Sequence>().ReadRest().Select(value => value.RunOperation("to_string", [], scope, range).Unbox<string>())));
 			});
-			type.DeclareStatic("join", [new("separator", Tags.String), new("values", new Tag(Types.ImmutableArray, [Tags.Character]))], Tags.String, static (arguments, scope, range) =>
+			type.DeclareStatic("join", [new("separator", Tags.String), new("values", new Tag(Types.Array, [Tags.Character]))], Tags.String, static (arguments, scope, range) =>
 			{
 				string separator = arguments[0].Unbox<string>();
 				return Value.String(string.Join(separator, arguments[1].RunOperation(Notation.Operator(Operators.Spread), [], scope, range).Unbox<Sequence>().ReadRest().Select(value => value.RunOperation("to_string", [], scope, range).Unbox<string>())));
 			});
-			type.DeclareStatic("join", [new("separator", Tags.Character), new("values", new Tag(Types.ImmutableArray, [Tags.String]))], Tags.String, static (arguments, scope, range) =>
+			type.DeclareStatic("join", [new("separator", Tags.Character), new("values", new Tag(Types.Array, [Tags.String]))], Tags.String, static (arguments, scope, range) =>
 			{
 				string separator = arguments[0].Unbox<char>().ToString();
 				return Value.String(string.Join(separator, arguments[1].RunOperation(Notation.Operator(Operators.Spread), [], scope, range).Unbox<Sequence>().ReadRest().Select(value => value.RunOperation("to_string", [], scope, range).Unbox<string>())));
 			});
-			type.DeclareStatic("join", [new("separator", Tags.String), new("values", new Tag(Types.ImmutableArray, [Tags.String]))], Tags.String, static (arguments, scope, range) =>
+			type.DeclareStatic("join", [new("separator", Tags.String), new("values", new Tag(Types.Array, [Tags.String]))], Tags.String, static (arguments, scope, range) =>
 			{
 				string separator = arguments[0].Unbox<string>();
 				return Value.String(string.Join(separator, arguments[1].RunOperation(Notation.Operator(Operators.Spread), [], scope, range).Unbox<Sequence>().ReadRest().Select(value => value.RunOperation("to_string", [], scope, range).Unbox<string>())));
 			});
 		});
-		module.DeclareClass(Types.Sequence, ["Content"], Tags.Any, typeof(Value), static (type, generics) =>
+		module.DeclareClass(Types.Sequence, ["C"], [], Tags.Any, typeof(Value), static (type, generics) =>
 		{
 			type.DeclareOperation("next", [], Tags.Boolean, static (@this, arguments, scope, range) =>
 			{
@@ -661,7 +661,7 @@ internal static class GlobalModule
 				return @this.Unbox<Sequence>().ReadCurrent(range);
 			});
 		});
-		module.DeclareClass(Types.ImmutableArray, ["Content"], Tags.Any, typeof(Value), static (type, generics) =>
+		module.DeclareClass(Types.Array, ["C"], [new("value", new Tag(Types.Array, [new Tag("C")]))], Tags.Any, typeof(Value), static (type, generics) =>
 		{
 			type.DeclareOperation(Notation.Operator(Operators.Spread), [], new Tag(Types.Sequence, [generics[0].Tag]), (@this, arguments, scope, range) =>
 			{
@@ -747,7 +747,7 @@ internal static class GlobalModule
 				return Value.Array(generics[0].Tag, [.. elements.Skip((int) start).Take((int) (end - start))]);
 			});
 		});
-		module.DeclareClass(Types.Array, ["Content"], new Tag(Types.ImmutableArray, [new Tag("Content")]), typeof(Value), static (type, generics) =>
+		module.DeclareClass(Types.MutableArray, ["C"], [new("value", new Tag(Types.MutableArray, [new Tag("C")]))], new Tag(Types.Array, [new Tag("C")]), typeof(Value), static (type, generics) =>
 		{
 			type.DeclareNative<Value, double, Value, Range<Position>, Value>(Operators.Indexer, [new("index", Tags.Number), new("value", generics[0].Tag)], Tags.Null, static (@this, index, value, range) => @this.WriteElement(index, value, range));
 			type.DeclareOperation("reverse", [], Tags.Null, static (@this, arguments, scope, range) =>
@@ -791,19 +791,24 @@ internal static class GlobalModule
 				return Value.Null;
 			});
 			type.DeclareNative<Value, double, double, Range<Position>, Value>("swap", [new("first", Tags.Number), new("second", Tags.Number)], Tags.Null, static (@this, first, second, range) => @this.Swap(first, second, range));
-			type.DeclareStatic("filled", [new("length", Tags.Number), new("value", generics[0].Tag)], new Tag(Types.Array, [generics[0].Tag]), (arguments, scope, range) =>
+			type.DeclareStatic("filled", [new("length", Tags.Number), new("value", generics[0].Tag)], new Tag(Types.MutableArray, [generics[0].Tag]), (arguments, scope, range) =>
 			{
 				double length = arguments[0].Unbox<double>();
 				if (!double.IsInteger(length) || length < 0 || length >= int.MaxValue) throw new OutOfRangeIssue($"Length {Value.Format(length, "R")}", 0, int.MaxValue, range);
 				Value[] result = new Value[(int) length];
 				Array.Fill(result, arguments[1]);
-				return Value.Array(generics[0].Tag, result);
+				return Value.MutableArray(generics[0].Tag, result);
+			});
+			type.DeclareStatic("copy", [new("values", new Tag(Types.Array, [generics[0].Tag]))], new Tag(Types.MutableArray, [generics[0].Tag]), (arguments, scope, range) =>
+			{
+				IEnumerable<Value> elements = arguments[0].RunOperation(Notation.Operator(Operators.Spread), [], scope, range).Unbox<Sequence>().ReadRest();
+				return Value.MutableArray(generics[0].Tag, [.. elements]);
 			});
 		});
-		module.DeclareClass(Types.Function, [], Tags.Any, typeof(Value), static (type, _) =>
+		module.DeclareClass(Types.Function, [], [new("value", Tags.Function)], Tags.Any, typeof(Value), static (type, _) =>
 		{
 		});
-		module.DeclareClass(Types.Type, [], Tags.Any, typeof(Value), static (type, _) =>
+		module.DeclareClass(Types.Type, [], [new("value", Tags.Type)], Tags.Any, typeof(Value), static (type, _) =>
 		{
 			type.DeclareOperation("to_string", [], Tags.String, static (@this, arguments, scope, range) =>
 			{
@@ -811,7 +816,7 @@ internal static class GlobalModule
 				return Value.String(value.Name);
 			});
 		});
-		module.DeclareClass(Types.Template, [], Tags.Any, typeof(Value), static (type, _) =>
+		module.DeclareClass(Types.Template, [], [new("value", Tags.Template)], Tags.Any, typeof(Value), static (type, _) =>
 		{
 			type.DeclareOperation("to_string", [], Tags.String, static (@this, arguments, scope, range) =>
 			{
@@ -819,7 +824,7 @@ internal static class GlobalModule
 				return Value.String(value.Name);
 			});
 		});
-		module.DeclareClass(Types.Iterator, [], Tags.Any, typeof(Value), static (type, _) =>
+		module.DeclareClass(Types.Iterator, [], [new("value", new Tag(Types.Iterator))], Tags.Any, typeof(Value), static (type, _) =>
 		{
 			type.DeclareStatic("range", [new("maximum", Tags.Number)], new Tag(Types.Sequence, [Tags.Number]), static (arguments, scope, range) =>
 			{
@@ -861,7 +866,7 @@ internal static class GlobalModule
 				return Value.Sequence(new Tag(Types.Character), sequence);
 			});
 		});
-		module.DeclareClass(Types.Error, [], Tags.Any, typeof(string), static (type, _) =>
+		module.DeclareClass(Types.Error, [], [new("value", Tags.Error)], Tags.Any, typeof(string), static (type, _) =>
 		{
 			type.DeclareOperation("message", [], Tags.String, static (@this, arguments, scope, range) =>
 			{

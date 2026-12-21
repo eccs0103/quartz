@@ -242,10 +242,10 @@ public sealed class StringTests
 	}
 
 	[Theory]
-	[InlineData("String.join(\"-\", [])", "No overload for 'join' matches arguments (Type, String, Array<Any>)")]
-	[InlineData("String.join(\"-\", [[1]])", "No overload for 'join' matches arguments (Type, String, Array<Array<Number>>)")]
-	[InlineData("String.join(1, [1])", "No overload for 'join' matches arguments (Type, Number, Array<Number>)")]
-	[InlineData("String.nope()", "No overload for 'nope' matches arguments (Type)")]
+	[InlineData("String.join(\"-\", [])", "No overload for 'String.join' matches arguments (String, Array<Any>)")]
+	[InlineData("String.join(\"-\", [[1]])", "No overload for 'String.join' matches arguments (String, Array<Array<Number>>)")]
+	[InlineData("String.join(1, [1])", "No overload for 'String.join' matches arguments (Number, Array<Number>)")]
+	[InlineData("String.nope()", "No overload for 'String.nope' matches arguments ()")]
 	public void Statics_Wrong_AreRefused(string expression, string message)
 	{
 		Script.Write(expression).ShouldFail(message);
@@ -263,6 +263,6 @@ public sealed class StringTests
 	[Fact]
 	public void Sort_Texts_ByCodeOrder()
 	{
-		Script.RunMain("names Array<String> : [\"Linus\", \"ada\", \"Ada\", \"Grace\"];\nnames.sort();\nConsole.write(names);").ShouldPrint("[Ada, Grace, Linus, ada]");
+		Script.RunMain("names MutableArray<String> : MutableArray<String>.copy([\"Linus\", \"ada\", \"Ada\", \"Grace\"]);\nnames.sort();\nConsole.write(names);").ShouldPrint("[Ada, Grace, Linus, ada]");
 	}
 }

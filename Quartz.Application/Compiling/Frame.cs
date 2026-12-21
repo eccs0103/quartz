@@ -94,18 +94,20 @@ internal class Frame(Scope scope, Frame? parent)
 		return value.Frame.Statement(assignment);
 	}
 
-	public Typed Construct(IdentifierNode identifier, Typed[] arguments, Range<Position> range)
+	public Typed Construct(Class type, Typed[] arguments, InvocationNode node)
 	{
-		if (!Scope.TryReadClass(Tag.Parse(identifier.Name), out Class? type)) return Throw(new SymbolNotFoundIssue(identifier.Name, Types.Type, identifier.RangePosition));
-		if (!TryReadBody(out Body? body) || !body.Owner.Inherits(type)) return Throw(new InaccessibleSymbolIssue(identifier.Name, identifier.RangePosition));
+		string name = $"{node.Target}";
+		Range<Position> position = node.Target.RangePosition;
+		Range<Position> range = node.RangePosition;
+		if (!TryReadBody(out Body? body) || !body.Owner.Inherits(type)) return Throw(new InaccessibleSymbolIssue(name, position));
 		Operator @operator = type.Constructor;
 		if (arguments.Any(argument => !IsExact(argument.Type)))
 		{
 			Typed callee = new(Expression.Constant(Value.Function(@operator), typeof(Value)), ReadClass(Tags.Function), this);
-			return callee.Dispatch(new OperatorBinder(new Site(identifier.Name, range, identifier.RangePosition), Scope), arguments);
+			return callee.Dispatch(new OperatorBinder(new Site(name, range, position), Scope), arguments);
 		}
 		Tag[] tags = [.. arguments.Select(argument => argument.Type.Tag)];
-		if (!@operator.TryReadOperation(tags, Scope, out Operation? operation)) return Throw(new NoMatchingOverloadIssue(identifier.Name, [.. tags.Select(tag => tag.Name)], identifier.RangePosition));
+		if (!@operator.TryReadOperation(tags, Scope, out Operation? operation)) return Throw(new NoMatchingOverloadIssue(name, [.. tags.Select(tag => tag.Name)], position));
 		return Call(operation, arguments, range);
 	}
 

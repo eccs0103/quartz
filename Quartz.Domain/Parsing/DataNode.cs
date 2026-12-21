@@ -3,9 +3,9 @@ using static Quartz.Domain.Definitions;
 
 namespace Quartz.Domain.Parsing;
 
-public class DataNode(IdentifierNode type, IdentifierNode identifier, Node? value, Range<Position> range) : Node(range)
+public class DataNode(TagNode type, IdentifierNode identifier, Node? value, Range<Position> range) : Node(range)
 {
-	public IdentifierNode Type { get; } = type;
+	public TagNode Type { get; } = type;
 	public IdentifierNode Identifier { get; } = identifier;
 	public Node? Value { get; } = value;
 

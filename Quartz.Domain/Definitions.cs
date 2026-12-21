@@ -38,8 +38,8 @@ public static class Definitions
 		public const string Character = "Character";
 		public const string String = "String";
 		public const string Sequence = "Sequence";
-		public const string ImmutableArray = "ImmutableArray";
 		public const string Array = "Array";
+		public const string MutableArray = "MutableArray";
 		public const string Function = "Function";
 		public const string Type = "Type";
 		public const string Template = "Template";

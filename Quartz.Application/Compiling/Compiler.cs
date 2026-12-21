@@ -115,7 +115,13 @@ internal class Compiler(Runtime runtime) : IVisitor<Frame, Typed>
 			Typed target = nodeField.Target.Accept(this, frame).Unwrap();
 			return frame.Sequence(initializations, target.CallStatic(new Site(nodeField.Member.Name, node.RangePosition), arguments));
 		}
-		if (node.Target is IdentifierNode nodeIdentifier) return frame.Sequence(initializations, frame.Construct(nodeIdentifier, arguments, node.RangePosition));
+		if (node.Target is IdentifierNode nodeIdentifier)
+		{
+			if (!(nodeIdentifier is TemplateNode) && !frame.IsVisible(nodeIdentifier.Name)) return frame.Sequence(initializations, frame.Throw(new SymbolNotFoundIssue(nodeIdentifier.Name, Types.Type, nodeIdentifier.RangePosition)));
+			Typed designator = nodeIdentifier.Accept(this, frame);
+			if (!designator.TryReadClass(out Class? type)) return frame.Sequence(initializations, designator.Fail(new SymbolNotFoundIssue(nodeIdentifier.Name, Types.Type, nodeIdentifier.RangePosition)));
+			return frame.Sequence(initializations, frame.Construct(type, arguments, node));
+		}
 		return frame.Sequence(initializations, frame.Throw(new NotCallableIssue($"{node.Target}", node.Target.RangePosition)));
 	}
 

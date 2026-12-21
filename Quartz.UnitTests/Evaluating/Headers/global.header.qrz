@@ -101,17 +101,17 @@ Character(value Character) from Any() {
 	clamp(minimum Character, maximum Character) Character;
 }
 
-String(value String) from ImmutableArray<Character>(value) {
+String(value String) from Array<Character>(value) {
 	static empty() String;
 	static new_line() String;
-	static join(separator Character, values ImmutableArray<Boolean>) String;
-	static join(separator String, values ImmutableArray<Boolean>) String;
-	static join(separator Character, values ImmutableArray<Number>) String;
-	static join(separator String, values ImmutableArray<Number>) String;
-	static join(separator Character, values ImmutableArray<Character>) String;
-	static join(separator String, values ImmutableArray<Character>) String;
-	static join(separator Character, values ImmutableArray<String>) String;
-	static join(separator String, values ImmutableArray<String>) String;
+	static join(separator Character, values Array<Boolean>) String;
+	static join(separator String, values Array<Boolean>) String;
+	static join(separator Character, values Array<Number>) String;
+	static join(separator String, values Array<Number>) String;
+	static join(separator Character, values Array<Character>) String;
+	static join(separator String, values Array<Character>) String;
+	static join(separator Character, values Array<String>) String;
+	static join(separator String, values Array<String>) String;
 	[...]() Sequence<Character>;
 	[](index Number) Character;
 	[+](other Character) String;
@@ -155,28 +155,29 @@ String(value String) from ImmutableArray<Character>(value) {
 	to_number() Number;
 }
 
-Sequence<Content>(value Sequence<Content>) from Any() {
+Sequence<C>() from Any() {
 	next() Boolean;
 	current() C;
 }
 
-ImmutableArray<Content>(value ImmutableArray<Content>) from Any() {
-	[...]() Sequence<Content>;
-	[](index Number) Content;
+Array<C>(value Array<C>) from Any() {
+	[...]() Sequence<C>;
+	[](index Number) C;
 	to_string() String;
 	length() Number;
-	contains(value Content) Boolean;
-	index_of(value Content) Nullable<Number>;
-	index_of(value Content, start Number) Nullable<Number>;
-	last_index_of(value Content) Nullable<Number>;
-	last_index_of(value Content, start Number) Nullable<Number>;
-	slice(start Number) Array<Content>;
-	slice(start Number, end Number) Array<Content>;
+	contains(value C) Boolean;
+	index_of(value C) Nullable<Number>;
+	index_of(value C, start Number) Nullable<Number>;
+	last_index_of(value C) Nullable<Number>;
+	last_index_of(value C, start Number) Nullable<Number>;
+	slice(start Number) Array<C>;
+	slice(start Number, end Number) Array<C>;
 }
 
-Array<Content>(value Array<Content>) from ImmutableArray<Content>(value) {
-	static filled(length Number, value Content) Array<Content>;
-	[](index Number, value Content) Null;
+MutableArray<C>(value MutableArray<C>) from Array<C>(value) {
+	static filled(length Number, value C) MutableArray<C>;
+	static copy(values Array<C>) MutableArray<C>;
+	[](index Number, value C) Null;
 	reverse() Null;
 	sort() Null;
 	fill(value C) Null;

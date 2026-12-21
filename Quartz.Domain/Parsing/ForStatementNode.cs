@@ -3,10 +3,10 @@ using static Quartz.Domain.Definitions;
 
 namespace Quartz.Domain.Parsing;
 
-public class ForStatementNode(IdentifierNode identifier, IdentifierNode type, Node collection, Node body, Range<Position> range) : Node(range)
+public class ForStatementNode(IdentifierNode identifier, TagNode type, Node collection, Node body, Range<Position> range) : Node(range)
 {
 	public IdentifierNode Identifier { get; } = identifier;
-	public IdentifierNode Type { get; } = type;
+	public TagNode Type { get; } = type;
 	public Node Collection { get; } = collection;
 	public Node Body { get; } = body;
 

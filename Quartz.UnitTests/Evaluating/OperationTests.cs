@@ -108,7 +108,7 @@ public sealed class OperationTests
 	[Fact]
 	public void Operation_ParameterArrayCanChange()
 	{
-		Script.Run($"{Imports}Developer() {{\nstatic fill(values Array<Number>) Null values[0] : 7;\nstatic main() Null {{ values Array<Number> : [1]; this.fill(values); Console.write(values); }}\n}}").ShouldPrint("[7]");
+		Script.Run($"{Imports}Developer() {{\nstatic fill(values MutableArray<Number>) Null values[0] : 7;\nstatic main() Null {{ values MutableArray<Number> : MutableArray<Number>.copy([1]); this.fill(values); Console.write(values); }}\n}}").ShouldPrint("[7]");
 	}
 
 	[Fact]
@@ -134,9 +134,9 @@ public sealed class OperationTests
 	}
 
 	[Theory]
-	[InlineData("static helper(x Number) Null { }\nstatic main() Null this.helper(\"a\");", "No overload for 'helper' matches arguments (Type, String)", 3, 20)]
-	[InlineData("static helper(x Number) Null { }\nstatic main() Null this.helper();", "No overload for 'helper' matches arguments (Type)", 3, 20)]
-	[InlineData("static helper(x Number) Null { }\nstatic main() Null this.helper(1, 2);", "No overload for 'helper' matches arguments (Type, Number, Number)", 3, 20)]
+	[InlineData("static helper(x Number) Null { }\nstatic main() Null this.helper(\"a\");", "No overload for 'Developer.helper' matches arguments (String)", 3, 20)]
+	[InlineData("static helper(x Number) Null { }\nstatic main() Null this.helper();", "No overload for 'Developer.helper' matches arguments ()", 3, 20)]
+	[InlineData("static helper(x Number) Null { }\nstatic main() Null this.helper(1, 2);", "No overload for 'Developer.helper' matches arguments (Number, Number)", 3, 20)]
 	[InlineData("static main() Null missing();", "Type 'missing' not found", 2, 20)]
 	[InlineData("static main() Null { x Number : 1; x(); }", "Type 'x' not found", 2, 36)]
 	[InlineData("static main() Null (1)();", "'1' is not callable", 2, 21)]
@@ -177,9 +177,9 @@ public sealed class OperationTests
 	}
 
 	[Fact]
-	public void Operation_TextIsAnImmutableArrayOfCharacters()
+	public void Operation_TextIsAnArrayOfCharacters()
 	{
-		Script.Run($"{Imports}Developer() {{\nstatic count(values ImmutableArray<Character>) Number return values.length();\nstatic main() Null Console.write(this.count(\"abc\"));\n}}").ShouldPrint("3");
+		Script.Run($"{Imports}Developer() {{\nstatic count(values Array<Character>) Number return values.length();\nstatic main() Null Console.write(this.count(\"abc\"));\n}}").ShouldPrint("3");
 	}
 
 	[Fact]

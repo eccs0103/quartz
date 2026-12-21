@@ -137,7 +137,7 @@ public sealed class ControlFlowTests
 	[Fact]
 	public void For_ChangingArrayInside_IsSeen()
 	{
-		Script.RunMain("values Array<Number> : [1, 2];\nfor (item Number in values) { values[1] : 9; Console.write(item); }").ShouldPrint("1", "9");
+		Script.RunMain("values MutableArray<Number> : MutableArray<Number>.copy([1, 2]);\nfor (item Number in values) { values[1] : 9; Console.write(item); }").ShouldPrint("1", "9");
 	}
 
 	[Fact]

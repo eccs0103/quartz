@@ -46,6 +46,11 @@ public abstract class Value(Tag tag, object content)
 		return new Value<Value[]>(new Tag(Types.Array, [content]), elements);
 	}
 
+	public static Value MutableArray(Tag content, Value[] elements)
+	{
+		return new Value<Value[]>(new Tag(Types.MutableArray, [content]), elements);
+	}
+
 	public static Value Array(Value[] elements)
 	{
 		Tag tag = elements.Length > 0 ? elements[0].Tag : Tags.Any;

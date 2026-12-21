@@ -100,10 +100,10 @@ public sealed class MathTests
 	}
 
 	[Theory]
-	[InlineData("[1, 2].sum()", "No overload for 'sum' matches arguments (Array<Number>)")]
-	[InlineData("Iterator.range(1, 4).mean()", "No overload for 'mean' matches arguments (Sequence<Number>)")]
-	[InlineData("[4, 8].minimum()", "No overload for 'minimum' matches arguments (Array<Number>)")]
-	[InlineData("Iterator.range(3).maximum()", "No overload for 'maximum' matches arguments (Sequence<Number>)")]
+	[InlineData("[1, 2].sum()", "No overload for 'Array<Number>.sum' matches arguments ()")]
+	[InlineData("Iterator.range(1, 4).mean()", "No overload for 'Sequence<Number>.mean' matches arguments ()")]
+	[InlineData("[4, 8].minimum()", "No overload for 'Array<Number>.minimum' matches arguments ()")]
+	[InlineData("Iterator.range(3).maximum()", "No overload for 'Sequence<Number>.maximum' matches arguments ()")]
 	public void Collection_HasNoAggregates(string expression, string message)
 	{
 		Script.Write(expression).ShouldFail(message, 3, 15);

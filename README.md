@@ -147,8 +147,8 @@ from "system" use { Console };
 
 Developer() {
 	static main() Null {
-		// Create an array with initial values
-		numbers Array<Number> : [10, 20, 30, 40, 50];
+		// Create an array that can change
+		numbers MutableArray<Number> : MutableArray<Number>.copy([10, 20, 30, 40, 50]);
 
 		// Access an element by its zero-based index
 		Console.write("Element at index 2: {numbers[2]}"); // 30
@@ -166,13 +166,13 @@ A classic programming task demonstrating loops, conditionals, and a custom funct
 from "system" use { Console };
 
 Developer() {
-	static swap(array Array<Number>, index_1 Number, index_2 Number) Null {
+	static swap(array MutableArray<Number>, index_1 Number, index_2 Number) Null {
 		temporary Number : array[index_1];
 		array[index_1]: array[index_2];
 		array[index_2]: temporary;
 	}
 
-	static bubble_sort(array Array<Number>) Null {
+	static bubble_sort(array MutableArray<Number>) Null {
 		for (index_1 Number in Iterator.range(0, array.length())) {
 			for (index_2 Number in Iterator.range(index_1 + 1, array.length())) {
 				if (array[index_1] > array[index_2]) this.swap(array, index_1, index_2);
@@ -181,7 +181,7 @@ Developer() {
 	}
 
 	static main() Null {
-		array Array<Number> : [8, 15, 32, 4, 0, -5];
+		array MutableArray<Number> : MutableArray<Number>.copy([8, 15, 32, 4, 0, -5]);
 		Console.write(array);
 		this.bubble_sort(array);
 		Console.write(array);
@@ -199,7 +199,7 @@ Developer() {
 		parts Array<String> : "Ada, Linus, Grace".split(", ");
 		Console.write(String.join(" | ", parts).to_upper()); // ADA | LINUS | GRACE
 
-		numbers Array<Number> : [8, 15, 32, 4, 0, -5];
+		numbers MutableArray<Number> : MutableArray<Number>.copy([8, 15, 32, 4, 0, -5]);
 		numbers.sort();
 		Console.write(numbers); // [-5, 0, 4, 8, 15, 32]
 		Console.write(numbers[2].maximum(7)); // 7

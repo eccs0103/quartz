@@ -2,11 +2,11 @@ using Quartz.Shared.Helpers;
 
 namespace Quartz.Domain.Parsing;
 
-public class OperationNode(IdentifierNode identifier, ParameterNode[] parameters, IdentifierNode result, Node body, Range<Position> range) : Node(range)
+public class OperationNode(IdentifierNode identifier, ParameterNode[] parameters, TagNode result, Node body, Range<Position> range) : Node(range)
 {
 	public IdentifierNode Identifier { get; } = identifier;
 	public ParameterNode[] Parameters { get; } = parameters;
-	public IdentifierNode Result { get; } = result;
+	public TagNode Result { get; } = result;
 	public Node Body { get; } = body;
 
 	public override string ToString()

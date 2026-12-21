@@ -10,6 +10,11 @@ public sealed class ArrayTests
 		return Script.RunMain($"numbers Array<Number> : [5, 1, 4, 2, 8];\nrepeated Array<Number> : [1, 2, 1, 2];\n{statements}");
 	}
 
+	private static Outcome Change(string statements)
+	{
+		return Script.RunMain($"numbers MutableArray<Number> : MutableArray<Number>.copy([5, 1, 4, 2, 8]);\n{statements}");
+	}
+
 	[Theory]
 	[InlineData("[10, 20, 30]", "[10, 20, 30]")]
 	[InlineData("[]", "[]")]
@@ -38,7 +43,7 @@ public sealed class ArrayTests
 	[InlineData("[][0]", "Index 0 is out of range [0 - 0)")]
 	[InlineData("numbers[0.5]", "Index 0.5 is out of range [0 - 5)")]
 	[InlineData("numbers[nan]", "Index nan is out of range [0 - 5)")]
-	[InlineData("numbers[\"0\"]", "No overload for '[]' matches arguments (Array<Number>, String)")]
+	[InlineData("numbers[\"0\"]", "No overload for 'Array<Number>.[]' matches arguments (String)")]
 	public void Read_Wrong_IsRefused(string expression, string message)
 	{
 		Run($"Console.write({expression});").ShouldFail(message);
@@ -47,30 +52,36 @@ public sealed class ArrayTests
 	[Fact]
 	public void Write_ReplacesElement()
 	{
-		Run("numbers[1] : 99;\nConsole.write(numbers);").ShouldPrint("[5, 99, 4, 2, 8]");
+		Change("numbers[1] : 99;\nConsole.write(numbers);").ShouldPrint("[5, 99, 4, 2, 8]");
 	}
 
 	[Fact]
 	public void Write_NestedElement()
 	{
-		Script.RunMain("grid Array<Array<Number>> : [[1, 2], [3]];\ngrid[1][0] : 9;\nConsole.write(grid);").ShouldPrint("[[1, 2], [9]]");
+		Script.RunMain("grid Array<MutableArray<Number>> : [MutableArray<Number>.copy([1, 2]), MutableArray<Number>.copy([3])];\ngrid[1][0] : 9;\nConsole.write(grid);").ShouldPrint("[[1, 2], [9]]");
 	}
 
 	[Fact]
 	public void Write_ArrayOfAny_TakesAnything()
 	{
-		Script.RunMain("mixed Array<Any> : [1, \"a\"];\nmixed[0] : true;\nConsole.write(mixed);").ShouldPrint("[true, a]");
+		Script.RunMain("mixed MutableArray<Any> : MutableArray<Any>.copy([1, \"a\"]);\nmixed[0] : true;\nConsole.write(mixed);").ShouldPrint("[true, a]");
+	}
+
+	[Fact]
+	public void Write_ReadOnlyArray_IsRefused()
+	{
+		Run("numbers[1] : 99;").ShouldFail("No overload for 'Array<Number>.[]' matches arguments (Number, Number)");
 	}
 
 	[Theory]
 	[InlineData("numbers[5] : 1;", "Index 5 is out of range [0 - 5)")]
 	[InlineData("numbers[-1] : 1;", "Index -1 is out of range [0 - 5)")]
 	[InlineData("numbers[1.5] : 1;", "Index 1.5 is out of range [0 - 5)")]
-	[InlineData("numbers[0] : \"a\";", "No overload for '[]' matches arguments (Array<Number>, Number, String)")]
-	[InlineData("numbers[0] : null;", "No overload for '[]' matches arguments (Array<Number>, Number, Null)")]
+	[InlineData("numbers[0] : \"a\";", "No overload for 'MutableArray<Number>.[]' matches arguments (Number, String)")]
+	[InlineData("numbers[0] : null;", "No overload for 'MutableArray<Number>.[]' matches arguments (Number, Null)")]
 	public void Write_Wrong_IsRefused(string code, string message)
 	{
-		Run(code).ShouldFail(message);
+		Change(code).ShouldFail(message);
 	}
 
 	[Theory]
@@ -96,7 +107,7 @@ public sealed class ArrayTests
 	}
 
 	[Theory]
-	[InlineData("numbers.contains(\"a\")", "No overload for 'contains' matches arguments (Array<Number>, String)")]
+	[InlineData("numbers.contains(\"a\")", "No overload for 'Array<Number>.contains' matches arguments (String)")]
 	[InlineData("repeated.index_of(1, -1)", "Index -1 is out of range [0 - 5)")]
 	[InlineData("repeated.index_of(1, 5)", "Index 5 is out of range [0 - 5)")]
 	[InlineData("repeated.index_of(1, 0.5)", "Index 0.5 is out of range [0 - 5)")]
@@ -120,7 +131,7 @@ public sealed class ArrayTests
 	[InlineData("numbers.fill(9, 2, 2);", "[5, 1, 4, 2, 8]")]
 	public void Change_InPlace(string statement, string expected)
 	{
-		Run($"{statement}\nConsole.write(numbers);").ShouldPrint(expected);
+		Change($"{statement}\nConsole.write(numbers);").ShouldPrint(expected);
 	}
 
 	[Theory]
@@ -134,30 +145,30 @@ public sealed class ArrayTests
 	[InlineData("numbers.fill(0, 3, 2);", "Index 2 is out of range [3 - 6)")]
 	[InlineData("numbers.fill(0, 0, 6);", "Index 6 is out of range [0 - 6)")]
 	[InlineData("numbers.fill(0, 1.5);", "Index 1.5 is out of range [0 - 6)")]
-	[InlineData("numbers.fill(\"a\");", "No overload for 'fill' matches arguments (Array<Number>, String)")]
+	[InlineData("numbers.fill(\"a\");", "No overload for 'MutableArray<Number>.fill' matches arguments (String)")]
 	public void Change_Wrong_IsRefused(string statement, string message)
 	{
-		Run(statement).ShouldFail(message);
+		Change(statement).ShouldFail(message);
 	}
 
 	[Theory]
-	[InlineData("letters Array<Character> : ['c', 'a', 'b'];", "[a, b, c]")]
-	[InlineData("letters Array<String> : [\"b\", \"\", \"a\"];", "[, a, b]")]
-	[InlineData("letters Array<String> : [\"b\", \"a\", \"b\", \"a\"];", "[a, a, b, b]")]
-	[InlineData("letters Array<Number> : [3, -1, nan, infinity, 0, -infinity, nan];", "[nan, nan, -infinity, -1, 0, 3, infinity]")]
-	[InlineData("letters Array<Number> : [];", "[]")]
-	public void Sort_EachComparableType(string declaration, string expected)
+	[InlineData("Character", "['c', 'a', 'b']", "[a, b, c]")]
+	[InlineData("String", "[\"b\", \"\", \"a\"]", "[, a, b]")]
+	[InlineData("String", "[\"b\", \"a\", \"b\", \"a\"]", "[a, a, b, b]")]
+	[InlineData("Number", "[3, -1, nan, infinity, 0, -infinity, nan]", "[nan, nan, -infinity, -1, 0, 3, infinity]")]
+	[InlineData("Number", "[0].slice(1)", "[]")]
+	public void Sort_EachComparableType(string type, string values, string expected)
 	{
-		Script.RunMain($"{declaration.Replace("Array<Number> : []", "Array<Number> : [0].slice(1)")}\nletters.sort();\nConsole.write(letters);").ShouldPrint(expected);
+		Script.RunMain($"letters MutableArray<{type}> : MutableArray<{type}>.copy({values});\nletters.sort();\nConsole.write(letters);").ShouldPrint(expected);
 	}
 
 	[Theory]
-	[InlineData("values Array<Boolean> : [true, false];", "No overload for '[<]' matches arguments (Boolean, Boolean)")]
-	[InlineData("values Array<Any> : [1, \"a\"];", "No overload for '[<]' matches arguments (Number, String)")]
-	[InlineData("values Array<Array<Number>> : [[1], [2]];", "No overload for '[<]' matches arguments (Array<Number>, Array<Number>)")]
-	public void Sort_WithoutOrder_IsRefused(string declaration, string message)
+	[InlineData("Boolean", "[true, false]", "No overload for 'Boolean.[<]' matches arguments (Boolean)")]
+	[InlineData("Any", "[1, \"a\"]", "No overload for 'Number.[<]' matches arguments (String)")]
+	[InlineData("Array<Number>", "[[1], [2]]", "No overload for 'Array<Number>.[<]' matches arguments (Array<Number>)")]
+	public void Sort_WithoutOrder_IsRefused(string type, string values, string message)
 	{
-		Script.RunMain($"{declaration}\nvalues.sort();").ShouldFail(message);
+		Script.RunMain($"values MutableArray<{type}> : MutableArray<{type}>.copy({values});\nvalues.sort();").ShouldFail(message);
 	}
 
 	[Theory]
@@ -175,16 +186,16 @@ public sealed class ArrayTests
 	[InlineData("numbers.slice(6)", "Index 6 is out of range [0 - 6)")]
 	[InlineData("numbers.slice(3, 1)", "Index 1 is out of range [3 - 6)")]
 	[InlineData("numbers.slice(0, 1.5)", "Index 1.5 is out of range [0 - 6)")]
-	[InlineData("numbers.resize(2, 0)", "No overload for 'resize' matches arguments (Array<Number>, Number, Number)")]
+	[InlineData("numbers.resize(2, 0)", "No overload for 'Array<Number>.resize' matches arguments (Number, Number)")]
 	public void Copy_Wrong_IsRefused(string expression, string message)
 	{
 		Run($"Console.write({expression});").ShouldFail(message);
 	}
 
 	[Theory]
-	[InlineData("Array<Number>.filled(3, 0)", "[0, 0, 0]")]
-	[InlineData("Array<Number>.filled(0, 0)", "[]")]
-	[InlineData("Array<String>.filled(2, \"a\")", "[a, a]")]
+	[InlineData("MutableArray<Number>.filled(3, 0)", "[0, 0, 0]")]
+	[InlineData("MutableArray<Number>.filled(0, 0)", "[]")]
+	[InlineData("MutableArray<String>.filled(2, \"a\")", "[a, a]")]
 	public void Filled_BuildsArray(string expression, string expected)
 	{
 		Script.Write(expression).ShouldPrint(expected);
@@ -193,14 +204,14 @@ public sealed class ArrayTests
 	[Fact]
 	public void Filled_CanChange()
 	{
-		Script.RunMain("values Array<Number> : Array<Number>.filled(3, 0);\nvalues[1] : 5;\nConsole.write(values);").ShouldPrint("[0, 5, 0]");
+		Script.RunMain("values MutableArray<Number> : MutableArray<Number>.filled(3, 0);\nvalues[1] : 5;\nConsole.write(values);").ShouldPrint("[0, 5, 0]");
 	}
 
 	[Theory]
-	[InlineData("Array<Number>.filled(-1, 0)", "Length -1 is out of range [0 - 2147483647)")]
-	[InlineData("Array<Number>.filled(1.5, 0)", "Length 1.5 is out of range [0 - 2147483647)")]
-	[InlineData("Array<Number>.filled(2147483600, 0)", "Not enough memory for the result")]
-	[InlineData("Array<Number>.filled(2, \"a\")", "No overload for 'filled' matches arguments (Type, Number, String)")]
+	[InlineData("MutableArray<Number>.filled(-1, 0)", "Length -1 is out of range [0 - 2147483647)")]
+	[InlineData("MutableArray<Number>.filled(1.5, 0)", "Length 1.5 is out of range [0 - 2147483647)")]
+	[InlineData("MutableArray<Number>.filled(2147483600, 0)", "Not enough memory for the result")]
+	[InlineData("MutableArray<Number>.filled(2, \"a\")", "No overload for 'MutableArray<Number>.filled' matches arguments (Number, String)")]
 	public void Filled_Wrong_IsRefused(string expression, string message)
 	{
 		Script.Write(expression).ShouldFail(message);
@@ -209,7 +220,7 @@ public sealed class ArrayTests
 	[Fact]
 	public void Slice_IsCopy()
 	{
-		Run("part Array<Number> : numbers.slice(0, 2);\npart[0] : 0;\nConsole.write(numbers[0]);").ShouldPrint("5");
+		Change("part Array<Number> : numbers.slice(0, 2);\nnumbers[0] : 0;\nConsole.write(part[0]);").ShouldPrint("5");
 	}
 
 	[Fact]

@@ -19,8 +19,8 @@ public sealed class DeclarationTests
 	[InlineData("Array<Number>", "[1, 2]", "[1, 2]")]
 	[InlineData("Array<Any>", "[1, \"a\"]", "[1, a]")]
 	[InlineData("Array<Array<Number>>", "[[1], [2, 3]]", "[[1], [2, 3]]")]
-	[InlineData("ImmutableArray<Character>", "\"ab\"", "ab")]
-	[InlineData("ImmutableArray<Number>", "[1, 2]", "[1, 2]")]
+	[InlineData("Array<Character>", "\"ab\"", "ab")]
+	[InlineData("MutableArray<Number>", "MutableArray<Number>.copy([1, 2])", "[1, 2]")]
 	[InlineData("Sequence<Number>", "Iterator.range(0)", "[instance Sequence<Number>]")]
 	[InlineData("Type", "Number", "Number")]
 	[InlineData("Template", "Array", "Array")]
@@ -96,7 +96,7 @@ public sealed class DeclarationTests
 	[InlineData("x Foo : 1;", "Type 'Foo' not found", 3)]
 	[InlineData("x Array<Foo> : [];", "Type 'Foo' not found", 9)]
 	[InlineData("x Foo? : null;", "Type 'Foo' not found", 3)]
-	[InlineData("x Array<Character> : \"ab\";", "Expected type 'Array<Character>', but got 'String'", 22)]
+	[InlineData("x MutableArray<Character> : \"ab\";", "Expected type 'MutableArray<Character>', but got 'String'", 29)]
 	[InlineData("x Number<String> : 1;", "Template 'Number' not found", 3)]
 	[InlineData("x Nullable<Number, String>;", "'Nullable' expects 1 argument(s), but got 2", 3)]
 	[InlineData("x Array : [1];", "Expected type 'Type', but got 'Template'", 3)]
@@ -168,7 +168,7 @@ public sealed class DeclarationTests
 	[Fact]
 	public void Assign_SharesArray()
 	{
-		Script.RunMain("first Array<Number> : [1, 2];\nsecond Array<Number> : first;\nsecond[0] : 9;\nConsole.write(first);").ShouldPrint("[9, 2]");
+		Script.RunMain("first MutableArray<Number> : MutableArray<Number>.copy([1, 2]);\nsecond MutableArray<Number> : first;\nsecond[0] : 9;\nConsole.write(first);").ShouldPrint("[9, 2]");
 	}
 
 	[Fact]

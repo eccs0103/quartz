@@ -95,7 +95,7 @@ public class Parser
 		if (walker.Peek(out Token? token3) && token3.Represents(Types.Keyword, Definitions.Keywords.From))
 		{
 			walker.Index++;
-			Node designator = ParseDesignator(walker);
+			IdentifierNode designator = ParseDesignator(walker);
 			@base = ParseInvocation(walker, designator);
 		}
 
@@ -136,7 +136,7 @@ public class Parser
 
 		ParameterNode[] parameters = ParseFormals(walker, identifier);
 
-		IdentifierNode result = ParseTag(walker);
+		TagNode result = ParseTag(walker);
 
 		Node body = ParseStatement(walker);
 
@@ -170,7 +170,7 @@ public class Parser
 	{
 		IdentifierNode identifier = ParseIdentifier(walker, "identifier");
 
-		IdentifierNode type = ParseTag(walker);
+		TagNode type = ParseTag(walker);
 
 		return new ParameterNode(type, identifier, identifier.RangePosition >> type.RangePosition);
 	}
@@ -236,7 +236,7 @@ public class Parser
 	{
 		IdentifierNode identifier = ParseIdentifier(walker, "identifier for variable name");
 
-		IdentifierNode type = ParseTag(walker);
+		TagNode type = ParseTag(walker);
 		if (!walker.Peek(out Token? token) || !token.Represents(Types.Operator, Definitions.Operators.Colon)) return new DataNode(type, identifier, null, identifier.RangePosition >> type.RangePosition);
 		walker.Index++;
 
@@ -316,7 +316,7 @@ public class Parser
 		Walker subwalker = walker.GetSubwalker(open, close);
 		IdentifierNode item = ParseIdentifier(subwalker, "variable for for-loop");
 
-		IdentifierNode type = ParseTag(subwalker);
+		TagNode type = ParseTag(subwalker);
 		if (!subwalker.Peek(out Token? token3) || !token3.Represents(Types.Keyword, Definitions.Keywords.In)) throw new ExpectedIssue(Definitions.Keywords.In, ~type.RangePosition.End);
 		subwalker.Index++;
 
@@ -327,7 +327,7 @@ public class Parser
 		return new ForStatementNode(item, type, iterator, body, token1.RangePosition >> body.RangePosition);
 	}
 
-	private IdentifierNode ParseTag(Walker walker)
+	private TagNode ParseTag(Walker walker)
 	{
 		IdentifierNode type = ParseIdentifier(walker, "identifier for type");
 
@@ -593,7 +593,7 @@ public class Parser
 		return character;
 	}
 
-	private Node ParseDesignator(Walker walker)
+	private IdentifierNode ParseDesignator(Walker walker)
 	{
 		IdentifierNode identifier = ParseIdentifier(walker, "identifier expression");
 

@@ -2,9 +2,9 @@ using Quartz.Shared.Helpers;
 
 namespace Quartz.Domain.Parsing;
 
-public class ParameterNode(IdentifierNode type, IdentifierNode identifier, Range<Position> range) : Node(range)
+public class ParameterNode(TagNode type, IdentifierNode identifier, Range<Position> range) : Node(range)
 {
-	public IdentifierNode Type { get; } = type;
+	public TagNode Type { get; } = type;
 	public IdentifierNode Identifier { get; } = identifier;
 
 	public override string ToString()
