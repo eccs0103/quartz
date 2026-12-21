@@ -25,12 +25,12 @@ public sealed class ParserTests
 
 	private static string Body(string statements)
 	{
-		return $"{Read($"T() {{ main() Null {{ {statements} }} }}").Types[0].Operations[0].Body}".ReplaceLineEndings("\n");
+		return $"{Read($"T() {{ main() Null {{ {statements} }} }}").Types[0].Instances.OfType<OperationNode>().First().Body}".ReplaceLineEndings("\n");
 	}
 
 	private static string Expression(string expression)
 	{
-		return $"{Read($"T() {{ x Any : {expression}; }}").Types[0].Data[0].Value}".ReplaceLineEndings("\n");
+		return $"{Read($"T() {{ x Any : {expression}; }}").Types[0].Instances.OfType<DataNode>().First().Value}".ReplaceLineEndings("\n");
 	}
 
 	private static string Fail(string code)
@@ -76,7 +76,8 @@ public sealed class ParserTests
 	[InlineData("T(this Number) { }", "Expected identifier at line 1 column 3")]
 	[InlineData("T() from this() { }", "Expected identifier expression at line 1 column 10")]
 	[InlineData("T() { this Number; }", "Expected identifier for variable name at line 1 column 7")]
-	[InlineData("T() { static Number; }", "Expected ( at line 1 column 19")]
+	[InlineData("T() { static Number; }", "Expected identifier for type at line 1 column 20")]
+	[InlineData("T() { static this Number; }", "Expected identifier for variable name at line 1 column 14")]
 	[InlineData("T() { static this() Null { } }", "Expected identifier at line 1 column 14")]
 	[InlineData("T() { f(static Number) Null { } }", "Expected identifier at line 1 column 9")]
 	[InlineData("T() { f() Null { this Number; } }", "Expected ; at line 1 column 23")]
@@ -302,8 +303,8 @@ public sealed class ParserTests
 	[Fact]
 	public void Parse_TemplateAndComparison_GiveDifferentNodes()
 	{
-		DataNode generic = Read("T() { x Any : Array<Number>; }").Types[0].Data[0];
-		DataNode compare = Read("T() { x Any : a < b; }").Types[0].Data[0];
+		DataNode generic = Read("T() { x Any : Array<Number>; }").Types[0].Instances.OfType<DataNode>().First();
+		DataNode compare = Read("T() { x Any : a < b; }").Types[0].Instances.OfType<DataNode>().First();
 
 		generic.Value.ShouldBeOfType<TemplateNode>();
 		compare.Value.ShouldBeOfType<BinaryOperatorNode>();
@@ -312,7 +313,7 @@ public sealed class ParserTests
 	[Fact]
 	public void Parse_LogicalOperators_GiveTheirNodes()
 	{
-		DataNode disjunction = Read("T() { x Any : a or b and c; }").Types[0].Data[0];
+		DataNode disjunction = Read("T() { x Any : a or b and c; }").Types[0].Instances.OfType<DataNode>().First();
 
 		DisjunctionNode node = disjunction.Value.ShouldBeOfType<DisjunctionNode>();
 		node.Right.ShouldBeOfType<ConjunctionNode>();
@@ -370,7 +371,7 @@ public sealed class ParserTests
 	[InlineData("x Map<String, Array<Number>>;", "x Map<String, Array<Number>>")]
 	public void Parse_Tag(string code, string expected)
 	{
-		$"{Read($"T() {{ {code} }}").Types[0].Data[0]}".ShouldBe(expected);
+		$"{Read($"T() {{ {code} }}").Types[0].Instances.OfType<DataNode>().First()}".ShouldBe(expected);
 	}
 
 	[Theory]

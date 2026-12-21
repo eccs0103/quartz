@@ -118,6 +118,12 @@ public class Class(Tag tag, Scope location, Tag? @base) : Container(tag.Name, lo
 		return Statics.TryRegisterOverload(name, operation);
 	}
 
+	public bool TryRegisterStatic(string name, Tag tag)
+	{
+		if (Data.Contains(name) || Location.TryReadVariable(name, out Variable? _, false)) return false;
+		return Statics.TryRegisterVariable(name, tag, Value.Null, true);
+	}
+
 	public bool TryReadStatic(string name, Tag[] parameters, Scope scope, [NotNullWhen(true)] out Operation? operation)
 	{
 		if (Statics.TryReadOperator(name, out Operator? @operator, false)) return @operator.TryReadOperation(parameters, scope, out operation);
@@ -147,6 +153,12 @@ public class Class(Tag tag, Scope location, Tag? @base) : Container(tag.Name, lo
 
 	public Variable ReadData(Value value, IdentifierNode member, Range<Position> range)
 	{
+		if (value.Content is Class owner)
+		{
+			if (!owner.Statics.TryReadVariable(member.Name, out Variable? field, false) || field.Value.Content is Operator) throw new SymbolNotFoundIssue(member.Name, "Member variable", member.RangePosition);
+			if (!Inherits(owner)) throw new InaccessibleSymbolIssue(member.Name, member.RangePosition);
+			return field;
+		}
 		if (!Location.TryReadClass(value.Tag, out Class? type)) throw new SymbolNotFoundIssue(value.Tag.Name, "Type class", range);
 		if (!type.TryReadData(member.Name, out Class? declaring) || !(value is Instance instance) || !instance.Data.TryReadVariable(member.Name, out Variable? variable, false)) throw new SymbolNotFoundIssue(member.Name, "Member variable", member.RangePosition);
 		if (!Inherits(declaring)) throw new InaccessibleSymbolIssue(member.Name, member.RangePosition);

@@ -104,35 +104,34 @@ public class Parser
 		string open = token4.Value;
 		if (!Brackets.TryGetValue(open, out string? close)) throw new UnmatchedBracketIssue(open, token4.RangePosition);
 		Walker subwalker = walker.GetSubwalker(open, close);
-		List<DataNode> data = [];
-		List<OperationNode> operations = [];
+		List<Node> statics = [];
+		List<Node> instances = [];
 		while (subwalker.InRange)
 		{
-			if ((subwalker.Peek(out Token? token5) && token5.Represents(Types.Keyword, Definitions.Keywords.Static)) || (subwalker.Peek(out Token? token6, 1) && token6.Represents(Types.Bracket, Definitions.Brackets.OpenParen)))
+			List<Node> members = instances;
+			if (subwalker.Peek(out Token? token5) && token5.Represents(Types.Keyword, Definitions.Keywords.Static))
 			{
-				operations.Add(ParseOperation(subwalker));
+				members = statics;
+				subwalker.Index++;
+			}
+			if (subwalker.Peek(out Token? token6, 1) && token6.Represents(Types.Bracket, Definitions.Brackets.OpenParen))
+			{
+				members.Add(ParseOperation(subwalker));
 				continue;
 			}
 
-			data.Add(ParseData(subwalker));
+			members.Add(ParseData(subwalker));
 			if (!subwalker.Peek(out Token? token7)) throw new ExpectedIssue(Definitions.Separators.Semicolon, ~subwalker.RangePosition.End);
 			if (!token7.Represents(Types.Separator, Definitions.Separators.Semicolon)) throw new ExpectedIssue(Definitions.Separators.Semicolon, token7.RangePosition);
 			subwalker.Index++;
 		}
 		Token token8 = subwalker.Leave();
 
-		return new TypeNode(identifier, parameters, @base, [.. data], [.. operations], identifier.RangePosition >> token8.RangePosition);
+		return new TypeNode(identifier, parameters, @base, [.. statics], [.. instances], identifier.RangePosition >> token8.RangePosition);
 	}
 
 	private OperationNode ParseOperation(Walker walker)
 	{
-		Token? keyword = null;
-		if (walker.Peek(out Token? token) && token.Represents(Types.Keyword, Definitions.Keywords.Static))
-		{
-			keyword = token;
-			walker.Index++;
-		}
-
 		IdentifierNode identifier = ParseIdentifier(walker, "identifier");
 
 		ParameterNode[] parameters = ParseFormals(walker, identifier);
@@ -141,9 +140,7 @@ public class Parser
 
 		Node body = ParseStatement(walker);
 
-		Range<Position> range = identifier.RangePosition >> body.RangePosition;
-		if (keyword != null) range = keyword.RangePosition >> body.RangePosition;
-		return new OperationNode(keyword != null, identifier, parameters, result, body, range);
+		return new OperationNode(identifier, parameters, result, body, identifier.RangePosition >> body.RangePosition);
 	}
 
 	private ParameterNode[] ParseFormals(Walker walker, IdentifierNode identifier)

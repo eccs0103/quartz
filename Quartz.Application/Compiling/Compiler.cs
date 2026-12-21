@@ -219,7 +219,8 @@ internal class Compiler(Runtime runtime) : IVisitor<Frame, Typed>
 		string signature = $"{nodeIdentifier.Name}{Notation.Parameters(parameters.Select(parameter => parameter.Type))}";
 		Class result = node.Result.Accept(this, frame).ReadClass();
 		Scope scope = frame.Scope;
-		if (node.IsStatic)
+		bool isStatic = !(frame is Constructor);
+		if (isStatic)
 		{
 			scope = scope.GetSubscope(nodeIdentifier.Name);
 			scope.TryRegisterClass(Keywords.This, type);
@@ -227,7 +228,7 @@ internal class Compiler(Runtime runtime) : IVisitor<Frame, Typed>
 		else parameters = [new Parameter(Keywords.This, type.Tag), .. parameters];
 		Lazy<OperationContent> content = new(() => new Body(scope, type).Compile(parameters, body => node.Body.Accept(this, body)));
 		ScriptOperation operation = new(parameters, result.Tag, content, $"{type.Name}.{nodeIdentifier.Name}");
-		bool registered = node.IsStatic ? type.TryRegisterStatic(nodeIdentifier.Name, operation) : type.TryRegisterOperation(nodeIdentifier.Name, operation);
+		bool registered = isStatic ? type.TryRegisterStatic(nodeIdentifier.Name, operation) : type.TryRegisterOperation(nodeIdentifier.Name, operation);
 		if (!registered) throw new SymbolAlreadyDeclaredIssue(signature, nodeIdentifier.RangePosition);
 		return frame.Empty();
 	}
@@ -295,7 +296,7 @@ internal class Compiler(Runtime runtime) : IVisitor<Frame, Typed>
 	{
 		if (!frame.TryReadBody(out Body? context)) throw new InvalidOperationException("Type outside a module.");
 		Class type = context.Owner;
-		foreach (DataNode data in node.Data)
+		foreach (DataNode data in node.Instances.OfType<DataNode>())
 		{
 			if (!type.TryRegisterData(data.Identifier.Name)) throw new SymbolAlreadyDeclaredIssue(data.Identifier.Name, data.Identifier.RangePosition);
 		}
@@ -306,9 +307,25 @@ internal class Compiler(Runtime runtime) : IVisitor<Frame, Typed>
 		}
 		Parameter[] parameters = [.. node.Parameters.Select(parameter => new Parameter(parameter.Identifier.Name, parameter.Type.Accept(this, frame).ReadClass().Tag))];
 		Constructor constructor = new(frame.Scope, type);
-		Lazy<OperationContent> content = new(() => constructor.Compile(parameters, body => constructor.Build(node.Base?.Accept(this, body), node.Data.Select(data => data.Accept(this, body)))));
+		Lazy<OperationContent> content = new(() => constructor.Compile(parameters, body => constructor.Build(node.Base?.Accept(this, body), node.Instances.OfType<DataNode>().Select(data => data.Accept(this, body)))));
 		type.Constructor.TryRegisterOperation(new ScriptOperation(parameters, type.Tag, content, type.Name));
-		foreach (OperationNode operation in node.Operations) operation.Accept(this, constructor);
+		foreach (OperationNode operation in node.Instances.OfType<OperationNode>()) operation.Accept(this, constructor);
+		foreach (OperationNode operation in node.Statics.OfType<OperationNode>()) operation.Accept(this, frame);
+		foreach (DataNode data in node.Statics.OfType<DataNode>())
+		{
+			IdentifierNode nodeIdentifier = data.Identifier;
+			Class tag = data.Type.Accept(this, frame).ReadClass();
+			if (!type.TryRegisterStatic(nodeIdentifier.Name, tag.Tag)) throw new SymbolAlreadyDeclaredIssue(nodeIdentifier.Name, nodeIdentifier.RangePosition);
+			if (data.Value == null)
+			{
+				if (!tag.Tag.IsOptional()) throw new VariableNotInitializedIssue(nodeIdentifier.Name, nodeIdentifier.RangePosition);
+				continue;
+			}
+			Scope scope = frame.Scope.GetSubscope(nodeIdentifier.Name);
+			scope.TryRegisterClass(Keywords.This, type);
+			AssignmentNode assignment = new(new FieldNode(new IdentifierNode(Keywords.This, nodeIdentifier.RangePosition), nodeIdentifier, nodeIdentifier.RangePosition), data.Value, data.RangePosition);
+			new Body(scope, type).Compile([], body => assignment.Accept(this, body)).Invoke([], scope, data.RangePosition);
+		}
 		return frame.Empty();
 	}
 }

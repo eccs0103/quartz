@@ -8,11 +8,11 @@ Members
 	= Identifier, { ",", Identifier };
 
 Type
-	= Identifier, [ "<", Members, ">" ], Formals, [ "from", Designator, Invocation ], "{", { Data, ";"
-	| Operation }, "}";
+	= Identifier, [ "<", Members, ">" ], Formals, [ "from", Designator, Invocation ], "{", { [ "static" ], ( Data, ";"
+	| Operation ) }, "}";
 
 Operation
-	= [ "static" ], Identifier, Formals, Tag, Statement;
+	= Identifier, Formals, Tag, Statement;
 
 Formals
 	= "(", [ Parameters ], ")";

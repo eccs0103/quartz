@@ -1,11 +1,9 @@
 using Quartz.Shared.Helpers;
-using static Quartz.Domain.Definitions;
 
 namespace Quartz.Domain.Parsing;
 
-public class OperationNode(bool isStatic, IdentifierNode identifier, ParameterNode[] parameters, IdentifierNode result, Node body, Range<Position> range) : Node(range)
+public class OperationNode(IdentifierNode identifier, ParameterNode[] parameters, IdentifierNode result, Node body, Range<Position> range) : Node(range)
 {
-	public bool IsStatic { get; } = isStatic;
 	public IdentifierNode Identifier { get; } = identifier;
 	public ParameterNode[] Parameters { get; } = parameters;
 	public IdentifierNode Result { get; } = result;
@@ -13,7 +11,6 @@ public class OperationNode(bool isStatic, IdentifierNode identifier, ParameterNo
 
 	public override string ToString()
 	{
-		if (IsStatic) return $"{Keywords.Static} {Identifier}{Notation.Parameters(Parameters)} {Result} {Body}";
 		return $"{Identifier}{Notation.Parameters(Parameters)} {Result} {Body}";
 	}
 
