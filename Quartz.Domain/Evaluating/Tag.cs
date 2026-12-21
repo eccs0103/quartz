@@ -95,14 +95,6 @@ public class Tag : IEquatable<Tag>
 		return false;
 	}
 
-	public Tag Substitute(string[] generics, Tag[] arguments)
-	{
-		int index = Array.IndexOf(generics, Name);
-		if (index >= 0) return arguments[index];
-		if (Arguments.Length == 0) return this;
-		return new Tag(Template, [.. Arguments.Select(argument => argument.Substitute(generics, arguments))]);
-	}
-
 	public bool Equals(Tag? other)
 	{
 		return this == other;

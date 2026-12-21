@@ -105,9 +105,8 @@ public class Scope
 			arguments[index] = generic;
 		}
 		if (!definition.Accepts(arguments.Length)) return false;
-		Class assembled = definition.Assemble(tag, arguments, ~Position.Zero);
-		if (!TryRegisterClass(tag.Name, assembled)) return false;
-		type = assembled;
+		// Named after the argument classes, never re-read by name: inside MutableArray<Nullable<C>> the name C means Nullable<C>, so reading Nullable<C> again there never ends.
+		type = definition.Assemble(new Tag(tag.Template, [.. arguments.Select(argument => argument.Tag)]), arguments, this, ~Position.Zero);
 		return true;
 	}
 

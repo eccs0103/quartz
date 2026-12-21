@@ -78,7 +78,7 @@ public static class Reflection
 		string[] generics = GetGenerics(template);
 		Class[] arguments = [.. generics.Select(generic => new Class(new Tag(generic), new Scope(generic), null))];
 		Tag tag = new(template.Name, [.. arguments.Select(argument => argument.Tag)]);
-		Class assembled = template.Assemble(tag, arguments, ~Position.Zero);
+		Class assembled = template.Assemble(tag, arguments, new Scope(tag.Name), ~Position.Zero);
 		return FormatClass(assembled);
 	}
 

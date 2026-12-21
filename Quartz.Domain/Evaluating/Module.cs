@@ -4,9 +4,9 @@ namespace Quartz.Domain.Evaluating;
 
 public class Module(string name, Scope location) : Container(name, location)
 {
-	public bool TryRegisterTemplate(string name, string[] generics, Tag? @base, TemplateBuilder builder)
+	public bool TryRegisterTemplate(string name, string[] generics, Tag? @base, TemplateContent content)
 	{
-		return Location.TryRegisterTemplate(name, new Template(name, generics, @base, builder, Location));
+		return Location.TryRegisterTemplate(name, new Template(name, generics, @base, content, Location));
 	}
 
 	public bool TryReadTemplate(string name, [NotNullWhen(true)] out Template? template, bool deep = true)

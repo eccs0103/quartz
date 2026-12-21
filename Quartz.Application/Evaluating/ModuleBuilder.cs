@@ -14,10 +14,11 @@ internal class ModuleBuilder(Module module)
 		Expression<Func<Value, Value>> identity = static value => value;
 		if (generics.Length > 0)
 		{
-			void TemplateConstructor(Class type, Class[] parameters)
+			void TemplateConstructor(Class type, Scope scope)
 			{
 				type.Represent(representation);
 				type.Constructor.TryRegisterOperation(new NativeOperation([new Parameter("value", type.Tag)], type.Tag, identity));
+				Class[] parameters = [.. generics.Select(generic => scope.TryReadClass(new Tag(generic), out Class? argument, false) ? argument : throw new SymbolNotFoundIssue(generic, "Type class", ~Position.Zero))];
 				configurator.Invoke(new ClassBuilder(type), parameters);
 			}
 			if (!module.TryRegisterTemplate(name, generics, @base, TemplateConstructor)) throw new SymbolAlreadyDeclaredIssue(name, ~Position.Zero);

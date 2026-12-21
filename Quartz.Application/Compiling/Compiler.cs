@@ -43,9 +43,10 @@ internal class Compiler(Runtime runtime) : IVisitor<Frame, Typed>
 			if (!generic.TryReadClass(out Class? argument)) return generic;
 			generics[index] = argument;
 		}
-		Class type2 = template.Assemble(Tag.Parse(node.Name), generics, node.RangePosition);
-		if (!frame.Scope.TryRegisterClass(node.Name, type2)) return frame.Throw(new SymbolAlreadyDeclaredIssue(node.Name, node.RangePosition));
-		return frame.Constant(Tags.Type, type2);
+		Tag tag = new(nodeTarget.Name, [.. generics.Select(generic => generic.Tag)]);
+		if (frame.Scope.TryReadClass(tag, out Class? type2)) return frame.Constant(Tags.Type, type2);
+		Class type3 = template.Assemble(tag, generics, frame.Scope, node.RangePosition);
+		return frame.Constant(Tags.Type, type3);
 	}
 
 	public Typed Visit(Frame frame, TagNode node)
@@ -273,16 +274,27 @@ internal class Compiler(Runtime runtime) : IVisitor<Frame, Typed>
 			IdentifierNode nodeIdentifier = nodeType.Identifier;
 			Tag @base = Tags.Any;
 			if (nodeType.Base?.Target is IdentifierNode designator) @base = Tag.Parse(designator.Name);
+			if (nodeIdentifier is TemplateNode nodeTemplate)
+			{
+				if (!module.TryRegisterTemplate(nodeTemplate.Target.Name, [.. nodeTemplate.Generics.Select(generic => generic.Name)], @base, (type, scope) => nodeType.Accept(this, new Body(scope, type)))) throw new SymbolAlreadyDeclaredIssue(nodeTemplate.Target.Name, nodeIdentifier.RangePosition);
+				continue;
+			}
 			if (!module.TryRegisterClass(nodeIdentifier.Name, @base, out Class? _)) throw new SymbolAlreadyDeclaredIssue(nodeIdentifier.Name, nodeIdentifier.RangePosition);
 		}
-		foreach (TypeNode nodeType in node.Types) nodeType.Accept(this, frame);
+		foreach (TypeNode nodeType in node.Types)
+		{
+			IdentifierNode nodeIdentifier = nodeType.Identifier;
+			if (nodeIdentifier is TemplateNode) continue;
+			if (!frame.Scope.TryReadClass(Tag.Parse(nodeIdentifier.Name), out Class? type, false)) throw new SymbolNotFoundIssue(nodeIdentifier.Name, Types.Type, nodeIdentifier.RangePosition);
+			nodeType.Accept(this, new Body(frame.Scope, type));
+		}
 		return frame.Empty();
 	}
 
 	public Typed Visit(Frame frame, TypeNode node)
 	{
-		IdentifierNode nodeIdentifier = node.Identifier;
-		if (!frame.Scope.TryReadClass(Tag.Parse(nodeIdentifier.Name), out Class? type, false)) throw new SymbolNotFoundIssue(nodeIdentifier.Name, Types.Type, nodeIdentifier.RangePosition);
+		if (!frame.TryReadBody(out Body? context)) throw new InvalidOperationException("Type outside a module.");
+		Class type = context.Owner;
 		foreach (DataNode data in node.Data)
 		{
 			if (!type.TryRegisterData(data.Identifier.Name)) throw new SymbolAlreadyDeclaredIssue(data.Identifier.Name, data.Identifier.RangePosition);

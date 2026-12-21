@@ -8,9 +8,9 @@ Null(value Null) from Any() {
 	to_string() String;
 }
 
-Nullable<Content>(value Nullable<Content>) from Any() {
+Nullable<C>(value Nullable<C>) from Any() {
 	to_string() String;
-	get_value() Content;
+	get_value() C;
 }
 
 Boolean(value Boolean) from Any() {
@@ -157,7 +157,7 @@ String(value String) from ImmutableArray<Character>(value) {
 
 Sequence<Content>(value Sequence<Content>) from Any() {
 	next() Boolean;
-	current() Content;
+	current() C;
 }
 
 ImmutableArray<Content>(value ImmutableArray<Content>) from Any() {
@@ -179,9 +179,9 @@ Array<Content>(value Array<Content>) from ImmutableArray<Content>(value) {
 	[](index Number, value Content) Null;
 	reverse() Null;
 	sort() Null;
-	fill(value Content) Null;
-	fill(value Content, start Number) Null;
-	fill(value Content, start Number, end Number) Null;
+	fill(value C) Null;
+	fill(value C, start Number) Null;
+	fill(value C, start Number, end Number) Null;
 	swap(first Number, second Number) Null;
 }
 
