@@ -25,7 +25,7 @@ public sealed class ConsoleTests
 	[Fact]
 	public void Write_TwoValues_IsRefused()
 	{
-		Script.Write("\"a\", \"b\"").ShouldFail("No overload for 'write' matches arguments (Type, String, String)", 3, 1);
+		Script.Write("\"a\", \"b\"").ShouldFail("No overload for 'Console.write' matches arguments (String, String)", 3, 1);
 	}
 
 	[Fact]
@@ -64,6 +64,6 @@ public sealed class ConsoleTests
 	[Fact]
 	public void Read_NonTextMessage_IsRefused()
 	{
-		Script.RunMain("Console.read(1);").ShouldFail("No overload for 'read' matches arguments (Type, Number)", 3, 1);
+		Script.RunMain("Console.read(1);").ShouldFail("No overload for 'Console.read' matches arguments (Number)", 3, 1);
 	}
 }

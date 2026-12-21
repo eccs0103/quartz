@@ -117,8 +117,8 @@ public sealed class MathTests
 	[InlineData("5.clamp(10, 0)", "Argument 'maximum' must not be less than 'minimum'")]
 	[InlineData("5.clamp(0, nan)", "Argument 'maximum' must not be less than 'minimum'")]
 	[InlineData("'a'.clamp('f', 'b')", "Argument 'maximum' must not be less than 'minimum'")]
-	[InlineData("1.minimum('a')", "No overload for 'minimum' matches arguments (Number, Character)")]
-	[InlineData("Number.nope()", "No overload for 'nope' matches arguments (Type)")]
+	[InlineData("1.minimum('a')", "No overload for 'Number.minimum' matches arguments (Character)")]
+	[InlineData("Number.nope()", "No overload for 'Number.nope' matches arguments ()")]
 	public void Wrong_IsRefused(string expression, string message)
 	{
 		Script.Write(expression).ShouldFail(message, 3, 15);

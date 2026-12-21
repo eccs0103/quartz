@@ -21,20 +21,20 @@ public sealed class StringTests
 	[InlineData("\"abc\"[1.7]", "Index 1.7 is out of range [0 - 3)")]
 	[InlineData("\"abc\"[nan]", "Index nan is out of range [0 - 3)")]
 	[InlineData("\"abc\"[-0.5]", "Index -0.5 is out of range [0 - 3)")]
-	[InlineData("\"abc\"[\"0\"]", "No overload for '[]' matches arguments (String, String)")]
+	[InlineData("\"abc\"[\"0\"]", "No overload for 'String.[]' matches arguments (String)")]
 	public void Indexer_Wrong_IsRefused(string expression, string message)
 	{
 		Script.Write(expression).ShouldFail(message);
 	}
 
 	[Theory]
-	[InlineData("text String : \"abc\";\ntext[0] : 'z';", "No overload for '[]' matches arguments (String, Number, Character)")]
-	[InlineData("text String : \"abc\";\ntext.reverse();", "No overload for 'reverse' matches arguments (String)")]
-	[InlineData("text String : \"abc\";\ntext.sort();", "No overload for 'sort' matches arguments (String)")]
-	[InlineData("text String : \"abc\";\ntext.fill('x');", "No overload for 'fill' matches arguments (String, Character)")]
-	[InlineData("text String : \"abc\";\ntext.fill('x', 1);", "No overload for 'fill' matches arguments (String, Character, Number)")]
-	[InlineData("text String : \"abc\";\ntext.fill('x', 0, 1);", "No overload for 'fill' matches arguments (String, Character, Number, Number)")]
-	[InlineData("text String : \"abc\";\ntext.swap(0, 1);", "No overload for 'swap' matches arguments (String, Number, Number)")]
+	[InlineData("text String : \"abc\";\ntext[0] : 'z';", "No overload for 'String.[]' matches arguments (Number, Character)")]
+	[InlineData("text String : \"abc\";\ntext.reverse();", "No overload for 'String.reverse' matches arguments ()")]
+	[InlineData("text String : \"abc\";\ntext.sort();", "No overload for 'String.sort' matches arguments ()")]
+	[InlineData("text String : \"abc\";\ntext.fill('x');", "No overload for 'String.fill' matches arguments (Character)")]
+	[InlineData("text String : \"abc\";\ntext.fill('x', 1);", "No overload for 'String.fill' matches arguments (Character, Number)")]
+	[InlineData("text String : \"abc\";\ntext.fill('x', 0, 1);", "No overload for 'String.fill' matches arguments (Character, Number, Number)")]
+	[InlineData("text String : \"abc\";\ntext.swap(0, 1);", "No overload for 'String.swap' matches arguments (Number, Number)")]
 	public void Change_IsRefused(string code, string message)
 	{
 		Script.RunMain(code).ShouldFail(message);

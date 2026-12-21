@@ -121,8 +121,8 @@ public sealed class ControlFlowTests
 	}
 
 	[Theory]
-	[InlineData("for (item Number in 5) { }", "No overload for 'next' matches arguments (Number)")]
-	[InlineData("for (item Number in null) { }", "No overload for 'next' matches arguments (Null)")]
+	[InlineData("for (item Number in 5) { }", "No overload for 'Number.next' matches arguments ()")]
+	[InlineData("for (item Number in null) { }", "No overload for 'Null.next' matches arguments ()")]
 	public void For_OverNonCollection_IsRefused(string code, string message)
 	{
 		Script.RunMain(code).ShouldFail(message, 3, 1);

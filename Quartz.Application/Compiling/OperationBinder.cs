@@ -3,6 +3,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Linq.Expressions;
 using System.Runtime.CompilerServices;
 using Quartz.Domain.Evaluating;
+using Quartz.Domain.Exceptions.Semantic;
 
 namespace Quartz.Application.Compiling;
 
@@ -18,7 +19,8 @@ internal class OperationBinder(Site site, Scope scope) : CallSiteBinder
 		Typed[] typed = [.. parameters.Zip(tags, frame.Wrap)];
 		Expression test = Expression.Constant(true);
 		foreach ((ParameterExpression parameter, Tag tag) in parameters.Zip(tags)) test = Expression.AndAlso(test, Expression.Equal(Expression.Property(parameter, nameof(Value.Tag)), Expression.Constant(tag)));
-		Expression result = Miss(parameters[0], tags);
+		if (values[0].Content is Class) test = Expression.AndAlso(test, Expression.ReferenceEqual(Expression.Property(parameters[0], nameof(Value.Content)), Expression.Constant(values[0].Content)));
+		Expression result = Miss(parameters[0], values[0], tags);
 		if (TryReadOwned(values[0], [.. tags.Skip(1)], out Operation? owned))
 		{
 			test = Expression.AndAlso(test, Expression.ReferenceEqual(Expression.Property(parameters[0], nameof(Value.Content)), Expression.Constant(values[0].Content)));
@@ -28,9 +30,11 @@ internal class OperationBinder(Site site, Scope scope) : CallSiteBinder
 		return Expression.IfThen(test, Expression.Return(exit, result));
 	}
 
-	protected virtual Expression Miss(ParameterExpression receiver, Tag[] tags)
+	protected virtual Expression Miss(ParameterExpression receiver, Value value, Tag[] tags)
 	{
-		return Expression.Throw(Expression.Constant(Site.Refuse(tags)), typeof(Value));
+		string owner = value.Tag.Name;
+		if (value.Content is Class type) owner = type.Name;
+		return Expression.Throw(Expression.Constant(Site.Refuse(owner, [.. tags.Skip(1)])), typeof(Value));
 	}
 
 	private bool TryReadOwned(Value receiver, Tag[] tags, [NotNullWhen(true)] out Operation? operation)
@@ -49,7 +53,7 @@ internal class OperationBinder(Site site, Scope scope) : CallSiteBinder
 
 internal class SpreadBinder(Site site, Scope scope) : OperationBinder(site, scope)
 {
-	protected override Expression Miss(ParameterExpression receiver, Tag[] tags)
+	protected override Expression Miss(ParameterExpression receiver, Value value, Tag[] tags)
 	{
 		return receiver;
 	}
@@ -57,8 +61,8 @@ internal class SpreadBinder(Site site, Scope scope) : OperationBinder(site, scop
 
 internal class OperatorBinder(Site site, Scope scope) : OperationBinder(site, scope)
 {
-	protected override Expression Miss(ParameterExpression receiver, Tag[] tags)
+	protected override Expression Miss(ParameterExpression receiver, Value value, Tag[] tags)
 	{
-		return Expression.Throw(Expression.Constant(Site.Refuse([.. tags.Skip(1)])), typeof(Value));
+		return Expression.Throw(Expression.Constant(new NoMatchingOverloadIssue(Site.Name, [.. tags.Skip(1).Select(tag => tag.Name)], Site.Miss)), typeof(Value));
 	}
 }

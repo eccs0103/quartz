@@ -84,9 +84,9 @@ public sealed class NumberTests
 	}
 
 	[Theory]
-	[InlineData("(1).length()", "No overload for 'length' matches arguments (Number)")]
-	[InlineData("(1).to_string(\"2\")", "No overload for 'to_string' matches arguments (Number, String)")]
-	[InlineData("Number.nope()", "No overload for 'nope' matches arguments (Type)")]
+	[InlineData("(1).length()", "No overload for 'Number.length' matches arguments ()")]
+	[InlineData("(1).to_string(\"2\")", "No overload for 'Number.to_string' matches arguments (String)")]
+	[InlineData("Number.nope()", "No overload for 'Number.nope' matches arguments ()")]
 	[InlineData("(1).nope", "Member variable 'nope' not found")]
 	[InlineData("(1).to_string", "Member variable 'to_string' not found")]
 	[InlineData("\"abc\".length", "Member variable 'length' not found")]

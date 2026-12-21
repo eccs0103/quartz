@@ -52,7 +52,7 @@ public sealed class SequenceTests
 	[Fact]
 	public void Sequence_HasNoIndex()
 	{
-		Script.Write("Iterator.range(3)[0]").ShouldFail("No overload for '[]' matches arguments (Sequence<Number>, Number)");
+		Script.Write("Iterator.range(3)[0]").ShouldFail("No overload for 'Sequence<Number>.[]' matches arguments (Number)");
 	}
 
 	[Fact]

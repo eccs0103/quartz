@@ -48,8 +48,8 @@ public sealed class IteratorTests
 	[InlineData("Iterator.range(0, 5, infinity)", "Argument 'step' must be a finite number other than 0")]
 	[InlineData("Iterator.range('a', 'c', 0)", "Argument 'step' must be a finite number other than 0")]
 	[InlineData("Iterator.range('a', 'e', 1.5)", "Argument 'step' must be a whole number")]
-	[InlineData("Iterator.range('a', 5)", "No overload for 'range' matches arguments (Type, Character, Number)")]
-	[InlineData("Iterator.range()", "No overload for 'range' matches arguments (Type)")]
+	[InlineData("Iterator.range('a', 5)", "No overload for 'Iterator.range' matches arguments (Character, Number)")]
+	[InlineData("Iterator.range()", "No overload for 'Iterator.range' matches arguments ()")]
 	public void Range_Wrong_IsRefused(string range, string message)
 	{
 		List(range).ShouldFail(message);

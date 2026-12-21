@@ -95,7 +95,9 @@ internal record Typed(Expression Content, Class Type, Frame Frame)
 	{
 		if (!IsExact || arguments.Any(argument => !argument.IsExact)) return Dispatch(new OperationBinder(site, Frame.Scope), arguments);
 		Tag[] tags = [Type.Tag, .. arguments.Select(argument => argument.Type.Tag)];
-		if (!Type.TryReadOperation(site.Name, tags, Frame.Scope, out Operation? operation)) return Frame.Block([this, .. arguments]).Fail(site.Refuse(tags));
+		string owner = Type.Name;
+		if (TryReadClass(out Class? type)) owner = type.Name;
+		if (!Type.TryReadOperation(site.Name, tags, Frame.Scope, out Operation? operation)) return Frame.Block([this, .. arguments]).Fail(site.Refuse(owner, [.. tags.Skip(1)]));
 		return Frame.Call(operation, [this, .. arguments], site.Range);
 	}
 

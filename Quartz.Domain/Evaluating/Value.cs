@@ -173,7 +173,7 @@ public abstract class Value(Tag tag, object content)
 		for (int index = 0; index < arguments.Length; index++) tags[index + 1] = arguments[index].Tag;
 		if (!location.TryReadClass(Tag, out Class? type)) throw new SymbolNotFoundIssue(Tag.Name, "Type class", range);
 
-		if (!type.TryReadOperation(name, tags, location, out Operation? operation)) throw new NoMatchingOverloadIssue(name, [.. tags.Select(tag => tag.Name)], range);
+		if (!type.TryReadOperation(name, tags, location, out Operation? operation)) throw new NoMatchingOverloadIssue($"{Tag.Name}.{name}", [.. tags.Skip(1).Select(tag => tag.Name)], range);
 		return operation.Invoke([this, .. arguments], location, range);
 	}
 }

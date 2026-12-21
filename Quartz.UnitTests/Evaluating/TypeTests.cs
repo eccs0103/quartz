@@ -109,4 +109,58 @@ public sealed class TypeTests
 	{
 		Script.Run("Box() { }\nBox() { }\nDeveloper() { static main() Null { } }").ShouldFail("Symbol 'Box' is already declared", 2, 1);
 	}
+
+	[Fact]
+	public void Template_NamesItself_Runs()
+	{
+		Script.Run($"{Imports}Node<C>(content C, next Nullable<Node<C>>) {{\n_content C : content;\n_next Nullable<Node<C>> : next;\nstatic of(content C) Node<C> return this(content, null);\nstatic of(content C, next Node<C>) Node<C> return this(content, next);\ncontent() C return this._content;\nnext() Nullable<Node<C>> return this._next;\n}}\nDeveloper() {{\nstatic main() Null {{ current Nullable<Node<Number>> : Node<Number>.of(1, Node<Number>.of(2, Node<Number>.of(3))); while (current != null) {{ Console.write(current.content()); current : current.next(); }} words Node<String> : Node<String>.of(\"a\"); Console.write(words.content()); }}\n}}").ShouldPrint("1", "2", "3", "a");
+	}
+
+	[Fact]
+	public void Template_TwoGenerics_SwapsOrder()
+	{
+		Script.Run($"{Imports}Pair<F, S>(first F, second S) {{\n_first F : first;\n_second S : second;\nstatic of(first F, second S) Pair<F, S> return this(first, second);\nfirst() F return this._first;\nswap() Pair<S, F> return Pair<S, F>.of(this._second, this._first);\n}}\nDeveloper() {{\nstatic main() Null {{ pair Pair<String, Number> : Pair<String, Number>.of(\"age\", 30); swapped Pair<Number, String> : pair.swap(); Console.write(\"{{pair.first()}} {{swapped.first()}}\"); }}\n}}").ShouldPrint("age 30");
+	}
+
+	[Fact]
+	public void Template_ExtendsTemplate_PassesItsGeneric()
+	{
+		Script.Run($"{Imports}Box<C>(content C) {{\n_content C : content;\ncontent() C return this._content;\n}}\nLabeled<C>(label String, content C) from Box<C>(content) {{\n_label String : label;\nstatic of(label String, content C) Labeled<C> return this(label, content);\nlabel() String return this._label;\n}}\nDeveloper() {{\nstatic main() Null {{ price Labeled<Number> : Labeled<Number>.of(\"price\", 25); box Box<Number> : price; Console.write(\"{{price.label()}} {{box.content()}}\"); }}\n}}").ShouldPrint("price 25");
+	}
+
+	[Fact]
+	public void Template_WrongContent_IsRefused()
+	{
+		Script.Run("Node<C>(content C) {\n_content C : content;\nstatic of(content C) Node<C> return this(content);\n}\nDeveloper() {\nstatic main() Null { numbers Node<Number> : Node<Number>.of(\"a\"); }\n}").ShouldFail("No overload for 'Node<Number>.of' matches arguments (String)", 6, 45);
+	}
+
+	[Fact]
+	public void Template_WrongArgumentCount_IsRefused()
+	{
+		Script.Run("Box<C>(content C) { }\nDeveloper() {\nstatic main() Null { box Box<Number, String> : null; }\n}").ShouldFail("'Box' expects 1 argument(s), but got 2", 3, 26);
+	}
+
+	[Fact]
+	public void StaticData_KeepsOneValuePerType()
+	{
+		Script.Run($"{Imports}Counter(count Number) {{\nstatic _made Number : 0;\nstatic _shared Counter : this(100);\n_count Number : count;\nstatic new(count Number) Counter {{ this._made : this._made + 1; return this(count); }}\nstatic shared() Counter return this._shared;\nstatic made() Number return this._made;\ncount() Number return this._count;\n}}\nDeveloper() {{\nstatic main() Null {{ Counter.new(1); Counter.new(2); Console.write(Counter.made()); Console.write(Counter.shared().count()); Console.write(Counter.shared() = Counter.shared()); }}\n}}").ShouldPrint("2", "100", "true");
+	}
+
+	[Fact]
+	public void StaticData_OutsideType_IsRefused()
+	{
+		Script.Run("Box() {\nstatic _size Number : 1;\n}\nDeveloper() {\nstatic main() Null Box._size;\n}").ShouldFail("Symbol '_size' is not accessible", 5, 24);
+	}
+
+	[Fact]
+	public void StaticData_WithoutValue_MustBeOptional()
+	{
+		Script.Run("Box() {\nstatic _size Number;\n}\nDeveloper() { static main() Null { } }").ShouldFail("Variable '_size' must be initialized", 2, 8);
+	}
+
+	[Fact]
+	public void StaticData_SameNameAsOperation_IsRefused()
+	{
+		Script.Run("Box() {\nsize() Number return 1;\nstatic size Number : 1;\n}\nDeveloper() { static main() Null { } }").ShouldFail("Symbol 'size' is already declared", 3, 8);
+	}
 }
