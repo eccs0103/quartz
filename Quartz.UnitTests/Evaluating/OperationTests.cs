@@ -191,16 +191,16 @@ public sealed class OperationTests
 	[Theory]
 	[InlineData("Counter()", "Counter")]
 	[InlineData("Shelf<C>()", "Shelf<Number>")]
-	public void Operation_BareName_IsAFunction(string declaration, string type)
+	public void Operation_BareName_IsNotFound(string declaration, string type)
 	{
-		Script.Run($"{Imports}{declaration} {{ static new() {declaration.Replace("()", string.Empty)} return this(); size() Number return 1; show() Null Console.write(size); }}\nDeveloper() {{ static main() Null {type}.new().show(); }}").ShouldPrint("[instance Function]");
+		Script.Run($"{Imports}{declaration} {{ static new() {declaration.Replace("()", string.Empty)} return this(); size() Number return 1; show() Null Console.write(size); }}\nDeveloper() {{ static main() Null {type}.new().show(); }}").ShouldFail("Variable 'size' not found");
 	}
 
 	[Theory]
 	[InlineData("Counter()", "Counter")]
 	[InlineData("Shelf<C>()", "Shelf<Number>")]
-	public void Operation_NamedLikeType_HidesTheType(string declaration, string type)
+	public void Operation_NamedLikeType_KeepsTheType(string declaration, string type)
 	{
-		Script.Run($"{Imports}{declaration} {{ static new() {declaration.Replace("()", string.Empty)} return this(); Number() Number return 1; show() Number return this.Number(); }}\nDeveloper() {{ static main() Null Console.write({type}.new().show()); }}").ShouldFail("Expected type 'Type', but got 'Function'");
+		Script.Run($"{Imports}{declaration} {{ static new() {declaration.Replace("()", string.Empty)} return this(); Number() Number return 1; show() Number return this.Number(); }}\nDeveloper() {{ static main() Null Console.write({type}.new().show()); }}").ShouldPrint("1");
 	}
 }

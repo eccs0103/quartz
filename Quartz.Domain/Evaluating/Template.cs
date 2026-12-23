@@ -3,7 +3,7 @@ using Quartz.Shared.Helpers;
 
 namespace Quartz.Domain.Evaluating;
 
-public delegate void TemplateContent(Class type, Class[] arguments);
+public delegate void TemplateContent(Container container, Class type, Class[] arguments);
 
 public class Template(string name, string[] generics, Tag? @base, TemplateContent content, Container parent) : Container(name, parent)
 {
@@ -32,7 +32,7 @@ public class Template(string name, string[] generics, Tag? @base, TemplateConten
 		Class type = new(tag, @base, container);
 		// Registered before building: a template that names itself (Node<C> holding Nullable<Node<C>>) must find this class, not assemble it again.
 		Variants.Add(tag, type);
-		content.Invoke(type, arguments);
+		content.Invoke(container, type, arguments);
 		return type;
 	}
 }

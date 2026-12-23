@@ -10,10 +10,10 @@ internal class ModuleBuilder(Module module)
 {
 	public void DeclareClass(string name, string[] generics, Parameter[] parameters, Tag? @base, Type representation, ClassConfigurator configurator)
 	{
-		void Configure(Class type, Class[] arguments)
+		void Configure(Container container, Class type, Class[] arguments)
 		{
 			type.Represent(representation);
-			configurator.Invoke(new ClassBuilder(type, parameters), arguments);
+			configurator.Invoke(new ClassBuilder(container, type, parameters), arguments);
 		}
 
 		if (generics.Length > 0)
@@ -23,6 +23,6 @@ internal class ModuleBuilder(Module module)
 		}
 		Class type = new(new Tag(name), @base, module);
 		if (!module.TryRegister(name, type)) throw new SymbolAlreadyDeclaredIssue(name, ~Position.Zero);
-		Configure(type, []);
+		Configure(module, type, []);
 	}
 }

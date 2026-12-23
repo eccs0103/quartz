@@ -284,7 +284,7 @@ internal class Compiler(Runtime runtime, Module module) : IVisitor<Frame, Typed>
 			if (nodeType.Base?.Target is IdentifierNode designator) @base = Tag.Parse(designator.Name);
 			if (nodeIdentifier is TemplateNode nodeTemplate)
 			{
-				Template template = new(nodeTemplate.Target.Name, [.. nodeTemplate.Generics.Select(generic => generic.Name)], @base, (type, _) => nodeType.Accept(this, new Body(type.Prototype.GetSubscope(type.Name), type)), module);
+				Template template = new(nodeTemplate.Target.Name, [.. nodeTemplate.Generics.Select(generic => generic.Name)], @base, (container, type, _) => nodeType.Accept(this, new Body(container.GetSubscope(type.Name), type)), module);
 				if (frame.IsVisible(template.Name) || !module.TryRegister(template.Name, template)) throw new SymbolAlreadyDeclaredIssue(nodeTemplate.Target.Name, nodeIdentifier.RangePosition);
 				continue;
 			}
@@ -295,7 +295,7 @@ internal class Compiler(Runtime runtime, Module module) : IVisitor<Frame, Typed>
 			IdentifierNode nodeIdentifier = nodeType.Identifier;
 			if (nodeIdentifier is TemplateNode) continue;
 			if (!module.TryRead(nodeIdentifier.Name, out Class? type)) throw new SymbolNotFoundIssue(nodeIdentifier.Name, Types.Type, nodeIdentifier.RangePosition);
-			nodeType.Accept(this, new Body(type.Prototype.GetSubscope(type.Name), type));
+			nodeType.Accept(this, new Body(module.GetSubscope(type.Name), type));
 		}
 		return frame.Empty();
 	}

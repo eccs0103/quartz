@@ -13,14 +13,14 @@ internal class ClassBuilder
 {
 	private Class Type { get; }
 
-	public ClassBuilder(Class type, Parameter[] parameters)
+	public ClassBuilder(Container container, Class type, Parameter[] parameters)
 	{
 		Type = type;
 		Tag tag = type.Tag;
 		Expression<Func<Value>> root = () => new Instance(tag);
 		Expression<Func<Value, Value>> identity = static value => value;
 		Operation constructor = new NativeOperation([], tag, root);
-		Parameter[] formals = [.. parameters.Select(parameter => new Parameter(parameter.Name, type.Prototype.GetSubscope(type.Name).TryReadClass(parameter.Type, out Class? known) ? known.Tag : throw new SymbolNotFoundIssue(parameter.Type.Name, "Type class", ~Position.Zero)))];
+		Parameter[] formals = [.. parameters.Select(parameter => new Parameter(parameter.Name, container.GetSubscope(type.Name).TryReadClass(parameter.Type, out Class? known) ? known.Tag : throw new SymbolNotFoundIssue(parameter.Type.Name, "Type class", ~Position.Zero)))];
 		if (formals.Length > 0) constructor = new NativeOperation(formals, tag, identity);
 		type.Constructor.TryRegister(constructor.Name, constructor);
 	}
