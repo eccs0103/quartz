@@ -48,7 +48,7 @@ public sealed class InterpreterTests
 	[Fact]
 	public void Run_OutputBeforeIssue_IsKept()
 	{
-		Script.Run("from \"system\" use { Console };\nDeveloper() { static main() Null { Console.write(1); Console.write(missing); } }").Output.ShouldBe("1\nError: Variable 'missing' not found\n    at script.qrz, Developer.main (line 2 column 68)\n");
+		Script.Run("from \"environment\" use { Console };\nDeveloper() { static main() Null { Console.write(1); Console.write(missing); } }").Output.ShouldBe("1\nError: Variable 'missing' not found\n    at script.qrz, Developer.main (line 2 column 68)\n");
 	}
 
 	[Fact]
@@ -56,7 +56,7 @@ public sealed class InterpreterTests
 	{
 		Interpreter interpreter = new(new Interpreter.Options(true, true));
 
-		(bool success, string _) = Capture(() => interpreter.Run("Developer() { static main() Null { } }", "script.qrz"), string.Empty);
+		(bool success, string _) = Capture(() => interpreter.Run("Developer() { static main() Null { } }", "script.qrz", []), string.Empty);
 
 		success.ShouldBeTrue();
 	}
@@ -68,9 +68,9 @@ public sealed class InterpreterTests
 		try
 		{
 			string path = Path.Combine(folder, "script.qrz");
-			File.WriteAllText(path, "from \"system\" use { Console };\nDeveloper() { static main() Null Console.write(\"from file\"); }");
+			File.WriteAllText(path, "from \"environment\" use { Console };\nDeveloper() { static main() Null Console.write(\"from file\"); }");
 
-			Capture(() => new Interpreter().RunScriptMode(path), string.Empty).ShouldBe((true, "from file\n"));
+			Capture(() => new Interpreter().RunScriptMode(path, []), string.Empty).ShouldBe((true, "from file\n"));
 		}
 		finally
 		{
@@ -87,7 +87,7 @@ public sealed class InterpreterTests
 			string path = Path.Combine(folder, "script.qrz");
 			File.WriteAllText(path, "Developer() { static main() Null missing(); }");
 
-			Capture(() => new Interpreter().RunScriptMode(path), string.Empty).ShouldBe((false, $"Error: Type 'missing' not found\n    at {path}, Developer.main (line 1 column 34)\n"));
+			Capture(() => new Interpreter().RunScriptMode(path, []), string.Empty).ShouldBe((false, $"Error: Type 'missing' not found\n    at {path}, Developer.main (line 1 column 34)\n"));
 		}
 		finally
 		{
@@ -100,7 +100,7 @@ public sealed class InterpreterTests
 	{
 		string path = Path.Combine(Path.GetTempPath(), $"{Guid.NewGuid()}.qrz");
 
-		(bool success, string output) = Capture(() => new Interpreter().RunScriptMode(path), string.Empty);
+		(bool success, string output) = Capture(() => new Interpreter().RunScriptMode(path, []), string.Empty);
 
 		success.ShouldBeFalse();
 		output.ShouldStartWith($"Unable to read code at '{path}': ");
@@ -110,7 +110,7 @@ public sealed class InterpreterTests
 	[Fact]
 	public void RunInteractiveMode_RunsEachProgram()
 	{
-		string input = "from \"system\" use { Console };\nDeveloper() { static main() Null Console.write(1); }\n\nDeveloper() { static main() Null Console.write(2); }\n\nfrom \"system\" use { Console };\nDeveloper() { static main() Null Console.write(3); }\n";
+		string input = "from \"environment\" use { Console };\nDeveloper() { static main() Null Console.write(1); }\n\nDeveloper() { static main() Null Console.write(2); }\n\nfrom \"environment\" use { Console };\nDeveloper() { static main() Null Console.write(3); }\n";
 
 		(bool _, string output) = Capture(() =>
 		{
@@ -124,7 +124,7 @@ public sealed class InterpreterTests
 	[Fact]
 	public void RunInteractiveMode_ProgramReadsFollowingLines()
 	{
-		string input = "from \"system\" use { Console };\nDeveloper() { static main() Null Console.write(Console.read()); }\n";
+		string input = "from \"environment\" use { Console };\nDeveloper() { static main() Null Console.write(Console.read()); }\n";
 
 		(bool _, string output) = Capture(() =>
 		{
@@ -147,7 +147,7 @@ public sealed class InterpreterTests
 			(bool success, string output) = Capture(() => new Interpreter().WriteHeader(), string.Empty);
 
 			success.ShouldBeTrue();
-			output.ShouldBe($"{Path.Combine(folder, "global.header.qrz")}\n{Path.Combine(folder, "system.header.qrz")}\n");
+			output.ShouldBe($"{Path.Combine(folder, "global.header.qrz")}\n{Path.Combine(folder, "environment.header.qrz")}\n{Path.Combine(folder, "generators.header.qrz")}\n{Path.Combine(folder, "containers.header.qrz")}\n");
 			File.ReadAllText(Path.Combine(folder, "global.header.qrz")).ShouldStartWith("Any() {\n");
 		}
 		finally

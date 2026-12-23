@@ -37,9 +37,9 @@ internal class Program
 			return;
 		}
 
-		if (arguments.Length == 2 && arguments[0] == PathOption)
+		if (arguments.Length >= 2 && arguments[0] == PathOption)
 		{
-			if (!interpreter.RunScriptMode(arguments[1])) Environment.ExitCode = 1;
+			if (!interpreter.RunScriptMode(arguments[1], [.. arguments.Skip(2)])) Environment.ExitCode = 1;
 			return;
 		}
 
@@ -51,7 +51,7 @@ internal class Program
 
 		Console.Error.WriteLine($"No overload of {Name} takes ({Notation.List(arguments)}). Use one of:");
 		Console.Error.WriteLine($"\t{Name}");
-		Console.Error.WriteLine($"\t{Name} {PathOption} <path>");
+		Console.Error.WriteLine($"\t{Name} {PathOption} <path> [arguments…]");
 		Console.Error.WriteLine($"\t{Name} {HeaderOption}");
 		Environment.ExitCode = 1;
 	}

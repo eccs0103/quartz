@@ -4,7 +4,7 @@ namespace Quartz.UnitTests.Fixtures;
 
 public static class Script
 {
-	private const string Imports = "from \"system\" use { Console, Random };";
+	private const string Imports = "from \"environment\" use { Console }; from \"generators\" use { Random };";
 
 	private static Interpreter Interpreter { get; } = new();
 
@@ -22,7 +22,7 @@ public static class Script
 		Console.SetIn(new StringReader(input));
 		try
 		{
-			bool success = Interpreter.Run(code, "script.qrz");
+			bool success = Interpreter.Run(code, "script.qrz", []);
 			return new Outcome(success, writer.ToString().ReplaceLineEndings("\n"));
 		}
 		finally

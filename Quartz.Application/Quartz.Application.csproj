@@ -7,6 +7,10 @@
 	</PropertyGroup>
 
 	<ItemGroup>
+		<EmbeddedResource Include="Evaluating\*.qrz" LogicalName="%(Filename)%(Extension)" />
+	</ItemGroup>
+
+	<ItemGroup>
 		<ProjectReference Include="..\Quartz.Domain\Quartz.Domain.csproj" />
 		<ProjectReference Include="..\Quartz.Shared\Quartz.Shared.csproj" />
 	</ItemGroup>

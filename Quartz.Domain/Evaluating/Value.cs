@@ -93,11 +93,6 @@ public abstract class Value(Tag tag, object content)
 		return new Value<string>(Tag.Error, message);
 	}
 
-	public static Value Random(Random random)
-	{
-		return new Value<Random>(Tags.Random, random);
-	}
-
 	public static Value From(Tag tag, object content)
 	{
 		switch (content)

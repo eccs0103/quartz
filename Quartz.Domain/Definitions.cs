@@ -47,7 +47,10 @@ public static class Definitions
 		public const string Iterator = "Iterator";
 		public const string Error = "Error";
 		public const string Console = "Console";
-		public const string Random = "Random";
+		public const string Entropy = "Entropy";
+		public const string Clock = "Clock";
+		public const string Process = "Process";
+		public const string File = "File";
 		public const string Developer = "Developer";
 	}
 
@@ -56,7 +59,9 @@ public static class Definitions
 		public const string Mark = "@";
 		public const string Global = $"{Mark}global";
 		public const string Workspace = $"{Mark}workspace";
-		public const string System = "system";
+		public const string Environment = "environment";
+		public const string Generators = "generators";
+		public const string Containers = "containers";
 	}
 
 	public static class Headers

@@ -1,0 +1,254 @@
+Pair<K, V>(key K, value V) {
+	_key K : key;
+	_value V : value;
+
+	static new(key K, value V) Pair<K, V> return this(key, value);
+
+	key() K return this._key;
+
+	value() V return this._value;
+}
+
+List<C>() {
+	_values MutableArray<Nullable<C>> : MutableArray<Nullable<C>>.filled(4, null);
+	_length Number : 0;
+
+	static new() List<C> return this();
+
+	// @BlameCaller
+	get(index Number) C {
+		if (!index.is_integer() or index < 0 or index >= this._length) throw Error.new("Index {index} is out of range [0 - {this._length})");
+		return this._values[index];
+	}
+
+	// @BlameCaller
+	set(index Number, value C) Null {
+		if (!index.is_integer() or index < 0 or index >= this._length) throw Error.new("Index {index} is out of range [0 - {this._length})");
+		this._values[index] : value;
+	}
+
+	add(value C) Null {
+		if (this._length = this._values.length()) {
+			larger MutableArray<Nullable<C>> : MutableArray<Nullable<C>>.filled(this._length * 2, null);
+			for (index Number in Iterator.range(this._length)) larger[index] : this._values[index];
+			this._values : larger;
+		}
+		this._values[this._length] : value;
+		this._length : this._length + 1;
+	}
+
+	// @BlameCaller
+	remove(index Number) C {
+		value C : this.get(index);
+		for (position Number in Iterator.range(index, this._length - 1)) this._values[position] : this._values[position + 1];
+		this._length : this._length - 1;
+		this._values[this._length] : null;
+		return value;
+	}
+
+	length() Number return this._length;
+
+	contains(value C) Boolean {
+		for (index Number in Iterator.range(this._length)) {
+			if (this._values[index] = value) return true;
+		}
+		return false;
+	}
+
+	values() Sequence<C> return Walk<C>.new(this._values, this._length);
+}
+
+Set<C>() {
+	_items List<C> : List<C>.new();
+
+	static new() Set<C> return this();
+
+	add(value C) Boolean {
+		if (this._items.contains(value)) return false;
+		this._items.add(value);
+		return true;
+	}
+
+	remove(value C) Boolean {
+		for (index Number in Iterator.range(this._items.length())) {
+			if (this._items.get(index) = value) {
+				this._items.remove(index);
+				return true;
+			}
+		}
+		return false;
+	}
+
+	contains(value C) Boolean return this._items.contains(value);
+
+	length() Number return this._items.length();
+
+	values() Sequence<C> return this._items.values();
+}
+
+Map<K, V>() {
+	_entries List<Pair<K, V>> : List<Pair<K, V>>.new();
+
+	static new() Map<K, V> return this();
+
+	get(key K) Nullable<V> {
+		for (index Number in Iterator.range(this._entries.length())) {
+			entry Pair<K, V> : this._entries.get(index);
+			if (entry.key() = key) return entry.value();
+		}
+		return null;
+	}
+
+	set(key K, value V) Null {
+		for (index Number in Iterator.range(this._entries.length())) {
+			if (this._entries.get(index).key() = key) {
+				this._entries.set(index, Pair<K, V>.new(key, value));
+				return;
+			}
+		}
+		this._entries.add(Pair<K, V>.new(key, value));
+	}
+
+	remove(key K) Boolean {
+		for (index Number in Iterator.range(this._entries.length())) {
+			if (this._entries.get(index).key() = key) {
+				this._entries.remove(index);
+				return true;
+			}
+		}
+		return false;
+	}
+
+	contains(key K) Boolean {
+		for (index Number in Iterator.range(this._entries.length())) {
+			if (this._entries.get(index).key() = key) return true;
+		}
+		return false;
+	}
+
+	length() Number return this._entries.length();
+
+	entries() Sequence<Pair<K, V>> return this._entries.values();
+}
+
+Stack<C>() {
+	_items List<C> : List<C>.new();
+
+	static new() Stack<C> return this();
+
+	push(value C) Null this._items.add(value);
+
+	// @BlameCaller
+	pop() C {
+		if (this._items.length() = 0) throw Error.new("Stack is empty");
+		return this._items.remove(this._items.length() - 1);
+	}
+
+	peek() Nullable<C> {
+		if (this._items.length() = 0) return null;
+		return this._items.get(this._items.length() - 1);
+	}
+
+	length() Number return this._items.length();
+}
+
+Queue<C>() {
+	_items List<C> : List<C>.new();
+
+	static new() Queue<C> return this();
+
+	enqueue(value C) Null this._items.add(value);
+
+	// @BlameCaller
+	dequeue() C {
+		if (this._items.length() = 0) throw Error.new("Queue is empty");
+		return this._items.remove(0);
+	}
+
+	peek() Nullable<C> {
+		if (this._items.length() = 0) return null;
+		return this._items.get(0);
+	}
+
+	length() Number return this._items.length();
+}
+
+LinkedNode<C>(content C, next Nullable<LinkedNode<C>>) {
+	_content C : content;
+	_next Nullable<LinkedNode<C>> : next;
+
+	static of(content C) LinkedNode<C> return this(content, null);
+
+	static of(content C, next LinkedNode<C>) LinkedNode<C> return this(content, next);
+
+	content() C return this._content;
+
+	next() Nullable<LinkedNode<C>> return this._next;
+}
+
+LinkedList<C>() {
+	_first Nullable<LinkedNode<C>> : null;
+	_length Number : 0;
+
+	static new() LinkedList<C> return this();
+
+	first() Nullable<LinkedNode<C>> return this._first;
+
+	add_first(value C) Null {
+		if (this._first = null) this._first : LinkedNode<C>.of(value);
+		else this._first : LinkedNode<C>.of(value, this._first);
+		this._length : this._length + 1;
+	}
+
+	// @BlameCaller
+	remove_first() C {
+		if (this._first = null) throw Error.new("LinkedList is empty");
+		value C : this._first.content();
+		this._first : this._first.next();
+		this._length : this._length - 1;
+		return value;
+	}
+
+	length() Number return this._length;
+
+	values() Sequence<C> return LinkedWalk<C>.new(this._first);
+}
+
+Walk<C>(values MutableArray<Nullable<C>>, length Number) from Sequence<C>() {
+	_values MutableArray<Nullable<C>> : values;
+	_length Number : length;
+	_index Number : -1;
+
+	static new(values MutableArray<Nullable<C>>, length Number) Walk<C> return this(values, length);
+
+	next() Boolean {
+		if (this._index < this._length) this._index : this._index + 1;
+		return this._index < this._length;
+	}
+
+	// @BlameCaller
+	current() C {
+		if (this._index < 0 or this._index >= this._length) throw Error.new("Sequence has no current value: call next() first");
+		return this._values[this._index];
+	}
+}
+
+LinkedWalk<C>(first Nullable<LinkedNode<C>>) from Sequence<C>() {
+	_next Nullable<LinkedNode<C>> : first;
+	_current Nullable<LinkedNode<C>> : null;
+
+	static new(first Nullable<LinkedNode<C>>) LinkedWalk<C> return this(first);
+
+	next() Boolean {
+		this._current : this._next;
+		if (this._current = null) return false;
+		this._next : this._current.next();
+		return true;
+	}
+
+	// @BlameCaller
+	current() C {
+		if (this._current = null) throw Error.new("Sequence has no current value: call next() first");
+		return this._current.content();
+	}
+}

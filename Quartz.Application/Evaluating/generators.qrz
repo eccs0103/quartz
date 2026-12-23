@@ -1,0 +1,159 @@
+from "environment" use { Entropy };
+
+Random(seed Number) {
+	_state1 Number : seed.absolute() % 4294967086 + 1;
+	_state2 Number : seed.absolute() % 4294967086 + 1;
+	_state3 Number : seed.absolute() % 4294967086 + 1;
+	_state4 Number : seed.absolute() % 4294944442 + 1;
+	_state5 Number : seed.absolute() % 4294944442 + 1;
+	_state6 Number : seed.absolute() % 4294944442 + 1;
+	static _shared Random : this(Entropy.seed());
+
+	static shared() Random return this._shared;
+
+	// @BlameCaller
+	static new(seed Number) Random {
+		if (!seed.is_integer()) throw Error.new("Argument 'seed' must be a whole number");
+		return this(seed);
+	}
+
+	number() Number {
+		first Number : 1403580 * this._state2 - 810728 * this._state1;
+		first : first - (first / 4294967087).floor() * 4294967087;
+		this._state1 : this._state2;
+		this._state2 : this._state3;
+		this._state3 : first;
+		second Number : 527612 * this._state6 - 1370589 * this._state4;
+		second : second - (second / 4294944443).floor() * 4294944443;
+		this._state4 : this._state5;
+		this._state5 : this._state6;
+		this._state6 : second;
+		if (first <= second) return (first - second + 4294967087) / 4294967088;
+		return (first - second) / 4294967088;
+	}
+
+	// @BlameCaller
+	number(maximum Number) Number {
+		if (!(maximum >= 0)) throw Error.new("Argument 'maximum' must not be less than 0");
+		return this.number() * maximum;
+	}
+
+	// @BlameCaller
+	number(minimum Number, maximum Number) Number {
+		if (minimum = nan or maximum = nan or maximum < minimum) throw Error.new("Argument 'maximum' must not be less than 'minimum'");
+		return this.number() * (maximum - minimum) + minimum;
+	}
+
+	boolean() Boolean return this.number() < 0.5;
+
+	// @BlameCaller
+	boolean(factor Number) Boolean {
+		if (!(factor >= 0 and factor <= 1)) throw Error.new("Argument 'factor' must be between 0 and 1");
+		return this.number() < factor;
+	}
+
+	integer() Number {
+		limit Number : 9007199254740991;
+		return (this.number() * (limit + 1 + limit) - limit).floor();
+	}
+
+	// @BlameCaller
+	integer(maximum Number) Number {
+		if (!maximum.is_integer()) throw Error.new("Argument 'maximum' must be a whole number");
+		if (!(maximum >= 0)) throw Error.new("Argument 'maximum' must not be less than 0");
+		return (this.number() * (maximum + 1)).floor();
+	}
+
+	// @BlameCaller
+	integer(minimum Number, maximum Number) Number {
+		if (!minimum.is_integer()) throw Error.new("Argument 'minimum' must be a whole number");
+		if (!maximum.is_integer()) throw Error.new("Argument 'maximum' must be a whole number");
+		if (maximum < minimum) throw Error.new("Argument 'maximum' must not be less than 'minimum'");
+		return (this.number() * (maximum + 1 - minimum) + minimum).floor();
+	}
+
+	// @BlameCaller
+	character(minimum Character, maximum Character) Character {
+		if (maximum < minimum) throw Error.new("Argument 'maximum' must not be less than 'minimum'");
+		return (this.number() * (maximum - minimum + 1) + minimum.to_number()).floor().to_character();
+	}
+
+	range(minimum Number, maximum Number) Sequence<Number> {
+		length Number : 0;
+		while (minimum + length < maximum) length : length + 1;
+		step Number : this.integer(1, length.maximum(1));
+		while (true) {
+			divisor Number : length;
+			rest Number : step;
+			while (rest != 0) {
+				remainder Number : divisor % rest;
+				divisor : rest;
+				rest : remainder;
+			}
+			if (divisor <= 1) break;
+			step : step + 1;
+		}
+		return Permutation.new(minimum, length, step, this.integer(0, (length - 1).maximum(0)));
+	}
+
+	// @BlameCaller
+	item(values Array<Boolean>) Boolean {
+		if (values.length() = 0) throw Error.new("Argument 'values' must not be empty");
+		return values[this.integer(values.length() - 1)];
+	}
+
+	// @BlameCaller
+	item(values Array<Number>) Number {
+		if (values.length() = 0) throw Error.new("Argument 'values' must not be empty");
+		return values[this.integer(values.length() - 1)];
+	}
+
+	// @BlameCaller
+	item(values Array<Character>) Character {
+		if (values.length() = 0) throw Error.new("Argument 'values' must not be empty");
+		return values[this.integer(values.length() - 1)];
+	}
+
+	// @BlameCaller
+	item(values Array<String>) String {
+		if (values.length() = 0) throw Error.new("Argument 'values' must not be empty");
+		return values[this.integer(values.length() - 1)];
+	}
+
+	shuffle(values MutableArray<Boolean>) Null {
+		for (index Number in Iterator.range(values.length() - 1)) values.swap(index, this.integer(index, values.length() - 1));
+	}
+
+	shuffle(values MutableArray<Number>) Null {
+		for (index Number in Iterator.range(values.length() - 1)) values.swap(index, this.integer(index, values.length() - 1));
+	}
+
+	shuffle(values MutableArray<Character>) Null {
+		for (index Number in Iterator.range(values.length() - 1)) values.swap(index, this.integer(index, values.length() - 1));
+	}
+
+	shuffle(values MutableArray<String>) Null {
+		for (index Number in Iterator.range(values.length() - 1)) values.swap(index, this.integer(index, values.length() - 1));
+	}
+}
+
+Permutation(minimum Number, length Number, step Number, offset Number) from Sequence<Number>() {
+	_minimum Number : minimum;
+	_length Number : length;
+	_step Number : step;
+	_offset Number : offset;
+	_index Number : -1;
+
+	static new(minimum Number, length Number, step Number, offset Number) Permutation return this(minimum, length, step, offset);
+
+	next() Boolean {
+		if (this._index < this._length) this._index : this._index + 1;
+		return this._index < this._length;
+	}
+
+	// @BlameCaller
+	current() Number {
+		if (this._index < 0 or this._index >= this._length) throw Error.new("Sequence has no current value: call next() first");
+		return this._minimum + (this._step * this._index + this._offset) % this._length;
+	}
+}

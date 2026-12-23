@@ -1,5 +1,6 @@
 using Quartz.Application.Evaluating;
 using Quartz.Application.Lexing;
+using Quartz.Application.Parsing;
 using Shouldly;
 using Xunit;
 
@@ -9,18 +10,20 @@ public sealed class ReflectionTests
 {
 	private static IEnumerable<Header> Generate()
 	{
-		return Reflection.Generate(new Runtime());
+		return Reflection.Generate(new Runtime(new Lexer(), new Parser()));
 	}
 
 	[Fact]
 	public void Generate_OneFilePerModule()
 	{
-		Generate().Select(header => header.Name).ShouldBe(["global.header.qrz", "system.header.qrz"]);
+		Generate().Select(header => header.Name).ShouldBe(["global.header.qrz", "environment.header.qrz", "generators.header.qrz", "containers.header.qrz"]);
 	}
 
 	[Theory]
 	[InlineData("global.header.qrz")]
-	[InlineData("system.header.qrz")]
+	[InlineData("environment.header.qrz")]
+	[InlineData("generators.header.qrz")]
+	[InlineData("containers.header.qrz")]
 	public void Generate_MatchesSnapshot(string name)
 	{
 		string expected = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Evaluating", "Headers", name)).ReplaceLineEndings("\n");
