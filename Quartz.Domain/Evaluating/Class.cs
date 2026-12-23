@@ -46,7 +46,7 @@ public class Class(Tag tag, Scope location, Tag? @base) : Container(tag.Name, lo
 	public bool IsExtendedIn(Scope program)
 	{
 		string? origin = null;
-		if (Tag.Arguments.Length > 0) origin = Tag.Template;
+		if (Tag.Arguments.Length > 0) origin = Tag.Symbol;
 		// A copy: Inherits resolves bases, which may register template classes into the scope being scanned.
 		Variable[] variables = [.. program.ScanVariables()];
 		foreach (Variable variable in variables)

@@ -10,7 +10,7 @@ public sealed class SequenceTests
 	[Fact]
 	public void ReadRest_Streams()
 	{
-		Sequence sequence = new(Enumerable.InfiniteSequence(0L, 1L).Select(count => new Value<double>(Tags.Number, count)));
+		Sequence sequence = new(Enumerable.InfiniteSequence(0L, 1L).Select(count => new Value<double>(Tag.Number, count)));
 		sequence.ReadRest().Take(3).Count().ShouldBe(3);
 	}
 

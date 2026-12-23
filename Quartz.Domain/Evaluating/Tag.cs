@@ -3,24 +3,32 @@ using static Quartz.Domain.Definitions;
 
 namespace Quartz.Domain.Evaluating;
 
-public class Tag : IEquatable<Tag>
+public class Tag(string symbol, Tag[] arguments, string name, Class? type) : IEquatable<Tag>
 {
-	public string Template { get; }
-	public Tag[] Arguments { get; }
-	public string Name { get; }
+	public static Tag Any { get; } = new(Types.Any);
+	public static Tag Null { get; } = new(Types.Null);
+	public static Tag Boolean { get; } = new(Types.Boolean);
+	public static Tag Number { get; } = new(Types.Number);
+	public static Tag Character { get; } = new(Types.Character);
+	public static Tag String { get; } = new(Types.String);
+	public static Tag Function { get; } = new(Types.Function);
+	public static Tag Type { get; } = new(Types.Type);
+	public static Tag Template { get; } = new(Types.Template);
+	public static Tag Error { get; } = new(Types.Error);
+	public string Symbol { get; } = symbol;
+	public Tag[] Arguments { get; } = arguments;
+	public string Name { get; } = name;
+	public Class? Class { get; } = type;
 
-	private Tag(string template, Tag[] arguments, string name)
+	public Tag(string symbol) : this(symbol, [], symbol, null)
 	{
-		Template = template;
-		Arguments = arguments;
-		Name = name;
 	}
 
-	public Tag(string template) : this(template, [], template)
+	public Tag(string symbol, Tag[] arguments) : this(symbol, arguments, $"{symbol}{Brackets.OpenAngle}{Notation.List(arguments)}{Brackets.CloseAngle}", null)
 	{
 	}
 
-	public Tag(string template, Tag[] arguments) : this(template, arguments, $"{template}{Brackets.OpenAngle}{Notation.List(arguments)}{Brackets.CloseAngle}")
+	public Tag(Tag tag, Class type) : this(tag.Symbol, tag.Arguments, tag.Name, type)
 	{
 	}
 
@@ -28,7 +36,8 @@ public class Tag : IEquatable<Tag>
 	{
 		if (ReferenceEquals(left, right)) return true;
 		if (ReferenceEquals(left, null) || ReferenceEquals(right, null)) return false;
-		return left.Name == right.Name;
+		if (left.Class != null && right.Class != null) return left.Class == right.Class;
+		return left.Name == right.Name && left.Arguments.SequenceEqual(right.Arguments);
 	}
 
 	public static bool operator !=(Tag? left, Tag? right)
@@ -66,13 +75,13 @@ public class Tag : IEquatable<Tag>
 		}
 		arguments.Add(Parse(content.Substring(start).Trim()));
 
-		return new Tag(text.Substring(0, open), [.. arguments], text);
+		return new Tag(text.Substring(0, open), [.. arguments], text, null);
 	}
 
 	public bool TryReadInner([NotNullWhen(true)] out Tag? inner)
 	{
 		inner = null;
-		if (Template != Types.Nullable || Arguments.Length != 1) return false;
+		if (Symbol != Types.Nullable || Arguments.Length != 1) return false;
 		inner = Arguments[0];
 		return true;
 	}

@@ -16,7 +16,7 @@ internal class Frame(Scope scope, Frame? parent)
 	protected List<ParameterExpression> Slots { get; } = parent?.Slots ?? [];
 	private Frame? Parent { get; } = parent;
 	public Scope Scope { get; } = scope;
-	public Class Any => ReadClass(Tags.Any);
+	public Class Any => ReadClass(Tag.Any);
 
 	public Frame GetSubframe()
 	{
@@ -103,7 +103,7 @@ internal class Frame(Scope scope, Frame? parent)
 		Operator @operator = type.Constructor;
 		if (arguments.Any(argument => !IsExact(argument.Type)))
 		{
-			Typed callee = new(Expression.Constant(Value.Function(@operator), typeof(Value)), ReadClass(Tags.Function), this);
+			Typed callee = new(Expression.Constant(Value.Function(@operator), typeof(Value)), ReadClass(Tag.Function), this);
 			return callee.Dispatch(new OperatorBinder(new Site(name, range, position), Scope), arguments);
 		}
 		Tag[] tags = [.. arguments.Select(argument => argument.Type.Tag)];
@@ -150,7 +150,7 @@ internal class Frame(Scope scope, Frame? parent)
 	public Typed Concatenate(IEnumerable<Typed> parts)
 	{
 		Expression texts = Expression.NewArrayInit(typeof(string), parts.Select(part => part.Represent(typeof(string))));
-		return new Typed(Expression.Call(new Func<string[], string>(string.Concat).Method, texts), ReadClass(Tags.String), this);
+		return new Typed(Expression.Call(new Func<string[], string>(string.Concat).Method, texts), ReadClass(Tag.String), this);
 	}
 
 	public Typed Array(IEnumerable<Typed> elements)
@@ -167,7 +167,7 @@ internal class Frame(Scope scope, Frame? parent)
 
 	public Typed Statement(Expression content)
 	{
-		return new Typed(content, ReadClass(Tags.Null), this);
+		return new Typed(content, ReadClass(Tag.Null), this);
 	}
 
 	public Typed Empty()

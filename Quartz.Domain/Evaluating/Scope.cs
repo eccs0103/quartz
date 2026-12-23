@@ -97,7 +97,7 @@ public class Scope
 		}
 		// Parents first: a template class is built in the outermost scope that can build it, never in a scope someone is scanning.
 		if (deep && Parent != null && Parent.TryReadClass(tag, out type)) return true;
-		if (tag.Arguments.Length == 0 || !TryReadTemplate(tag.Template, out Template? definition, deep)) return false;
+		if (tag.Arguments.Length == 0 || !TryReadTemplate(tag.Symbol, out Template? definition, deep)) return false;
 		Class[] arguments = new Class[tag.Arguments.Length];
 		for (int index = 0; index < arguments.Length; index++)
 		{
@@ -106,7 +106,7 @@ public class Scope
 		}
 		if (!definition.Accepts(arguments.Length)) return false;
 		// Named after the argument classes, never re-read by name: inside MutableArray<Nullable<C>> the name C means Nullable<C>, so reading Nullable<C> again there never ends.
-		type = definition.Assemble(new Tag(tag.Template, [.. arguments.Select(argument => argument.Tag)]), arguments, this, ~Position.Zero);
+		type = definition.Assemble(new Tag(tag.Symbol, [.. arguments.Select(argument => argument.Tag)]), arguments, this, ~Position.Zero);
 		return true;
 	}
 

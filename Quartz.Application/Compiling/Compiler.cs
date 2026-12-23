@@ -33,7 +33,7 @@ internal class Compiler(Runtime runtime) : IVisitor<Frame, Typed>
 		if (!frame.Scope.TryReadTemplate(nodeTarget.Name, out Template? template)) return frame.Throw(new SymbolNotFoundIssue(nodeTarget.Name, Types.Template, nodeTarget.RangePosition));
 		if (frame.Scope.TryReadVariable(node.Name, out Variable? variable))
 		{
-			if (variable.Value is Value<Class> type1) return frame.Constant(Tags.Type, type1.Content);
+			if (variable.Value is Value<Class> type1) return frame.Constant(Tag.Type, type1.Content);
 			return frame.Throw(new InvalidSymbolUsageIssue(node.Name, "Class", node.RangePosition));
 		}
 		Class[] generics = new Class[node.Generics.Length];
@@ -44,9 +44,9 @@ internal class Compiler(Runtime runtime) : IVisitor<Frame, Typed>
 			generics[index] = argument;
 		}
 		Tag tag = new(nodeTarget.Name, [.. generics.Select(generic => generic.Tag)]);
-		if (frame.Scope.TryReadClass(tag, out Class? type2)) return frame.Constant(Tags.Type, type2);
+		if (frame.Scope.TryReadClass(tag, out Class? type2)) return frame.Constant(Tag.Type, type2);
 		Class type3 = template.Assemble(tag, generics, frame.Scope, node.RangePosition);
-		return frame.Constant(Tags.Type, type3);
+		return frame.Constant(Tag.Type, type3);
 	}
 
 	public Typed Visit(Frame frame, TagNode node)
@@ -64,7 +64,7 @@ internal class Compiler(Runtime runtime) : IVisitor<Frame, Typed>
 		if (!type.TryReadClass(out Class? tag)) return type;
 		IdentifierNode nodeIdentifier = node.Identifier;
 		if (node.Value == null && !tag.Tag.IsOptional()) return frame.Throw(new VariableNotInitializedIssue(nodeIdentifier.Name, nodeIdentifier.RangePosition));
-		Typed value = frame.Constant(Tags.Null, Value.Empty);
+		Typed value = frame.Constant(Tag.Null, Value.Empty);
 		if (node.Value != null) value = node.Value.Accept(this, frame);
 		Typed accepted = value.Expect(tag.Tag, node.Value?.RangePosition ?? nodeIdentifier.RangePosition);
 		if (frame.IsDeclared(nodeIdentifier.Name)) return accepted.Fail(new SymbolAlreadyDeclaredIssue(nodeIdentifier.Name, nodeIdentifier.RangePosition));
@@ -169,7 +169,7 @@ internal class Compiler(Runtime runtime) : IVisitor<Frame, Typed>
 
 	public Typed Visit(Frame frame, IfStatementNode node)
 	{
-		Typed condition = node.Condition.Accept(this, frame).Expect(Tags.Boolean, node.Condition.RangePosition);
+		Typed condition = node.Condition.Accept(this, frame).Expect(Tag.Boolean, node.Condition.RangePosition);
 		Typed then = node.Then.Accept(this, frame);
 		Typed otherwise = frame.Empty();
 		if (node.Else != null) otherwise = node.Else.Accept(this, frame);
@@ -179,7 +179,7 @@ internal class Compiler(Runtime runtime) : IVisitor<Frame, Typed>
 	public Typed Visit(Frame frame, WhileStatementNode node)
 	{
 		Loop loop = frame.GetLoop();
-		Typed condition = node.Condition.Accept(this, loop).Expect(Tags.Boolean, node.Condition.RangePosition);
+		Typed condition = node.Condition.Accept(this, loop).Expect(Tag.Boolean, node.Condition.RangePosition);
 		Typed body = node.Body.Accept(this, loop.GetSubframe());
 		return loop.Repeat(condition, body);
 	}
@@ -191,7 +191,7 @@ internal class Compiler(Runtime runtime) : IVisitor<Frame, Typed>
 		Typed generator = node.Collection.Accept(this, frame).Spread(node.RangePosition);
 		Local held = frame.Allocate(generator.Type);
 		Loop loop = frame.GetLoop();
-		Typed next = held.Read(loop).Call(new Site("next", node.RangePosition), []).Expect(Tags.Boolean, node.RangePosition);
+		Typed next = held.Read(loop).Call(new Site("next", node.RangePosition), []).Expect(Tag.Boolean, node.RangePosition);
 		Typed current = held.Read(loop).Call(new Site("current", node.RangePosition), []).Expect(tag.Tag, node.Collection.RangePosition);
 		Frame iteration = loop.GetSubframe();
 		Local variable = iteration.Declare(node.Identifier.Name, tag, false);
@@ -246,15 +246,15 @@ internal class Compiler(Runtime runtime) : IVisitor<Frame, Typed>
 
 	public Typed Visit(Frame frame, ReturnNode node)
 	{
-		Typed value = frame.Constant(Tags.Null, Value.Empty);
+		Typed value = frame.Constant(Tag.Null, Value.Empty);
 		if (node.Value != null) value = node.Value.Accept(this, frame);
 		return frame.Return(value);
 	}
 
 	public Typed Visit(Frame frame, ThrowNode node)
 	{
-		Typed error = node.Value.Accept(this, frame).Expect(Tags.Error, node.Value.RangePosition);
-		Typed message = error.Call(new Site("message", node.Value.RangePosition), []).Expect(Tags.String, node.Value.RangePosition);
+		Typed error = node.Value.Accept(this, frame).Expect(Tag.Error, node.Value.RangePosition);
+		Typed message = error.Call(new Site("message", node.Value.RangePosition), []).Expect(Tag.String, node.Value.RangePosition);
 		return error.Raise(message, node.RangePosition);
 	}
 
@@ -279,7 +279,7 @@ internal class Compiler(Runtime runtime) : IVisitor<Frame, Typed>
 		foreach (TypeNode nodeType in node.Types)
 		{
 			IdentifierNode nodeIdentifier = nodeType.Identifier;
-			Tag @base = Tags.Any;
+			Tag @base = Tag.Any;
 			if (nodeType.Base?.Target is IdentifierNode designator) @base = Tag.Parse(designator.Name);
 			if (nodeIdentifier is TemplateNode nodeTemplate)
 			{

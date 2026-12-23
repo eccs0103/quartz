@@ -16,7 +16,7 @@ public class Template(string name, string[] generics, Tag? @base, TemplateConten
 
 	public bool Extends(string template)
 	{
-		return @base != null && @base.Template == template;
+		return @base != null && @base.Symbol == template;
 	}
 
 	public Class Assemble(Tag tag, Class[] arguments, Scope registry, Range<Position> range)

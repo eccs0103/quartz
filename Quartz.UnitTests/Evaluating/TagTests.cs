@@ -13,7 +13,7 @@ public sealed class TagTests
 	public void Parse_SplitsTopLevelArguments(string text, string template, string[] arguments)
 	{
 		Tag tag = Tag.Parse(text);
-		tag.Template.ShouldBe(template);
+		tag.Symbol.ShouldBe(template);
 		tag.Arguments.Select(argument => argument.Name).ShouldBe(arguments);
 		tag.Name.ShouldBe(text);
 	}
@@ -26,7 +26,7 @@ public sealed class TagTests
 	public void Parse_NotGeneric_HasNoArguments(string text)
 	{
 		Tag tag = Tag.Parse(text);
-		tag.Template.ShouldBe(text);
+		tag.Symbol.ShouldBe(text);
 		tag.Arguments.ShouldBeEmpty();
 	}
 
