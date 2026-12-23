@@ -78,6 +78,11 @@ internal class Frame(Scope scope, Frame? parent)
 		return local;
 	}
 
+	public void Declare(string name, Value value)
+	{
+		Locals.Add(name, new ReadOnlyLocal(Expression.Constant(value, typeof(Value)), ReadClass(value.Tag), name));
+	}
+
 	public Typed Read(string name, Range<Position> range)
 	{
 		if (TryReadLocal(name, out Local? local)) return local.Read(this);

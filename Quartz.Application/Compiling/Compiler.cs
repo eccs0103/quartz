@@ -219,15 +219,14 @@ internal class Compiler(Runtime runtime, Module module) : IVisitor<Frame, Typed>
 		Parameter[] parameters = [.. node.Parameters.Select(parameter => new Parameter(parameter.Identifier.Name, parameter.Type.Accept(this, frame).ReadClass().Tag))];
 		string signature = $"{nodeIdentifier.Name}{Notation.Parameters(parameters.Select(parameter => parameter.Type))}";
 		Class result = node.Result.Accept(this, frame).ReadClass();
-		Scope scope = frame.Scope;
 		bool isStatic = !(frame is Constructor);
-		if (isStatic)
+		if (!isStatic) parameters = [new Parameter(Keywords.This, type.Tag), .. parameters];
+		Lazy<OperationContent> content = new(() =>
 		{
-			scope = scope.GetSubscope(nodeIdentifier.Name);
-			scope.TryRegisterVariable(Keywords.This, Tag.Type, Value.Type(type));
-		}
-		else parameters = [new Parameter(Keywords.This, type.Tag), .. parameters];
-		Lazy<OperationContent> content = new(() => new Body(scope, type).Compile(parameters, body => node.Body.Accept(this, body)));
+			Body body = new(frame.Scope, type);
+			if (isStatic) body.Declare(Keywords.This, Value.Type(type));
+			return body.Compile(parameters, statements => node.Body.Accept(this, statements));
+		});
 		ScriptOperation operation = new(parameters, result.Tag, content, new Origin(module.Name, $"{type.Name}.{nodeIdentifier.Name}"));
 		bool registered = isStatic ? type.TryRegister(nodeIdentifier.Name, operation) : type.Prototype.TryRegister(nodeIdentifier.Name, operation);
 		if (!registered) throw new SymbolAlreadyDeclaredIssue(signature, nodeIdentifier.RangePosition);
@@ -330,10 +329,10 @@ internal class Compiler(Runtime runtime, Module module) : IVisitor<Frame, Typed>
 				if (!tag.Tag.IsOptional()) throw new VariableNotInitializedIssue(nodeIdentifier.Name, nodeIdentifier.RangePosition);
 				continue;
 			}
-			Scope scope = frame.Scope.GetSubscope(nodeIdentifier.Name);
-			scope.TryRegisterVariable(Keywords.This, Tag.Type, Value.Type(type));
+			Body initializer = new(frame.Scope, type);
+			initializer.Declare(Keywords.This, Value.Type(type));
 			AssignmentNode assignment = new(new FieldNode(new IdentifierNode(Keywords.This, nodeIdentifier.RangePosition), nodeIdentifier, nodeIdentifier.RangePosition), data.Value, data.RangePosition);
-			new Body(scope, type).Compile([], body => assignment.Accept(this, body)).Invoke([], scope, data.RangePosition);
+			initializer.Compile([], body => assignment.Accept(this, body)).Invoke([], frame.Scope, data.RangePosition);
 		}
 		return frame.Empty();
 	}
