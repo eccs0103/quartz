@@ -11,7 +11,7 @@ public class DelegateOperation(Parameter[] parameters, Tag result, OperationCont
 		try
 		{
 			Value result = content.Invoke(arguments, scope, range);
-			if (!Result.Accepts(result.Tag, scope)) throw new TypeMismatchIssue(Result.Name, result.Tag.Name, range);
+			if (!Result.Accepts(result.Tag, scope)) throw new TypeMismatchIssue(Result.Describe(scope), result.Tag.Describe(scope), range);
 			return result;
 		}
 		catch (OutOfMemoryException)

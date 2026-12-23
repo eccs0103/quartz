@@ -79,7 +79,7 @@ internal record Typed(Expression Content, Class Type, Frame Frame)
 	public Typed Expect(Tag tag, Range<Position> range)
 	{
 		Class target = Frame.ReadClass(tag);
-		if (IsExact && !tag.Accepts(Type.Tag, Frame.Scope)) return new Typed(Fail(new TypeMismatchIssue(tag.Name, Type.Name, range)).Represent(target.RepresentationIn(Frame.Scope)), target, Frame);
+		if (IsExact && !tag.Accepts(Type.Tag, Frame.Scope)) return new Typed(Fail(new TypeMismatchIssue(tag.Describe(Frame.Scope), Type.Tag.Describe(Frame.Scope), range)).Represent(target.RepresentationIn(Frame.Scope)), target, Frame);
 		if (IsExact) return new Typed(Represent(target.RepresentationIn(Frame.Scope)), target, Frame);
 		Expression checking = Expression.Call(Box(), new Func<Tag, Scope, Range<Position>, Value>(Value.Null.Expect).Method, Expression.Constant(tag), Expression.Constant(Frame.Scope), Expression.Constant(range));
 		return Frame.Wrap(checking, tag);
@@ -97,7 +97,7 @@ internal record Typed(Expression Content, Class Type, Frame Frame)
 		Tag[] tags = [Type.Tag, .. arguments.Select(argument => argument.Type.Tag)];
 		string owner = Type.Name;
 		if (TryReadClass(out Class? type)) owner = type.Name;
-		if (!Type.TryReadOperation(site.Name, tags, Frame.Scope, out Operation? operation)) return Frame.Block([this, .. arguments]).Fail(site.Refuse(owner, [.. tags.Skip(1)]));
+		if (!Type.TryReadOperation(site.Name, tags, Frame.Scope, out Operation? operation)) return Frame.Block([this, .. arguments]).Fail(site.Refuse(owner, [.. tags.Skip(1)], Frame.Scope));
 		return Frame.Call(operation, [this, .. arguments], site.Range);
 	}
 

@@ -4,6 +4,8 @@ namespace Quartz.Domain.Evaluating;
 
 public class Module(string name, Module? parent) : Container(name, parent)
 {
+	public override string Source => Name;
+
 	public bool TryRegisterModule(string name, Module module)
 	{
 		return Location.TryRegisterModule(name, module);

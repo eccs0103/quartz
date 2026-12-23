@@ -10,8 +10,8 @@ internal record Site(string Name, Range<Position> Range, Range<Position> Miss)
 	{
 	}
 
-	public NoMatchingOverloadIssue Refuse(string owner, Tag[] tags)
+	public NoMatchingOverloadIssue Refuse(string owner, Tag[] tags, Scope scope)
 	{
-		return new NoMatchingOverloadIssue($"{owner}.{Name}", [.. tags.Select(tag => tag.Name)], Miss);
+		return new NoMatchingOverloadIssue($"{owner}.{Name}", [.. tags.Select(tag => tag.Describe(scope))], Miss);
 	}
 }

@@ -10,12 +10,13 @@ namespace Quartz.Application.Compiling;
 internal class OperationBinder(Site site, Scope scope) : CallSiteBinder
 {
 	protected Site Site { get; } = site;
+	protected Scope Scope { get; } = scope;
 
 	public override Expression Bind(object[] arguments, ReadOnlyCollection<ParameterExpression> parameters, LabelTarget exit)
 	{
 		Value[] values = [.. arguments.OfType<Value>()];
 		Tag[] tags = [.. values.Select(value => value.Tag)];
-		Frame frame = new(scope, null);
+		Frame frame = new(Scope, null);
 		Typed[] typed = [.. parameters.Zip(tags, frame.Wrap)];
 		Expression test = Expression.Constant(true);
 		foreach ((ParameterExpression parameter, Tag tag) in parameters.Zip(tags)) test = Expression.AndAlso(test, Expression.Equal(Expression.Property(parameter, nameof(Value.Tag)), Expression.Constant(tag)));
@@ -34,20 +35,20 @@ internal class OperationBinder(Site site, Scope scope) : CallSiteBinder
 	{
 		string owner = value.Tag.Name;
 		if (value.Content is Class type) owner = type.Name;
-		return Expression.Throw(Expression.Constant(Site.Refuse(owner, [.. tags.Skip(1)])), typeof(Value));
+		return Expression.Throw(Expression.Constant(Site.Refuse(owner, [.. tags.Skip(1)], Scope)), typeof(Value));
 	}
 
 	private bool TryReadOwned(Value receiver, Tag[] tags, [NotNullWhen(true)] out Operation? operation)
 	{
 		operation = null;
-		if (receiver.Content is Operator @operator) return @operator.TryReadOperation(tags, scope, out operation);
-		return receiver.Content is Class owner && owner.TryReadStatic(Site.Name, tags, scope, out operation);
+		if (receiver.Content is Operator @operator) return @operator.TryReadOperation(tags, Scope, out operation);
+		return receiver.Content is Class owner && owner.TryReadStatic(Site.Name, tags, Scope, out operation);
 	}
 
 	private bool TryReadOperation(Tag[] tags, [NotNullWhen(true)] out Operation? operation)
 	{
 		operation = null;
-		return scope.TryReadClass(tags[0], out Class? type) && type.TryReadOperation(Site.Name, tags, scope, out operation);
+		return Scope.TryReadClass(tags[0], out Class? type) && type.TryReadOperation(Site.Name, tags, Scope, out operation);
 	}
 }
 
@@ -63,6 +64,6 @@ internal class OperatorBinder(Site site, Scope scope) : OperationBinder(site, sc
 {
 	protected override Expression Miss(ParameterExpression receiver, Value value, Tag[] tags)
 	{
-		return Expression.Throw(Expression.Constant(new NoMatchingOverloadIssue(Site.Name, [.. tags.Skip(1).Select(tag => tag.Name)], Site.Miss)), typeof(Value));
+		return Expression.Throw(Expression.Constant(new NoMatchingOverloadIssue(Site.Name, [.. tags.Skip(1).Select(tag => tag.Describe(Scope))], Site.Miss)), typeof(Value));
 	}
 }

@@ -13,7 +13,7 @@ public class Variable(string name, Tag tag, Value value, bool mutable)
 	public void Assign(Value newValue, Scope scope, Range<Position> range)
 	{
 		if (!Mutable) throw new ImmutableAssignmentIssue(Name, range);
-		if (!Tag.Accepts(newValue.Tag, scope)) throw new TypeMismatchIssue(Tag.Name, newValue.Tag.Name, range);
+		if (!Tag.Accepts(newValue.Tag, scope)) throw new TypeMismatchIssue(Tag.Describe(scope), newValue.Tag.Describe(scope), range);
 		Value = newValue;
 	}
 }

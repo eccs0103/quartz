@@ -105,6 +105,14 @@ public class Tag(string symbol, Tag[] arguments, string name, Class? type) : IEq
 		return false;
 	}
 
+	public string Describe(Scope scope)
+	{
+		string name = Symbol;
+		if (Arguments.Length > 0) name = $"{Symbol}{Brackets.OpenAngle}{Notation.List(Arguments.Select(argument => argument.Describe(scope)))}{Brackets.CloseAngle}";
+		if (Class == null || !scope.TryReadClass(new Tag(Symbol, Arguments, Name, null), out Class? near) || near == Class) return name;
+		return $"{name} from \"{Class.Source}\"";
+	}
+
 	public bool Equals(Tag? other)
 	{
 		return this == other;
