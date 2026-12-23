@@ -26,4 +26,13 @@ public record Outcome(bool Success, string Output)
 		lines[header].ShouldEndWith($": {message}", Case.Sensitive, Output);
 		lines[header + 1].ShouldEndWith($"(line {line} column {column})", Case.Sensitive, Output);
 	}
+
+	public void ShouldFailCalledFrom(string message, int line, int column)
+	{
+		Success.ShouldBeFalse(Output);
+		string[] lines = Output.TrimEnd('\n').Split('\n');
+		int header = Array.FindLastIndex(lines, text => !text.StartsWith(' '));
+		lines[header].ShouldEndWith($": {message}", Case.Sensitive, Output);
+		lines[lines.Length - 1].ShouldEndWith($"(line {line} column {column})", Case.Sensitive, Output);
+	}
 }

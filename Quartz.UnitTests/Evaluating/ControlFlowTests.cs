@@ -155,7 +155,7 @@ public sealed class ControlFlowTests
 	[Fact]
 	public void Return_FromInsideLoops_LeavesOperation()
 	{
-		Script.Run("from \"system\" use { Console };\nDeveloper() {\nstatic find(values Array<Number>) Number { for (value Number in values) { while (true) { if (value > 1) return value; break; } } return -1; }\nstatic main() Null { Console.write(this.find([1, 5, 9])); Console.write(this.find([0])); }\n}").ShouldPrint("5", "-1");
+		Script.Run("from \"environment\" use { Console };\nDeveloper() {\nstatic find(values Array<Number>) Number { for (value Number in values) { while (true) { if (value > 1) return value; break; } } return -1; }\nstatic main() Null { Console.write(this.find([1, 5, 9])); Console.write(this.find([0])); }\n}").ShouldPrint("5", "-1");
 	}
 
 	[Fact]
@@ -177,7 +177,7 @@ public sealed class ControlFlowTests
 	[Fact]
 	public void BreakInOperation_DoesNotLeaveCallersLoop()
 	{
-		Script.Run("from \"system\" use { Console };\nDeveloper() {\nstatic helper() Null { break; }\nstatic main() Null { while (true) { this.helper(); } }\n}").ShouldFail("Unhandled break", 3, 24);
+		Script.Run("from \"environment\" use { Console };\nDeveloper() {\nstatic helper() Null { break; }\nstatic main() Null { while (true) { this.helper(); } }\n}").ShouldFail("Unhandled break", 3, 24);
 	}
 
 	[Fact]

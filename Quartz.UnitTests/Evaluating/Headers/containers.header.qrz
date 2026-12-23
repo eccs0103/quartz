@@ -1,0 +1,79 @@
+Pair<K, V>(key K, value V) from Any() {
+	static new(key K, value V) Pair<K, V>;
+	key() K;
+	value() V;
+}
+
+List<C>() from Any() {
+	static new() List<C>;
+	get(index Number) C;
+	set(index Number, value C) Null;
+	add(value C) Null;
+	remove(index Number) C;
+	length() Number;
+	contains(value C) Boolean;
+	values() Sequence<C>;
+}
+
+Set<C>() from Any() {
+	static new() Set<C>;
+	add(value C) Boolean;
+	remove(value C) Boolean;
+	contains(value C) Boolean;
+	length() Number;
+	values() Sequence<C>;
+}
+
+Map<K, V>() from Any() {
+	static new() Map<K, V>;
+	get(key K) Nullable<V>;
+	set(key K, value V) Null;
+	remove(key K) Boolean;
+	contains(key K) Boolean;
+	length() Number;
+	entries() Sequence<Pair<K, V>>;
+}
+
+Stack<C>() from Any() {
+	static new() Stack<C>;
+	push(value C) Null;
+	pop() C;
+	peek() Nullable<C>;
+	length() Number;
+}
+
+Queue<C>() from Any() {
+	static new() Queue<C>;
+	enqueue(value C) Null;
+	dequeue() C;
+	peek() Nullable<C>;
+	length() Number;
+}
+
+LinkedNode<C>(content C, next Nullable<LinkedNode<C>>) from Any() {
+	static of(content C) LinkedNode<C>;
+	static of(content C, next LinkedNode<C>) LinkedNode<C>;
+	content() C;
+	next() Nullable<LinkedNode<C>>;
+}
+
+LinkedList<C>() from Any() {
+	static new() LinkedList<C>;
+	first() Nullable<LinkedNode<C>>;
+	add_first(value C) Null;
+	remove_first() C;
+	length() Number;
+	values() Sequence<C>;
+}
+
+Walk<C>(values MutableArray<Nullable<C>>, length Number) from Sequence<C>() {
+	static new(values MutableArray<Nullable<C>>, length Number) Walk<C>;
+	next() Boolean;
+	current() C;
+}
+
+LinkedWalk<C>(first Nullable<LinkedNode<C>>) from Sequence<C>() {
+	static new(first Nullable<LinkedNode<C>>) LinkedWalk<C>;
+	next() Boolean;
+	current() C;
+}

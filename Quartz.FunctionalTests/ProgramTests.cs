@@ -31,7 +31,7 @@ public sealed class ProgramTests : IDisposable
 	[Fact]
 	public void Prompt_RunsEachProgramEndedByEmptyLine()
 	{
-		Run run = Command.Start([], "from \"system\" use { Console };\nDeveloper() { static main() Null Console.write(1); }\n\nDeveloper() { static main() Null missing(); }\n\nfrom \"system\" use { Console };\nDeveloper() { static main() Null Console.write(3); }", Folder);
+		Run run = Command.Start([], "from \"environment\" use { Console };\nDeveloper() { static main() Null Console.write(1); }\n\nDeveloper() { static main() Null missing(); }\n\nfrom \"environment\" use { Console };\nDeveloper() { static main() Null Console.write(3); }", Folder);
 
 		run.Exit.ShouldBe(0);
 		run.Output.ShouldBe("1\nError: Type 'missing' not found\n    at prompt, Developer.main (line 1 column 34)\n3\n");
@@ -50,7 +50,7 @@ public sealed class ProgramTests : IDisposable
 	[Fact]
 	public void Path_File_RunsMain()
 	{
-		Run run = Command.Start(["--path", Save("from \"system\" use { Console };\nDeveloper() { static main() Null Console.write(\"from file\"); }")], string.Empty, Folder);
+		Run run = Command.Start(["--path", Save("from \"environment\" use { Console };\nDeveloper() { static main() Null Console.write(\"from file\"); }")], string.Empty, Folder);
 
 		run.Exit.ShouldBe(0);
 		run.Output.ShouldBe("from file\n");
@@ -59,7 +59,7 @@ public sealed class ProgramTests : IDisposable
 	[Fact]
 	public void Path_RelativeFile_IsReadFromCurrentFolder()
 	{
-		Save("from \"system\" use { Console };\nDeveloper() { static main() Null Console.write(\"relative\"); }");
+		Save("from \"environment\" use { Console };\nDeveloper() { static main() Null Console.write(\"relative\"); }");
 
 		Command.Start(["--path", "script.qrz"], string.Empty, Folder).Output.ShouldBe("relative\n");
 	}
@@ -67,7 +67,7 @@ public sealed class ProgramTests : IDisposable
 	[Fact]
 	public void Path_ReadsInput()
 	{
-		Run run = Command.Start(["--path", Save("from \"system\" use { Console };\nDeveloper() { static main() Null Console.write(\"Hi {Console.read()}\"); }")], "Ada\n", Folder);
+		Run run = Command.Start(["--path", Save("from \"environment\" use { Console };\nDeveloper() { static main() Null Console.write(\"Hi {Console.read()}\"); }")], "Ada\n", Folder);
 
 		run.Output.ShouldBe("Hi Ada\n");
 	}
@@ -107,7 +107,7 @@ public sealed class ProgramTests : IDisposable
 		Task serving = Task.Run(async () =>
 		{
 			HttpListenerContext context = await listener.GetContextAsync();
-			byte[] body = Encoding.UTF8.GetBytes("from \"system\" use { Console };\nDeveloper() { static main() Null Console.write(\"from web\"); }");
+			byte[] body = Encoding.UTF8.GetBytes("from \"environment\" use { Console };\nDeveloper() { static main() Null Console.write(\"from web\"); }");
 			await context.Response.OutputStream.WriteAsync(body);
 			context.Response.Close();
 		});
@@ -120,13 +120,13 @@ public sealed class ProgramTests : IDisposable
 	}
 
 	[Fact]
-	public void Header_WritesTwoFilesIntoCurrentFolder()
+	public void Header_WritesOneFilePerModuleIntoCurrentFolder()
 	{
 		Run run = Command.Start(["--header"], string.Empty, Folder);
 
 		run.Exit.ShouldBe(0);
-		run.Output.ShouldBe($"{Path.Combine(Folder, "global.header.qrz")}\n{Path.Combine(Folder, "system.header.qrz")}\n");
-		File.ReadAllText(Path.Combine(Folder, "system.header.qrz")).ShouldStartWith("Console(value Console) from Any() {\n");
+		run.Output.ShouldBe($"{Path.Combine(Folder, "global.header.qrz")}\n{Path.Combine(Folder, "environment.header.qrz")}\n{Path.Combine(Folder, "generators.header.qrz")}\n{Path.Combine(Folder, "containers.header.qrz")}\n");
+		File.ReadAllText(Path.Combine(Folder, "environment.header.qrz")).ShouldStartWith("Console(value Console) from Any() {\n");
 	}
 
 	[Fact]
@@ -142,7 +142,6 @@ public sealed class ProgramTests : IDisposable
 
 	[Theory]
 	[InlineData(new[] { "--path" }, "--path")]
-	[InlineData(new[] { "--path", "a", "b" }, "--path, a, b")]
 	[InlineData(new[] { "--header", "x" }, "--header, x")]
 	[InlineData(new[] { "script.qrz" }, "script.qrz")]
 	[InlineData(new[] { "--PATH", "a" }, "--PATH, a")]
@@ -154,13 +153,13 @@ public sealed class ProgramTests : IDisposable
 
 		run.Exit.ShouldBe(1);
 		run.Output.ShouldBeEmpty();
-		run.Error.ShouldBe($"No overload of quartz takes ({listed}). Use one of:\n\tquartz\n\tquartz --path <path>\n\tquartz --header\n");
+		run.Error.ShouldBe($"No overload of quartz takes ({listed}). Use one of:\n\tquartz\n\tquartz --path <path> [arguments…]\n\tquartz --header\n");
 	}
 
 	[Fact]
 	public void Output_IsUtf8WithoutMark()
 	{
-		Run run = Command.Start(["--path", Save("from \"system\" use { Console };\nDeveloper() { static main() Null Console.write(\"héllo ✓\"); }")], string.Empty, Folder);
+		Run run = Command.Start(["--path", Save("from \"environment\" use { Console };\nDeveloper() { static main() Null Console.write(\"héllo ✓\"); }")], string.Empty, Folder);
 
 		run.Bytes.ShouldBe(Encoding.UTF8.GetBytes($"héllo ✓{Environment.NewLine}"));
 	}
@@ -168,7 +167,7 @@ public sealed class ProgramTests : IDisposable
 	[Fact]
 	public void Input_IsUtf8()
 	{
-		Run run = Command.Start(["--path", Save("from \"system\" use { Console };\nDeveloper() { static main() Null Console.write(Console.read().length()); }")], "✓é\n", Folder);
+		Run run = Command.Start(["--path", Save("from \"environment\" use { Console };\nDeveloper() { static main() Null Console.write(Console.read().length()); }")], "✓é\n", Folder);
 
 		run.Output.ShouldBe("2\n");
 	}
@@ -182,5 +181,23 @@ public sealed class ProgramTests : IDisposable
 		run.Exit.ShouldBe(1);
 		run.Output.ShouldStartWith($"Error: Call stack is too deep\n    at {path}, Developer.down (line 2 column 37)\n    [previous line repeated ");
 		run.Output.ShouldEndWith($" more times]\n    at {path}, Developer.main (line 3 column 20)\n");
+	}
+
+	[Fact]
+	public void Path_WithArguments_GivesThemToProcess()
+	{
+		Run run = Command.Start(["--path", Save("from \"environment\" use { Console, Process };\nDeveloper() { static main() Null Console.write(Process.arguments()); }"), "a", "b c"], string.Empty, Folder);
+
+		run.Exit.ShouldBe(0);
+		run.Output.ShouldBe("[a, b c]\n");
+	}
+
+	[Fact]
+	public void Exit_EndsWithItsCode()
+	{
+		Run run = Command.Start(["--path", Save("from \"environment\" use { Console, Process };\nDeveloper() { static main() Null { Console.write(\"before\"); Process.exit(3); Console.write(\"after\"); } }")], string.Empty, Folder);
+
+		run.Exit.ShouldBe(3);
+		run.Output.ShouldBe("before\n");
 	}
 }

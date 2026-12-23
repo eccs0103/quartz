@@ -1,0 +1,28 @@
+Random(seed Number) from Any() {
+	static shared() Random;
+	static new(seed Number) Random;
+	number() Number;
+	number(maximum Number) Number;
+	number(minimum Number, maximum Number) Number;
+	boolean() Boolean;
+	boolean(factor Number) Boolean;
+	integer() Number;
+	integer(maximum Number) Number;
+	integer(minimum Number, maximum Number) Number;
+	character(minimum Character, maximum Character) Character;
+	range(minimum Number, maximum Number) Sequence<Number>;
+	item(values Array<Boolean>) Boolean;
+	item(values Array<Number>) Number;
+	item(values Array<Character>) Character;
+	item(values Array<String>) String;
+	shuffle(values MutableArray<Boolean>) Null;
+	shuffle(values MutableArray<Number>) Null;
+	shuffle(values MutableArray<Character>) Null;
+	shuffle(values MutableArray<String>) Null;
+}
+
+Permutation(minimum Number, length Number, step Number, offset Number) from Sequence<Number>() {
+	static new(minimum Number, length Number, step Number, offset Number) Permutation;
+	next() Boolean;
+	current() Number;
+}

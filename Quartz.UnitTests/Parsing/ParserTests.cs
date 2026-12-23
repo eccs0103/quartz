@@ -55,7 +55,7 @@ public sealed class ParserTests
 	}
 
 	[Theory]
-	[InlineData("T() { }\nfrom \"system\" use { Console };", "Expected type name at line 2 column 1")]
+	[InlineData("T() { }\nfrom \"environment\" use { Console };", "Expected type name at line 2 column 1")]
 	[InlineData("Console.write(1);", "Expected ( at line 1 column 7")]
 	[InlineData("write(1);", "Expected identifier at line 1 column 7")]
 	[InlineData("x Number : 1", "Expected ( at line 1 column 1")]

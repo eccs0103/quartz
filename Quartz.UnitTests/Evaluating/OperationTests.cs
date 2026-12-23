@@ -5,7 +5,7 @@ namespace Quartz.UnitTests.Evaluating;
 
 public sealed class OperationTests
 {
-	private const string Imports = "from \"system\" use { Console };\n";
+	private const string Imports = "from \"environment\" use { Console };\n";
 
 	[Fact]
 	public void Main_Runs()
@@ -15,7 +15,7 @@ public sealed class OperationTests
 
 	[Theory]
 	[InlineData("")]
-	[InlineData("from \"system\" use { Console };")]
+	[InlineData("from \"environment\" use { Console };")]
 	[InlineData("Developer() { static helper() Null { } }")]
 	[InlineData("Developer() { static main(value Number) Null { } }")]
 	[InlineData("Developer() { main() Null { } }")]
@@ -186,5 +186,21 @@ public sealed class OperationTests
 	public void Operation_ArgumentsRunOnceInOrder()
 	{
 		Script.Run($"{Imports}Developer() {{\nstatic side(value Number) Number {{ Console.write(value); return value; }}\nstatic pair(left Number, right Number) Number return left + right;\nstatic main() Null Console.write(this.pair(this.side(1), this.side(2)));\n}}").ShouldPrint("1", "2", "3");
+	}
+
+	[Theory]
+	[InlineData("Counter()", "Counter")]
+	[InlineData("Shelf<C>()", "Shelf<Number>")]
+	public void Operation_BareName_IsAFunction(string declaration, string type)
+	{
+		Script.Run($"{Imports}{declaration} {{ static new() {declaration.Replace("()", string.Empty)} return this(); size() Number return 1; show() Null Console.write(size); }}\nDeveloper() {{ static main() Null {type}.new().show(); }}").ShouldPrint("[instance Function]");
+	}
+
+	[Theory]
+	[InlineData("Counter()", "Counter")]
+	[InlineData("Shelf<C>()", "Shelf<Number>")]
+	public void Operation_NamedLikeType_HidesTheType(string declaration, string type)
+	{
+		Script.Run($"{Imports}{declaration} {{ static new() {declaration.Replace("()", string.Empty)} return this(); Number() Number return 1; show() Number return this.Number(); }}\nDeveloper() {{ static main() Null Console.write({type}.new().show()); }}").ShouldFail("Expected type 'Type', but got 'Function'");
 	}
 }

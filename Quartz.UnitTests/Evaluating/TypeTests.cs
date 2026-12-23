@@ -5,7 +5,7 @@ namespace Quartz.UnitTests.Evaluating;
 
 public sealed class TypeTests
 {
-	private const string Imports = "from \"system\" use { Console };\n";
+	private const string Imports = "from \"environment\" use { Console };\n";
 	private const string Counter = "Counter(count Number) {\nstatic start(count Number) Counter return this(count);\n_count Number : count;\ncount() Number return this._count;\nincrease() Null this._count : this._count + 1;\n}\n";
 
 	[Fact]

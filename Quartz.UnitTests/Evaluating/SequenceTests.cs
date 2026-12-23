@@ -60,4 +60,10 @@ public sealed class SequenceTests
 	{
 		Script.RunMain("letters Sequence<Character> : Iterator.range(1);").ShouldFail("Expected type 'Sequence<Character>', but got 'Sequence<Number>'", 3, 31);
 	}
+
+	[Fact]
+	public void Sequence_ExtendedByScript_IsWalked()
+	{
+		Script.Run("from \"environment\" use { Console };\nCountdown(start Number) from Sequence<Number>() {\n_current Number : start + 1;\nstatic of(start Number) Countdown return this(start);\nnext() Boolean {\nthis._current : this._current - 1;\nreturn this._current > 0;\n}\ncurrent() Number return this._current;\n}\nDeveloper() {\nstatic main() Null {\nfor (value Number in Countdown.of(3)) Console.write(value);\nvalues Sequence<Number> : Countdown.of(1);\nfor (value Number in values) Console.write(value);\n}\n}").ShouldPrint("3", "2", "1", "1");
+	}
 }

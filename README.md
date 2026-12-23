@@ -14,8 +14,9 @@ A simplified, custom-built programming language.
 | ------------------------------- | --------------------------------------------------------------------------------------- |
 | `quartz`                        | opens the prompt: type a program, then an empty line runs it and its `Developer.main()` |
 | `quartz --path script.qrz`      | runs `Developer.main()` of a script on disk                                             |
+| `quartz --path script.qrz a b`  | the same, and `Process.arguments()` gives the script `[a, b]`                           |
 | `quartz --path https://…/x.qrz` | runs `Developer.main()` of a script from the web                                        |
-| `quartz --header`               | writes the built-in types into the current folder                                       |
+| `quartz --header`               | writes the signatures of every module into the current folder                           |
 
 ## Examples
 
@@ -24,7 +25,7 @@ Here are some concise examples demonstrating the core features of the Quartz lan
 ### 1. Hello, world!
 The most basic program to print a message to the console.
 ```quartz
-from "system" use { Console };
+from "environment" use { Console };
 
 Developer() {
 	static main() Null {
@@ -36,7 +37,7 @@ Developer() {
 ### 2. Variables and types
 Declaring variables of different types, including nullable types that can hold `null`.
 ```quartz
-from "system" use { Console };
+from "environment" use { Console };
 
 Developer() {
 	static main() Null {
@@ -59,7 +60,7 @@ Developer() {
 ### 3. Data inside texts
 Any data written in `{}` inside a text becomes part of it; `\{` writes a real brace.
 ```quartz
-from "system" use { Console };
+from "environment" use { Console };
 
 Developer() {
 	static main() Null {
@@ -76,7 +77,7 @@ Developer() {
 ### 4. Control flow
 Executing code based on conditions.
 ```quartz
-from "system" use { Console };
+from "environment" use { Console };
 
 Developer() {
 	static main() Null {
@@ -95,7 +96,7 @@ Developer() {
 ### 5. Loops
 Repeating a block of code and iterating over a sequence.
 ```quartz
-from "system" use { Console };
+from "environment" use { Console };
 
 Developer() {
 	static main() Null {
@@ -119,7 +120,7 @@ Developer() {
 ### 6. Operations & return values
 Defining reusable blocks of code. Operations live in types, take parameters and return values; a `static` one belongs to its type, and inside it `this` is that type.
 ```quartz
-from "system" use { Console };
+from "environment" use { Console };
 
 Developer() {
 	// Example of an operation returning a value
@@ -143,7 +144,7 @@ Developer() {
 ### 7. Arrays
 Working with ordered collections of data.
 ```quartz
-from "system" use { Console };
+from "environment" use { Console };
 
 Developer() {
 	static main() Null {
@@ -163,7 +164,7 @@ Developer() {
 ### 8. Bubble sort
 A classic programming task demonstrating loops, conditionals, and a custom function to sort arrays.
 ```quartz
-from "system" use { Console };
+from "environment" use { Console };
 
 Developer() {
 	static swap(array MutableArray<Number>, index_1 Number, index_2 Number) Null {
@@ -192,7 +193,8 @@ Developer() {
 ### 9. Standard library
 Math on numbers, a shared `Random`, and everyday operations on texts and arrays. An operation is called on the value it acts on. A search that finds nothing gives `null`.
 ```quartz
-from "system" use { Console, Random };
+from "environment" use { Console };
+from "generators" use { Random };
 
 Developer() {
 	static main() Null {

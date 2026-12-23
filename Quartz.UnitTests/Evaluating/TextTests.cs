@@ -67,7 +67,7 @@ public sealed class TextTests
 	[Fact]
 	public void Hole_RunsOnce()
 	{
-		Script.Run("from \"system\" use { Console };\nDeveloper() {\nstatic side() Number { Console.write(\"ran\"); return 1; }\nstatic main() Null Console.write(\"{this.side()}\");\n}").ShouldPrint("ran", "1");
+		Script.Run("from \"environment\" use { Console };\nDeveloper() {\nstatic side() Number { Console.write(\"ran\"); return 1; }\nstatic main() Null Console.write(\"{this.side()}\");\n}").ShouldPrint("ran", "1");
 	}
 
 	[Fact]

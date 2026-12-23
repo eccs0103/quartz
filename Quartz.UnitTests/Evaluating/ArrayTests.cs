@@ -226,6 +226,12 @@ public sealed class ArrayTests
 	[Fact]
 	public void BubbleSort()
 	{
-		Script.Run("from \"system\" use { Console };\nDeveloper() {\nstatic bubble_sort(values Array<Number>) Null {\ncount Number : values.length();\nfor (index Number in Iterator.range(count)) {\nfor (index_2 Number in Iterator.range(index + 1, count)) {\nif (values[index] > values[index_2]) values.swap(index, index_2);\n}\n}\n}\nstatic main() Null {\nvalues Array<Number> : [5, 1, 4, 2, 8, 0, -3, 7];\nthis.bubble_sort(values);\nConsole.write(values);\n}\n}").ShouldPrint("[-3, 0, 1, 2, 4, 5, 7, 8]");
+		Script.Run("from \"environment\" use { Console };\nDeveloper() {\nstatic bubble_sort(values MutableArray<Number>) Null {\ncount Number : values.length();\nfor (index Number in Iterator.range(count)) {\nfor (index_2 Number in Iterator.range(index + 1, count)) {\nif (values[index] > values[index_2]) values.swap(index, index_2);\n}\n}\n}\nstatic main() Null {\nvalues MutableArray<Number> : MutableArray<Number>.copy([5, 1, 4, 2, 8, 0, -3, 7]);\nthis.bubble_sort(values);\nConsole.write(values);\n}\n}").ShouldPrint("[-3, 0, 1, 2, 4, 5, 7, 8]");
+	}
+
+	[Fact]
+	public void MutableArray_OfScriptType_KeepsArrayOperations()
+	{
+		Script.Run("from \"environment\" use { Console };\nBox(size Number) {\n_size Number : size;\nstatic of(size Number) Box return this(size);\n}\nDeveloper() {\nstatic main() Null {\nboxes MutableArray<Box> : MutableArray<Box>.filled(3, Box.of(1));\nConsole.write(boxes.length());\nConsole.write(boxes.slice(1).length());\n}\n}").ShouldPrint("3", "2");
 	}
 }
