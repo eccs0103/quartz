@@ -2,21 +2,21 @@ using System.Diagnostics.CodeAnalysis;
 
 namespace Quartz.Domain.Evaluating;
 
-public class Operator(string name, Container? parent) : Container(name, parent)
+public class Operator(string name, Container? parent) : Container(name, parent), IContainer<Signature, Operation>
 {
-	public bool TryRegisterOperation(Operation operation)
+	public bool TryRegister(string name, Operation operation)
 	{
-		return Location.TryRegisterOperation(operation.Name, operation);
+		return Location.TryRegisterOperation(name, operation);
 	}
 
-	public bool TryReadOperation(Tag[] tags, Scope scope, [NotNullWhen(true)] out Operation? operation)
+	public bool TryRead(Signature signature, [NotNullWhen(true)] out Operation? operation)
 	{
-		if (Location.TryReadOperation(Notation.Parameters(tags), out operation, false)) return true;
-		foreach (Variable variable in Location.ScanVariables(false))
+		if (Location.TryReadOperation(Notation.Parameters(signature.Parameters), out operation, false)) return true;
+		foreach (Variable variable in ScanVariables())
 		{
 			if (!(variable.Value.Content is Operation overload)) continue;
-			if (tags.Length != overload.Parameters.Length) continue;
-			if (tags.Zip(overload.Parameters).Any(pair => !pair.Second.Accepts(pair.First, scope))) continue;
+			if (signature.Parameters.Length != overload.Parameters.Length) continue;
+			if (signature.Parameters.Zip(overload.Parameters).Any(pair => !pair.Second.Accepts(pair.First, signature.Scope))) continue;
 			operation = overload;
 			return true;
 		}

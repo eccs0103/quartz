@@ -41,14 +41,14 @@ internal class OperationBinder(Site site, Scope scope) : CallSiteBinder
 	private bool TryReadOwned(Value receiver, Tag[] tags, [NotNullWhen(true)] out Operation? operation)
 	{
 		operation = null;
-		if (receiver.Content is Operator @operator) return @operator.TryReadOperation(tags, Scope, out operation);
-		return receiver.Content is Class owner && owner.TryReadStatic(Site.Name, tags, Scope, out operation);
+		if (receiver.Content is Operator @operator) return @operator.TryRead(new Signature(@operator.Name, tags, Scope), out operation);
+		return receiver.Content is Class owner && owner.TryRead(new Signature(Site.Name, tags, Scope), out operation);
 	}
 
 	private bool TryReadOperation(Tag[] tags, [NotNullWhen(true)] out Operation? operation)
 	{
 		operation = null;
-		return Scope.TryReadClass(tags[0], out Class? type) && type.TryReadOperation(Site.Name, tags, Scope, out operation);
+		return Scope.TryReadClass(tags[0], out Class? type) && type.Prototype.TryRead(new Signature(Site.Name, tags, Scope), out operation);
 	}
 }
 

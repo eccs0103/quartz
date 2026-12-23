@@ -2,42 +2,37 @@ using System.Diagnostics.CodeAnalysis;
 
 namespace Quartz.Domain.Evaluating;
 
-public class Module(string name, Module? parent) : Container(name, parent)
+public class Module(string name, Module? parent) : Container(name, parent), IContainer<string, Module>, IContainer<string, Template>, IContainer<string, Class>
 {
 	public override string Source => Name;
 
-	public bool TryRegisterModule(string name, Module module)
+	public bool TryRegister(string name, Module module)
 	{
 		return Location.TryRegisterModule(name, module);
 	}
 
-	public bool TryReadModule(string name, [NotNullWhen(true)] out Module? module, bool deep = true)
+	public bool TryRead(string name, [NotNullWhen(true)] out Module? module)
 	{
-		return Location.TryReadModule(name, out module, deep);
+		return Location.TryReadModule(name, out module, false);
 	}
 
-	public bool TryRegisterTemplate(string name, Template template)
+	public bool TryRegister(string name, Template template)
 	{
 		return Location.TryRegisterTemplate(name, template);
 	}
 
-	public bool TryReadTemplate(string name, [NotNullWhen(true)] out Template? template, bool deep = true)
+	public bool TryRead(string name, [NotNullWhen(true)] out Template? template)
 	{
-		return Location.TryReadTemplate(name, out template, deep);
+		return Location.TryReadTemplate(name, out template, false);
 	}
 
-	public bool TryRegisterClass(string name, Class type)
+	public bool TryRegister(string name, Class type)
 	{
 		return Location.TryRegisterClass(name, type);
 	}
 
-	public bool TryReadClass(Tag tag, [NotNullWhen(true)] out Class? type, bool deep = true)
+	public bool TryRead(string name, [NotNullWhen(true)] out Class? type)
 	{
-		return Location.TryReadClass(tag, out type, deep);
-	}
-
-	public IEnumerable<Variable> ScanVariables()
-	{
-		return Location.ScanVariables(false);
+		return Location.TryReadClass(new Tag(name), out type, false);
 	}
 }

@@ -30,7 +30,12 @@ public class Scope(string name, Scope? parent)
 
 	public bool TryRegisterVariable(string name, Tag tag, Value value, bool mutable = false)
 	{
-		return Variables.TryAdd(name, new Variable(name, tag, value, mutable));
+		return TryRegisterVariable(name, new Variable(name, tag, value, mutable));
+	}
+
+	public bool TryRegisterVariable(string name, Variable variable)
+	{
+		return Variables.TryAdd(name, variable);
 	}
 
 	// Not simplified: one register method per kind, like Class and Module; a merged TryRegisterVariable(name, value) breaks that family (owner, 2026-12-19).
@@ -71,7 +76,7 @@ public class Scope(string name, Scope? parent)
 			@operator = new Operator(name, owner);
 			if (!TryRegisterOperator(name, @operator)) return false;
 		}
-		return @operator.TryRegisterOperation(operation);
+		return @operator.TryRegister(operation.Name, operation);
 	}
 
 	public bool TryReadVariable(string name, [NotNullWhen(true)] out Variable? variable, bool deep = true)

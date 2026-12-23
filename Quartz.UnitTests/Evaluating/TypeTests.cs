@@ -163,4 +163,28 @@ public sealed class TypeTests
 	{
 		Script.Run("Box() {\nsize() Number return 1;\nstatic size Number : 1;\n}\nDeveloper() { static main() Null { } }").ShouldFail("Symbol 'size' is already declared", 3, 8);
 	}
+
+	[Fact]
+	public void StaticAndInstanceOperation_SameName_EachAnswersItsOwn()
+	{
+		Script.Run($"{Imports}Box() {{\nstatic make() Box return this();\nstatic describe() String return \"type\";\ndescribe() String return \"instance\";\n}}\nDeveloper() {{\nstatic main() Null {{ Console.write(Box.describe()); Console.write(Box.make().describe()); }}\n}}").ShouldPrint("type", "instance");
+	}
+
+	[Fact]
+	public void StaticOperation_BareName_IsNotFound()
+	{
+		Script.Run($"{Imports}Box() {{\nstatic size() Number return 1;\nstatic show() Null Console.write(size);\n}}\nDeveloper() {{\nstatic main() Null Box.show();\n}}").ShouldFail("Variable 'size' not found", 4, 34);
+	}
+
+	[Fact]
+	public void InstanceData_SameNameAsStaticOperation_IsRefused()
+	{
+		Script.Run("Box() {\nsize Number : 1;\nstatic size() Number return 1;\n}\nDeveloper() { static main() Null { } }").ShouldFail("Symbol 'size()' is already declared", 3, 8);
+	}
+
+	[Fact]
+	public void Operation_SameNameAsGeneric_IsRefused()
+	{
+		Script.Run("Box<C>(content C) {\nstatic of(content C) Box<C> return this(content);\nC() String return \"operation\";\n}\nDeveloper() {\nstatic main() Null Box<Number>.of(7);\n}").ShouldFail("Symbol 'C()' is already declared", 3, 1);
+	}
 }

@@ -62,7 +62,7 @@ public class Runtime
 		Module workspace = new(Modules.Workspace, Global);
 		Frame frame = new(workspace.GetSubscope(workspace.Name), null);
 		node.Accept(new Compiler(this, workspace), frame);
-		if (!workspace.TryReadClass(new Tag(Types.Developer), out Class? developer, false) || !developer.TryReadStatic("main", [], frame.Scope, out Operation? main)) throw new SymbolNotFoundIssue("main", Types.Function, ~Position.Zero);
+		if (!workspace.TryRead(Types.Developer, out Class? developer) || !developer.TryRead(new Signature("main", [], frame.Scope), out Operation? main)) throw new SymbolNotFoundIssue("main", Types.Function, ~Position.Zero);
 		main.Invoke([], frame.Scope, ~Position.Zero);
 	}
 }

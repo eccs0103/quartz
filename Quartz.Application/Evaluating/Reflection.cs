@@ -17,7 +17,7 @@ public static class Reflection
 		{
 			List<string> blocks = [];
 			Scope scope = GetScope(module);
-			foreach (Container container in scope.ScanVariables(false).Select(variable => variable.Value.Content).OfType<Container>())
+			foreach (Container container in module.ScanVariables().Select(variable => variable.Value.Content).OfType<Container>())
 			{
 				if (container is Module || GetPropertyValue<Scope>(GetScope(container), typeof(Scope), "Parent") != scope) continue;
 				if (container is Class type) blocks.Add(FormatClass(type));
@@ -37,23 +37,23 @@ public static class Reflection
 
 	private static string FormatClass(Class type)
 	{
-		Operation constructor1 = GetScope(type.Constructor).ScanVariables(false).Select(variable => variable.Value.Content).OfType<Operation>().First();
+		Operation constructor1 = type.Constructor.ScanVariables().Select(variable => variable.Value.Content).OfType<Operation>().First();
 		string line = $"{type.Name}{Notation.Parameters(constructor1.Parameters)}";
 
 		if (type.Name != Types.Any)
 		{
 			Tag @base = GetBase(type);
 			if (!GetScope(type).TryReadClass(@base, out Class? parent)) throw new InvalidOperationException($"Class '{@base}' is not registered.");
-			Operation constructor2 = GetScope(parent.Constructor).ScanVariables(false).Select(variable => variable.Value.Content).OfType<Operation>().First();
+			Operation constructor2 = parent.Constructor.ScanVariables().Select(variable => variable.Value.Content).OfType<Operation>().First();
 			line += $" {Keywords.From} {@base}{Notation.Parameters(constructor2.Parameters.Select(parameter => parameter.Name))}";
 		}
 
 		List<string> members = [];
-		foreach (Variable variable in GetPropertyValue<Scope>(type, typeof(Class), "Statics").ScanVariables(false))
+		foreach (Variable variable in type.ScanVariables())
 		{
 			if (variable.Value.Content is Operator @operator) members.AddRange(FormatSignatures(@operator, true));
 		}
-		foreach (Variable variable in GetScope(type).ScanVariables(false))
+		foreach (Variable variable in type.Prototype.ScanVariables())
 		{
 			if (variable.Value.Content is Operator @operator) members.AddRange(FormatSignatures(@operator, false));
 		}
@@ -63,7 +63,7 @@ public static class Reflection
 
 	private static IEnumerable<string> FormatSignatures(Operator @operator, bool @static)
 	{
-		return GetScope(@operator).ScanVariables(false).Select(variable => variable.Value.Content).OfType<Operation>().Select(operation => FormatOperation(@operator.Name, operation, @static)).Distinct();
+		return @operator.ScanVariables().Select(variable => variable.Value.Content).OfType<Operation>().Select(operation => FormatOperation(@operator.Name, operation, @static)).Distinct();
 	}
 
 	private static string FormatTemplate(Template template)
@@ -88,7 +88,7 @@ public static class Reflection
 
 	private static Tag GetBase(Class type)
 	{
-		return GetFieldValue<Tag>(type, typeof(Class), "<base>P");
+		return GetFieldValue<Tag>(type.Prototype, typeof(Prototype), "<base>P");
 	}
 
 	private static string[] GetGenerics(Template template)

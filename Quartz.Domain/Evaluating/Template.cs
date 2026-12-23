@@ -3,7 +3,7 @@ using Quartz.Shared.Helpers;
 
 namespace Quartz.Domain.Evaluating;
 
-public delegate void TemplateContent(Class type);
+public delegate void TemplateContent(Class type, Class[] arguments);
 
 public class Template(string name, string[] generics, Tag? @base, TemplateContent content, Container parent) : Container(name, parent)
 {
@@ -24,14 +24,15 @@ public class Template(string name, string[] generics, Tag? @base, TemplateConten
 		if (arguments.Length != generics.Length) throw new ArgumentCountIssue(Name, generics.Length, arguments.Length, range);
 		// One class per argument classes: a template read from the script and from its own module must be the same class, or its data is "not accessible" from itself.
 		if (Variants.TryGetValue(tag, out Class? known)) return known;
-		Class type = new(tag, @base, this);
+		Substitution container = new(tag.Name, this);
 		for (int index = 0; index < generics.Length; index++)
 		{
-			if (!type.TryRegisterClass(generics[index], arguments[index])) throw new SymbolAlreadyDeclaredIssue(generics[index], ~Position.Zero);
+			if (!container.TryRegister(generics[index], arguments[index])) throw new SymbolAlreadyDeclaredIssue(generics[index], ~Position.Zero);
 		}
+		Class type = new(tag, @base, container);
 		// Registered before building: a template that names itself (Node<C> holding Nullable<Node<C>>) must find this class, not assemble it again.
 		Variants.Add(tag, type);
-		content.Invoke(type);
+		content.Invoke(type, arguments);
 		return type;
 	}
 }

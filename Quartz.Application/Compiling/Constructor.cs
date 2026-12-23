@@ -10,13 +10,14 @@ internal class Constructor(Scope scope, Class type) : Body(scope, type)
 
 	public override bool IsDeclared(string name)
 	{
-		return Type.TryReadData(name, out Class? declaring) && declaring != Type;
+		return Type.Prototype.TryReadBase(out Class? parent) && parent.Prototype.TryRead(name, out Variable? _);
 	}
 
 	public override Typed Define(string name, Class type, Typed value)
 	{
 		// Not uniform: no Instance exists while compiling, and C# has no open-instance method group (same as Typed.WriteMember).
-		Expression registration = Expression.Call(Slot, nameof(Instance.TryRegisterData), [], Expression.Constant(name), Expression.Constant(type.Tag), value.Box());
+		Expression<Func<Tag, Value, Variable>> variable = (tag, content) => new Variable(name, tag, content, true);
+		Expression registration = Expression.Call(Slot, nameof(Instance.TryRegister), [], Expression.Constant(name), Expression.Invoke(variable, Expression.Constant(type.Tag), value.Box()));
 		return Statement(registration);
 	}
 

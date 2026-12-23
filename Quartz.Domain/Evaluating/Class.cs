@@ -6,7 +6,7 @@ using static Quartz.Domain.Definitions;
 
 namespace Quartz.Domain.Evaluating;
 
-public class Class(Tag tag, Tag? @base, Container? parent) : Container(tag.Name, parent)
+public class Class(Tag tag, Tag? @base, Container? parent) : Container(tag.Name, parent), IContainer<Signature, Operation>, IContainer<string, Variable>
 {
 	// Not simplified: constant-time subtype test (display table); a parent walk is O(depth): 10 vs 158 ns per check at depth 32.
 	private record struct Ancestry(int Depth, int[] Display)
@@ -31,11 +31,9 @@ public class Class(Tag tag, Tag? @base, Container? parent) : Container(tag.Name,
 	private int Id { get; } = Interlocked.Increment(ref NextTypeId);
 	private bool HierarchyInitialized { get; set; } = false;
 	private Ancestry Hierarchy { get; set; } = new(0, []);
-	private Class? Parent { get; set; } = null;
-	private Scope Statics { get; } = new(Keywords.Static, null);
-	private HashSet<string> Data { get; } = [];
 	public Tag Tag => new(tag, this);
 	public Operator Constructor { get; } = new(tag.Name, parent);
+	public Prototype Prototype { get; } = new(tag.Name, @base, parent);
 	private Type Representation { get; set; } = typeof(Value);
 	public void Represent(Type representation)
 	{
@@ -64,7 +62,7 @@ public class Class(Tag tag, Tag? @base, Container? parent) : Container(tag.Name,
 		if (HierarchyInitialized) return Hierarchy;
 		HierarchyInitialized = true;
 		Ancestry parent = new(-1, []);
-		if (TryReadBase(out Class? baseClass)) parent = baseClass.EnsureHierarchy();
+		if (Prototype.TryReadBase(out Class? baseClass)) parent = baseClass.EnsureHierarchy();
 		return Hierarchy = parent.Extend(Id);
 	}
 
@@ -73,82 +71,29 @@ public class Class(Tag tag, Tag? @base, Container? parent) : Container(tag.Name,
 		return EnsureHierarchy().Includes(target.EnsureHierarchy());
 	}
 
-	private bool TryReadBase([NotNullWhen(true)] out Class? type)
+	public bool TryRegister(string name, Operation operation)
 	{
-		type = Parent;
-		if (type != null) return true;
-		if (@base == null || !Location.TryReadClass(@base, out type)) return false;
-		for (Class? ancestor = type; ancestor != null; ancestor = ancestor.Parent)
-		{
-			if (ancestor == this) return false;
-		}
-		Parent = type;
-		return true;
-	}
-
-	public bool TryRegisterClass(string name, Class type)
-	{
-		return Location.TryRegisterClass(name, type);
-	}
-
-	public bool TryReadClass(Tag tag, [NotNullWhen(true)] out Class? type, bool deep = true)
-	{
-		return Location.TryReadClass(tag, out type, deep);
-	}
-
-	public bool TryReadOperator(string name, [NotNullWhen(true)] out Operator? @operator)
-	{
-		if (Location.TryReadOperator(name, out @operator, false)) return true;
-		if (TryReadBase(out Class? baseClass)) return baseClass.TryReadOperator(name, out @operator);
-		@operator = null;
-		return false;
-	}
-
-	public bool TryRegisterOperation(string name, Operation operation)
-	{
-		if (Data.Contains(name)) return false;
+		if (Prototype.HasData(name)) return false;
 		return Location.TryRegisterOverload(name, operation, this);
 	}
 
-	public bool TryReadOperation(string name, Tag[] parameters, Scope scope, [NotNullWhen(true)] out Operation? operation)
+	public bool TryRead(Signature signature, [NotNullWhen(true)] out Operation? operation)
 	{
-		if (TryReadOperator(name, out Operator? @operator) && @operator.TryReadOperation(parameters, scope, out operation)) return true;
-		if (TryReadBase(out Class? baseClass)) return baseClass.TryReadOperation(name, parameters, scope, out operation);
+		if (Location.TryReadOperator(signature.Name, out Operator? @operator, false)) return @operator.TryRead(signature, out operation);
 		operation = null;
 		return false;
 	}
 
-	public bool TryRegisterStatic(string name, Operation operation)
+	public bool TryRegister(string name, Variable variable)
 	{
-		if (Data.Contains(name)) return false;
-		return Statics.TryRegisterOverload(name, operation, this);
+		if (Prototype.HasData(name) || Prototype.IsDeclared(name)) return false;
+		return Location.TryRegisterVariable(name, variable);
 	}
 
-	public bool TryRegisterStatic(string name, Tag tag)
+	public bool TryRead(string name, [NotNullWhen(true)] out Variable? variable)
 	{
-		if (Data.Contains(name) || Location.TryReadVariable(name, out Variable? _, false)) return false;
-		return Statics.TryRegisterVariable(name, tag, Value.Null, true);
-	}
-
-	public bool TryReadStatic(string name, Tag[] parameters, Scope scope, [NotNullWhen(true)] out Operation? operation)
-	{
-		if (Statics.TryReadOperator(name, out Operator? @operator, false)) return @operator.TryReadOperation(parameters, scope, out operation);
-		operation = null;
-		return false;
-	}
-
-	public bool TryRegisterData(string name)
-	{
-		if (Location.TryReadVariable(name, out Variable? _, false) || Statics.TryReadVariable(name, out Variable? _, false)) return false;
-		return Data.Add(name);
-	}
-
-	public bool TryReadData(string name, [NotNullWhen(true)] out Class? declaring)
-	{
-		if (TryReadBase(out Class? baseClass) && baseClass.TryReadData(name, out declaring)) return true;
-		declaring = this;
-		if (Data.Contains(name)) return true;
-		declaring = null;
+		if (Location.TryReadVariable(name, out variable, false) && !(variable.Value.Content is Operator)) return true;
+		variable = null;
 		return false;
 	}
 
@@ -156,13 +101,13 @@ public class Class(Tag tag, Tag? @base, Container? parent) : Container(tag.Name,
 	{
 		if (value.Content is Class owner)
 		{
-			if (!owner.Statics.TryReadVariable(member.Name, out Variable? field, false) || field.Value.Content is Operator) throw new SymbolNotFoundIssue(member.Name, "Member variable", member.RangePosition);
+			if (!owner.TryRead(member.Name, out Variable? field)) throw new SymbolNotFoundIssue(member.Name, "Member variable", member.RangePosition);
 			if (!Inherits(owner)) throw new InaccessibleSymbolIssue(member.Name, member.RangePosition);
 			return field;
 		}
 		if (!Location.TryReadClass(value.Tag, out Class? type)) throw new SymbolNotFoundIssue(value.Tag.Name, "Type class", range);
-		if (!type.TryReadData(member.Name, out Class? declaring) || !(value is Instance instance) || !instance.TryReadData(member.Name, out Variable? variable)) throw new SymbolNotFoundIssue(member.Name, "Member variable", member.RangePosition);
-		if (!Inherits(declaring)) throw new InaccessibleSymbolIssue(member.Name, member.RangePosition);
+		if (!type.Prototype.TryRead(member.Name, out Variable? declared) || !(value is Instance instance) || !instance.TryRead(member.Name, out Variable? variable)) throw new SymbolNotFoundIssue(member.Name, "Member variable", member.RangePosition);
+		if (!Prototype.TryRead(member.Name, out Variable? known) || known != declared) throw new InaccessibleSymbolIssue(member.Name, member.RangePosition);
 		return variable;
 	}
 }

@@ -2,7 +2,7 @@ using System.Diagnostics.CodeAnalysis;
 
 namespace Quartz.Domain.Evaluating;
 
-public class Instance(Tag tag, object content, Instance? parent) : Value<object>(tag, content)
+public class Instance(Tag tag, object content, Instance? parent) : Value<object>(tag, content), IContainer<string, Variable>
 {
 	private Scope Data { get; } = parent?.Data ?? new(tag.Name, null);
 
@@ -10,12 +10,12 @@ public class Instance(Tag tag, object content, Instance? parent) : Value<object>
 	{
 	}
 
-	public bool TryRegisterData(string name, Tag tag, Value value)
+	public bool TryRegister(string name, Variable variable)
 	{
-		return Data.TryRegisterVariable(name, tag, value, true);
+		return Data.TryRegisterVariable(name, variable);
 	}
 
-	public bool TryReadData(string name, [NotNullWhen(true)] out Variable? variable)
+	public bool TryRead(string name, [NotNullWhen(true)] out Variable? variable)
 	{
 		return Data.TryReadVariable(name, out variable, false);
 	}
