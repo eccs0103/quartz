@@ -48,7 +48,24 @@ internal class Frame(Scope scope, Frame? parent)
 
 	public bool IsExact(Class type)
 	{
-		return !type.Tag.TryReadInner(out Tag? _) && !type.IsExtendedIn(Scope);
+		return !type.Tag.TryReadInner(out Tag? _) && !IsExtended(type);
+	}
+
+	// Not simplified: speed assumes a type has no children until the program declares one (owner, 2026-12-17: a compromise chosen over boxing every type). If this ever misbehaves, every type goes back to open and boxed; no type is ever refused as a base.
+	public bool IsExtended(Class type)
+	{
+		foreach (Variable variable in Scope.ScanVariables())
+		{
+			if (variable.Value.Content is Class other && other != type && other.Inherits(type)) return true;
+			if (variable.Value.Content is Template template && template.Base?.Symbol == type.Tag.Symbol) return true;
+		}
+		return false;
+	}
+
+	public Type Represent(Class type)
+	{
+		if (IsExtended(type)) return typeof(Value);
+		return type.Representation;
 	}
 
 	public bool IsVisible(string name)
@@ -63,14 +80,14 @@ internal class Frame(Scope scope, Frame? parent)
 
 	public Local Allocate(Class type)
 	{
-		ParameterExpression slot = Expression.Variable(type.RepresentationIn(Scope));
+		ParameterExpression slot = Expression.Variable(Represent(type));
 		Slots.Add(slot);
 		return new Local(slot, type);
 	}
 
 	public Local Declare(string name, Class type, bool mutable)
 	{
-		ParameterExpression slot = Expression.Variable(type.RepresentationIn(Scope), name);
+		ParameterExpression slot = Expression.Variable(Represent(type), name);
 		Slots.Add(slot);
 		Local local = new ReadOnlyLocal(slot, type, name);
 		if (mutable) local = new Local(slot, type);
@@ -147,7 +164,7 @@ internal class Frame(Scope scope, Frame? parent)
 	public Typed Constant(Tag tag, object value)
 	{
 		Class type = ReadClass(tag);
-		if (type.RepresentationIn(Scope) == value.GetType()) return new Typed(Expression.Constant(value), type, this);
+		if (Represent(type) == value.GetType()) return new Typed(Expression.Constant(value), type, this);
 		if (value is Class content) return new Typed(Expression.Constant(Value.Type(content), typeof(Value)), type, this);
 		return new Typed(Expression.Constant(Value.From(tag, value)), type, this);
 	}
@@ -167,7 +184,7 @@ internal class Frame(Scope scope, Frame? parent)
 	public Typed Wrap(Expression value, Tag tag)
 	{
 		Class type = ReadClass(tag);
-		return new Typed(new Typed(value, Any, this).Represent(type.RepresentationIn(Scope)), type, this);
+		return new Typed(new Typed(value, Any, this).Represent(Represent(type)), type, this);
 	}
 
 	public Typed Statement(Expression content)

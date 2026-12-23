@@ -1,5 +1,6 @@
 using System.Globalization;
 using Quartz.Domain.Exceptions.Semantic;
+using Quartz.Domain.Parsing;
 using Quartz.Shared.Helpers;
 using static Quartz.Domain.Definitions;
 
@@ -168,6 +169,19 @@ public abstract class Value(Tag tag, object content)
 		where T : notnull
 	{
 		return As<T>().Content;
+	}
+
+	public Variable ReadData(IdentifierNode member, Class reader)
+	{
+		if (Content is Class owner)
+		{
+			if (!owner.TryRead(member.Name, out Variable? field)) throw new SymbolNotFoundIssue(member.Name, "Member variable", member.RangePosition);
+			if (!reader.Inherits(owner)) throw new InaccessibleSymbolIssue(member.Name, member.RangePosition);
+			return field;
+		}
+		if (!(this is Instance instance) || Tag.Class == null || !Tag.Class.Prototype.TryRead(member.Name, out Variable? declared) || !instance.TryRead(member.Name, out Variable? variable)) throw new SymbolNotFoundIssue(member.Name, "Member variable", member.RangePosition);
+		if (!reader.Prototype.TryRead(member.Name, out Variable? known) || known != declared) throw new InaccessibleSymbolIssue(member.Name, member.RangePosition);
+		return variable;
 	}
 
 	public Value RunOperation(string name, Value[] arguments, Scope location, Range<Position> range)

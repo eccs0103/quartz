@@ -5,18 +5,14 @@ namespace Quartz.Domain.Evaluating;
 
 public delegate void TemplateContent(Container container, Class type, Class[] arguments);
 
-public class Template(string name, string[] generics, Tag? @base, TemplateContent content, Container parent) : Container(name, parent)
+public class Template(string name, string[] generics, Tag? @base, Type representation, TemplateContent content, Container parent) : Container(name, parent)
 {
+	public Tag? Base { get; } = @base;
 	private Dictionary<Tag, Class> Variants { get; } = [];
 
 	public bool Accepts(int count)
 	{
 		return generics.Length == count;
-	}
-
-	public bool Extends(string template)
-	{
-		return @base != null && @base.Symbol == template;
 	}
 
 	public Class Assemble(Tag tag, Class[] arguments, Range<Position> range)
@@ -29,7 +25,7 @@ public class Template(string name, string[] generics, Tag? @base, TemplateConten
 		{
 			if (!container.TryRegister(generics[index], arguments[index])) throw new SymbolAlreadyDeclaredIssue(generics[index], ~Position.Zero);
 		}
-		Class type = new(tag, @base, container);
+		Class type = new(tag, Base, representation, container);
 		// Registered before building: a template that names itself (Node<C> holding Nullable<Node<C>>) must find this class, not assemble it again.
 		Variants.Add(tag, type);
 		content.Invoke(container, type, arguments);

@@ -123,7 +123,7 @@ internal class Compiler(Runtime runtime, Module module) : IVisitor<Frame, Typed>
 	public Typed Visit(Frame frame, FieldNode node)
 	{
 		Typed target = node.Target.Accept(this, frame).Unwrap();
-		return target.Member(node.Member, node.Target.RangePosition);
+		return target.Member(node.Member);
 	}
 
 	public Typed Visit(Frame frame, UnaryOperatorNode node)
@@ -283,11 +283,11 @@ internal class Compiler(Runtime runtime, Module module) : IVisitor<Frame, Typed>
 			if (nodeType.Base?.Target is IdentifierNode designator) @base = Tag.Parse(designator.Name);
 			if (nodeIdentifier is TemplateNode nodeTemplate)
 			{
-				Template template = new(nodeTemplate.Target.Name, [.. nodeTemplate.Generics.Select(generic => generic.Name)], @base, (container, type, _) => nodeType.Accept(this, new Body(container.GetSubscope(type.Name), type)), module);
+				Template template = new(nodeTemplate.Target.Name, [.. nodeTemplate.Generics.Select(generic => generic.Name)], @base, typeof(Value), (container, type, _) => nodeType.Accept(this, new Body(container.GetSubscope(type.Name), type)), module);
 				if (frame.IsVisible(template.Name) || !module.TryRegister(template.Name, template)) throw new SymbolAlreadyDeclaredIssue(nodeTemplate.Target.Name, nodeIdentifier.RangePosition);
 				continue;
 			}
-			if (frame.IsVisible(nodeIdentifier.Name) || !module.TryRegister(nodeIdentifier.Name, new Class(new Tag(nodeIdentifier.Name), @base, module))) throw new SymbolAlreadyDeclaredIssue(nodeIdentifier.Name, nodeIdentifier.RangePosition);
+			if (frame.IsVisible(nodeIdentifier.Name) || !module.TryRegister(nodeIdentifier.Name, new Class(new Tag(nodeIdentifier.Name), @base, typeof(Value), module))) throw new SymbolAlreadyDeclaredIssue(nodeIdentifier.Name, nodeIdentifier.RangePosition);
 		}
 		foreach (TypeNode nodeType in node.Types)
 		{

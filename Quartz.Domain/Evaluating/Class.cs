@@ -1,12 +1,8 @@
 using System.Diagnostics.CodeAnalysis;
-using Quartz.Domain.Exceptions.Semantic;
-using Quartz.Domain.Parsing;
-using Quartz.Shared.Helpers;
-using static Quartz.Domain.Definitions;
 
 namespace Quartz.Domain.Evaluating;
 
-public class Class(Tag tag, Tag? @base, Container? parent) : Container(tag.Name, parent), IContainer<Signature, Operation>, IContainer<string, Variable>
+public class Class(Tag tag, Tag? @base, Type representation, Container? parent) : Container(tag.Name, parent), IContainer<Signature, Operation>, IContainer<string, Variable>
 {
 	// Not simplified: constant-time subtype test (display table); a parent walk is O(depth): 10 vs 158 ns per check at depth 32.
 	private record struct Ancestry(int Depth, int[] Display)
@@ -34,28 +30,7 @@ public class Class(Tag tag, Tag? @base, Container? parent) : Container(tag.Name,
 	public Tag Tag => new(tag, this);
 	public Operator Constructor { get; } = new(tag.Name, parent);
 	public Prototype Prototype { get; } = new(tag.Name, @base, parent);
-	private Type Representation { get; set; } = typeof(Value);
-	public void Represent(Type representation)
-	{
-		Representation = representation;
-	}
-
-	// Not simplified: speed assumes a type has no children until the program declares one (owner, 2026-12-17: a compromise chosen over boxing every type). If this ever misbehaves, every type goes back to open and boxed; no type is ever refused as a base.
-	public bool IsExtendedIn(Scope program)
-	{
-		foreach (Variable variable in program.ScanVariables())
-		{
-			if (variable.Value.Content is Class other && other != this && other.Inherits(this)) return true;
-			if (variable.Value.Content is Template candidate && candidate.Extends(Tag.Symbol)) return true;
-		}
-		return false;
-	}
-
-	public Type RepresentationIn(Scope program)
-	{
-		if (IsExtendedIn(program)) return typeof(Value);
-		return Representation;
-	}
+	public Type Representation { get; } = representation;
 
 	private Ancestry EnsureHierarchy()
 	{
@@ -95,19 +70,5 @@ public class Class(Tag tag, Tag? @base, Container? parent) : Container(tag.Name,
 		if (Location.TryReadVariable(name, out variable, false) && !(variable.Value.Content is Operator)) return true;
 		variable = null;
 		return false;
-	}
-
-	public Variable ReadData(Value value, IdentifierNode member, Range<Position> range)
-	{
-		if (value.Content is Class owner)
-		{
-			if (!owner.TryRead(member.Name, out Variable? field)) throw new SymbolNotFoundIssue(member.Name, "Member variable", member.RangePosition);
-			if (!Inherits(owner)) throw new InaccessibleSymbolIssue(member.Name, member.RangePosition);
-			return field;
-		}
-		if (!Location.TryReadClass(value.Tag, out Class? type)) throw new SymbolNotFoundIssue(value.Tag.Name, "Type class", range);
-		if (!type.Prototype.TryRead(member.Name, out Variable? declared) || !(value is Instance instance) || !instance.TryRead(member.Name, out Variable? variable)) throw new SymbolNotFoundIssue(member.Name, "Member variable", member.RangePosition);
-		if (!Prototype.TryRead(member.Name, out Variable? known) || known != declared) throw new InaccessibleSymbolIssue(member.Name, member.RangePosition);
-		return variable;
 	}
 }
