@@ -1,35 +1,15 @@
 ---
 status: accepted
 date: 2026-12-21
-decision-makers: project author
+related: [0007]
 ---
 
 # A refused call names the type and operation
 
-## Context and Problem Statement
+## Context
 
-A call that matched no overload listed the value it was made on among the arguments: `No overload for 'clamp' matches arguments (Number, String, Number)`, and for a call on a type, the word `Type`.
+The message listed the value a call was made on among its arguments: `No overload for 'clamp' matches arguments (Number, String, Number)`.
 
-## Considered Options
+## Decision
 
-1. Keep the value in the list
-2. Name the type and operation, list only the arguments
-3. Name the one argument that does not fit, as C# and TypeScript do
-
-## Decision Outcome
-
-Chosen option: "Name the type and operation, list only the arguments": `No overload for 'Number.clamp' matches arguments (String, Number)`.
-
-### Consequences
-
-- Good, because the message reads like the call that was written.
-- Bad, because it still does not point at the one wrong argument.
-
-### Confirmation
-
-`Node<Number>.of("a")` reports `No overload for 'Node<Number>.of' matches arguments (String)`.
-
-## More Information
-
-- Confidence: Stated
-- Evidence: owner decision in conversation (local)
+- The message names the type and the operation, and lists only the arguments: `No overload for 'Number.clamp' matches arguments (String, Number)`.
