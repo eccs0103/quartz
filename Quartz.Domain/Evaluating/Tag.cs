@@ -13,6 +13,7 @@ public class Tag(string symbol, Tag[] arguments, string name, Class? type) : IEq
 	public static Tag String { get; } = new(Types.String);
 	public static Tag Function { get; } = new(Types.Function);
 	public static Tag Type { get; } = new(Types.Type);
+	public static Tag Module { get; } = new(Types.Module);
 	public static Tag Template { get; } = new(Types.Template);
 	public static Tag Error { get; } = new(Types.Error);
 	public string Symbol { get; } = symbol;

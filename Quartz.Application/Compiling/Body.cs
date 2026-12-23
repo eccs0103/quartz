@@ -6,10 +6,10 @@ using Quartz.Shared.Helpers;
 
 namespace Quartz.Application.Compiling;
 
-internal class Body(Scope scope, Class owner) : Frame(scope, null)
+internal class Body(Scope scope, Class type) : Frame(scope, null)
 {
 	private LabelTarget Exit { get; } = Expression.Label(typeof(Value));
-	public Class Owner { get; } = owner;
+	public Class Type { get; } = type;
 
 	public override bool TryReadBody([NotNullWhen(true)] out Body? body)
 	{

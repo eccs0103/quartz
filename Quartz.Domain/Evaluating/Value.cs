@@ -68,6 +68,11 @@ public abstract class Value(Tag tag, object content)
 		return new Value<Class>(Tag.Type, type);
 	}
 
+	public static Value Module(Module module)
+	{
+		return new Value<Module>(Tag.Module, module);
+	}
+
 	public static Value Template(Template template)
 	{
 		return new Value<Template>(Tag.Template, template);
@@ -130,7 +135,7 @@ public abstract class Value(Tag tag, object content)
 
 	public virtual Instance Extend(Tag tag)
 	{
-		return new Instance(tag, Content, new Scope(tag.Name));
+		return new Instance(tag, Content, null);
 	}
 
 	public Value Unwrap()

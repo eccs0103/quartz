@@ -6,7 +6,7 @@ using static Quartz.Domain.Definitions;
 
 namespace Quartz.Domain.Evaluating;
 
-public class Class(Tag tag, Scope location, Tag? @base) : Container(tag.Name, location)
+public class Class(Tag tag, Tag? @base, Container? parent) : Container(tag.Name, parent)
 {
 	// Not simplified: constant-time subtype test (display table); a parent walk is O(depth): 10 vs 158 ns per check at depth 32.
 	private record struct Ancestry(int Depth, int[] Display)
@@ -32,10 +32,10 @@ public class Class(Tag tag, Scope location, Tag? @base) : Container(tag.Name, lo
 	private bool HierarchyInitialized { get; set; } = false;
 	private Ancestry Hierarchy { get; set; } = new(0, []);
 	private Class? Parent { get; set; } = null;
-	private Scope Statics { get; } = location.GetSubscope(Keywords.Static);
+	private Scope Statics { get; } = new(Keywords.Static, null);
 	private HashSet<string> Data { get; } = [];
-	public Tag Tag { get; } = tag;
-	public Operator Constructor { get; } = new(tag.Name, location.GetSubscope(tag.Name));
+	public Tag Tag => new(tag, this);
+	public Operator Constructor { get; } = new(tag.Name, parent);
 	private Type Representation { get; set; } = typeof(Value);
 	public void Represent(Type representation)
 	{
@@ -45,14 +45,10 @@ public class Class(Tag tag, Scope location, Tag? @base) : Container(tag.Name, lo
 	// Not simplified: speed assumes a type has no children until the program declares one (owner, 2026-12-17: a compromise chosen over boxing every type). If this ever misbehaves, every type goes back to open and boxed; no type is ever refused as a base.
 	public bool IsExtendedIn(Scope program)
 	{
-		string? origin = null;
-		if (Tag.Arguments.Length > 0) origin = Tag.Symbol;
-		// A copy: Inherits resolves bases, which may register template classes into the scope being scanned.
-		Variable[] variables = [.. program.ScanVariables()];
-		foreach (Variable variable in variables)
+		foreach (Variable variable in program.ScanVariables())
 		{
 			if (variable.Value.Content is Class other && other != this && other.Inherits(this)) return true;
-			if (origin != null && variable.Value.Content is Template candidate && candidate.Extends(origin)) return true;
+			if (variable.Value.Content is Template candidate && candidate.Extends(Tag.Symbol)) return true;
 		}
 		return false;
 	}
@@ -90,6 +86,16 @@ public class Class(Tag tag, Scope location, Tag? @base) : Container(tag.Name, lo
 		return true;
 	}
 
+	public bool TryRegisterClass(string name, Class type)
+	{
+		return Location.TryRegisterClass(name, type);
+	}
+
+	public bool TryReadClass(Tag tag, [NotNullWhen(true)] out Class? type, bool deep = true)
+	{
+		return Location.TryReadClass(tag, out type, deep);
+	}
+
 	public bool TryReadOperator(string name, [NotNullWhen(true)] out Operator? @operator)
 	{
 		if (Location.TryReadOperator(name, out @operator, false)) return true;
@@ -101,7 +107,7 @@ public class Class(Tag tag, Scope location, Tag? @base) : Container(tag.Name, lo
 	public bool TryRegisterOperation(string name, Operation operation)
 	{
 		if (Data.Contains(name)) return false;
-		return Location.TryRegisterOverload(name, operation);
+		return Location.TryRegisterOverload(name, operation, this);
 	}
 
 	public bool TryReadOperation(string name, Tag[] parameters, Scope scope, [NotNullWhen(true)] out Operation? operation)
@@ -115,7 +121,7 @@ public class Class(Tag tag, Scope location, Tag? @base) : Container(tag.Name, lo
 	public bool TryRegisterStatic(string name, Operation operation)
 	{
 		if (Data.Contains(name)) return false;
-		return Statics.TryRegisterOverload(name, operation);
+		return Statics.TryRegisterOverload(name, operation, this);
 	}
 
 	public bool TryRegisterStatic(string name, Tag tag)
@@ -129,11 +135,6 @@ public class Class(Tag tag, Scope location, Tag? @base) : Container(tag.Name, lo
 		if (Statics.TryReadOperator(name, out Operator? @operator, false)) return @operator.TryReadOperation(parameters, scope, out operation);
 		operation = null;
 		return false;
-	}
-
-	public bool TryRegisterVariable(string name, Tag tag, Value value, bool mutable)
-	{
-		return Location.TryRegisterVariable(name, tag, value, mutable);
 	}
 
 	public bool TryRegisterData(string name)
@@ -160,7 +161,7 @@ public class Class(Tag tag, Scope location, Tag? @base) : Container(tag.Name, lo
 			return field;
 		}
 		if (!Location.TryReadClass(value.Tag, out Class? type)) throw new SymbolNotFoundIssue(value.Tag.Name, "Type class", range);
-		if (!type.TryReadData(member.Name, out Class? declaring) || !(value is Instance instance) || !instance.Data.TryReadVariable(member.Name, out Variable? variable, false)) throw new SymbolNotFoundIssue(member.Name, "Member variable", member.RangePosition);
+		if (!type.TryReadData(member.Name, out Class? declaring) || !(value is Instance instance) || !instance.TryReadData(member.Name, out Variable? variable)) throw new SymbolNotFoundIssue(member.Name, "Member variable", member.RangePosition);
 		if (!Inherits(declaring)) throw new InaccessibleSymbolIssue(member.Name, member.RangePosition);
 		return variable;
 	}

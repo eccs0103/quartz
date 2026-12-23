@@ -9,7 +9,7 @@ using static Quartz.Domain.Definitions;
 
 namespace Quartz.Application.Compiling;
 
-internal class Compiler(Runtime runtime) : IVisitor<Frame, Typed>
+internal class Compiler(Runtime runtime, Module module) : IVisitor<Frame, Typed>
 {
 	public Typed Visit(Frame frame, ValueNode node)
 	{
@@ -31,11 +31,6 @@ internal class Compiler(Runtime runtime) : IVisitor<Frame, Typed>
 	{
 		IdentifierNode nodeTarget = node.Target;
 		if (!frame.Scope.TryReadTemplate(nodeTarget.Name, out Template? template)) return frame.Throw(new SymbolNotFoundIssue(nodeTarget.Name, Types.Template, nodeTarget.RangePosition));
-		if (frame.Scope.TryReadVariable(node.Name, out Variable? variable))
-		{
-			if (variable.Value is Value<Class> type1) return frame.Constant(Tag.Type, type1.Content);
-			return frame.Throw(new InvalidSymbolUsageIssue(node.Name, "Class", node.RangePosition));
-		}
 		Class[] generics = new Class[node.Generics.Length];
 		for (int index = 0; index < generics.Length; index++)
 		{
@@ -44,9 +39,9 @@ internal class Compiler(Runtime runtime) : IVisitor<Frame, Typed>
 			generics[index] = argument;
 		}
 		Tag tag = new(nodeTarget.Name, [.. generics.Select(generic => generic.Tag)]);
-		if (frame.Scope.TryReadClass(tag, out Class? type2)) return frame.Constant(Tag.Type, type2);
-		Class type3 = template.Assemble(tag, generics, frame.Scope, node.RangePosition);
-		return frame.Constant(Tag.Type, type3);
+		if (frame.Scope.TryReadClass(tag, out Class? type1)) return frame.Constant(Tag.Type, type1);
+		Class type2 = template.Assemble(tag, generics, node.RangePosition);
+		return frame.Constant(Tag.Type, type2);
 	}
 
 	public Typed Visit(Frame frame, TagNode node)
@@ -214,7 +209,7 @@ internal class Compiler(Runtime runtime) : IVisitor<Frame, Typed>
 	public Typed Visit(Frame frame, OperationNode node)
 	{
 		if (!frame.TryReadBody(out Body? context)) throw new InvalidOperationException("Operation outside a type.");
-		Class type = context.Owner;
+		Class type = context.Type;
 		IdentifierNode nodeIdentifier = node.Identifier;
 		HashSet<string> names = [];
 		foreach (ParameterNode parameter in node.Parameters)
@@ -262,12 +257,19 @@ internal class Compiler(Runtime runtime) : IVisitor<Frame, Typed>
 	{
 		ValueNode source = node.Source;
 		if (!(source.Value is string name)) throw new SymbolNotFoundIssue($"{source}", "Module", source.RangePosition);
-		if (!runtime.TryReadModule(name, out Module? module)) throw new SymbolNotFoundIssue(name, "Module", source.RangePosition);
+		if (!runtime.TryReadModule(name, out Module? origin)) throw new SymbolNotFoundIssue(name, "Module", source.RangePosition);
+		module.TryRegisterModule($"{Modules.Mark}{name}", origin);
 		foreach (IdentifierNode member in node.Members)
 		{
-			if (!module.TryReadClass(Tag.Parse(member.Name), out Class? type, false)) throw new SymbolNotFoundIssue(member.Name, Types.Type, member.RangePosition);
-			if (frame.Scope.TryReadClass(Tag.Parse(member.Name), out Class? known, false) && known == type) continue;
-			if (!frame.Scope.TryRegisterClass(member.Name, type)) throw new SymbolAlreadyDeclaredIssue(member.Name, member.RangePosition);
+			if (origin.TryReadTemplate(member.Name, out Template? template, false))
+			{
+				if (module.TryReadTemplate(member.Name, out Template? known1, false) && known1 == template) continue;
+				if (!module.TryRegisterTemplate(member.Name, template)) throw new SymbolAlreadyDeclaredIssue(member.Name, member.RangePosition);
+				continue;
+			}
+			if (!origin.TryReadClass(Tag.Parse(member.Name), out Class? type, false)) throw new SymbolNotFoundIssue(member.Name, Types.Type, member.RangePosition);
+			if (module.TryReadClass(Tag.Parse(member.Name), out Class? known2, false) && known2 == type) continue;
+			if (!module.TryRegisterClass(member.Name, type)) throw new SymbolAlreadyDeclaredIssue(member.Name, member.RangePosition);
 		}
 		return frame.Empty();
 	}
@@ -275,7 +277,6 @@ internal class Compiler(Runtime runtime) : IVisitor<Frame, Typed>
 	public Typed Visit(Frame frame, ModuleNode node)
 	{
 		foreach (ImportNode import in node.Imports) import.Accept(this, frame);
-		Module module = new(Types.Workspace, frame.Scope);
 		foreach (TypeNode nodeType in node.Types)
 		{
 			IdentifierNode nodeIdentifier = nodeType.Identifier;
@@ -283,17 +284,18 @@ internal class Compiler(Runtime runtime) : IVisitor<Frame, Typed>
 			if (nodeType.Base?.Target is IdentifierNode designator) @base = Tag.Parse(designator.Name);
 			if (nodeIdentifier is TemplateNode nodeTemplate)
 			{
-				if (!module.TryRegisterTemplate(nodeTemplate.Target.Name, [.. nodeTemplate.Generics.Select(generic => generic.Name)], @base, (type, scope) => nodeType.Accept(this, new Body(scope, type)))) throw new SymbolAlreadyDeclaredIssue(nodeTemplate.Target.Name, nodeIdentifier.RangePosition);
+				Template template = new(nodeTemplate.Target.Name, [.. nodeTemplate.Generics.Select(generic => generic.Name)], @base, type => nodeType.Accept(this, new Body(type.GetSubscope(type.Name), type)), module);
+				if (frame.IsVisible(template.Name) || !module.TryRegisterTemplate(template.Name, template)) throw new SymbolAlreadyDeclaredIssue(nodeTemplate.Target.Name, nodeIdentifier.RangePosition);
 				continue;
 			}
-			if (!module.TryRegisterClass(nodeIdentifier.Name, @base, out Class? _)) throw new SymbolAlreadyDeclaredIssue(nodeIdentifier.Name, nodeIdentifier.RangePosition);
+			if (frame.IsVisible(nodeIdentifier.Name) || !module.TryRegisterClass(nodeIdentifier.Name, new Class(new Tag(nodeIdentifier.Name), @base, module))) throw new SymbolAlreadyDeclaredIssue(nodeIdentifier.Name, nodeIdentifier.RangePosition);
 		}
 		foreach (TypeNode nodeType in node.Types)
 		{
 			IdentifierNode nodeIdentifier = nodeType.Identifier;
 			if (nodeIdentifier is TemplateNode) continue;
-			if (!frame.Scope.TryReadClass(Tag.Parse(nodeIdentifier.Name), out Class? type, false)) throw new SymbolNotFoundIssue(nodeIdentifier.Name, Types.Type, nodeIdentifier.RangePosition);
-			nodeType.Accept(this, new Body(frame.Scope, type));
+			if (!module.TryReadClass(Tag.Parse(nodeIdentifier.Name), out Class? type, false)) throw new SymbolNotFoundIssue(nodeIdentifier.Name, Types.Type, nodeIdentifier.RangePosition);
+			nodeType.Accept(this, new Body(type.GetSubscope(type.Name), type));
 		}
 		return frame.Empty();
 	}
@@ -301,7 +303,7 @@ internal class Compiler(Runtime runtime) : IVisitor<Frame, Typed>
 	public Typed Visit(Frame frame, TypeNode node)
 	{
 		if (!frame.TryReadBody(out Body? context)) throw new InvalidOperationException("Type outside a module.");
-		Class type = context.Owner;
+		Class type = context.Type;
 		foreach (DataNode data in node.Instances.OfType<DataNode>())
 		{
 			if (!type.TryRegisterData(data.Identifier.Name)) throw new SymbolAlreadyDeclaredIssue(data.Identifier.Name, data.Identifier.RangePosition);

@@ -42,18 +42,20 @@ public static class Definitions
 		public const string MutableArray = "MutableArray";
 		public const string Function = "Function";
 		public const string Type = "Type";
+		public const string Module = "Module";
 		public const string Template = "Template";
 		public const string Iterator = "Iterator";
 		public const string Error = "Error";
 		public const string Console = "Console";
 		public const string Random = "Random";
 		public const string Developer = "Developer";
-		public const string Workspace = "@Workspace";
 	}
 
 	public static class Modules
 	{
-		public const string Global = "@";
+		public const string Mark = "@";
+		public const string Global = $"{Mark}global";
+		public const string Workspace = $"{Mark}workspace";
 		public const string System = "system";
 	}
 

@@ -2,7 +2,7 @@ using System.Diagnostics.CodeAnalysis;
 
 namespace Quartz.Domain.Evaluating;
 
-public class Operator(string name, Scope location) : Container(name, location)
+public class Operator(string name, Container? parent) : Container(name, parent)
 {
 	public bool TryRegisterOperation(Operation operation)
 	{

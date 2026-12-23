@@ -4,11 +4,11 @@ using static Quartz.Domain.Definitions;
 
 namespace Quartz.Domain.Evaluating;
 
-public class Scope
+public class Scope(string name, Scope? parent)
 {
 	private Dictionary<string, Variable> Variables { get; } = [];
-	public string Name { get; }
-	private Scope? Parent { get; }
+	public string Name { get; } = name;
+	private Scope? Parent { get; } = parent;
 	private string Path
 	{
 		get
@@ -16,16 +16,6 @@ public class Scope
 			if (Parent == null) return Name;
 			return $"{Parent.Path}.{Name}";
 		}
-	}
-
-	private Scope(string name, Scope? parent)
-	{
-		Name = name;
-		Parent = parent;
-	}
-
-	public Scope(string name) : this(name, null)
-	{
 	}
 
 	public Scope GetSubscope(string name)
@@ -50,6 +40,12 @@ public class Scope
 		return TryRegisterVariable(name, value.Tag, value);
 	}
 
+	public bool TryRegisterModule(string name, Module module)
+	{
+		Value value = Value.Module(module);
+		return TryRegisterVariable(name, value.Tag, value);
+	}
+
 	public bool TryRegisterTemplate(string name, Template template)
 	{
 		Value value = Value.Template(template);
@@ -68,11 +64,11 @@ public class Scope
 		return TryRegisterVariable(name, value.Tag, value);
 	}
 
-	public bool TryRegisterOverload(string name, Operation operation)
+	public bool TryRegisterOverload(string name, Operation operation, Container owner)
 	{
 		if (!TryReadOperator(name, out Operator? @operator, false))
 		{
-			@operator = new Operator(name, GetSubscope(name));
+			@operator = new Operator(name, owner);
 			if (!TryRegisterOperator(name, @operator)) return false;
 		}
 		return @operator.TryRegisterOperation(operation);
@@ -88,16 +84,16 @@ public class Scope
 
 	public bool TryReadClass(Tag tag, [NotNullWhen(true)] out Class? type, bool deep = true)
 	{
-		type = null;
+		type = tag.Class;
+		if (type != null) return true;
 		if (Variables.TryGetValue(tag.Name, out Variable? variable))
 		{
 			if (!(variable.Value is Value<Class> typed)) return false;
 			type = typed.Content;
 			return true;
 		}
-		// Parents first: a template class is built in the outermost scope that can build it, never in a scope someone is scanning.
 		if (deep && Parent != null && Parent.TryReadClass(tag, out type)) return true;
-		if (tag.Arguments.Length == 0 || !TryReadTemplate(tag.Symbol, out Template? definition, deep)) return false;
+		if (!TryReadTemplate(tag.Symbol, out Template? definition, deep)) return false;
 		Class[] arguments = new Class[tag.Arguments.Length];
 		for (int index = 0; index < arguments.Length; index++)
 		{
@@ -106,8 +102,19 @@ public class Scope
 		}
 		if (!definition.Accepts(arguments.Length)) return false;
 		// Named after the argument classes, never re-read by name: inside MutableArray<Nullable<C>> the name C means Nullable<C>, so reading Nullable<C> again there never ends.
-		type = definition.Assemble(new Tag(tag.Symbol, [.. arguments.Select(argument => argument.Tag)]), arguments, this, ~Position.Zero);
+		type = definition.Assemble(new Tag(tag.Symbol, [.. arguments.Select(argument => argument.Tag)]), arguments, ~Position.Zero);
 		return true;
+	}
+
+	public bool TryReadModule(string name, [NotNullWhen(true)] out Module? module, bool deep = true)
+	{
+		if (TryReadVariable(name, out Variable? variable, deep) && variable.Value is Value<Module> typed)
+		{
+			module = typed.Content;
+			return true;
+		}
+		module = null;
+		return false;
 	}
 
 	// Not simplified: one reader per kind, like Class and Module; a generic TryRead<T> breaks that family and TryReadClass stays special (owner, 2026-12-19).
@@ -146,7 +153,12 @@ public class Scope
 
 	public IEnumerable<Variable> ScanVariables(bool deep = true)
 	{
-		foreach (Variable variable in Variables.Values) yield return variable;
+		foreach (Variable variable in Variables.Values)
+		{
+			yield return variable;
+			if (!deep || !(variable.Value.Content is Module module)) continue;
+			foreach (Variable imported in module.ScanVariables()) yield return imported;
+		}
 		if (!deep || Parent == null) yield break;
 		foreach (Variable variable in Parent.ScanVariables()) yield return variable;
 	}

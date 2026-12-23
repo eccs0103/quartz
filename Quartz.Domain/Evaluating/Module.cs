@@ -2,11 +2,21 @@ using System.Diagnostics.CodeAnalysis;
 
 namespace Quartz.Domain.Evaluating;
 
-public class Module(string name, Scope location) : Container(name, location)
+public class Module(string name, Module? parent) : Container(name, parent)
 {
-	public bool TryRegisterTemplate(string name, string[] generics, Tag? @base, TemplateContent content)
+	public bool TryRegisterModule(string name, Module module)
 	{
-		return Location.TryRegisterTemplate(name, new Template(name, generics, @base, content, Location));
+		return Location.TryRegisterModule(name, module);
+	}
+
+	public bool TryReadModule(string name, [NotNullWhen(true)] out Module? module, bool deep = true)
+	{
+		return Location.TryReadModule(name, out module, deep);
+	}
+
+	public bool TryRegisterTemplate(string name, Template template)
+	{
+		return Location.TryRegisterTemplate(name, template);
 	}
 
 	public bool TryReadTemplate(string name, [NotNullWhen(true)] out Template? template, bool deep = true)
@@ -14,16 +24,18 @@ public class Module(string name, Scope location) : Container(name, location)
 		return Location.TryReadTemplate(name, out template, deep);
 	}
 
-	public bool TryRegisterClass(string name, Tag? @base, [NotNullWhen(true)] out Class? type)
+	public bool TryRegisterClass(string name, Class type)
 	{
-		type = new Class(new Tag(name), Location.GetSubscope(name), @base);
-		if (Location.TryRegisterClass(name, type)) return true;
-		type = null;
-		return false;
+		return Location.TryRegisterClass(name, type);
 	}
 
 	public bool TryReadClass(Tag tag, [NotNullWhen(true)] out Class? type, bool deep = true)
 	{
 		return Location.TryReadClass(tag, out type, deep);
+	}
+
+	public IEnumerable<Variable> ScanVariables()
+	{
+		return Location.ScanVariables(false);
 	}
 }

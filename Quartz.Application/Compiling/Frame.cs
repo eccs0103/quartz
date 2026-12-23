@@ -99,7 +99,7 @@ internal class Frame(Scope scope, Frame? parent)
 		string name = $"{node.Target}";
 		Range<Position> position = node.Target.RangePosition;
 		Range<Position> range = node.RangePosition;
-		if (!TryReadBody(out Body? body) || !body.Owner.Inherits(type)) return Throw(new InaccessibleSymbolIssue(name, position));
+		if (!TryReadBody(out Body? body) || !body.Type.Inherits(type)) return Throw(new InaccessibleSymbolIssue(name, position));
 		Operator @operator = type.Constructor;
 		if (arguments.Any(argument => !IsExact(argument.Type)))
 		{

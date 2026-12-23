@@ -12,43 +12,40 @@ internal delegate void ModuleConfigurator(ModuleBuilder module);
 
 public class Runtime
 {
-	private Scope Location { get; } = new(Modules.Global);
-	private Dictionary<string, Module> Registry { get; } = [];
-	private Compiler Compiler { get; }
+	private Module Global { get; } = new(Modules.Global, null);
+	private Dictionary<string, Lazy<Module>> Registry { get; } = [];
 
 	public Runtime()
 	{
-		Compiler = new(this);
-		DeclareModule(Modules.Global, GlobalModule.Declare);
-		DeclareModule(Modules.System, SystemModule.Declare);
+		DeclareModule(Global, GlobalModule.Declare);
+		DeclareModule(new(Modules.System, Global), SystemModule.Declare);
 	}
 
-	private void DeclareModule(string name, ModuleConfigurator configurator)
+	private void DeclareModule(Module module, ModuleConfigurator configurator)
 	{
-		Scope scope = Location;
-		if (name != Modules.Global) scope = Location.GetSubscope(name);
-		Module module = new(name, scope);
-		Registry.Add(name, module);
+		Registry.Add(module.Name, new Lazy<Module>(module));
 		configurator.Invoke(new ModuleBuilder(module));
 	}
 
 	internal bool TryReadModule(string name, [NotNullWhen(true)] out Module? module)
 	{
-		if (name != Modules.Global) return Registry.TryGetValue(name, out module);
 		module = null;
-		return false;
+		if (name == Modules.Global || !Registry.TryGetValue(name, out Lazy<Module>? entry)) return false;
+		module = entry.Value;
+		return true;
 	}
 
 	internal IEnumerable<Module> ReadModules()
 	{
-		return Registry.Values;
+		return Registry.Values.Select(entry => entry.Value);
 	}
 
 	public void Evaluate(ModuleNode node)
 	{
-		Scope workspace = Location.GetSubscope(Types.Workspace);
-		node.Accept(Compiler, new Frame(workspace, null));
-		if (!workspace.TryReadClass(new Tag(Types.Developer), out Class? developer, false) || !developer.TryReadStatic("main", [], workspace, out Operation? main)) throw new SymbolNotFoundIssue("main", Types.Function, ~Position.Zero);
-		main.Invoke([], workspace, ~Position.Zero);
+		Module workspace = new(Modules.Workspace, Global);
+		Frame frame = new(workspace.GetSubscope(workspace.Name), null);
+		node.Accept(new Compiler(this, workspace), frame);
+		if (!workspace.TryReadClass(new Tag(Types.Developer), out Class? developer, false) || !developer.TryReadStatic("main", [], frame.Scope, out Operation? main)) throw new SymbolNotFoundIssue("main", Types.Function, ~Position.Zero);
+		main.Invoke([], frame.Scope, ~Position.Zero);
 	}
 }

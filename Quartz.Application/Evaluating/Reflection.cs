@@ -16,11 +16,11 @@ public static class Reflection
 		foreach (Module module in runtime.ReadModules())
 		{
 			List<string> blocks = [];
-			// A copy: reading a base registers template classes into the scope being scanned.
-			Container[] containers = [.. GetScope(module).ScanVariables(false).Select(variable => variable.Value.Content).OfType<Container>()];
-			foreach (Container container in containers)
+			Scope scope = GetScope(module);
+			foreach (Container container in scope.ScanVariables(false).Select(variable => variable.Value.Content).OfType<Container>())
 			{
-				if (container is Class type && type.Tag.Arguments.Length == 0) blocks.Add(FormatClass(type));
+				if (container is Module || GetPropertyValue<Scope>(GetScope(container), typeof(Scope), "Parent") != scope) continue;
+				if (container is Class type) blocks.Add(FormatClass(type));
 				if (container is Template template) blocks.Add(FormatTemplate(template));
 			}
 			string content = string.Join("\n\n", blocks).ReplaceLineEndings("\n");
@@ -53,16 +53,9 @@ public static class Reflection
 		{
 			if (variable.Value.Content is Operator @operator) members.AddRange(FormatSignatures(@operator, true));
 		}
-		Scope scope = GetScope(type);
-		foreach (Variable variable in scope.ScanVariables(false))
+		foreach (Variable variable in GetScope(type).ScanVariables(false))
 		{
-			if (variable.Value.Content is Operator @operator)
-			{
-				members.AddRange(FormatSignatures(@operator, false));
-				continue;
-			}
-			if (variable.Tag.Name is Types.Type or Types.Template) continue;
-			members.Add($"{variable.Name} {variable.Tag}");
+			if (variable.Value.Content is Operator @operator) members.AddRange(FormatSignatures(@operator, false));
 		}
 
 		return $"{line} {Notation.Block(members.Select(member => $"{member}{Separators.Semicolon}"), "\t")}";
@@ -76,9 +69,9 @@ public static class Reflection
 	private static string FormatTemplate(Template template)
 	{
 		string[] generics = GetGenerics(template);
-		Class[] arguments = [.. generics.Select(generic => new Class(new Tag(generic), new Scope(generic), null))];
+		Class[] arguments = [.. generics.Select(generic => new Class(new Tag(generic), null, null))];
 		Tag tag = new(template.Name, [.. arguments.Select(argument => argument.Tag)]);
-		Class assembled = template.Assemble(tag, arguments, new Scope(tag.Name), ~Position.Zero);
+		Class assembled = template.Assemble(tag, arguments, ~Position.Zero);
 		return FormatClass(assembled);
 	}
 
