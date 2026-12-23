@@ -183,6 +183,12 @@ public sealed class TypeTests
 	}
 
 	[Fact]
+	public void Generic_Repeated_IsRefused()
+	{
+		Script.Run("Box<C, C>() { }\nDeveloper() {\nstatic main() Null { }\n}").ShouldFail("Symbol 'C' is already declared", 1, 8);
+	}
+
+	[Fact]
 	public void Operation_SameNameAsGeneric_IsRefused()
 	{
 		Script.Run("Box<C>(content C) {\nstatic of(content C) Box<C> return this(content);\nC() String return \"operation\";\n}\nDeveloper() {\nstatic main() Null Box<Number>.of(7);\n}").ShouldFail("Symbol 'C()' is already declared", 3, 1);

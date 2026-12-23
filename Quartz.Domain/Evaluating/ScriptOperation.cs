@@ -8,7 +8,7 @@ public class ScriptOperation(Parameter[] parameters, Tag result, Lazy<OperationC
 	private Lazy<OperationContent> Content { get; } = content;
 	private Origin Origin { get; } = origin;
 
-	public override Value Invoke(Value[] arguments, Scope scope, Range<Position> range)
+	public override Value Invoke(Value[] arguments, IScope scope, Range<Position> range)
 	{
 		try
 		{

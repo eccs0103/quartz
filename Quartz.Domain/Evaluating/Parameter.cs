@@ -2,7 +2,7 @@ namespace Quartz.Domain.Evaluating;
 
 public record Parameter(string Name, Tag Type)
 {
-	public bool Accepts(Tag tag, Scope scope)
+	public bool Accepts(Tag tag, IScope scope)
 	{
 		return Type.Accepts(tag, scope);
 	}

@@ -7,27 +7,27 @@ using static Quartz.Domain.Definitions;
 
 namespace Quartz.Application.Evaluating;
 
-internal delegate Value OperationConfigurator(Value @this, Value[] arguments, Scope scope, Range<Position> range);
+internal delegate Value OperationConfigurator(Value @this, Value[] arguments, IScope scope, Range<Position> range);
 
 internal class ClassBuilder
 {
 	private Class Type { get; }
 
-	public ClassBuilder(Container container, Class type, Parameter[] parameters)
+	public ClassBuilder(IScope scope, Class type, Parameter[] parameters)
 	{
 		Type = type;
 		Tag tag = type.Tag;
-		Expression<Func<Value>> root = () => new Instance(tag);
+		Expression<Func<Value>> root = () => new InstanceValue(tag);
 		Expression<Func<Value, Value>> identity = static value => value;
 		Operation constructor = new NativeOperation([], tag, root);
-		Parameter[] formals = [.. parameters.Select(parameter => new Parameter(parameter.Name, container.GetSubscope(type.Name).TryReadClass(parameter.Type, out Class? known) ? known.Tag : throw new SymbolNotFoundIssue(parameter.Type.Name, "Type class", ~Position.Zero)))];
+		Parameter[] formals = [.. parameters.Select(parameter => new Parameter(parameter.Name, scope.TryRead(parameter.Type, out Class? known) ? known.Tag : throw new SymbolNotFoundIssue(parameter.Type.Name, "Type class", ~Position.Zero)))];
 		if (formals.Length > 0) constructor = new NativeOperation(formals, tag, identity);
 		type.Constructor.TryRegister(constructor.Name, constructor);
 	}
 
 	public void DeclareOperation(string name, Parameter[] parameters, Tag result, OperationConfigurator configurator)
 	{
-		Value SelfOperationWrapper(Value[] arguments, Scope scope, Range<Position> range)
+		Value SelfOperationWrapper(Value[] arguments, IScope scope, Range<Position> range)
 		{
 			return configurator.Invoke(arguments[0], [.. arguments.AsSpan(1)], scope, range);
 		}

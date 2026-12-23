@@ -1,4 +1,3 @@
-using System.Reflection;
 using Quartz.Domain;
 using Quartz.Domain.Evaluating;
 using Quartz.Shared.Helpers;
@@ -16,15 +15,13 @@ public static class Reflection
 		foreach (Module module in runtime.ReadModules())
 		{
 			List<string> blocks = [];
-			Scope scope = GetScope(module);
-			foreach (Container container in module.ScanVariables().Select(variable => variable.Value.Content).OfType<Container>())
+			foreach (object content in module.ScanVariables().Select(variable => variable.Value.Content))
 			{
-				if (container is Module || GetPropertyValue<Scope>(GetScope(container), typeof(Scope), "Parent") != scope) continue;
-				if (container is Class type) blocks.Add(FormatClass(type));
-				if (container is Template template) blocks.Add(FormatTemplate(template));
+				if (content is Class type && type.Source == module.Name) blocks.Add(FormatClass(type));
+				if (content is Template template && template.Source == module.Name) blocks.Add(FormatTemplate(module, template));
 			}
-			string content = string.Join("\n\n", blocks).ReplaceLineEndings("\n");
-			yield return new Header(GetFileName(module), $"{content}\n");
+			string text = string.Join("\n\n", blocks).ReplaceLineEndings("\n");
+			yield return new Header(GetFileName(module), $"{text}\n");
 		}
 	}
 
@@ -42,10 +39,9 @@ public static class Reflection
 
 		if (type.Name != Types.Any)
 		{
-			Tag @base = GetBase(type);
-			if (!GetScope(type).TryReadClass(@base, out Class? parent)) throw new InvalidOperationException($"Class '{@base}' is not registered.");
-			Operation constructor2 = parent.Constructor.ScanVariables().Select(variable => variable.Value.Content).OfType<Operation>().First();
-			line += $" {Keywords.From} {@base}{Notation.Parameters(constructor2.Parameters.Select(parameter => parameter.Name))}";
+			Class @base = type.Base ?? throw new InvalidOperationException($"Class '{type.Name}' has no base.");
+			Operation constructor2 = @base.Constructor.ScanVariables().Select(variable => variable.Value.Content).OfType<Operation>().First();
+			line += $" {Keywords.From} {@base.Name}{Notation.Parameters(constructor2.Parameters.Select(parameter => parameter.Name))}";
 		}
 
 		List<string> members = [];
@@ -66,10 +62,10 @@ public static class Reflection
 		return @operator.ScanVariables().Select(variable => variable.Value.Content).OfType<Operation>().Select(operation => FormatOperation(@operator.Name, operation, @static)).Distinct();
 	}
 
-	private static string FormatTemplate(Template template)
+	private static string FormatTemplate(Module module, Template template)
 	{
-		string[] generics = GetGenerics(template);
-		Class[] arguments = [.. generics.Select(generic => new Class(new Tag(generic), null, typeof(Value), null))];
+		string[] generics = [.. template.ScanVariables().Select(generic => generic.Name)];
+		Class[] arguments = [.. generics.Select(generic => new Class(new Tag(generic), Tag.Any, typeof(Value), module))];
 		Tag tag = new(template.Name, [.. arguments.Select(argument => argument.Tag)]);
 		Class assembled = template.Assemble(tag, arguments, ~Position.Zero);
 		return FormatClass(assembled);
@@ -79,34 +75,5 @@ public static class Reflection
 	{
 		if (@static) return $"{Keywords.Static} {name}{Notation.Parameters(operation.Parameters)} {operation.Result}";
 		return $"{name}{Notation.Parameters(operation.Parameters.Skip(1))} {operation.Result}";
-	}
-
-	private static Scope GetScope(Container container)
-	{
-		return GetPropertyValue<Scope>(container, typeof(Container), "Location");
-	}
-
-	private static Tag GetBase(Class type)
-	{
-		return GetFieldValue<Tag>(type.Prototype, typeof(Prototype), "<base>P");
-	}
-
-	private static string[] GetGenerics(Template template)
-	{
-		return GetFieldValue<string[]>(template, typeof(Template), "<generics>P");
-	}
-
-	private static T GetPropertyValue<T>(object instance, Type type, string name)
-	{
-		PropertyInfo property = type.GetProperty(name, BindingFlags.NonPublic | BindingFlags.Instance) ?? throw new InvalidOperationException($"Property '{name}' not found on {type.Name}.");
-		if (!(property.GetValue(instance) is T value)) throw new InvalidOperationException($"Property '{name}' is null on {type.Name}.");
-		return value;
-	}
-
-	private static T GetFieldValue<T>(object instance, Type type, string name)
-	{
-		FieldInfo field = type.GetField(name, BindingFlags.NonPublic | BindingFlags.Instance) ?? throw new InvalidOperationException($"Field '{name}' not found on {type.Name}.");
-		if (!(field.GetValue(instance) is T value)) throw new InvalidOperationException($"Field '{name}' is null on {type.Name}.");
-		return value;
 	}
 }

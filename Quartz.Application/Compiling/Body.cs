@@ -6,7 +6,7 @@ using Quartz.Shared.Helpers;
 
 namespace Quartz.Application.Compiling;
 
-internal class Body(Scope scope, Class type) : Frame(scope, null)
+internal class Body(IScope scope, Class type) : Frame(scope, null)
 {
 	private LabelTarget Exit { get; } = Expression.Label(typeof(Value));
 	public Class Type { get; } = type;
@@ -25,7 +25,7 @@ internal class Body(Scope scope, Class type) : Frame(scope, null)
 	public OperationContent Compile(Parameter[] parameters, Func<Frame, Typed> statements)
 	{
 		ParameterExpression arguments = Expression.Parameter(typeof(Value[]));
-		ParameterExpression caller = Expression.Parameter(typeof(Scope));
+		ParameterExpression caller = Expression.Parameter(typeof(IScope));
 		ParameterExpression range = Expression.Parameter(typeof(Range<Position>));
 		List<Expression> prologue = [Expression.Call(new Action<Range<Position>>(CallDepthIssue.Ensure).Method, range)];
 		for (int index = 0; index < parameters.Length; index++)

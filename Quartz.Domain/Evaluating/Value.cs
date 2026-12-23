@@ -123,15 +123,15 @@ public abstract class Value(Tag tag, object content)
 		throw new InvalidCastException($"Unable to convert '{Content}' from {Content.GetType().Name} to {typeof(T).Name}");
 	}
 
-	public Value Expect(Tag tag, Scope scope, Range<Position> range)
+	public Value Expect(Tag tag, IScope scope, Range<Position> range)
 	{
 		if (!tag.Accepts(Tag, scope)) throw new TypeMismatchIssue(tag.Describe(scope), Tag.Describe(scope), range);
 		return this;
 	}
 
-	public virtual Instance Extend(Tag tag)
+	public virtual InstanceValue Extend(Tag tag)
 	{
-		return new Instance(tag, Content, null);
+		return new InstanceValue(tag, Content, new Instance(tag.Name));
 	}
 
 	public Value Unwrap()
@@ -179,18 +179,18 @@ public abstract class Value(Tag tag, object content)
 			if (!reader.Inherits(owner)) throw new InaccessibleSymbolIssue(member.Name, member.RangePosition);
 			return field;
 		}
-		if (!(this is Instance instance) || Tag.Class == null || !Tag.Class.Prototype.TryRead(member.Name, out Variable? declared) || !instance.TryRead(member.Name, out Variable? variable)) throw new SymbolNotFoundIssue(member.Name, "Member variable", member.RangePosition);
+		if (!(this is InstanceValue value) || Tag.Class == null || !Tag.Class.Prototype.TryRead(member.Name, out Variable? declared) || !value.Instance.TryRead(member.Name, out Variable? variable)) throw new SymbolNotFoundIssue(member.Name, "Member variable", member.RangePosition);
 		if (!reader.Prototype.TryRead(member.Name, out Variable? known) || known != declared) throw new InaccessibleSymbolIssue(member.Name, member.RangePosition);
 		return variable;
 	}
 
-	public Value RunOperation(string name, Value[] arguments, Scope location, Range<Position> range)
+	public Value RunOperation(string name, Value[] arguments, IScope location, Range<Position> range)
 	{
 		// Not uniform: indexed loop instead of a Select spread, −19% allocations and −13% evaluate time per operation call.
 		Tag[] tags = new Tag[arguments.Length + 1];
 		tags[0] = Tag;
 		for (int index = 0; index < arguments.Length; index++) tags[index + 1] = arguments[index].Tag;
-		if (!location.TryReadClass(Tag, out Class? type)) throw new SymbolNotFoundIssue(Tag.Name, "Type class", range);
+		if (!location.TryRead(Tag, out Class? type)) throw new SymbolNotFoundIssue(Tag.Name, "Type class", range);
 
 		if (!type.Prototype.TryRead(new Signature(name, tags, location), out Operation? operation)) throw new NoMatchingOverloadIssue($"{Tag.Name}.{name}", [.. tags.Skip(1).Select(tag => tag.Describe(location))], range);
 		return operation.Invoke([this, .. arguments], location, range);

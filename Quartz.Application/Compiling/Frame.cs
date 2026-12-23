@@ -10,12 +10,12 @@ using static Quartz.Domain.Definitions;
 
 namespace Quartz.Application.Compiling;
 
-internal class Frame(Scope scope, Frame? parent)
+internal class Frame(IScope scope, Frame? parent)
 {
 	private Dictionary<string, Local> Locals { get; } = [];
 	protected List<ParameterExpression> Slots { get; } = parent?.Slots ?? [];
 	private Frame? Parent { get; } = parent;
-	public Scope Scope { get; } = scope;
+	public IScope Scope { get; } = scope;
 	public Class Any => ReadClass(Tag.Any);
 
 	public Frame GetSubframe()
@@ -42,7 +42,7 @@ internal class Frame(Scope scope, Frame? parent)
 
 	public Class ReadClass(Tag tag)
 	{
-		if (!Scope.TryReadClass(tag, out Class? type)) throw new InvalidOperationException($"Class '{tag}' is not registered.");
+		if (!Scope.TryRead(tag, out Class? type)) throw new InvalidOperationException($"Class '{tag}' is not registered.");
 		return type;
 	}
 
@@ -54,7 +54,7 @@ internal class Frame(Scope scope, Frame? parent)
 	// Not simplified: speed assumes a type has no children until the program declares one (owner, 2026-12-17: a compromise chosen over boxing every type). If this ever misbehaves, every type goes back to open and boxed; no type is ever refused as a base.
 	public bool IsExtended(Class type)
 	{
-		foreach (Variable variable in Scope.ScanVariables())
+		foreach (Variable variable in Scope.ScanVisible())
 		{
 			if (variable.Value.Content is Class other && other != type && other.Inherits(type)) return true;
 			if (variable.Value.Content is Template template && template.Base?.Symbol == type.Tag.Symbol) return true;
@@ -70,7 +70,7 @@ internal class Frame(Scope scope, Frame? parent)
 
 	public bool IsVisible(string name)
 	{
-		return TryReadLocal(name, out Local? _) || Scope.TryReadVariable(name, out Variable? _);
+		return TryReadLocal(name, out Local? _) || Scope.TryRead(new Tag(name), out Class? _) || Scope.TryRead(name, out Template? _);
 	}
 
 	public virtual bool IsDeclared(string name)
@@ -103,17 +103,16 @@ internal class Frame(Scope scope, Frame? parent)
 	public Typed Read(string name, Range<Position> range)
 	{
 		if (TryReadLocal(name, out Local? local)) return local.Read(this);
-		if (!Scope.TryReadVariable(name, out Variable? variable)) return Throw(new SymbolNotFoundIssue(name, "Variable", range));
-		if (!variable.Mutable) return Wrap(Expression.Constant(variable.Value, typeof(Value)), variable.Value.Tag);
-		return Wrap(Expression.Property(Expression.Constant(variable), nameof(Variable.Value)), variable.Tag);
+		if (Scope.TryRead(new Tag(name), out Class? type)) return Wrap(Expression.Constant(Value.Type(type), typeof(Value)), Tag.Type);
+		if (Scope.TryRead(name, out Template? template)) return Wrap(Expression.Constant(Value.Template(template), typeof(Value)), Tag.Template);
+		return Throw(new SymbolNotFoundIssue(name, "Variable", range));
 	}
 
 	public Typed Write(string name, Typed value, Range<Position> range)
 	{
 		if (TryReadLocal(name, out Local? local)) return local.Write(value, range);
-		if (!Scope.TryReadVariable(name, out Variable? variable)) return value.Fail(new SymbolNotFoundIssue(name, "Variable", range));
-		Expression assignment = Expression.Call(Expression.Constant(variable), new Action<Value, Scope, Range<Position>>(variable.Assign).Method, value.Box(), Expression.Constant(value.Frame.Scope), Expression.Constant(range));
-		return value.Frame.Statement(assignment);
+		if (IsVisible(name)) return value.Fail(new ImmutableAssignmentIssue(name, range));
+		return value.Fail(new SymbolNotFoundIssue(name, "Variable", range));
 	}
 
 	public Typed Construct(Class type, Typed[] arguments, InvocationNode node)

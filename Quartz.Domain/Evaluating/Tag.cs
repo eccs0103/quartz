@@ -92,7 +92,7 @@ public class Tag(string symbol, Tag[] arguments, string name, Class? type) : IEq
 		return Name == Types.Null || TryReadInner(out Tag? _);
 	}
 
-	public bool Accepts(Tag other, Scope scope)
+	public bool Accepts(Tag other, IScope scope)
 	{
 		if (Name == Types.Any) return true;
 		if (this == other) return true;
@@ -101,15 +101,15 @@ public class Tag(string symbol, Tag[] arguments, string name, Class? type) : IEq
 			if (other.Name == Types.Null) return true;
 			return inner.Accepts(other, scope);
 		}
-		if (scope.TryReadClass(this, out Class? target) && scope.TryReadClass(other, out Class? type)) return type.Inherits(target);
+		if (scope.TryRead(this, out Class? target) && scope.TryRead(other, out Class? type)) return type.Inherits(target);
 		return false;
 	}
 
-	public string Describe(Scope scope)
+	public string Describe(IScope scope)
 	{
 		string name = Symbol;
 		if (Arguments.Length > 0) name = $"{Symbol}{Brackets.OpenAngle}{Notation.List(Arguments.Select(argument => argument.Describe(scope)))}{Brackets.CloseAngle}";
-		if (Class == null || !scope.TryReadClass(new Tag(Symbol, Arguments, Name, null), out Class? near) || near == Class) return name;
+		if (Class == null || !scope.TryRead(new Tag(Symbol, Arguments, Name, null), out Class? near) || near == Class) return name;
 		return $"{name} from \"{Class.Source}\"";
 	}
 

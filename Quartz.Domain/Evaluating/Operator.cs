@@ -2,16 +2,16 @@ using System.Diagnostics.CodeAnalysis;
 
 namespace Quartz.Domain.Evaluating;
 
-public class Operator(string name, Container? parent) : Container(name, parent), IContainer<Signature, Operation>
+public class Operator(string name) : Container(name, new Lazy<Container?>(() => null)), IContainer<Signature, Operation>
 {
 	public bool TryRegister(string name, Operation operation)
 	{
-		return Location.TryRegisterOperation(name, operation);
+		return TryRegisterValue(name, Value.Function(operation));
 	}
 
 	public bool TryRead(Signature signature, [NotNullWhen(true)] out Operation? operation)
 	{
-		if (Location.TryReadOperation(Notation.Parameters(signature.Parameters), out operation, false)) return true;
+		if (TryReadValue(Notation.Parameters(signature.Parameters), out operation)) return true;
 		foreach (Variable variable in ScanVariables())
 		{
 			if (!(variable.Value.Content is Operation overload)) continue;

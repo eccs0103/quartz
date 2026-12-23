@@ -30,7 +30,7 @@ internal class Compiler(Runtime runtime, Module module) : IVisitor<Frame, Typed>
 	public Typed Visit(Frame frame, TemplateNode node)
 	{
 		IdentifierNode nodeTarget = node.Target;
-		if (!frame.Scope.TryReadTemplate(nodeTarget.Name, out Template? template)) return frame.Throw(new SymbolNotFoundIssue(nodeTarget.Name, Types.Template, nodeTarget.RangePosition));
+		if (!frame.Scope.TryRead(nodeTarget.Name, out Template? template)) return frame.Throw(new SymbolNotFoundIssue(nodeTarget.Name, Types.Template, nodeTarget.RangePosition));
 		Class[] generics = new Class[node.Generics.Length];
 		for (int index = 0; index < generics.Length; index++)
 		{
@@ -39,7 +39,7 @@ internal class Compiler(Runtime runtime, Module module) : IVisitor<Frame, Typed>
 			generics[index] = argument;
 		}
 		Tag tag = new(nodeTarget.Name, [.. generics.Select(generic => generic.Tag)]);
-		if (frame.Scope.TryReadClass(tag, out Class? type1)) return frame.Constant(Tag.Type, type1);
+		if (frame.Scope.TryRead(tag, out Class? type1)) return frame.Constant(Tag.Type, type1);
 		Class type2 = template.Assemble(tag, generics, node.RangePosition);
 		return frame.Constant(Tag.Type, type2);
 	}
@@ -229,7 +229,8 @@ internal class Compiler(Runtime runtime, Module module) : IVisitor<Frame, Typed>
 		});
 		ScriptOperation operation = new(parameters, result.Tag, content, new Origin(module.Name, $"{type.Name}.{nodeIdentifier.Name}"));
 		bool registered = isStatic ? type.TryRegister(nodeIdentifier.Name, operation) : type.Prototype.TryRegister(nodeIdentifier.Name, operation);
-		if (!registered) throw new SymbolAlreadyDeclaredIssue(signature, nodeIdentifier.RangePosition);
+		bool isGeneric = !isStatic && frame.Scope is Substitution generics && generics.ScanVariables().Any(generic => generic.Name == nodeIdentifier.Name);
+		if (isGeneric || !registered) throw new SymbolAlreadyDeclaredIssue(signature, nodeIdentifier.RangePosition);
 		return frame.Empty();
 	}
 
@@ -260,14 +261,15 @@ internal class Compiler(Runtime runtime, Module module) : IVisitor<Frame, Typed>
 		module.TryRegister($"{Modules.Mark}{name}", origin);
 		foreach (IdentifierNode member in node.Members)
 		{
+			if (origin.ScanVariables().All(variable => variable.Name != member.Name)) throw new SymbolNotFoundIssue(member.Name, Types.Type, member.RangePosition);
 			if (origin.TryRead(member.Name, out Template? template))
 			{
 				if (module.TryRead(member.Name, out Template? known1) && known1 == template) continue;
 				if (!module.TryRegister(member.Name, template)) throw new SymbolAlreadyDeclaredIssue(member.Name, member.RangePosition);
 				continue;
 			}
-			if (!origin.TryRead(member.Name, out Class? type)) throw new SymbolNotFoundIssue(member.Name, Types.Type, member.RangePosition);
-			if (module.TryRead(member.Name, out Class? known2) && known2 == type) continue;
+			if (!origin.TryRead(new Tag(member.Name), out Class? type)) throw new SymbolNotFoundIssue(member.Name, Types.Type, member.RangePosition);
+			if (module.TryRead(new Tag(member.Name), out Class? known2) && known2 == type) continue;
 			if (!module.TryRegister(member.Name, type)) throw new SymbolAlreadyDeclaredIssue(member.Name, member.RangePosition);
 		}
 		return frame.Empty();
@@ -283,7 +285,11 @@ internal class Compiler(Runtime runtime, Module module) : IVisitor<Frame, Typed>
 			if (nodeType.Base?.Target is IdentifierNode designator) @base = Tag.Parse(designator.Name);
 			if (nodeIdentifier is TemplateNode nodeTemplate)
 			{
-				Template template = new(nodeTemplate.Target.Name, [.. nodeTemplate.Generics.Select(generic => generic.Name)], @base, typeof(Value), (container, type, _) => nodeType.Accept(this, new Body(container.GetSubscope(type.Name), type)), module);
+				Template template = new(nodeTemplate.Target.Name, @base, typeof(Value), (scope, type, _) => nodeType.Accept(this, new Body(scope, type)), module);
+				foreach (IdentifierNode generic in nodeTemplate.Generics)
+				{
+					if (!template.TryRegister(generic.Name, new Variable(generic.Name, Tag.Type, Value.Null, false))) throw new SymbolAlreadyDeclaredIssue(generic.Name, generic.RangePosition);
+				}
 				if (frame.IsVisible(template.Name) || !module.TryRegister(template.Name, template)) throw new SymbolAlreadyDeclaredIssue(nodeTemplate.Target.Name, nodeIdentifier.RangePosition);
 				continue;
 			}
@@ -293,8 +299,8 @@ internal class Compiler(Runtime runtime, Module module) : IVisitor<Frame, Typed>
 		{
 			IdentifierNode nodeIdentifier = nodeType.Identifier;
 			if (nodeIdentifier is TemplateNode) continue;
-			if (!module.TryRead(nodeIdentifier.Name, out Class? type)) throw new SymbolNotFoundIssue(nodeIdentifier.Name, Types.Type, nodeIdentifier.RangePosition);
-			nodeType.Accept(this, new Body(module.GetSubscope(type.Name), type));
+			if (!module.TryRead(new Tag(nodeIdentifier.Name), out Class? type)) throw new SymbolNotFoundIssue(nodeIdentifier.Name, Types.Type, nodeIdentifier.RangePosition);
+			nodeType.Accept(this, new Body(module, type));
 		}
 		return frame.Empty();
 	}
@@ -318,12 +324,17 @@ internal class Compiler(Runtime runtime, Module module) : IVisitor<Frame, Typed>
 		ScriptOperation creation = new(parameters, type.Tag, content, new Origin(module.Name, type.Name));
 		type.Constructor.TryRegister(creation.Name, creation);
 		foreach (OperationNode operation in node.Instances.OfType<OperationNode>()) operation.Accept(this, constructor);
-		foreach (OperationNode operation in node.Statics.OfType<OperationNode>()) operation.Accept(this, frame);
+		foreach (OperationNode operation in node.Statics.OfType<OperationNode>())
+		{
+			IdentifierNode nodeIdentifier = operation.Identifier;
+			if (node.Instances.OfType<DataNode>().Any(data => data.Identifier.Name == nodeIdentifier.Name)) throw new SymbolAlreadyDeclaredIssue($"{nodeIdentifier.Name}{Notation.Parameters(operation.Parameters.Select(parameter => parameter.Type))}", nodeIdentifier.RangePosition);
+			operation.Accept(this, frame);
+		}
 		foreach (DataNode data in node.Statics.OfType<DataNode>())
 		{
 			IdentifierNode nodeIdentifier = data.Identifier;
 			Class tag = data.Type.Accept(this, frame).ReadClass();
-			if (!type.TryRegister(nodeIdentifier.Name, new Variable(nodeIdentifier.Name, tag.Tag, Value.Null, true))) throw new SymbolAlreadyDeclaredIssue(nodeIdentifier.Name, nodeIdentifier.RangePosition);
+			if (type.Prototype.ScanVariables().Any(member => member.Name == nodeIdentifier.Name) || !type.TryRegister(nodeIdentifier.Name, new Variable(nodeIdentifier.Name, tag.Tag, Value.Null, true))) throw new SymbolAlreadyDeclaredIssue(nodeIdentifier.Name, nodeIdentifier.RangePosition);
 			if (data.Value == null)
 			{
 				if (!tag.Tag.IsOptional()) throw new VariableNotInitializedIssue(nodeIdentifier.Name, nodeIdentifier.RangePosition);

@@ -38,7 +38,7 @@ public class Runtime
 		{
 			using Stream stream = typeof(Runtime).Assembly.GetManifestResourceStream($"{module.Name}.qrz") ?? throw new InvalidOperationException($"Module '{module.Name}' is not embedded.");
 			using StreamReader reader = new(stream);
-			parser.Parse(lexer.Tokenize(reader.ReadToEnd())).Accept(new Compiler(this, module), new Frame(module.GetSubscope(module.Name), null));
+			parser.Parse(lexer.Tokenize(reader.ReadToEnd())).Accept(new Compiler(this, module), new Frame(module, null));
 			return module;
 		}));
 	}
@@ -60,9 +60,8 @@ public class Runtime
 	{
 		Arguments = arguments;
 		Module workspace = new(Modules.Workspace, Global);
-		Frame frame = new(workspace.GetSubscope(workspace.Name), null);
-		node.Accept(new Compiler(this, workspace), frame);
-		if (!workspace.TryRead(Types.Developer, out Class? developer) || !developer.TryRead(new Signature("main", [], frame.Scope), out Operation? main)) throw new SymbolNotFoundIssue("main", Types.Function, ~Position.Zero);
-		main.Invoke([], frame.Scope, ~Position.Zero);
+		node.Accept(new Compiler(this, workspace), new Frame(workspace, null));
+		if (!workspace.TryRead(new Tag(Types.Developer), out Class? developer) || !developer.TryRead(new Signature("main", [], workspace), out Operation? main)) throw new SymbolNotFoundIssue("main", Types.Function, ~Position.Zero);
+		main.Invoke([], workspace, ~Position.Zero);
 	}
 }

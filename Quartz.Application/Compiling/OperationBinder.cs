@@ -7,10 +7,10 @@ using Quartz.Domain.Exceptions.Semantic;
 
 namespace Quartz.Application.Compiling;
 
-internal class OperationBinder(Site site, Scope scope) : CallSiteBinder
+internal class OperationBinder(Site site, IScope scope) : CallSiteBinder
 {
 	protected Site Site { get; } = site;
-	protected Scope Scope { get; } = scope;
+	protected IScope Scope { get; } = scope;
 
 	public override Expression Bind(object[] arguments, ReadOnlyCollection<ParameterExpression> parameters, LabelTarget exit)
 	{
@@ -48,11 +48,11 @@ internal class OperationBinder(Site site, Scope scope) : CallSiteBinder
 	private bool TryReadOperation(Tag[] tags, [NotNullWhen(true)] out Operation? operation)
 	{
 		operation = null;
-		return Scope.TryReadClass(tags[0], out Class? type) && type.Prototype.TryRead(new Signature(Site.Name, tags, Scope), out operation);
+		return Scope.TryRead(tags[0], out Class? type) && type.Prototype.TryRead(new Signature(Site.Name, tags, Scope), out operation);
 	}
 }
 
-internal class SpreadBinder(Site site, Scope scope) : OperationBinder(site, scope)
+internal class SpreadBinder(Site site, IScope scope) : OperationBinder(site, scope)
 {
 	protected override Expression Miss(ParameterExpression receiver, Value value, Tag[] tags)
 	{
@@ -60,7 +60,7 @@ internal class SpreadBinder(Site site, Scope scope) : OperationBinder(site, scop
 	}
 }
 
-internal class OperatorBinder(Site site, Scope scope) : OperationBinder(site, scope)
+internal class OperatorBinder(Site site, IScope scope) : OperationBinder(site, scope)
 {
 	protected override Expression Miss(ParameterExpression receiver, Value value, Tag[] tags)
 	{
