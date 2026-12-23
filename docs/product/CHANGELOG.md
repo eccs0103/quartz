@@ -2,6 +2,30 @@
 
 All notable changes to this product vision are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 2026-12-21
+
+### Added
+
+- [0065](decisions/0065-a-script-declares-template-types.md) A script declares template types
+- [0066](decisions/0066-a-type-keeps-static-data.md) A type keeps static data
+- [0067](decisions/0067-an-array-is-read-only-and-mutablearray-changes.md) An array is read-only, and `MutableArray` is the one that changes
+- [0068](decisions/0068-quartz-ships-four-modules.md) Quartz ships four modules
+- [0069](decisions/0069-a-random-can-be-seeded.md) A `Random` can be seeded
+- [0070](decisions/0070-a-script-gets-its-arguments-and-talks-to-its-host.md) A script gets its arguments and talks to its host
+- [0071](decisions/0071-a-refused-call-names-the-type-and-operation.md) A refused call names the type and operation
+- Roadmap: recompiling built-in bodies for child types next; later `MutableArray` out of the core, sign-named operations through extensions, `export`, script-relative file paths, hashed `Set` and `Map`, per-argument messages, the core in Quartz, other hosts
+
+### Changed
+
+- [0040](decisions/0040-a-read-only-array-never-changes-size-and-an-array-of-any-length-is-built-on-its-type.md) superseded by [0067](decisions/0067-an-array-is-read-only-and-mutablearray-changes.md): `Array` is read-only, `MutableArray` changes
+- [0054](decisions/0054-built-in-types-are-written-in-quartz-and-only-what-quartz-cannot-express-is-native.md) superseded by [0068](decisions/0068-quartz-ships-four-modules.md): the core stays native for now; libraries are written in Quartz; `;` is an empty body everywhere
+- [0027](decisions/0027-quartz-is-called-like-an-operation-with-three-overloads.md) superseded by [0070](decisions/0070-a-script-gets-its-arguments-and-talks-to-its-host.md): `--path <path> [arguments…]`
+- Rules 1, 9, 13, 14, 18, 20, 31, 35 and 40 reworded shorter; what they decide is unchanged
+
+### Removed
+
+- Roadmap: script types, `throw`, built-ins written in Quartz, a seeded `Random` and containers, now done or decided
+
 ## 2026-12-20
 
 ### Added
