@@ -297,6 +297,10 @@ internal class Compiler(Runtime runtime, Module module) : IVisitor<Frame, Typed>
 		}
 		foreach (TypeNode nodeType in node.Types)
 		{
+			if (module.TryRead(new Tag(nodeType.Identifier.Name), out Class? type)) CircularBaseIssue.Ensure(type, nodeType.Identifier.RangePosition);
+		}
+		foreach (TypeNode nodeType in node.Types)
+		{
 			IdentifierNode nodeIdentifier = nodeType.Identifier;
 			if (nodeIdentifier is TemplateNode) continue;
 			if (!module.TryRead(new Tag(nodeIdentifier.Name), out Class? type)) throw new SymbolNotFoundIssue(nodeIdentifier.Name, Types.Type, nodeIdentifier.RangePosition);
@@ -309,6 +313,7 @@ internal class Compiler(Runtime runtime, Module module) : IVisitor<Frame, Typed>
 	{
 		if (!frame.TryReadBody(out Body? context)) throw new InvalidOperationException("Type outside a module.");
 		Class type = context.Type;
+		CircularBaseIssue.Ensure(type, node.Identifier.RangePosition);
 		foreach (DataNode data in node.Instances.OfType<DataNode>())
 		{
 			if (!type.Prototype.TryRegister(data.Identifier.Name, new Variable(data.Identifier.Name, Tag.Parse($"{data.Type}"), Value.Null, true))) throw new SymbolAlreadyDeclaredIssue(data.Identifier.Name, data.Identifier.RangePosition);

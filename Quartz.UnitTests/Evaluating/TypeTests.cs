@@ -182,6 +182,14 @@ public sealed class TypeTests
 		Script.Run("Box() {\nsize Number : 1;\nstatic size() Number return 1;\n}\nDeveloper() { static main() Null { } }").ShouldFail("Symbol 'size()' is already declared", 3, 8);
 	}
 
+	[Theory]
+	[InlineData("First() from Second() { }\nSecond() from First() { }", "First")]
+	[InlineData("First() from First() { }", "First")]
+	public void Type_FromItself_IsRefused(string types, string name)
+	{
+		Script.Run($"{types}\nDeveloper() {{\nstatic main() Null {{ }}\n}}").ShouldFail($"Type '{name}' comes from itself", 1, 1);
+	}
+
 	[Fact]
 	public void Generic_Repeated_IsRefused()
 	{
