@@ -3,7 +3,7 @@ using static Quartz.Domain.Definitions;
 
 namespace Quartz.Domain.Evaluating;
 
-public class Tag(string symbol, Tag[] arguments, string name, Class? type) : IEquatable<Tag>
+public class Tag(string symbol, Tag[] arguments, string? name, Class? type) : IEquatable<Tag>
 {
 	public static Tag Any { get; } = new(Types.Any);
 	public static Tag Null { get; } = new(Types.Null);
@@ -18,14 +18,15 @@ public class Tag(string symbol, Tag[] arguments, string name, Class? type) : IEq
 	public static Tag Error { get; } = new(Types.Error);
 	public string Symbol { get; } = symbol;
 	public Tag[] Arguments { get; } = arguments;
-	public string Name { get; } = name;
+	// Not simplified: made on first read, because a call by name creates a Tag every time and never reads this.
+	public string Name => name ??= $"{Symbol}{Brackets.OpenAngle}{Notation.List(Arguments)}{Brackets.CloseAngle}";
 	public Class? Class { get; } = type;
 
 	public Tag(string symbol) : this(symbol, [], symbol, null)
 	{
 	}
 
-	public Tag(string symbol, Tag[] arguments) : this(symbol, arguments, $"{symbol}{Brackets.OpenAngle}{Notation.List(arguments)}{Brackets.CloseAngle}", null)
+	public Tag(string symbol, Tag[] arguments) : this(symbol, arguments, null, null)
 	{
 	}
 

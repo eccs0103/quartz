@@ -27,11 +27,11 @@ public abstract class Container(string name, Lazy<Container?> parent)
 		return TryRegisterVariable(name, new Variable(name, value.Tag, value, false));
 	}
 
-	protected bool TryRegisterOverload(string name, Operation operation)
+	protected bool TryRegisterOverload(string name, Operation operation, IScope scope)
 	{
 		if (!Variables.TryGetValue(name, out Variable? variable))
 		{
-			variable = new Variable(name, Tag.Function, Value.Function(new Operator(name)), false);
+			variable = new Variable(name, Tag.Function, Value.Function(new Operator(name, scope)), false);
 			Variables.Add(name, variable);
 		}
 		return variable.Value is Value<Operator> typed && typed.Content.TryRegister(operation.Name, operation);
@@ -58,11 +58,11 @@ public abstract class Container(string name, Lazy<Container?> parent)
 		return parent.Value != null && parent.Value.TryReadValue(name, out content);
 	}
 
-	protected bool TryReadOverload(Signature signature, [NotNullWhen(true)] out Operation? operation)
+	protected bool TryReadOverload(Tag tag, [NotNullWhen(true)] out Operation? operation)
 	{
-		if (Variables.TryGetValue(signature.Name, out Variable? variable) && variable.Value is Value<Operator> typed && typed.Content.TryRead(signature, out operation)) return true;
+		if (Variables.TryGetValue(tag.Symbol, out Variable? variable) && variable.Value is Value<Operator> typed && typed.Content.TryRead(tag, out operation)) return true;
 		operation = null;
-		return parent.Value != null && parent.Value.TryReadOverload(signature, out operation);
+		return parent.Value != null && parent.Value.TryReadOverload(tag, out operation);
 	}
 
 	protected bool TryReadClass(Tag tag, [NotNullWhen(true)] out Class? type)

@@ -128,7 +128,7 @@ internal class Frame(IScope scope, Frame? parent)
 			return callee.Dispatch(new OperatorBinder(new Site(name, range, position), Scope), arguments);
 		}
 		Tag[] tags = [.. arguments.Select(argument => argument.Type.Tag)];
-		if (!@operator.TryRead(new Signature(@operator.Name, tags, Scope), out Operation? operation)) return Throw(new NoMatchingOverloadIssue(name, [.. tags.Select(tag => tag.Describe(Scope))], position));
+		if (!@operator.TryRead(new Tag(@operator.Name, tags), out Operation? operation)) return Throw(new NoMatchingOverloadIssue(name, [.. tags.Select(tag => tag.Describe(Scope))], position));
 		return Call(operation, arguments, range);
 	}
 

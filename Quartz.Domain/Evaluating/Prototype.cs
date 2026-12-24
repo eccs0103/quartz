@@ -2,16 +2,16 @@ using System.Diagnostics.CodeAnalysis;
 
 namespace Quartz.Domain.Evaluating;
 
-public class Prototype(string name, Lazy<Container?> parent) : Container(name, parent), IContainer<Signature, Operation>, IContainer<string, Variable>
+public class Prototype(string name, Lazy<Container?> parent, IScope scope) : Container(name, parent), IContainer<Tag, Operation>, IContainer<string, Variable>
 {
 	public bool TryRegister(string name, Operation operation)
 	{
-		return TryRegisterOverload(name, operation);
+		return TryRegisterOverload(name, operation, scope);
 	}
 
-	public bool TryRead(Signature signature, [NotNullWhen(true)] out Operation? operation)
+	public bool TryRead(Tag tag, [NotNullWhen(true)] out Operation? operation)
 	{
-		return TryReadOverload(signature, out operation);
+		return TryReadOverload(tag, out operation);
 	}
 
 	public bool TryRegister(string name, Variable variable)
