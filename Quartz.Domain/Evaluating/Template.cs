@@ -4,13 +4,13 @@ using Quartz.Shared.Helpers;
 
 namespace Quartz.Domain.Evaluating;
 
-public delegate void TemplateContent(IScope scope, Class type, Class[] arguments);
+public delegate void TemplateContent(Module scope, Class type, Class[] arguments);
 
 public class Template(string name, Tag? @base, Type representation, TemplateContent content, Module module) : Container(name, new Lazy<Container?>(() => null)), IContainer<string, Variable>
 {
 	public Tag? Base { get; } = @base;
 	public string Source => module.Source;
-	private Substitution Variants { get; } = new(name, module);
+	private Module Variants { get; } = new(name, module);
 
 	public bool TryRegister(string name, Variable variable)
 	{
@@ -29,7 +29,7 @@ public class Template(string name, Tag? @base, Type representation, TemplateCont
 		// One class per argument classes: a template read from the script and from its own module must be the same class, or its data is "not accessible" from itself.
 		string key = Notation.List(arguments.Select(argument => argument.Id));
 		if (Variants.TryRead(new Tag(key), out Class? known)) return known;
-		Substitution scope = new(tag.Name, module);
+		Module scope = new(tag.Name, Source, module);
 		foreach ((Variable generic, Class argument) in ScanVariables().Zip(arguments)) scope.TryRegister(generic.Name, argument);
 		Class type = new(tag, Base, representation, scope);
 		// Registered before building: a template that names itself (Node<C> holding Nullable<Node<C>>) must find this class, not assemble it again.

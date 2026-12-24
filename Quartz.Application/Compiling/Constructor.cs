@@ -3,7 +3,7 @@ using Quartz.Domain.Evaluating;
 
 namespace Quartz.Application.Compiling;
 
-internal class Constructor(IScope scope, Class type) : Body(scope, type)
+internal class Constructor(Module scope, Class type) : Body(scope, type)
 {
 	private static Expression<Func<string, Instance>> Root { get; } = name => new Instance(name);
 	private ParameterExpression Slot { get; } = Expression.Variable(typeof(Instance));

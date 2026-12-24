@@ -10,7 +10,7 @@ internal class ModuleBuilder(Module module)
 {
 	public void DeclareClass(string name, string[] generics, Parameter[] parameters, Tag? @base, Type representation, ClassConfigurator configurator)
 	{
-		void Configure(IScope scope, Class type, Class[] arguments)
+		void Configure(Module scope, Class type, Class[] arguments)
 		{
 			configurator.Invoke(new ClassBuilder(scope, type, parameters), arguments);
 		}

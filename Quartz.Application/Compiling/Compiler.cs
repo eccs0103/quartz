@@ -229,7 +229,7 @@ internal class Compiler(Runtime runtime, Module module) : IVisitor<Frame, Typed>
 		});
 		ScriptOperation operation = new(parameters, result.Tag, content, new Origin(module.Name, $"{type.Name}.{nodeIdentifier.Name}"));
 		bool registered = isStatic ? type.TryRegister(nodeIdentifier.Name, operation) : type.Prototype.TryRegister(nodeIdentifier.Name, operation);
-		bool isGeneric = !isStatic && frame.Scope is Substitution generics && generics.ScanVariables().Any(generic => generic.Name == nodeIdentifier.Name);
+		bool isGeneric = !isStatic && frame.Scope != module && frame.Scope.ScanVariables().Any(generic => generic.Name == nodeIdentifier.Name);
 		if (isGeneric || !registered) throw new SymbolAlreadyDeclaredIssue(signature, nodeIdentifier.RangePosition);
 		return frame.Empty();
 	}

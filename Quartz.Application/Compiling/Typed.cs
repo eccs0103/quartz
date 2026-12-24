@@ -81,7 +81,7 @@ internal record Typed(Expression Content, Class Type, Frame Frame)
 		Class target = Frame.ReadClass(tag);
 		if (IsExact && !tag.Accepts(Type.Tag, Frame.Scope)) return new Typed(Fail(new TypeMismatchIssue(tag.Describe(Frame.Scope), Type.Tag.Describe(Frame.Scope), range)).Represent(Frame.Represent(target)), target, Frame);
 		if (IsExact) return new Typed(Represent(Frame.Represent(target)), target, Frame);
-		Expression checking = Expression.Call(Box(), new Func<Tag, IScope, Range<Position>, Value>(Value.Null.Expect).Method, Expression.Constant(tag), Expression.Constant(Frame.Scope), Expression.Constant(range));
+		Expression checking = Expression.Call(Box(), new Func<Tag, Module, Range<Position>, Value>(Value.Null.Expect).Method, Expression.Constant(tag), Expression.Constant(Frame.Scope), Expression.Constant(range));
 		return Frame.Wrap(checking, tag);
 	}
 

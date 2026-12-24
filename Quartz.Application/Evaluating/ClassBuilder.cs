@@ -7,13 +7,13 @@ using static Quartz.Domain.Definitions;
 
 namespace Quartz.Application.Evaluating;
 
-internal delegate Value OperationConfigurator(Value @this, Value[] arguments, IScope scope, Range<Position> range);
+internal delegate Value OperationConfigurator(Value @this, Value[] arguments, Module scope, Range<Position> range);
 
 internal class ClassBuilder
 {
 	private Class Type { get; }
 
-	public ClassBuilder(IScope scope, Class type, Parameter[] parameters)
+	public ClassBuilder(Module scope, Class type, Parameter[] parameters)
 	{
 		Type = type;
 		Tag tag = type.Tag;
@@ -27,7 +27,7 @@ internal class ClassBuilder
 
 	public void DeclareOperation(string name, Parameter[] parameters, Tag result, OperationConfigurator configurator)
 	{
-		Value SelfOperationWrapper(Value[] arguments, IScope scope, Range<Position> range)
+		Value SelfOperationWrapper(Value[] arguments, Module scope, Range<Position> range)
 		{
 			return configurator.Invoke(arguments[0], [.. arguments.AsSpan(1)], scope, range);
 		}

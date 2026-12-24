@@ -2,7 +2,7 @@ using System.Diagnostics.CodeAnalysis;
 
 namespace Quartz.Domain.Evaluating;
 
-public class Prototype(string name, Lazy<Container?> parent, IScope scope) : Container(name, parent), IContainer<Tag, Operation>, IContainer<string, Variable>
+public class Prototype(string name, Lazy<Container?> parent, Module scope) : Container(name, parent), IContainer<Tag, Operation>, IContainer<string, Variable>
 {
 	public bool TryRegister(string name, Operation operation)
 	{

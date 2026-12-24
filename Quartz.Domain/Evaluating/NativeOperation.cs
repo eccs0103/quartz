@@ -8,7 +8,7 @@ public class NativeOperation(Parameter[] parameters, Tag result, LambdaExpressio
 	public LambdaExpression Body { get; } = body;
 	private Lazy<Delegate> Content { get; } = new(body.Compile);
 
-	public override Value Invoke(Value[] arguments, IScope scope, Range<Position> range)
+	public override Value Invoke(Value[] arguments, Module scope, Range<Position> range)
 	{
 		object?[] values = [.. Body.Parameters.Zip(arguments, (parameter, argument) => parameter.Type == typeof(Value) ? argument : argument.Unbox<object>())];
 		if (Body.Parameters.Count > arguments.Length) values = [.. values, range];

@@ -10,12 +10,12 @@ using static Quartz.Domain.Definitions;
 
 namespace Quartz.Application.Compiling;
 
-internal class Frame(IScope scope, Frame? parent)
+internal class Frame(Module scope, Frame? parent)
 {
 	private Dictionary<string, Local> Locals { get; } = [];
 	protected List<ParameterExpression> Slots { get; } = parent?.Slots ?? [];
 	private Frame? Parent { get; } = parent;
-	public IScope Scope { get; } = scope;
+	public Module Scope { get; } = scope;
 	public Class Any => ReadClass(Tag.Any);
 
 	public Frame GetSubframe()
@@ -48,23 +48,12 @@ internal class Frame(IScope scope, Frame? parent)
 
 	public bool IsExact(Class type)
 	{
-		return !type.Tag.TryReadInner(out Tag? _) && !IsExtended(type);
-	}
-
-	// Not simplified: speed assumes a type has no children until the program declares one (owner, 2026-12-17: a compromise chosen over boxing every type). If this ever misbehaves, every type goes back to open and boxed; no type is ever refused as a base.
-	public bool IsExtended(Class type)
-	{
-		foreach (Variable variable in Scope.ScanVisible())
-		{
-			if (variable.Value.Content is Class other && other != type && other.Inherits(type)) return true;
-			if (variable.Value.Content is Template template && template.Base?.Symbol == type.Tag.Symbol) return true;
-		}
-		return false;
+		return !type.Tag.TryReadInner(out Tag? _) && !Scope.IsExtended(type);
 	}
 
 	public Type Represent(Class type)
 	{
-		if (IsExtended(type)) return typeof(Value);
+		if (Scope.IsExtended(type)) return typeof(Value);
 		return type.Representation;
 	}
 

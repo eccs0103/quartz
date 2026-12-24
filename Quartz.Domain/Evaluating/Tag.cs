@@ -93,7 +93,7 @@ public class Tag(string symbol, Tag[] arguments, string? name, Class? type) : IE
 		return Name == Types.Null || TryReadInner(out Tag? _);
 	}
 
-	public bool Accepts(Tag other, IScope scope)
+	public bool Accepts(Tag other, Module scope)
 	{
 		if (Name == Types.Any) return true;
 		if (this == other) return true;
@@ -106,7 +106,7 @@ public class Tag(string symbol, Tag[] arguments, string? name, Class? type) : IE
 		return false;
 	}
 
-	public string Describe(IScope scope)
+	public string Describe(Module scope)
 	{
 		string name = Symbol;
 		if (Arguments.Length > 0) name = $"{Symbol}{Brackets.OpenAngle}{Notation.List(Arguments.Select(argument => argument.Describe(scope)))}{Brackets.CloseAngle}";

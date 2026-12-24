@@ -2,7 +2,7 @@ using System.Diagnostics.CodeAnalysis;
 
 namespace Quartz.Domain.Evaluating;
 
-public class Operator(string name, IScope scope) : Container(name, new Lazy<Container?>(() => null)), IContainer<Tag, Operation>
+public class Operator(string name, Module scope) : Container(name, new Lazy<Container?>(() => null)), IContainer<Tag, Operation>
 {
 	public bool TryRegister(string name, Operation operation)
 	{

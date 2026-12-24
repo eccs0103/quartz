@@ -127,7 +127,7 @@ public abstract class Value(Tag tag, object content)
 		return new Value<T>(Tag, Unbox<T>());
 	}
 
-	public Value Expect(Tag tag, IScope scope, Range<Position> range)
+	public Value Expect(Tag tag, Module scope, Range<Position> range)
 	{
 		if (!tag.Accepts(Tag, scope)) throw new TypeMismatchIssue(tag.Describe(scope), Tag.Describe(scope), range);
 		return this;
@@ -194,7 +194,7 @@ public abstract class Value(Tag tag, object content)
 		return variable;
 	}
 
-	public Value RunOperation(string name, Value[] arguments, IScope location, Range<Position> range)
+	public Value RunOperation(string name, Value[] arguments, Module location, Range<Position> range)
 	{
 		// Not uniform: indexed loop instead of a Select spread, −19% allocations and −13% evaluate time per operation call.
 		Tag[] tags = new Tag[arguments.Length + 1];

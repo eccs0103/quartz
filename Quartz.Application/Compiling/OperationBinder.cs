@@ -7,10 +7,10 @@ using Quartz.Domain.Exceptions.Semantic;
 
 namespace Quartz.Application.Compiling;
 
-internal class OperationBinder(Site site, IScope scope) : CallSiteBinder
+internal class OperationBinder(Site site, Module scope) : CallSiteBinder
 {
 	protected Site Site { get; } = site;
-	protected IScope Scope { get; } = scope;
+	protected Module Scope { get; } = scope;
 
 	public override Expression Bind(object[] arguments, ReadOnlyCollection<ParameterExpression> parameters, LabelTarget exit)
 	{
@@ -52,7 +52,7 @@ internal class OperationBinder(Site site, IScope scope) : CallSiteBinder
 	}
 }
 
-internal class SpreadBinder(Site site, IScope scope) : OperationBinder(site, scope)
+internal class SpreadBinder(Site site, Module scope) : OperationBinder(site, scope)
 {
 	protected override Expression Miss(ParameterExpression receiver, Value value, Tag[] tags)
 	{
@@ -60,7 +60,7 @@ internal class SpreadBinder(Site site, IScope scope) : OperationBinder(site, sco
 	}
 }
 
-internal class OperatorBinder(Site site, IScope scope) : OperationBinder(site, scope)
+internal class OperatorBinder(Site site, Module scope) : OperationBinder(site, scope)
 {
 	protected override Expression Miss(ParameterExpression receiver, Value value, Tag[] tags)
 	{
