@@ -69,6 +69,11 @@ public abstract class Value(Tag tag, object content)
 		return new Value<Class>(Tag.Type, type);
 	}
 
+	public static Value Object(Tag tag, Instance instance)
+	{
+		return new Value<Instance>(tag, instance);
+	}
+
 	public static Value Module(Module module)
 	{
 		return new Value<Module>(Tag.Module, module);
@@ -119,8 +124,7 @@ public abstract class Value(Tag tag, object content)
 		where T : notnull
 	{
 		if (this is Value<T> value) return value;
-		if (Content is T content) return new Value<T>(Tag, content);
-		throw new InvalidCastException($"Unable to convert '{Content}' from {Content.GetType().Name} to {typeof(T).Name}");
+		return new Value<T>(Tag, Unbox<T>());
 	}
 
 	public Value Expect(Tag tag, IScope scope, Range<Position> range)
@@ -129,9 +133,12 @@ public abstract class Value(Tag tag, object content)
 		return this;
 	}
 
-	public virtual InstanceValue Extend(Tag tag)
+	public Instance Extend(string name)
 	{
-		return new InstanceValue(tag, Content, new Instance(tag.Name));
+		if (Content is Instance known) return known;
+		Instance instance = new(name);
+		instance.TryRegister(Keywords.From, new Variable(Keywords.From, Tag, this, false));
+		return instance;
 	}
 
 	public Value Unwrap()
@@ -168,7 +175,10 @@ public abstract class Value(Tag tag, object content)
 	public T Unbox<T>()
 		where T : notnull
 	{
-		return As<T>().Content;
+		if (this is Value<T> value) return value.Content;
+		if (Content is Instance instance && instance.TryRead(Keywords.From, out Variable? origin)) return origin.Value.Unbox<T>();
+		if (Content is T content) return content;
+		throw new InvalidCastException($"Unable to convert '{Content}' from {Content.GetType().Name} to {typeof(T).Name}");
 	}
 
 	public Variable ReadData(IdentifierNode member, Class reader)
@@ -179,7 +189,7 @@ public abstract class Value(Tag tag, object content)
 			if (!reader.Inherits(owner)) throw new InaccessibleSymbolIssue(member.Name, member.RangePosition);
 			return field;
 		}
-		if (!(this is InstanceValue value) || Tag.Class == null || !Tag.Class.Prototype.TryRead(member.Name, out Variable? declared) || !value.Instance.TryRead(member.Name, out Variable? variable)) throw new SymbolNotFoundIssue(member.Name, "Member variable", member.RangePosition);
+		if (!(Content is Instance instance) || Tag.Class == null || !Tag.Class.Prototype.TryRead(member.Name, out Variable? declared) || !instance.TryRead(member.Name, out Variable? variable)) throw new SymbolNotFoundIssue(member.Name, "Member variable", member.RangePosition);
 		if (!reader.Prototype.TryRead(member.Name, out Variable? known) || known != declared) throw new InaccessibleSymbolIssue(member.Name, member.RangePosition);
 		return variable;
 	}

@@ -24,8 +24,8 @@ internal static class GlobalModule
 			type.DeclareOperation("is_equal", [new("other", Tag.Any)], Tag.Boolean, static (@this, arguments, scope, range) =>
 			{
 				Value other = arguments[0];
-				object left = @this.Content;
-				object right = other.Content;
+				object left = @this.Unbox<object>();
+				object right = other.Unbox<object>();
 				bool result = left.Equals(right);
 				return Value.Boolean(result);
 			});
@@ -761,7 +761,7 @@ internal static class GlobalModule
 				PriorityQueue<Value, Value> queue = new(Comparer<Value>.Create((left, right) =>
 				{
 					// nan is neither less nor greater than any number, which breaks the sort; C# order puts it first.
-					if (left.Content is double number && right.Content is double other) return number.CompareTo(other);
+					if (left.Unbox<object>() is double number && right.Unbox<object>() is double other) return number.CompareTo(other);
 					if (left.RunOperation(Notation.Operator(Operators.Less), [right], scope, range).Unbox<bool>()) return -1;
 					if (right.RunOperation(Notation.Operator(Operators.Less), [left], scope, range).Unbox<bool>()) return 1;
 					return 0;
