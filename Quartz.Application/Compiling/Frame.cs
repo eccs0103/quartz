@@ -10,13 +10,23 @@ using static Quartz.Domain.Definitions;
 
 namespace Quartz.Application.Compiling;
 
-internal class Frame(Module scope, Frame? parent)
+internal class Frame(Module scope, Frame? parent) : Container(scope.Name), IContainer<string, Local>
 {
-	private Dictionary<string, Local> Locals { get; } = [];
 	protected List<ParameterExpression> Slots { get; } = parent?.Slots ?? [];
 	private Frame? Parent { get; } = parent;
+	protected override Container? Layer => Parent;
 	public Module Scope { get; } = scope;
 	public Class Any => ReadClass(Tag.Any);
+
+	public bool TryRegister(string name, Local local)
+	{
+		return TryRegisterValue(name, new Value<Local>(local.Type.Tag, local));
+	}
+
+	public bool TryRead(string name, [NotNullWhen(true)] out Local? local)
+	{
+		return TryReadValue(name, out local);
+	}
 
 	public Frame GetSubframe()
 	{
@@ -59,12 +69,12 @@ internal class Frame(Module scope, Frame? parent)
 
 	public bool IsVisible(string name)
 	{
-		return TryReadLocal(name, out Local? _) || Scope.TryRead(new Tag(name), out Class? _) || Scope.TryRead(name, out Template? _);
+		return TryRead(name, out Local? _) || Scope.TryRead(new Tag(name), out Class? _) || Scope.TryRead(name, out Template? _);
 	}
 
 	public virtual bool IsDeclared(string name)
 	{
-		return Locals.ContainsKey(name);
+		return this.Any(variable => variable.Name == name);
 	}
 
 	public Local Allocate(Class type)
@@ -80,18 +90,18 @@ internal class Frame(Module scope, Frame? parent)
 		Slots.Add(slot);
 		Local local = new ReadOnlyLocal(slot, type, name);
 		if (mutable) local = new Local(slot, type);
-		Locals.Add(name, local);
+		TryRegister(name, local);
 		return local;
 	}
 
 	public void Declare(string name, Value value)
 	{
-		Locals.Add(name, new ReadOnlyLocal(Expression.Constant(value, typeof(Value)), ReadClass(value.Tag), name));
+		TryRegister(name, new ReadOnlyLocal(Expression.Constant(value, typeof(Value)), ReadClass(value.Tag), name));
 	}
 
 	public Typed Read(string name, Range<Position> range)
 	{
-		if (TryReadLocal(name, out Local? local)) return local.Read(this);
+		if (TryRead(name, out Local? local)) return local.Read(this);
 		if (Scope.TryRead(new Tag(name), out Class? type)) return Wrap(Expression.Constant(Value.Type(type), typeof(Value)), Tag.Type);
 		if (Scope.TryRead(name, out Template? template)) return Wrap(Expression.Constant(Value.Template(template), typeof(Value)), Tag.Template);
 		return Throw(new SymbolNotFoundIssue(name, "Variable", range));
@@ -99,7 +109,7 @@ internal class Frame(Module scope, Frame? parent)
 
 	public Typed Write(string name, Typed value, Range<Position> range)
 	{
-		if (TryReadLocal(name, out Local? local)) return local.Write(value, range);
+		if (TryRead(name, out Local? local)) return local.Write(value, range);
 		if (IsVisible(name)) return value.Fail(new ImmutableAssignmentIssue(name, range));
 		return value.Fail(new SymbolNotFoundIssue(name, "Variable", range));
 	}
@@ -199,11 +209,5 @@ internal class Frame(Module scope, Frame? parent)
 	{
 		if (!TryReadBody(out Body? body)) throw new InvalidOperationException("Return outside an operation.");
 		return body.Leave(value);
-	}
-
-	private bool TryReadLocal(string name, [NotNullWhen(true)] out Local? local)
-	{
-		if (Locals.TryGetValue(name, out local)) return true;
-		return Parent != null && Parent.TryReadLocal(name, out local);
 	}
 }
