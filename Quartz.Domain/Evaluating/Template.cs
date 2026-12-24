@@ -27,13 +27,13 @@ public class Template(string name, Tag? @base, Type representation, TemplateCont
 		int count = this.Count();
 		if (count != arguments.Length) throw new ArgumentCountIssue(Name, count, arguments.Length, range);
 		// One class per argument classes: a template read from the script and from its own module must be the same class, or its data is "not accessible" from itself.
-		string key = Notation.List(arguments.Select(argument => argument.Id));
-		if (Variants.TryRead(new Tag(key), out Class? known)) return known;
+		Class? known = Variants.Select(variable => variable.Value.Content).OfType<Class>().FirstOrDefault(variant => variant.Tag == tag);
+		if (known != null) return known;
 		Module scope = new(tag.Name, Source, module);
 		foreach ((Variable generic, Class argument) in this.Zip(arguments)) scope.TryRegister(generic.Name, argument);
 		Class type = new(tag, Base, representation, scope);
 		// Registered before building: a template that names itself (Node<C> holding Nullable<Node<C>>) must find this class, not assemble it again.
-		Variants.TryRegister(key, type);
+		Variants.TryRegister($"{Variants.Count()}", type);
 		content.Invoke(scope, type, arguments);
 		return type;
 	}

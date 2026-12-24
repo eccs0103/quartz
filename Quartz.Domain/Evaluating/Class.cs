@@ -4,8 +4,6 @@ namespace Quartz.Domain.Evaluating;
 
 public class Class(Tag tag, Lazy<Class?> @base, Type representation, Module scope) : Container(tag.Name), IContainer<Tag, Operation>, IContainer<string, Variable>
 {
-	private static int NextTypeId = 0;
-	public int Id { get; } = Interlocked.Increment(ref NextTypeId);
 	public Tag Tag => new(tag, this);
 	public Class? Base => @base.Value;
 	public Type Representation { get; } = representation;
