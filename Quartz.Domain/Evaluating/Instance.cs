@@ -2,8 +2,10 @@ using System.Diagnostics.CodeAnalysis;
 
 namespace Quartz.Domain.Evaluating;
 
-public class Instance(string name) : Container(name), IContainer<string, Variable>
+public class Instance(string name, Value? parent) : Container(name), IContainer<string, Variable>
 {
+	public Value? Parent { get; } = parent;
+
 	public bool TryRegister(string name, Variable variable)
 	{
 		return TryRegisterItem(name, variable);

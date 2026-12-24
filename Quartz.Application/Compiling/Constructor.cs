@@ -5,7 +5,7 @@ namespace Quartz.Application.Compiling;
 
 internal class Constructor(Module scope, Class type) : Body(scope, type)
 {
-	private static Expression<Func<string, Instance>> Root { get; } = name => new Instance(name);
+	private static Expression<Func<string, Instance>> Root { get; } = name => new Instance(name, null);
 	private ParameterExpression Slot { get; } = Expression.Variable(typeof(Instance));
 
 	public override bool IsDeclared(string name)

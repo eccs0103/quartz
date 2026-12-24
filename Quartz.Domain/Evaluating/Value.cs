@@ -136,9 +136,7 @@ public abstract class Value(Tag tag, object content)
 	public Instance Extend(string name)
 	{
 		if (Content is Instance known) return known;
-		Instance instance = new(name);
-		instance.TryRegister(Keywords.From, new Variable(Keywords.From, Tag, this, false));
-		return instance;
+		return new Instance(name, this);
 	}
 
 	public Value Unwrap()
@@ -176,7 +174,7 @@ public abstract class Value(Tag tag, object content)
 		where T : notnull
 	{
 		if (this is Value<T> value) return value.Content;
-		if (Content is Instance instance && instance.TryRead(Keywords.From, out Variable? origin)) return origin.Value.Unbox<T>();
+		if (Content is Instance instance && instance.Parent != null) return instance.Parent.Unbox<T>();
 		if (Content is T content) return content;
 		throw new InvalidCastException($"Unable to convert '{Content}' from {Content.GetType().Name} to {typeof(T).Name}");
 	}
