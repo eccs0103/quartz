@@ -10,22 +10,21 @@ using static Quartz.Domain.Definitions;
 
 namespace Quartz.Application.Compiling;
 
-internal class Frame(Module scope, Frame? parent) : Container(scope.Name), IContainer<string, Local>
+internal class Frame(Module scope, Frame? parent) : Container<string, Local>(scope.Name), IContainer<string, Local>
 {
 	protected List<ParameterExpression> Slots { get; } = parent?.Slots ?? [];
-	private Frame? Parent { get; } = parent;
-	protected override Container? Layer => Parent;
+	protected override Frame? Layer { get; } = parent;
 	public Module Scope { get; } = scope;
 	public Class Any => ReadClass(Tag.Any);
 
 	public bool TryRegister(string name, Local local)
 	{
-		return TryRegisterValue(name, new Value<Local>(local.Type.Tag, local));
+		return TryRegisterItem(name, local);
 	}
 
 	public bool TryRead(string name, [NotNullWhen(true)] out Local? local)
 	{
-		return TryReadValue(name, out local);
+		return TryReadItem(name, out local);
 	}
 
 	public Frame GetSubframe()
@@ -41,13 +40,13 @@ internal class Frame(Module scope, Frame? parent) : Container(scope.Name), ICont
 	public virtual bool TryReadLoop([NotNullWhen(true)] out Loop? loop)
 	{
 		loop = null;
-		return Parent != null && Parent.TryReadLoop(out loop);
+		return Layer != null && Layer.TryReadLoop(out loop);
 	}
 
 	public virtual bool TryReadBody([NotNullWhen(true)] out Body? body)
 	{
 		body = null;
-		return Parent != null && Parent.TryReadBody(out body);
+		return Layer != null && Layer.TryReadBody(out body);
 	}
 
 	public Class ReadClass(Tag tag)
@@ -74,7 +73,7 @@ internal class Frame(Module scope, Frame? parent) : Container(scope.Name), ICont
 
 	public virtual bool IsDeclared(string name)
 	{
-		return this.Any(variable => variable.Name == name);
+		return TryRead(name, out Local? local) && this.Contains(local);
 	}
 
 	public Local Allocate(Class type)

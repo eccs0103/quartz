@@ -8,7 +8,7 @@ namespace Quartz.Application.Compiling;
 internal class Local(Expression slot, Class type)
 {
 	private Expression Slot { get; } = slot;
-	public Class Type { get; } = type;
+	private Class Type { get; } = type;
 
 	public Typed Read(Frame frame)
 	{
