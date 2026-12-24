@@ -64,8 +64,7 @@ public static class Reflection
 
 	private static string FormatTemplate(Module module, Template template)
 	{
-		string[] generics = [.. template.Select(generic => generic.Name)];
-		Class[] arguments = [.. generics.Select(generic => new Class(new Tag(generic), Tag.Any, typeof(Value), module))];
+		Class[] arguments = [.. template.Generics.Select(generic => new Class(new Tag(generic), Tag.Any, typeof(Value), module))];
 		Tag tag = new(template.Name, [.. arguments.Select(argument => argument.Tag)]);
 		Class assembled = template.Assemble(tag, arguments, ~Position.Zero);
 		return FormatClass(assembled);

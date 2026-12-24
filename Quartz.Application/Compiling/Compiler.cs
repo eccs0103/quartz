@@ -285,11 +285,12 @@ internal class Compiler(Runtime runtime, Module module) : IVisitor<Frame, Typed>
 			if (nodeType.Base?.Target is IdentifierNode designator) @base = Tag.Parse(designator.Name);
 			if (nodeIdentifier is TemplateNode nodeTemplate)
 			{
-				Template template = new(nodeTemplate.Target.Name, @base, typeof(Value), (scope, type, _) => nodeType.Accept(this, new Body(scope, type)), module);
+				HashSet<string> generics = [];
 				foreach (IdentifierNode generic in nodeTemplate.Generics)
 				{
-					if (!template.TryRegister(generic.Name, new Variable(generic.Name, Tag.Type, Value.Null, false))) throw new SymbolAlreadyDeclaredIssue(generic.Name, generic.RangePosition);
+					if (!generics.Add(generic.Name)) throw new SymbolAlreadyDeclaredIssue(generic.Name, generic.RangePosition);
 				}
+				Template template = new(nodeTemplate.Target.Name, [.. generics], @base, typeof(Value), (scope, type, _) => nodeType.Accept(this, new Body(scope, type)), module);
 				if (frame.IsVisible(template.Name) || !module.TryRegister(template.Name, template)) throw new SymbolAlreadyDeclaredIssue(nodeTemplate.Target.Name, nodeIdentifier.RangePosition);
 				continue;
 			}

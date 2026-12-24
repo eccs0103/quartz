@@ -1,4 +1,3 @@
-using System.Diagnostics.CodeAnalysis;
 using Quartz.Domain.Exceptions.Semantic;
 using Quartz.Shared.Helpers;
 
@@ -6,34 +5,22 @@ namespace Quartz.Domain.Evaluating;
 
 public delegate void TemplateContent(Module scope, Class type, Class[] arguments);
 
-public class Template(string name, Tag? @base, Type representation, TemplateContent content, Module module) : Container(name), IContainer<string, Variable>
+public class Template(string name, string[] generics, Tag? @base, Type representation, TemplateContent content, Module module) : Container<Tag, Class>(name)
 {
+	public string[] Generics { get; } = generics;
 	public Tag? Base { get; } = @base;
 	public string Source => module.Source;
-	private Module Variants { get; } = new(name, module);
-
-	public bool TryRegister(string name, Variable variable)
-	{
-		return TryRegisterItem(name, variable);
-	}
-
-	public bool TryRead(string name, [NotNullWhen(true)] out Variable? variable)
-	{
-		return TryReadVariable(name, out variable);
-	}
 
 	public Class Assemble(Tag tag, Class[] arguments, Range<Position> range)
 	{
-		int count = this.Count();
-		if (count != arguments.Length) throw new ArgumentCountIssue(Name, count, arguments.Length, range);
+		if (Generics.Length != arguments.Length) throw new ArgumentCountIssue(Name, Generics.Length, arguments.Length, range);
 		// One class per argument classes: a template read from the script and from its own module must be the same class, or its data is "not accessible" from itself.
-		Class? known = Variants.Select(variable => variable.Value.Content).OfType<Class>().FirstOrDefault(variant => variant.Tag == tag);
-		if (known != null) return known;
+		if (TryReadItem(tag, out Class? known)) return known;
 		Module scope = new(tag.Name, Source, module);
-		foreach ((Variable generic, Class argument) in this.Zip(arguments)) scope.TryRegister(generic.Name, argument);
+		foreach ((string generic, Class argument) in Generics.Zip(arguments)) scope.TryRegister(generic, argument);
 		Class type = new(tag, Base, representation, scope);
 		// Registered before building: a template that names itself (Node<C> holding Nullable<Node<C>>) must find this class, not assemble it again.
-		Variants.TryRegister($"{Variants.Count()}", type);
+		TryRegisterItem(tag, type);
 		content.Invoke(scope, type, arguments);
 		return type;
 	}

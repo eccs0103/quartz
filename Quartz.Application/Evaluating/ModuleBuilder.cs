@@ -17,11 +17,7 @@ internal class ModuleBuilder(Module module)
 
 		if (generics.Length > 0)
 		{
-			Template template = new(name, @base, representation, Configure, module);
-			foreach (string generic in generics)
-			{
-				if (!template.TryRegister(generic, new Variable(generic, Tag.Type, Value.Null, false))) throw new SymbolAlreadyDeclaredIssue(generic, ~Position.Zero);
-			}
+			Template template = new(name, generics, @base, representation, Configure, module);
 			if (!module.TryRegister(name, template)) throw new SymbolAlreadyDeclaredIssue(name, ~Position.Zero);
 			return;
 		}

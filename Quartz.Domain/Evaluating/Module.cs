@@ -48,7 +48,7 @@ public class Module(string name, string source, Module? parent) : Container(name
 			if (!TryRead(tag.Arguments[index], out Class? argument)) return false;
 			arguments[index] = argument;
 		}
-		if (template.Count() != arguments.Length) return false;
+		if (template.Generics.Length != arguments.Length) return false;
 		// Named after the argument classes, never re-read by name: inside MutableArray<Nullable<C>> the name C means Nullable<C>, so reading Nullable<C> again there never ends.
 		type = template.Assemble(new Tag(tag.Symbol, [.. arguments.Select(argument => argument.Tag)]), arguments, ~Position.Zero);
 		return true;
