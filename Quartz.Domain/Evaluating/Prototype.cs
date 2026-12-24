@@ -18,7 +18,7 @@ public class Prototype(string name, Lazy<Class?> @base, Module scope) : Containe
 
 	public bool TryRegister(string name, Variable variable)
 	{
-		return TryRegisterVariable(name, variable);
+		return TryRegisterItem(name, variable);
 	}
 
 	public bool TryRead(string name, [NotNullWhen(true)] out Variable? variable)

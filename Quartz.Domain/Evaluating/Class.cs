@@ -27,7 +27,7 @@ public class Class(Tag tag, Lazy<Class?> @base, Type representation, Module scop
 
 	public bool TryRegister(string name, Variable variable)
 	{
-		return TryRegisterVariable(name, variable);
+		return TryRegisterItem(name, variable);
 	}
 
 	public bool TryRead(string name, [NotNullWhen(true)] out Variable? variable)

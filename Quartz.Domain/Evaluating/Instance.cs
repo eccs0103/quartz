@@ -6,7 +6,7 @@ public class Instance(string name) : Container(name), IContainer<string, Variabl
 {
 	public bool TryRegister(string name, Variable variable)
 	{
-		return TryRegisterVariable(name, variable);
+		return TryRegisterItem(name, variable);
 	}
 
 	public bool TryRead(string name, [NotNullWhen(true)] out Variable? variable)

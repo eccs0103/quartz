@@ -3,15 +3,17 @@ using System.Diagnostics.CodeAnalysis;
 
 namespace Quartz.Domain.Evaluating;
 
-public abstract class Container(string name) : IEnumerable<Variable>
+public abstract class Container<TKey, TItem>(string name) : IEnumerable<TItem>
+	where TKey : notnull
+	where TItem : class
 {
-	private Dictionary<string, Variable> Variables { get; } = [];
+	private Dictionary<TKey, TItem> Items { get; } = [];
 	public string Name { get; } = name;
-	protected virtual Container? Layer => null;
+	protected virtual Container<TKey, TItem>? Layer => null;
 
-	public IEnumerator<Variable> GetEnumerator()
+	public IEnumerator<TItem> GetEnumerator()
 	{
-		return Variables.Values.GetEnumerator();
+		return Items.Values.GetEnumerator();
 	}
 
 	IEnumerator IEnumerable.GetEnumerator()
@@ -19,31 +21,37 @@ public abstract class Container(string name) : IEnumerable<Variable>
 		return GetEnumerator();
 	}
 
-	protected bool TryRegisterVariable(string name, Variable variable)
+	protected bool TryRegisterItem(TKey key, TItem item)
 	{
-		return Variables.TryAdd(name, variable);
+		return Items.TryAdd(key, item);
 	}
+
+	protected bool TryReadItem(TKey key, [NotNullWhen(true)] out TItem? item)
+	{
+		return Items.TryGetValue(key, out item) || Layer != null && Layer.TryReadItem(key, out item);
+	}
+}
+
+public abstract class Container(string name) : Container<string, Variable>(name)
+{
+	protected override Container? Layer => null;
 
 	protected bool TryRegisterValue(string name, Value value)
 	{
-		return TryRegisterVariable(name, new Variable(name, value.Tag, value, false));
+		return TryRegisterItem(name, new Variable(name, value.Tag, value, false));
 	}
 
 	protected bool TryRegisterOverload(string name, Operation operation, Module scope)
 	{
-		if (!Variables.TryGetValue(name, out Variable? variable))
-		{
-			variable = new Variable(name, Tag.Function, Value.Function(new Operator(name, scope)), false);
-			Variables.Add(name, variable);
-		}
-		return variable.Value is Value<Operator> typed && typed.Content.TryRegister(operation.Name, operation);
+		TryRegisterValue(name, Value.Function(new Operator(name, scope)));
+		return TryReadValue(name, out Operator? @operator) && @operator.TryRegister(operation.Name, operation);
 	}
 
 	protected bool TryReadVariable(string name, [NotNullWhen(true)] out Variable? variable)
 	{
 		// Not uniform: data asks the next layer first, so a child that repeats its parent's data name still reads the parent's.
 		if (Layer != null && Layer.TryReadVariable(name, out variable)) return true;
-		if (Variables.TryGetValue(name, out variable) && !(variable.Value is Value<Operator>)) return true;
+		if (TryReadItem(name, out variable) && !(variable.Value is Value<Operator>)) return true;
 		variable = null;
 		return false;
 	}
@@ -52,17 +60,13 @@ public abstract class Container(string name) : IEnumerable<Variable>
 		where T : class
 	{
 		content = null;
-		if (Variables.TryGetValue(name, out Variable? variable))
-		{
-			if (variable.Value is Value<T> typed) content = typed.Content;
-			return content != null;
-		}
-		return Layer != null && Layer.TryReadValue(name, out content);
+		if (TryReadItem(name, out Variable? variable) && variable.Value is Value<T> typed) content = typed.Content;
+		return content != null;
 	}
 
 	protected bool TryReadOverload(Tag tag, [NotNullWhen(true)] out Operation? operation)
 	{
-		if (Variables.TryGetValue(tag.Symbol, out Variable? variable) && variable.Value is Value<Operator> typed && typed.Content.TryRead(tag, out operation)) return true;
+		if (TryReadValue(tag.Symbol, out Operator? @operator) && @operator.TryRead(tag, out operation)) return true;
 		operation = null;
 		return Layer != null && Layer.TryReadOverload(tag, out operation);
 	}

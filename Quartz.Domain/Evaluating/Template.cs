@@ -14,7 +14,7 @@ public class Template(string name, Tag? @base, Type representation, TemplateCont
 
 	public bool TryRegister(string name, Variable variable)
 	{
-		return TryRegisterVariable(name, variable);
+		return TryRegisterItem(name, variable);
 	}
 
 	public bool TryRead(string name, [NotNullWhen(true)] out Variable? variable)
