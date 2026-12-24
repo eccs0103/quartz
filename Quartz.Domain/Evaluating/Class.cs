@@ -2,7 +2,7 @@ using System.Diagnostics.CodeAnalysis;
 
 namespace Quartz.Domain.Evaluating;
 
-public class Class(Tag tag, Lazy<Class?> @base, Type representation, Module scope) : Container(tag.Name, new Lazy<Container?>(() => null)), IContainer<Tag, Operation>, IContainer<string, Variable>
+public class Class(Tag tag, Lazy<Class?> @base, Type representation, Module scope) : Container(tag.Name), IContainer<Tag, Operation>, IContainer<string, Variable>
 {
 	private static int NextTypeId = 0;
 	public int Id { get; } = Interlocked.Increment(ref NextTypeId);
@@ -11,7 +11,7 @@ public class Class(Tag tag, Lazy<Class?> @base, Type representation, Module scop
 	public Type Representation { get; } = representation;
 	public string Source => scope.Source;
 	public Operator Constructor { get; } = new(tag.Name, scope);
-	public Prototype Prototype { get; } = new(tag.Name, new Lazy<Container?>(() => @base.Value?.Prototype, LazyThreadSafetyMode.PublicationOnly), scope);
+	public Prototype Prototype { get; } = new(tag.Name, @base, scope);
 
 	public Class(Tag tag, Tag? @base, Type representation, Module scope) : this(tag, new Lazy<Class?>(() => @base != null && scope.TryRead(@base, out Class? type) ? type : null, LazyThreadSafetyMode.PublicationOnly), representation, scope)
 	{

@@ -1,19 +1,22 @@
+using System.Collections;
 using System.Diagnostics.CodeAnalysis;
 
 namespace Quartz.Domain.Evaluating;
 
-public abstract class Container(string name, Lazy<Container?> parent)
+public abstract class Container(string name) : IEnumerable<Variable>
 {
 	private Dictionary<string, Variable> Variables { get; } = [];
 	public string Name { get; } = name;
+	protected virtual Container? Layer => null;
 
-	public Container(string name, Container? parent) : this(name, new Lazy<Container?>(parent))
+	public IEnumerator<Variable> GetEnumerator()
 	{
+		return Variables.Values.GetEnumerator();
 	}
 
-	public IEnumerable<Variable> ScanVariables()
+	IEnumerator IEnumerable.GetEnumerator()
 	{
-		return Variables.Values;
+		return GetEnumerator();
 	}
 
 	protected bool TryRegisterVariable(string name, Variable variable)
@@ -39,7 +42,7 @@ public abstract class Container(string name, Lazy<Container?> parent)
 	protected bool TryReadVariable(string name, [NotNullWhen(true)] out Variable? variable)
 	{
 		// Not uniform: data asks the next layer first, so a child that repeats its parent's data name still reads the parent's.
-		if (parent.Value != null && parent.Value.TryReadVariable(name, out variable)) return true;
+		if (Layer != null && Layer.TryReadVariable(name, out variable)) return true;
 		if (Variables.TryGetValue(name, out variable) && !(variable.Value is Value<Operator>)) return true;
 		variable = null;
 		return false;
@@ -54,13 +57,13 @@ public abstract class Container(string name, Lazy<Container?> parent)
 			if (variable.Value is Value<T> typed) content = typed.Content;
 			return content != null;
 		}
-		return parent.Value != null && parent.Value.TryReadValue(name, out content);
+		return Layer != null && Layer.TryReadValue(name, out content);
 	}
 
 	protected bool TryReadOverload(Tag tag, [NotNullWhen(true)] out Operation? operation)
 	{
 		if (Variables.TryGetValue(tag.Symbol, out Variable? variable) && variable.Value is Value<Operator> typed && typed.Content.TryRead(tag, out operation)) return true;
 		operation = null;
-		return parent.Value != null && parent.Value.TryReadOverload(tag, out operation);
+		return Layer != null && Layer.TryReadOverload(tag, out operation);
 	}
 }

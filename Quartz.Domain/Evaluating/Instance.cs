@@ -2,7 +2,7 @@ using System.Diagnostics.CodeAnalysis;
 
 namespace Quartz.Domain.Evaluating;
 
-public class Instance(string name) : Container(name, new Lazy<Container?>(() => null)), IContainer<string, Variable>
+public class Instance(string name) : Container(name), IContainer<string, Variable>
 {
 	public bool TryRegister(string name, Variable variable)
 	{

@@ -3,9 +3,10 @@ using Quartz.Shared.Helpers;
 
 namespace Quartz.Domain.Evaluating;
 
-public class Module(string name, string source, Module? parent) : Container(name, parent), IContainer<string, Module>, IContainer<string, Template>, IContainer<Tag, Class>
+public class Module(string name, string source, Module? parent) : Container(name), IContainer<string, Module>, IContainer<string, Template>, IContainer<Tag, Class>
 {
 	public string Source { get; } = source;
+	protected override Container? Layer => parent;
 
 	public Module(string name, Module? parent) : this(name, name, parent)
 	{
@@ -47,7 +48,7 @@ public class Module(string name, string source, Module? parent) : Container(name
 			if (!TryRead(tag.Arguments[index], out Class? argument)) return false;
 			arguments[index] = argument;
 		}
-		if (template.ScanVariables().Count() != arguments.Length) return false;
+		if (template.Count() != arguments.Length) return false;
 		// Named after the argument classes, never re-read by name: inside MutableArray<Nullable<C>> the name C means Nullable<C>, so reading Nullable<C> again there never ends.
 		type = template.Assemble(new Tag(tag.Symbol, [.. arguments.Select(argument => argument.Tag)]), arguments, ~Position.Zero);
 		return true;
@@ -56,8 +57,8 @@ public class Module(string name, string source, Module? parent) : Container(name
 	// Not simplified: speed assumes a type has no children until the program declares one (owner, 2026-12-17: a compromise chosen over boxing every type). If this ever misbehaves, every type goes back to open and boxed; no type is ever refused as a base.
 	public bool IsExtended(Class type)
 	{
-		IEnumerable<Variable> imported = ScanVariables().Select(variable => variable.Value.Content).OfType<Module>().SelectMany(module => module.ScanVariables());
-		foreach (Variable variable in ScanVariables().Concat(imported))
+		IEnumerable<Variable> imported = this.Select(variable => variable.Value.Content).OfType<Module>().SelectMany(module => module);
+		foreach (Variable variable in this.Concat(imported))
 		{
 			if (variable.Value.Content is Class other && other != type && other.Inherits(type)) return true;
 			if (variable.Value.Content is Template template && template.Base?.Symbol == type.Tag.Symbol) return true;

@@ -229,7 +229,7 @@ internal class Compiler(Runtime runtime, Module module) : IVisitor<Frame, Typed>
 		});
 		ScriptOperation operation = new(parameters, result.Tag, content, new Origin(module.Name, $"{type.Name}.{nodeIdentifier.Name}"));
 		bool registered = isStatic ? type.TryRegister(nodeIdentifier.Name, operation) : type.Prototype.TryRegister(nodeIdentifier.Name, operation);
-		bool isGeneric = !isStatic && frame.Scope != module && frame.Scope.ScanVariables().Any(generic => generic.Name == nodeIdentifier.Name);
+		bool isGeneric = !isStatic && frame.Scope != module && frame.Scope.Any(generic => generic.Name == nodeIdentifier.Name);
 		if (isGeneric || !registered) throw new SymbolAlreadyDeclaredIssue(signature, nodeIdentifier.RangePosition);
 		return frame.Empty();
 	}
@@ -261,7 +261,7 @@ internal class Compiler(Runtime runtime, Module module) : IVisitor<Frame, Typed>
 		module.TryRegister($"{Modules.Mark}{name}", origin);
 		foreach (IdentifierNode member in node.Members)
 		{
-			if (origin.ScanVariables().All(variable => variable.Name != member.Name)) throw new SymbolNotFoundIssue(member.Name, Types.Type, member.RangePosition);
+			if (origin.All(variable => variable.Name != member.Name)) throw new SymbolNotFoundIssue(member.Name, Types.Type, member.RangePosition);
 			if (origin.TryRead(member.Name, out Template? template))
 			{
 				if (module.TryRead(member.Name, out Template? known1) && known1 == template) continue;
@@ -339,7 +339,7 @@ internal class Compiler(Runtime runtime, Module module) : IVisitor<Frame, Typed>
 		{
 			IdentifierNode nodeIdentifier = data.Identifier;
 			Class tag = data.Type.Accept(this, frame).ReadClass();
-			if (type.Prototype.ScanVariables().Any(member => member.Name == nodeIdentifier.Name) || !type.TryRegister(nodeIdentifier.Name, new Variable(nodeIdentifier.Name, tag.Tag, Value.Null, true))) throw new SymbolAlreadyDeclaredIssue(nodeIdentifier.Name, nodeIdentifier.RangePosition);
+			if (type.Prototype.Any(member => member.Name == nodeIdentifier.Name) || !type.TryRegister(nodeIdentifier.Name, new Variable(nodeIdentifier.Name, tag.Tag, Value.Null, true))) throw new SymbolAlreadyDeclaredIssue(nodeIdentifier.Name, nodeIdentifier.RangePosition);
 			if (data.Value == null)
 			{
 				if (!tag.Tag.IsOptional()) throw new VariableNotInitializedIssue(nodeIdentifier.Name, nodeIdentifier.RangePosition);
