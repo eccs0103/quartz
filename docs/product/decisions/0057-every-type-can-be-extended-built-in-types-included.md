@@ -1,7 +1,7 @@
 ---
 status: accepted
 date: 2026-12-17
-related: [0059, 0072]
+related: [0059, 0072, 0074]
 ---
 
 # Every type can be extended, built-in types included

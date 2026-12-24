@@ -79,3 +79,4 @@ Updated 2026-12-24 · [Decisions](decisions/README.md) · [Roadmap](ROADMAP.md) 
 44. A refused call names the type and operation, `Number.clamp` ([0071](decisions/0071-a-refused-call-names-the-type-and-operation.md)).
 45. Every part of a program is a layer, and all layers work alike: a layer holds named things and nothing else; a name it does not hold is looked for in the next layer ([0072](decisions/0072-every-part-of-a-program-is-a-layer-and-all-layers-work-alike.md)).
 46. A type uses its own data and operations only through `this`: the type in a static operation, the value in any other ([0073](decisions/0073-a-type-uses-its-own-data-and-operations-only-through-this.md)).
+47. A type cannot come from itself, directly or through other types ([0074](decisions/0074-a-type-cannot-come-from-itself.md)).
