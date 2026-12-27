@@ -14,7 +14,7 @@ internal class Frame(Module scope, Frame? parent) : Container<string, Local>(sco
 {
 	protected Frame? Parent { get; } = parent;
 	public Module Scope { get; } = scope;
-	public Class Any => ReadClass(Tag.Any);
+	public Emitter Emitter { get; } = parent?.Emitter ?? new(scope);
 
 	public bool TryRegister(string name, Local local)
 	{
@@ -48,23 +48,6 @@ internal class Frame(Module scope, Frame? parent) : Container<string, Local>(sco
 		return Parent != null && Parent.TryReadBody(out body);
 	}
 
-	public Class ReadClass(Tag tag)
-	{
-		if (!Scope.TryRead(tag, out Class? type)) throw new InvalidOperationException($"Class '{tag}' is not registered.");
-		return type;
-	}
-
-	public bool IsExact(Class type)
-	{
-		return !type.Tag.TryReadInner(out Tag? _) && !Scope.IsExtended(type);
-	}
-
-	public Type Represent(Class type)
-	{
-		if (Scope.IsExtended(type)) return typeof(Value);
-		return type.Representation;
-	}
-
 	public bool IsVisible(string name)
 	{
 		return TryRead(name, out Local? _) || Scope.TryRead(new Tag(name), out Class? _) || Scope.TryRead(name, out Template? _);
@@ -77,7 +60,7 @@ internal class Frame(Module scope, Frame? parent) : Container<string, Local>(sco
 
 	public Local Declare(string name, Class type, bool mutable)
 	{
-		ParameterExpression slot = Expression.Variable(Represent(type), name);
+		ParameterExpression slot = Expression.Variable(Emitter.Represent(type), name);
 		Local local = new ReadOnlyLocal(slot, type, name);
 		if (mutable) local = new Local(slot, type);
 		TryRegister(name, local);
@@ -86,15 +69,15 @@ internal class Frame(Module scope, Frame? parent) : Container<string, Local>(sco
 
 	public void Declare(string name, Value value)
 	{
-		TryRegister(name, new ReadOnlyLocal(Expression.Constant(value, typeof(Value)), ReadClass(value.Tag), name));
+		TryRegister(name, new ReadOnlyLocal(Expression.Constant(value, typeof(Value)), Emitter.ReadClass(value.Tag), name));
 	}
 
 	public Typed Read(string name, Range<Position> range)
 	{
-		if (TryRead(name, out Local? local)) return local.Read(this);
-		if (Scope.TryRead(new Tag(name), out Class? type)) return Wrap(Expression.Constant(Value.Type(type), typeof(Value)), Tag.Type);
-		if (Scope.TryRead(name, out Template? template)) return Wrap(Expression.Constant(Value.Template(template), typeof(Value)), Tag.Template);
-		return Throw(new SymbolNotFoundIssue(name, "Symbol", range));
+		if (TryRead(name, out Local? local)) return local.Read(Emitter);
+		if (Scope.TryRead(new Tag(name), out Class? type)) return Emitter.Wrap(Expression.Constant(Value.Type(type), typeof(Value)), Tag.Type);
+		if (Scope.TryRead(name, out Template? template)) return Emitter.Wrap(Expression.Constant(Value.Template(template), typeof(Value)), Tag.Template);
+		return Emitter.Throw(new SymbolNotFoundIssue(name, "Symbol", range));
 	}
 
 	public Typed Write(string name, Typed value, Range<Position> range)
@@ -109,33 +92,16 @@ internal class Frame(Module scope, Frame? parent) : Container<string, Local>(sco
 		string name = $"{node.Target}";
 		Range<Position> position = node.Target.Range;
 		Range<Position> range = node.Range;
-		if (!TryReadBody(out Body? body) || !body.Type.Inherits(type)) return Throw(new InaccessibleSymbolIssue(name, position));
+		if (!TryReadBody(out Body? body) || !body.Type.Inherits(type)) return Emitter.Throw(new InaccessibleSymbolIssue(name, position));
 		Operator @operator = type.Constructor;
-		if (arguments.Any(argument => !IsExact(argument.Type)))
+		if (arguments.Any(argument => !Emitter.IsExact(argument.Type)))
 		{
-			Typed callee = new(Expression.Constant(Value.Function(@operator), typeof(Value)), ReadClass(Tag.Function), this);
+			Typed callee = new(Expression.Constant(Value.Function(@operator), typeof(Value)), Emitter.ReadClass(Tag.Function), Emitter);
 			return callee.Dispatch(new OperatorBinder(new Site(name, range, position), Scope), arguments);
 		}
 		Tag[] tags = [.. arguments.Select(argument => argument.Type.Tag)];
-		if (!@operator.TryRead(new Tag(@operator.Name, tags), out Operation? operation)) return Block(arguments).Fail(new NoMatchingOverloadIssue(name, [.. tags.Select(tag => tag.Describe(Scope))], position));
-		return Call(operation, arguments, range);
-	}
-
-	public Typed Call(Operation operation, Typed[] arguments, Range<Position> range)
-	{
-		if (!(operation is NativeOperation native))
-		{
-			Expression values1 = Expression.NewArrayInit(typeof(Value), arguments.Select(argument => argument.Box()));
-			Expression call1 = Expression.Call(Expression.Constant(operation), new OperationContent(operation.Invoke).Method, values1, Expression.Constant(Scope), Expression.Constant(range));
-			return Wrap(call1, operation.Result);
-		}
-		IEnumerable<Expression> values2 = native.Body.Parameters.Zip(arguments, (parameter, argument) => argument.Represent(parameter.Type));
-		if (native.Body.Parameters.Count > arguments.Length) values2 = values2.Append(Expression.Constant(range));
-		Expression call2 = Expression.Invoke(native.Body, values2);
-		if (call2.Type.IsValueType) return Wrap(call2, operation.Result);
-		// A built-in asked for one oversized block (a huge repeat, pad or filled array); nothing else was allocated, so running on is safe.
-		Expression memory = Expression.Throw(Expression.Constant(new MemoryIssue(range)), call2.Type);
-		return Wrap(Expression.TryCatch(call2, Expression.Catch(typeof(OutOfMemoryException), memory)), operation.Result);
+		if (!@operator.TryRead(new Tag(@operator.Name, tags), out Operation? operation)) return Emitter.Block(arguments).Fail(new NoMatchingOverloadIssue(name, [.. tags.Select(tag => tag.Describe(Scope))], position));
+		return Emitter.Call(operation, arguments, range);
 	}
 
 	public virtual Typed Define(string name, Class type, Typed value)
@@ -144,56 +110,10 @@ internal class Frame(Module scope, Frame? parent) : Container<string, Local>(sco
 		return variable.Initialize(value);
 	}
 
-	public Typed Constant(Tag tag, object value)
-	{
-		Class type = ReadClass(tag);
-		if (Represent(type) == value.GetType()) return new Typed(Expression.Constant(value), type, this);
-		if (value is Class content) return new Typed(Expression.Constant(Value.Type(content), typeof(Value)), type, this);
-		return new Typed(Expression.Constant(Value.From(tag, value)), type, this);
-	}
-
-	public Typed Concatenate(IEnumerable<Typed> parts)
-	{
-		Expression texts = Expression.NewArrayInit(typeof(string), parts.Select(part => part.Represent(typeof(string))));
-		return new Typed(Expression.Call(new Func<string[], string>(string.Concat).Method, texts), ReadClass(Tag.String), this);
-	}
-
-	public Typed Array(IEnumerable<Typed> elements)
-	{
-		Expression values = Expression.NewArrayInit(typeof(Value), elements.Select(element => element.Box()));
-		return new Typed(Expression.Call(new Func<Value[], Value>(Value.Array).Method, values), Any, this);
-	}
-
-	public Typed Wrap(Expression value, Tag tag)
-	{
-		Class type = ReadClass(tag);
-		return new Typed(new Typed(value, Any, this).Represent(Represent(type)), type, this);
-	}
-
-	public Typed Statement(Expression content)
-	{
-		return new Typed(content, ReadClass(Tag.Null), this);
-	}
-
-	public Typed Empty()
-	{
-		return Statement(Expression.Empty());
-	}
-
-	public Typed Block(IEnumerable<Typed> statements)
-	{
-		return Statement(Expression.Block([.. statements.Select(statement => statement.Content), Expression.Empty()]));
-	}
-
 	public Typed Enclose(IEnumerable<Typed> statements)
 	{
-		Typed block = Block(statements);
-		return Statement(Expression.Block(Items.Select(local => local.Slot).OfType<ParameterExpression>(), block.Content));
-	}
-
-	public Typed Throw(Issue issue)
-	{
-		return new Failure(issue, Empty());
+		Typed block = Emitter.Block(statements);
+		return Emitter.Statement(Expression.Block(Items.Select(local => local.Slot).OfType<ParameterExpression>(), block.Content));
 	}
 
 	public Typed Return(Typed value)

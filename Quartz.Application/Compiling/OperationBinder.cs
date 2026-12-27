@@ -16,8 +16,8 @@ internal class OperationBinder(Site site, Module scope) : CallSiteBinder
 	{
 		Value[] values = [.. arguments.OfType<Value>()];
 		Tag[] tags = [.. values.Select(value => value.Tag)];
-		Frame frame = new(Scope, null);
-		Typed[] typed = [.. parameters.Zip(tags, frame.Wrap)];
+		Emitter emitter = new(Scope);
+		Typed[] typed = [.. parameters.Zip(tags, emitter.Wrap)];
 		Expression test = Expression.Constant(true);
 		foreach ((ParameterExpression parameter, Tag tag) in parameters.Zip(tags)) test = Expression.AndAlso(test, Expression.Equal(Expression.Property(parameter, nameof(Value.Tag)), Expression.Constant(tag)));
 		if (values[0].Content is Class) test = Expression.AndAlso(test, Expression.ReferenceEqual(Expression.Property(parameters[0], nameof(Value.Content)), Expression.Constant(values[0].Content)));
@@ -25,9 +25,9 @@ internal class OperationBinder(Site site, Module scope) : CallSiteBinder
 		if (TryReadOwned(values[0], [.. tags.Skip(1)], out Operation? owned))
 		{
 			test = Expression.AndAlso(test, Expression.ReferenceEqual(Expression.Property(parameters[0], nameof(Value.Content)), Expression.Constant(values[0].Content)));
-			result = frame.Call(owned, [.. typed.Skip(1)], Site.Range).Box();
+			result = emitter.Call(owned, [.. typed.Skip(1)], Site.Range).Box();
 		}
-		else if (TryReadOperation(tags, out Operation? operation)) result = frame.Call(operation, typed, Site.Range).Box();
+		else if (TryReadOperation(tags, out Operation? operation)) result = emitter.Call(operation, typed, Site.Range).Box();
 		return Expression.IfThen(test, Expression.Return(exit, result));
 	}
 

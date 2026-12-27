@@ -14,12 +14,12 @@ internal class Compiler(Runtime runtime, Module module) : IVisitor<Frame, Typed>
 	public Typed Visit(Frame frame, ValueNode node)
 	{
 		object value = node.Value ?? Value.Empty;
-		return frame.Constant(Tag.Parse(node.Tag), value);
+		return frame.Emitter.Constant(Tag.Parse(node.Tag), value);
 	}
 
 	public Typed Visit(Frame frame, StringNode node)
 	{
-		return frame.Concatenate(node.Parts.Select(part => part.Accept(this, frame).Unwrap().Text(part.Range)));
+		return frame.Emitter.Concatenate(node.Parts.Select(part => part.Accept(this, frame).Unwrap().Text(part.Range)));
 	}
 
 	public Typed Visit(Frame frame, IdentifierNode node)
@@ -30,7 +30,7 @@ internal class Compiler(Runtime runtime, Module module) : IVisitor<Frame, Typed>
 	public Typed Visit(Frame frame, TemplateNode node)
 	{
 		IdentifierNode nodeTarget = node.Target;
-		if (!frame.Scope.TryRead(nodeTarget.Name, out Template? template)) return frame.Throw(new SymbolNotFoundIssue(nodeTarget.Name, Types.Template, nodeTarget.Range));
+		if (!frame.Scope.TryRead(nodeTarget.Name, out Template? template)) return frame.Emitter.Throw(new SymbolNotFoundIssue(nodeTarget.Name, Types.Template, nodeTarget.Range));
 		Class[] arguments = new Class[node.Generics.Length];
 		for (int index = 0; index < arguments.Length; index++)
 		{
@@ -39,15 +39,15 @@ internal class Compiler(Runtime runtime, Module module) : IVisitor<Frame, Typed>
 			arguments[index] = argument;
 		}
 		Tag tag = new(nodeTarget.Name, [.. arguments.Select(argument => argument.Tag)]);
-		if (frame.Scope.TryRead(tag, out Class? type1)) return frame.Constant(Tag.Type, type1);
+		if (frame.Scope.TryRead(tag, out Class? type1)) return frame.Emitter.Constant(Tag.Type, type1);
 		Class type2 = template.Assemble(tag, arguments, node.Range);
-		return frame.Constant(Tag.Type, type2);
+		return frame.Emitter.Constant(Tag.Type, type2);
 	}
 
 	public Typed Visit(Frame frame, TagNode node)
 	{
 		IdentifierNode nodeTarget = node.Target;
-		if (!(nodeTarget is TemplateNode) && !frame.IsVisible(nodeTarget.Name)) return frame.Throw(new SymbolNotFoundIssue(nodeTarget.Name, Types.Type, nodeTarget.Range));
+		if (!(nodeTarget is TemplateNode) && !frame.IsVisible(nodeTarget.Name)) return frame.Emitter.Throw(new SymbolNotFoundIssue(nodeTarget.Name, Types.Type, nodeTarget.Range));
 		Typed type = nodeTarget.Accept(this, frame);
 		if (!type.TryReadClass(out Class? _)) return type.Fail(new TypeMismatchIssue(Types.Type, type.Type.Name, nodeTarget.Range));
 		return type;
@@ -58,8 +58,8 @@ internal class Compiler(Runtime runtime, Module module) : IVisitor<Frame, Typed>
 		Typed tag = node.Tag.Accept(this, frame);
 		if (!tag.TryReadClass(out Class? type)) return tag;
 		IdentifierNode nodeIdentifier = node.Identifier;
-		if (node.Value == null && !type.Tag.IsOptional()) return frame.Throw(new DataNotInitializedIssue(nodeIdentifier.Name, nodeIdentifier.Range));
-		Typed value = frame.Constant(Tag.Null, Value.Empty);
+		if (node.Value == null && !type.Tag.IsOptional()) return frame.Emitter.Throw(new DataNotInitializedIssue(nodeIdentifier.Name, nodeIdentifier.Range));
+		Typed value = frame.Emitter.Constant(Tag.Null, Value.Empty);
 		if (node.Value != null) value = node.Value.Accept(this, frame);
 		Typed accepted = value.Expect(type.Tag, node.Value?.Range ?? nodeIdentifier.Range);
 		if (frame.IsDeclared(nodeIdentifier.Name)) return accepted.Fail(new SymbolAlreadyDeclaredIssue(nodeIdentifier.Name, nodeIdentifier.Range));
@@ -78,15 +78,16 @@ internal class Compiler(Runtime runtime, Module module) : IVisitor<Frame, Typed>
 		}
 		if (nodeTarget is FieldNode nodeField)
 		{
+			if (!frame.TryReadBody(out Body? body)) throw new InvalidOperationException("Member outside an operation.");
 			Typed target = nodeField.Target.Accept(this, frame).Unwrap();
-			return target.WriteMember(nodeField.Member, node.Value.Accept(this, frame), node.Range);
+			return target.WriteMember(nodeField.Member, body.Type, node.Value.Accept(this, frame), node.Range);
 		}
-		return frame.Throw(new AssignmentTargetIssue(nodeTarget.Range));
+		return frame.Emitter.Throw(new AssignmentTargetIssue(nodeTarget.Range));
 	}
 
 	public Typed Visit(Frame frame, ArrayNode node)
 	{
-		return frame.Array(node.Elements.Select(element => element.Accept(this, frame)));
+		return frame.Emitter.Array(node.Elements.Select(element => element.Accept(this, frame)));
 	}
 
 	public Typed Visit(Frame frame, IndexNode node)
@@ -106,18 +107,19 @@ internal class Compiler(Runtime runtime, Module module) : IVisitor<Frame, Typed>
 		}
 		if (node.Target is IdentifierNode nodeIdentifier)
 		{
-			if (!(nodeIdentifier is TemplateNode) && !frame.IsVisible(nodeIdentifier.Name)) return frame.Throw(new SymbolNotFoundIssue(nodeIdentifier.Name, Types.Type, nodeIdentifier.Range));
+			if (!(nodeIdentifier is TemplateNode) && !frame.IsVisible(nodeIdentifier.Name)) return frame.Emitter.Throw(new SymbolNotFoundIssue(nodeIdentifier.Name, Types.Type, nodeIdentifier.Range));
 			Typed designator = nodeIdentifier.Accept(this, frame);
 			if (!designator.TryReadClass(out Class? type)) return designator.Fail(new SymbolNotFoundIssue(nodeIdentifier.Name, Types.Type, nodeIdentifier.Range));
 			return frame.Construct(type, arguments, node);
 		}
-		return frame.Throw(new NotCallableIssue($"{node.Target}", node.Target.Range));
+		return frame.Emitter.Throw(new NotCallableIssue($"{node.Target}", node.Target.Range));
 	}
 
 	public Typed Visit(Frame frame, FieldNode node)
 	{
+		if (!frame.TryReadBody(out Body? body)) throw new InvalidOperationException("Member outside an operation.");
 		Typed target = node.Target.Accept(this, frame).Unwrap();
-		return target.ReadMember(node.Member);
+		return target.ReadMember(node.Member, body.Type);
 	}
 
 	public Typed Visit(Frame frame, UnaryOperatorNode node)
@@ -160,7 +162,7 @@ internal class Compiler(Runtime runtime, Module module) : IVisitor<Frame, Typed>
 	{
 		Typed condition = node.Condition.Accept(this, frame).Expect(Tag.Boolean, node.Condition.Range);
 		Typed then = node.Then.Accept(this, frame);
-		Typed otherwise = frame.Empty();
+		Typed otherwise = frame.Emitter.Empty();
 		if (node.Else != null) otherwise = node.Else.Accept(this, frame);
 		return condition.Branch(then, otherwise);
 	}
@@ -191,13 +193,13 @@ internal class Compiler(Runtime runtime, Module module) : IVisitor<Frame, Typed>
 
 	public Typed Visit(Frame frame, BreakStatementNode node)
 	{
-		if (!frame.TryReadLoop(out Loop? loop)) return frame.Throw(new BreakSignal(node.Range));
+		if (!frame.TryReadLoop(out Loop? loop)) return frame.Emitter.Throw(new BreakSignal(node.Range));
 		return loop.Leave();
 	}
 
 	public Typed Visit(Frame frame, ContinueStatementNode node)
 	{
-		if (!frame.TryReadLoop(out Loop? loop)) return frame.Throw(new ContinueSignal(node.Range));
+		if (!frame.TryReadLoop(out Loop? loop)) return frame.Emitter.Throw(new ContinueSignal(node.Range));
 		return loop.Skip();
 	}
 
@@ -222,17 +224,17 @@ internal class Compiler(Runtime runtime, Module module) : IVisitor<Frame, Typed>
 		bool registered = isStatic ? type.TryRegister(new Tag(nodeIdentifier.Name), operation) : type.Prototype.TryRegister(new Tag(nodeIdentifier.Name), operation);
 		bool isGeneric = !isStatic && frame.Scope != module && frame.Scope.Any(generic => generic.Name == nodeIdentifier.Name);
 		if (isGeneric || !registered) throw new SymbolAlreadyDeclaredIssue(signature, nodeIdentifier.Range);
-		return frame.Empty();
+		return frame.Emitter.Empty();
 	}
 
 	public Typed Visit(Frame frame, ParameterNode node)
 	{
-		return frame.Empty();
+		return frame.Emitter.Empty();
 	}
 
 	public Typed Visit(Frame frame, ReturnStatementNode node)
 	{
-		Typed value = frame.Constant(Tag.Null, Value.Empty);
+		Typed value = frame.Emitter.Constant(Tag.Null, Value.Empty);
 		if (node.Value != null) value = node.Value.Accept(this, frame);
 		return frame.Return(value);
 	}
@@ -263,7 +265,7 @@ internal class Compiler(Runtime runtime, Module module) : IVisitor<Frame, Typed>
 			if (module.TryRead(new Tag(member.Name), out Class? known2) && known2 == type) continue;
 			if (!module.TryRegister(new Tag(member.Name), type)) throw new SymbolAlreadyDeclaredIssue(member.Name, member.Range);
 		}
-		return frame.Empty();
+		return frame.Emitter.Empty();
 	}
 
 	public Typed Visit(Frame frame, ModuleNode node)
@@ -294,7 +296,7 @@ internal class Compiler(Runtime runtime, Module module) : IVisitor<Frame, Typed>
 			if (!module.TryRead(new Tag(nodeIdentifier.Name), out Class? type)) throw new SymbolNotFoundIssue(nodeIdentifier.Name, Types.Type, nodeIdentifier.Range);
 			nodeType.Accept(this, new Body(module, type));
 		}
-		return frame.Empty();
+		return frame.Emitter.Empty();
 	}
 
 	public Typed Visit(Frame frame, TypeNode node)
@@ -334,6 +336,6 @@ internal class Compiler(Runtime runtime, Module module) : IVisitor<Frame, Typed>
 			AssignmentNode assignment = new(new FieldNode(new IdentifierNode(Keywords.This, nodeIdentifier.Range), nodeIdentifier, nodeIdentifier.Range), data.Value, data.Range);
 			initializer.Compile([], body => assignment.Accept(this, body)).Invoke([], frame.Scope, data.Range);
 		}
-		return frame.Empty();
+		return frame.Emitter.Empty();
 	}
 }

@@ -19,7 +19,7 @@ internal class Body(Module scope, Class type) : Frame(scope, null)
 
 	public Typed Leave(Typed value)
 	{
-		return Statement(Expression.Return(Exit, value.Box()));
+		return Emitter.Statement(Expression.Return(Exit, value.Box()));
 	}
 
 	public OperationContent Compile(Parameter[] parameters, Func<Frame, Typed> statements)
@@ -27,11 +27,11 @@ internal class Body(Module scope, Class type) : Frame(scope, null)
 		ParameterExpression arguments = Expression.Parameter(typeof(Value[]));
 		ParameterExpression caller = Expression.Parameter(typeof(Module));
 		ParameterExpression range = Expression.Parameter(typeof(Range<Position>));
-		List<Typed> prologue = [Statement(Expression.Call(new Action<Range<Position>>(CallDepthIssue.Ensure).Method, range))];
+		List<Typed> prologue = [Emitter.Statement(Expression.Call(new Action<Range<Position>>(CallDepthIssue.Ensure).Method, range))];
 		for (int index = 0; index < parameters.Length; index++)
 		{
-			Local parameter = Declare(parameters[index].Name, ReadClass(parameters[index].Tag), false);
-			prologue.Add(parameter.Initialize(Wrap(Expression.ArrayIndex(arguments, Expression.Constant(index)), parameters[index].Tag)));
+			Local parameter = Declare(parameters[index].Name, Emitter.ReadClass(parameters[index].Tag), false);
+			prologue.Add(parameter.Initialize(Emitter.Wrap(Expression.ArrayIndex(arguments, Expression.Constant(index)), parameters[index].Tag)));
 		}
 		Typed body = Enclose([.. prologue, statements.Invoke(this)]);
 		Expression content = Expression.Block(body.Content, Expression.Label(Exit, Expression.Constant(Value.Null)));

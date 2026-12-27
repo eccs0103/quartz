@@ -17,16 +17,16 @@ internal class Loop(Frame parent) : Frame(parent.Scope, parent)
 	public Typed Repeat(Typed condition, Typed body)
 	{
 		Expression test = Expression.IfThen(Expression.Not(condition.IsTrue()), Expression.Break(Exit));
-		return Statement(Expression.Loop(Expression.Block(test, body.Content), Exit, Next));
+		return Emitter.Statement(Expression.Loop(Expression.Block(test, body.Content), Exit, Next));
 	}
 
 	public Typed Leave()
 	{
-		return Statement(Expression.Break(Exit));
+		return Emitter.Statement(Expression.Break(Exit));
 	}
 
 	public Typed Skip()
 	{
-		return Statement(Expression.Continue(Next));
+		return Emitter.Statement(Expression.Continue(Next));
 	}
 }
