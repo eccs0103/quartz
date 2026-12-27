@@ -227,7 +227,7 @@ internal class Compiler(Runtime runtime, Module module) : IVisitor<Frame, Typed>
 			if (isStatic) body.Declare(Keywords.This, Value.Type(type));
 			return body.Compile(parameters, statements => node.Body.Accept(this, statements));
 		});
-		ScriptOperation operation = new(parameters, result.Tag, content, new Origin(module.Name, $"{type.Name}.{nodeIdentifier.Name}"));
+		ScriptOperation operation = new(parameters, result.Tag, content, module.Name, $"{type.Name}.{nodeIdentifier.Name}");
 		bool registered = isStatic ? type.TryRegister(nodeIdentifier.Name, operation) : type.Prototype.TryRegister(nodeIdentifier.Name, operation);
 		bool isGeneric = !isStatic && frame.Scope != module && frame.Scope.Any(generic => generic.Name == nodeIdentifier.Name);
 		if (isGeneric || !registered) throw new SymbolAlreadyDeclaredIssue(signature, nodeIdentifier.RangePosition);
@@ -327,7 +327,7 @@ internal class Compiler(Runtime runtime, Module module) : IVisitor<Frame, Typed>
 		Parameter[] parameters = [.. node.Parameters.Select(parameter => new Parameter(parameter.Identifier.Name, parameter.Type.Accept(this, frame).ReadClass().Tag))];
 		Constructor constructor = new(frame.Scope, type);
 		Lazy<OperationContent> content = new(() => constructor.Compile(parameters, body => constructor.Build(node.Base?.Accept(this, body), node.Instances.OfType<DataNode>().Select(data => data.Accept(this, body)))));
-		ScriptOperation creation = new(parameters, type.Tag, content, new Origin(module.Name, type.Name));
+		ScriptOperation creation = new(parameters, type.Tag, content, module.Name, type.Name);
 		type.Constructor.TryRegister(creation.Name, creation);
 		foreach (OperationNode operation in node.Instances.OfType<OperationNode>()) operation.Accept(this, constructor);
 		foreach (OperationNode operation in node.Statics.OfType<OperationNode>())

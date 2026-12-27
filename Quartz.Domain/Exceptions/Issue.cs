@@ -1,4 +1,3 @@
-using Quartz.Domain.Evaluating;
 using Quartz.Shared.Helpers;
 using static Quartz.Domain.Definitions;
 
@@ -12,9 +11,9 @@ public abstract class Issue(string message, Range<Position> range) : Exception
 	public virtual string Type => Types.Error;
 	public override string Message => $"{message} at {Range.Begin}";
 
-	public bool Leave(Origin origin, Range<Position> call)
+	public bool Leave(string module, string operation, Range<Position> call)
 	{
-		Calls.Add(new Call(origin, Place));
+		Calls.Add(new Call(module, operation, Place));
 		Place = call;
 		return false;
 	}
@@ -36,11 +35,12 @@ public abstract class Issue(string message, Range<Position> range) : Exception
 		return string.Join(Environment.NewLine, lines);
 	}
 
-	private record Call(Origin Origin, Range<Position> Range)
+	private record Call(string Module, string Operation, Range<Position> Range)
 	{
 		public string Describe(string script)
 		{
-			return $"    at {Origin.Describe(script)} ({Range.Begin})";
+			if (Module == Modules.Workspace) return $"    at {script}, {Operation} ({Range.Begin})";
+			return $"    at {Module}.qrz, {Operation} ({Range.Begin})";
 		}
 	}
 }

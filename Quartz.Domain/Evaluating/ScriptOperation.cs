@@ -3,10 +3,11 @@ using Quartz.Shared.Helpers;
 
 namespace Quartz.Domain.Evaluating;
 
-public class ScriptOperation(Parameter[] parameters, Tag result, Lazy<OperationContent> content, Origin origin) : Operation(parameters, result)
+public class ScriptOperation(Parameter[] parameters, Tag result, Lazy<OperationContent> content, string module, string title) : Operation(parameters, result)
 {
 	private Lazy<OperationContent> Content { get; } = content;
-	private Origin Origin { get; } = origin;
+	private string Module { get; } = module;
+	private string Title { get; } = title;
 
 	public override Value Invoke(Value[] arguments, Module scope, Range<Position> range)
 	{
@@ -15,7 +16,7 @@ public class ScriptOperation(Parameter[] parameters, Tag result, Lazy<OperationC
 			return Content.Value.Invoke(arguments, scope, range).Expect(Result, scope, range);
 		}
 		// A filter, not catch and rethrow: a rethrow at every call overflows the stack in deep recursion.
-		catch (Issue issue) when (issue.Leave(Origin, range))
+		catch (Issue issue) when (issue.Leave(Module, Title, range))
 		{
 			throw;
 		}
