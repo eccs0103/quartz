@@ -59,7 +59,7 @@ public sealed class TypeTests
 	[Fact]
 	public void Data_WithoutValue_MustBeOptional()
 	{
-		Script.Run($"{Imports}Box() {{\nstatic make() Box return this();\nvalue Number;\n}}\nDeveloper() {{\nstatic main() Null Box.make();\n}}").ShouldFail("Variable 'value' must be initialized", 4, 1);
+		Script.Run($"{Imports}Box() {{\nstatic make() Box return this();\nvalue Number;\n}}\nDeveloper() {{\nstatic main() Null Box.make();\n}}").ShouldFail("Data 'value' must be initialized", 4, 1);
 	}
 
 	[Fact]
@@ -155,7 +155,7 @@ public sealed class TypeTests
 	[Fact]
 	public void StaticData_WithoutValue_MustBeOptional()
 	{
-		Script.Run("Box() {\nstatic _size Number;\n}\nDeveloper() { static main() Null { } }").ShouldFail("Variable '_size' must be initialized", 2, 8);
+		Script.Run("Box() {\nstatic _size Number;\n}\nDeveloper() { static main() Null { } }").ShouldFail("Data '_size' must be initialized", 2, 8);
 	}
 
 	[Fact]
@@ -173,7 +173,7 @@ public sealed class TypeTests
 	[Fact]
 	public void StaticOperation_BareName_IsNotFound()
 	{
-		Script.Run($"{Imports}Box() {{\nstatic size() Number return 1;\nstatic show() Null Console.write(size);\n}}\nDeveloper() {{\nstatic main() Null Box.show();\n}}").ShouldFail("Variable 'size' not found", 4, 34);
+		Script.Run($"{Imports}Box() {{\nstatic size() Number return 1;\nstatic show() Null Console.write(size);\n}}\nDeveloper() {{\nstatic main() Null Box.show();\n}}").ShouldFail("Symbol 'size' not found", 4, 34);
 	}
 
 	[Fact]

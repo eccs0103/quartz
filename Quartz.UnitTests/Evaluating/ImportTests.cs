@@ -26,13 +26,13 @@ public sealed class ImportTests
 	[Fact]
 	public void Import_Missing_TypeIsUnknown()
 	{
-		Script.Run("Developer() { static main() Null Console.write(1); }").ShouldFail("Variable 'Console' not found", 1, 34);
+		Script.Run("Developer() { static main() Null Console.write(1); }").ShouldFail("Symbol 'Console' not found", 1, 34);
 	}
 
 	[Fact]
 	public void Import_Random_IsNotBuiltIn()
 	{
-		Script.Run("from \"environment\" use { Console };\nDeveloper() { static main() Null Console.write(Random.shared().integer(0)); }").ShouldFail("Variable 'Random' not found", 2, 48);
+		Script.Run("from \"environment\" use { Console };\nDeveloper() { static main() Null Console.write(Random.shared().integer(0)); }").ShouldFail("Symbol 'Random' not found", 2, 48);
 	}
 
 	[Theory]
@@ -52,7 +52,7 @@ public sealed class ImportTests
 	public void Import_EachProgramStartsEmpty()
 	{
 		Script.Run("from \"environment\" use { Console };\nDeveloper() { static main() Null Console.write(1); }").ShouldPrint("1");
-		Script.Run("Developer() { static main() Null Console.write(1); }").ShouldFail("Variable 'Console' not found", 1, 34);
+		Script.Run("Developer() { static main() Null Console.write(1); }").ShouldFail("Symbol 'Console' not found", 1, 34);
 	}
 
 	[Fact]

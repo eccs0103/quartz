@@ -39,7 +39,7 @@ public sealed class ControlFlowTests
 	[Fact]
 	public void If_DeclarationInBranchBlock_StaysInside()
 	{
-		Script.RunMain("if (true) { x Number : 1; }\nConsole.write(x);").ShouldFail("Variable 'x' not found", 4, 15);
+		Script.RunMain("if (true) { x Number : 1; }\nConsole.write(x);").ShouldFail("Symbol 'x' not found", 4, 15);
 	}
 
 	[Fact]
@@ -117,7 +117,7 @@ public sealed class ControlFlowTests
 	[Fact]
 	public void For_ItemIsGoneAfterLoop()
 	{
-		Script.RunMain("for (item Number in [1]) { }\nConsole.write(item);").ShouldFail("Variable 'item' not found", 4, 15);
+		Script.RunMain("for (item Number in [1]) { }\nConsole.write(item);").ShouldFail("Symbol 'item' not found", 4, 15);
 	}
 
 	[Theory]

@@ -20,7 +20,7 @@ internal class ClassBuilder
 		Expression<Func<Value>> root = () => Value.Instance(tag, new Instance(tag.Name, null));
 		Expression<Func<Value, Value>> identity = static value => value;
 		Operation constructor = new NativeOperation([], tag, root);
-		Parameter[] formals = [.. parameters.Select(parameter => new Parameter(parameter.Name, scope.TryRead(parameter.Tag, out Class? known) ? known.Tag : throw new SymbolNotFoundIssue(parameter.Tag.Name, "Type class", ~Position.Zero)))];
+		Parameter[] formals = [.. parameters.Select(parameter => new Parameter(parameter.Name, scope.TryRead(parameter.Tag, out Class? known) ? known.Tag : throw new SymbolNotFoundIssue(parameter.Tag.Name, Types.Type, ~Position.Zero)))];
 		if (formals.Length > 0) constructor = new NativeOperation(formals, tag, identity);
 		type.Constructor.TryRegister(new Tag(constructor.Name), constructor);
 	}

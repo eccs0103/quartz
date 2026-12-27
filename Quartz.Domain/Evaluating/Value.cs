@@ -183,11 +183,11 @@ public abstract class Value(Tag tag, object content)
 	{
 		if (Content is Class owner)
 		{
-			if (!owner.TryRead(member.Name, out Variable? field)) throw new SymbolNotFoundIssue(member.Name, "Member variable", member.Range);
+			if (!owner.TryRead(member.Name, out Variable? field)) throw new SymbolNotFoundIssue(member.Name, "Symbol", member.Range);
 			if (!reader.Inherits(owner)) throw new InaccessibleSymbolIssue(member.Name, member.Range);
 			return field;
 		}
-		if (!(Content is Instance instance) || Tag.Class == null || !Tag.Class.Prototype.TryRead(member.Name, out Variable? declared) || !instance.TryRead(member.Name, out Variable? variable)) throw new SymbolNotFoundIssue(member.Name, "Member variable", member.Range);
+		if (!(Content is Instance instance) || Tag.Class == null || !Tag.Class.Prototype.TryRead(member.Name, out Variable? declared) || !instance.TryRead(member.Name, out Variable? variable)) throw new SymbolNotFoundIssue(member.Name, "Symbol", member.Range);
 		if (!reader.Prototype.TryRead(member.Name, out Variable? known) || known != declared) throw new InaccessibleSymbolIssue(member.Name, member.Range);
 		return variable;
 	}
@@ -198,7 +198,7 @@ public abstract class Value(Tag tag, object content)
 		Tag[] tags = new Tag[arguments.Length + 1];
 		tags[0] = Tag;
 		for (int index = 0; index < arguments.Length; index++) tags[index + 1] = arguments[index].Tag;
-		if (!scope.TryRead(Tag, out Class? type)) throw new SymbolNotFoundIssue(Tag.Name, "Type class", range);
+		if (!scope.TryRead(Tag, out Class? type)) throw new SymbolNotFoundIssue(Tag.Name, Types.Type, range);
 
 		if (!type.Prototype.TryRead(new Tag(name, tags), out Operation? operation)) throw new NoMatchingOverloadIssue($"{Tag.Name}.{name}", [.. tags.Skip(1).Select(tag => tag.Describe(scope))], range);
 		return operation.Invoke([this, .. arguments], scope, range);

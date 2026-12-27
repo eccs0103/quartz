@@ -48,7 +48,7 @@ public sealed class InterpreterTests
 	[Fact]
 	public void Run_OutputBeforeIssue_IsKept()
 	{
-		Script.Run("from \"environment\" use { Console };\nDeveloper() { static main() Null { Console.write(1); Console.write(missing); } }").Output.ShouldBe("1\nError: Variable 'missing' not found\n    at script.qrz, Developer.main (line 2 column 68)\n");
+		Script.Run("from \"environment\" use { Console };\nDeveloper() { static main() Null { Console.write(1); Console.write(missing); } }").Output.ShouldBe("1\nError: Symbol 'missing' not found\n    at script.qrz, Developer.main (line 2 column 68)\n");
 	}
 
 	[Fact]
@@ -118,7 +118,7 @@ public sealed class InterpreterTests
 			return true;
 		}, input);
 
-		output.ShouldBe("1\nError: Variable 'Console' not found\n    at prompt, Developer.main (line 1 column 34)\n3\n");
+		output.ShouldBe("1\nError: Symbol 'Console' not found\n    at prompt, Developer.main (line 1 column 34)\n3\n");
 	}
 
 	[Fact]

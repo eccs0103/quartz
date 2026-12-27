@@ -87,13 +87,13 @@ public sealed class NumberTests
 	[InlineData("(1).length()", "No overload for 'Number.length' matches arguments ()")]
 	[InlineData("(1).to_string(\"2\")", "No overload for 'Number.to_string' matches arguments (String)")]
 	[InlineData("Number.nope()", "No overload for 'Number.nope' matches arguments ()")]
-	[InlineData("(1).nope", "Member variable 'nope' not found")]
-	[InlineData("(1).to_string", "Member variable 'to_string' not found")]
-	[InlineData("\"abc\".length", "Member variable 'length' not found")]
-	[InlineData("[1].Content", "Member variable 'Content' not found")]
-	[InlineData("[1].length", "Member variable 'length' not found")]
-	[InlineData("Number.to_string", "Member variable 'to_string' not found")]
-	[InlineData("Console.write", "Member variable 'write' not found")]
+	[InlineData("(1).nope", "Symbol 'nope' not found")]
+	[InlineData("(1).to_string", "Symbol 'to_string' not found")]
+	[InlineData("\"abc\".length", "Symbol 'length' not found")]
+	[InlineData("[1].Content", "Symbol 'Content' not found")]
+	[InlineData("[1].length", "Symbol 'length' not found")]
+	[InlineData("Number.to_string", "Symbol 'to_string' not found")]
+	[InlineData("Console.write", "Symbol 'write' not found")]
 	public void Unknown_IsRefused(string expression, string message)
 	{
 		Script.Write(expression).ShouldFail(message);

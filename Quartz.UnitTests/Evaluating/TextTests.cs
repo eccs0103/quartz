@@ -73,7 +73,7 @@ public sealed class TextTests
 	[Fact]
 	public void Hole_WithError_IsRefusedInside()
 	{
-		Script.Write("\"a{missing}b\"").ShouldFail("Variable 'missing' not found", 3, 18);
+		Script.Write("\"a{missing}b\"").ShouldFail("Symbol 'missing' not found", 3, 18);
 	}
 
 	[Fact]

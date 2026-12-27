@@ -103,14 +103,14 @@ internal class Frame(Module scope, Frame? parent) : Container<string, Local>(sco
 		if (TryRead(name, out Local? local)) return local.Read(this);
 		if (Scope.TryRead(new Tag(name), out Class? type)) return Wrap(Expression.Constant(Value.Type(type), typeof(Value)), Tag.Type);
 		if (Scope.TryRead(name, out Template? template)) return Wrap(Expression.Constant(Value.Template(template), typeof(Value)), Tag.Template);
-		return Throw(new SymbolNotFoundIssue(name, "Variable", range));
+		return Throw(new SymbolNotFoundIssue(name, "Symbol", range));
 	}
 
 	public Typed Write(string name, Typed value, Range<Position> range)
 	{
 		if (TryRead(name, out Local? local)) return local.Write(value, range);
 		if (IsVisible(name)) return value.Fail(new ImmutableAssignmentIssue(name, range));
-		return value.Fail(new SymbolNotFoundIssue(name, "Variable", range));
+		return value.Fail(new SymbolNotFoundIssue(name, "Symbol", range));
 	}
 
 	public Typed Construct(Class type, Typed[] arguments, InvocationNode node)

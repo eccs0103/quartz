@@ -234,7 +234,7 @@ public class Parser
 
 	private DataNode ParseData(Walker walker)
 	{
-		IdentifierNode identifier = ParseIdentifier(walker, "identifier for variable name");
+		IdentifierNode identifier = ParseIdentifier(walker, "identifier for data name");
 
 		TagNode type = ParseTag(walker);
 		if (!walker.Peek(out Token? token) || !token.Represents(Types.Operator, Definitions.Operators.Colon)) return new DataNode(type, identifier, null, identifier.Range >> type.Range);
@@ -314,7 +314,7 @@ public class Parser
 		string open = token2.Value;
 		if (!Brackets.TryGetValue(open, out string? close)) throw new UnmatchedBracketIssue(open, token2.Range);
 		Walker subwalker = walker.GetSubwalker(open, close);
-		IdentifierNode item = ParseIdentifier(subwalker, "variable for for-loop");
+		IdentifierNode item = ParseIdentifier(subwalker, "identifier for data name");
 
 		TagNode type = ParseTag(subwalker);
 		if (!subwalker.Peek(out Token? token3) || !token3.Represents(Types.Keyword, Definitions.Keywords.In)) throw new ExpectedIssue(Definitions.Keywords.In, ~type.Range.End);

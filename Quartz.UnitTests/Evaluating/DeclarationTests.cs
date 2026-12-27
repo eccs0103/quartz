@@ -46,7 +46,7 @@ public sealed class DeclarationTests
 	[InlineData("Array<Number?>")]
 	public void Declare_RequiredWithoutValue_IsRefused(string type)
 	{
-		Script.RunMain($"value {type};").ShouldFail("Variable 'value' must be initialized", 3, 1);
+		Script.RunMain($"value {type};").ShouldFail("Data 'value' must be initialized", 3, 1);
 	}
 
 	[Theory]
@@ -83,7 +83,7 @@ public sealed class DeclarationTests
 	[Fact]
 	public void Declare_InBlock_IsGoneAfterIt()
 	{
-		Script.RunMain("{ inner Number : 1; }\nConsole.write(inner);").ShouldFail("Variable 'inner' not found", 4, 15);
+		Script.RunMain("{ inner Number : 1; }\nConsole.write(inner);").ShouldFail("Symbol 'inner' not found", 4, 15);
 	}
 
 	[Fact]
@@ -127,7 +127,7 @@ public sealed class DeclarationTests
 	[Fact]
 	public void Assign_Undeclared_IsRefused()
 	{
-		Script.RunMain("x : 1;").ShouldFail("Variable 'x' not found", 3, 1);
+		Script.RunMain("x : 1;").ShouldFail("Symbol 'x' not found", 3, 1);
 	}
 
 	[Fact]
@@ -150,19 +150,19 @@ public sealed class DeclarationTests
 	[InlineData("10 : 20;")]
 		public void Assign_ToNonVariable_IsRefused(string code)
 	{
-		Script.RunMain(code).ShouldFail("Assignment target must be a variable or an element", 3, 1);
+		Script.RunMain(code).ShouldFail("Assignment target must be data or an element", 3, 1);
 	}
 
 	[Fact]
 	public void Assign_ToMissingData_IsRefused()
 	{
-		Script.RunMain("Console.write : 1;").ShouldFail("Member variable 'write' not found", 3, 9);
+		Script.RunMain("Console.write : 1;").ShouldFail("Symbol 'write' not found", 3, 9);
 	}
 
 	[Fact]
 	public void Assign_ToExpressionInBrackets_IsRefusedAtItsInside()
 	{
-		Script.RunMain("(1 + 2) : 3;").ShouldFail("Assignment target must be a variable or an element", 3, 2);
+		Script.RunMain("(1 + 2) : 3;").ShouldFail("Assignment target must be data or an element", 3, 2);
 	}
 
 	[Fact]

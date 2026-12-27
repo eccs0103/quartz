@@ -96,7 +96,7 @@ public sealed class OperationTests
 	[Fact]
 	public void Operation_DoesNotSeeCallersData()
 	{
-		Script.Run($"{Imports}Developer() {{\nstatic helper() Null Console.write(secret);\nstatic main() Null {{ secret Number : 1; this.helper(); }}\n}}").ShouldFail("Variable 'secret' not found", 3, 36);
+		Script.Run($"{Imports}Developer() {{\nstatic helper() Null Console.write(secret);\nstatic main() Null {{ secret Number : 1; this.helper(); }}\n}}").ShouldFail("Symbol 'secret' not found", 3, 36);
 	}
 
 	[Fact]
@@ -193,7 +193,7 @@ public sealed class OperationTests
 	[InlineData("Shelf<C>()", "Shelf<Number>")]
 	public void Operation_BareName_IsNotFound(string declaration, string type)
 	{
-		Script.Run($"{Imports}{declaration} {{ static new() {declaration.Replace("()", string.Empty)} return this(); size() Number return 1; show() Null Console.write(size); }}\nDeveloper() {{ static main() Null {type}.new().show(); }}").ShouldFail("Variable 'size' not found");
+		Script.Run($"{Imports}{declaration} {{ static new() {declaration.Replace("()", string.Empty)} return this(); size() Number return 1; show() Null Console.write(size); }}\nDeveloper() {{ static main() Null {type}.new().show(); }}").ShouldFail("Symbol 'size' not found");
 	}
 
 	[Theory]

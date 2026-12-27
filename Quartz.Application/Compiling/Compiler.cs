@@ -58,7 +58,7 @@ internal class Compiler(Runtime runtime, Module module) : IVisitor<Frame, Typed>
 		Typed tag = node.Tag.Accept(this, frame);
 		if (!tag.TryReadClass(out Class? type)) return tag;
 		IdentifierNode nodeIdentifier = node.Identifier;
-		if (node.Value == null && !type.Tag.IsOptional()) return frame.Throw(new VariableNotInitializedIssue(nodeIdentifier.Name, nodeIdentifier.Range));
+		if (node.Value == null && !type.Tag.IsOptional()) return frame.Throw(new DataNotInitializedIssue(nodeIdentifier.Name, nodeIdentifier.Range));
 		Typed value = frame.Constant(Tag.Null, Value.Empty);
 		if (node.Value != null) value = node.Value.Accept(this, frame);
 		Typed accepted = value.Expect(type.Tag, node.Value?.Range ?? nodeIdentifier.Range);
@@ -343,7 +343,7 @@ internal class Compiler(Runtime runtime, Module module) : IVisitor<Frame, Typed>
 			if (type.Prototype.Any(member => member.Name == nodeIdentifier.Name) || !type.TryRegister(nodeIdentifier.Name, new Variable(nodeIdentifier.Name, type2.Tag, Value.Null, true))) throw new SymbolAlreadyDeclaredIssue(nodeIdentifier.Name, nodeIdentifier.Range);
 			if (data.Value == null)
 			{
-				if (!type2.Tag.IsOptional()) throw new VariableNotInitializedIssue(nodeIdentifier.Name, nodeIdentifier.Range);
+				if (!type2.Tag.IsOptional()) throw new DataNotInitializedIssue(nodeIdentifier.Name, nodeIdentifier.Range);
 				continue;
 			}
 			Body initializer = new(frame.Scope, type);

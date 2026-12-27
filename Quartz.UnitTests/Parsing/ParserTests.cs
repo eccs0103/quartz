@@ -75,13 +75,13 @@ public sealed class ParserTests
 	[InlineData("static() { }", "Expected type name at line 1 column 1")]
 	[InlineData("T(this Number) { }", "Expected identifier at line 1 column 3")]
 	[InlineData("T() from this() { }", "Expected identifier expression at line 1 column 10")]
-	[InlineData("T() { this Number; }", "Expected identifier for variable name at line 1 column 7")]
+	[InlineData("T() { this Number; }", "Expected identifier for data name at line 1 column 7")]
 	[InlineData("T() { static Number; }", "Expected identifier for type at line 1 column 20")]
-	[InlineData("T() { static this Number; }", "Expected identifier for variable name at line 1 column 14")]
+	[InlineData("T() { static this Number; }", "Expected identifier for data name at line 1 column 14")]
 	[InlineData("T() { static this() Null { } }", "Expected identifier at line 1 column 14")]
 	[InlineData("T() { f(static Number) Null { } }", "Expected identifier at line 1 column 9")]
 	[InlineData("T() { f() Null { this Number; } }", "Expected ; at line 1 column 23")]
-	[InlineData("T() { f() Null { for (this Number in x) { } } }", "Expected variable for for-loop at line 1 column 23")]
+	[InlineData("T() { f() Null { for (this Number in x) { } } }", "Expected identifier for data name at line 1 column 23")]
 	[InlineData("T() { f() this { } }", "Expected identifier for type at line 1 column 11")]
 	public void Parse_KeywordAsName_IsRefused(string code, string message)
 	{
@@ -239,7 +239,7 @@ public sealed class ParserTests
 	[InlineData("main() Null { for (x Number y) { } }", "Expected in at line 2 column 27")]
 	[InlineData("main() Null { for (x Number in) { } }", "Expected expression at line 2 column 30")]
 	[InlineData("main() Null { for (Number in y) { } }", "Expected identifier for type at line 2 column 27")]
-	[InlineData("main() Null { for (1 Number in y) { } }", "Expected variable for for-loop at line 2 column 20")]
+	[InlineData("main() Null { for (1 Number in y) { } }", "Expected identifier for data name at line 2 column 20")]
 	[InlineData("main() Null { { }", "Expected } at line 3 column 1")]
 	[InlineData("main() Null { (1 + 2; }", "Expected ) at line 2 column 21")]
 	[InlineData("main() Null { x : ; }", "Expected ; at line 2 column 17")]
@@ -381,7 +381,7 @@ public sealed class ParserTests
 	[InlineData("x Array<1>;", "Expected identifier for type at line 2 column 9")]
 	[InlineData("x 1;", "Expected identifier for type at line 2 column 3")]
 	[InlineData("x;", "Expected identifier for type at line 2 column 2")]
-	[InlineData("1 Number;", "Expected identifier for variable name at line 2 column 1")]
+	[InlineData("1 Number;", "Expected identifier for data name at line 2 column 1")]
 	public void Parse_BrokenTag_IsRefused(string code, string message)
 	{
 		Fail($"T() {{\n{code}\n}}").ShouldBe(message);
