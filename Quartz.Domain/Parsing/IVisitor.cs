@@ -24,8 +24,8 @@ public interface IVisitor<in TContext, out TReturn>
 	public TReturn Visit(TContext context, ContinueStatementNode node);
 	public TReturn Visit(TContext context, OperationNode node);
 	public TReturn Visit(TContext context, ParameterNode node);
-	public TReturn Visit(TContext context, ReturnNode node);
-	public TReturn Visit(TContext context, ThrowNode node);
+	public TReturn Visit(TContext context, ReturnStatementNode node);
+	public TReturn Visit(TContext context, ThrowStatementNode node);
 	public TReturn Visit(TContext context, ImportNode node);
 	public TReturn Visit(TContext context, ModuleNode node);
 	public TReturn Visit(TContext context, TypeNode node);

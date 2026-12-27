@@ -3,7 +3,7 @@ using static Quartz.Domain.Definitions;
 
 namespace Quartz.Domain.Parsing;
 
-public class ReturnNode(Node? value, Range<Position> range) : Node(range)
+public class ReturnStatementNode(Node? value, Range<Position> range) : Node(range)
 {
 	public Node? Value { get; } = value;
 

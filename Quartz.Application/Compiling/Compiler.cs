@@ -239,14 +239,14 @@ internal class Compiler(Runtime runtime, Module module) : IVisitor<Frame, Typed>
 		return frame.Empty();
 	}
 
-	public Typed Visit(Frame frame, ReturnNode node)
+	public Typed Visit(Frame frame, ReturnStatementNode node)
 	{
 		Typed value = frame.Constant(Tag.Null, Value.Empty);
 		if (node.Value != null) value = node.Value.Accept(this, frame);
 		return frame.Return(value);
 	}
 
-	public Typed Visit(Frame frame, ThrowNode node)
+	public Typed Visit(Frame frame, ThrowStatementNode node)
 	{
 		Typed error = node.Value.Accept(this, frame).Expect(Tag.Error, node.Value.RangePosition);
 		Typed message = error.Call(new Site("message", node.Value.RangePosition), []).Expect(Tag.String, node.Value.RangePosition);
