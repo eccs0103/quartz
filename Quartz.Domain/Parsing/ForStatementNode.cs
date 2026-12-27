@@ -3,16 +3,16 @@ using static Quartz.Domain.Definitions;
 
 namespace Quartz.Domain.Parsing;
 
-public class ForStatementNode(IdentifierNode identifier, TagNode type, Node collection, Node body, Range<Position> range) : Node(range)
+public class ForStatementNode(IdentifierNode identifier, TagNode tag, Node collection, Node body, Range<Position> range) : Node(range)
 {
 	public IdentifierNode Identifier { get; } = identifier;
-	public TagNode Type { get; } = type;
+	public TagNode Tag { get; } = tag;
 	public Node Collection { get; } = collection;
 	public Node Body { get; } = body;
 
 	public override string ToString()
 	{
-		return $"{Keywords.For} {Brackets.OpenParen}{Identifier} {Type} {Keywords.In} {Collection}{Brackets.CloseParen} {Body}";
+		return $"{Keywords.For} {Brackets.OpenParen}{Identifier} {Tag} {Keywords.In} {Collection}{Brackets.CloseParen} {Body}";
 	}
 
 	public override TReturn Accept<TContext, TReturn>(IVisitor<TContext, TReturn> visitor, TContext context)

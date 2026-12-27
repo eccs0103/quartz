@@ -55,15 +55,15 @@ internal class Compiler(Runtime runtime, Module module) : IVisitor<Frame, Typed>
 
 	public Typed Visit(Frame frame, DataNode node)
 	{
-		Typed type = node.Type.Accept(this, frame);
-		if (!type.TryReadClass(out Class? tag)) return type;
+		Typed tag = node.Tag.Accept(this, frame);
+		if (!tag.TryReadClass(out Class? type)) return tag;
 		IdentifierNode nodeIdentifier = node.Identifier;
-		if (node.Value == null && !tag.Tag.IsOptional()) return frame.Throw(new VariableNotInitializedIssue(nodeIdentifier.Name, nodeIdentifier.RangePosition));
+		if (node.Value == null && !type.Tag.IsOptional()) return frame.Throw(new VariableNotInitializedIssue(nodeIdentifier.Name, nodeIdentifier.RangePosition));
 		Typed value = frame.Constant(Tag.Null, Value.Empty);
 		if (node.Value != null) value = node.Value.Accept(this, frame);
-		Typed accepted = value.Expect(tag.Tag, node.Value?.RangePosition ?? nodeIdentifier.RangePosition);
+		Typed accepted = value.Expect(type.Tag, node.Value?.RangePosition ?? nodeIdentifier.RangePosition);
 		if (frame.IsDeclared(nodeIdentifier.Name)) return accepted.Fail(new SymbolAlreadyDeclaredIssue(nodeIdentifier.Name, nodeIdentifier.RangePosition));
-		return frame.Define(nodeIdentifier.Name, tag, accepted);
+		return frame.Define(nodeIdentifier.Name, type, accepted);
 	}
 
 	public Typed Visit(Frame frame, AssignmentNode node)
@@ -181,15 +181,15 @@ internal class Compiler(Runtime runtime, Module module) : IVisitor<Frame, Typed>
 
 	public Typed Visit(Frame frame, ForStatementNode node)
 	{
-		Typed type = node.Type.Accept(this, frame);
-		if (!type.TryReadClass(out Class? tag)) return type;
+		Typed tag = node.Tag.Accept(this, frame);
+		if (!tag.TryReadClass(out Class? type)) return tag;
 		Typed generator = node.Collection.Accept(this, frame).Spread(node.RangePosition);
 		Local held = frame.Allocate(generator.Type);
 		Loop loop = frame.GetLoop();
 		Typed next = held.Read(loop).Call(new Site("next", node.RangePosition), []).Expect(Tag.Boolean, node.RangePosition);
-		Typed current = held.Read(loop).Call(new Site("current", node.RangePosition), []).Expect(tag.Tag, node.Collection.RangePosition);
+		Typed current = held.Read(loop).Call(new Site("current", node.RangePosition), []).Expect(type.Tag, node.Collection.RangePosition);
 		Frame iteration = loop.GetSubframe();
-		Local variable = iteration.Declare(node.Identifier.Name, tag, false);
+		Local variable = iteration.Declare(node.Identifier.Name, type, false);
 		Typed body = node.Body.Accept(this, iteration);
 		return frame.Block([held.Initialize(generator), loop.Repeat(next, iteration.Block([variable.Initialize(current), body]))]);
 	}
@@ -216,8 +216,8 @@ internal class Compiler(Runtime runtime, Module module) : IVisitor<Frame, Typed>
 		{
 			if (!names.Add(parameter.Identifier.Name)) throw new SymbolAlreadyDeclaredIssue(parameter.Identifier.Name, parameter.Identifier.RangePosition);
 		}
-		Parameter[] parameters = [.. node.Parameters.Select(parameter => new Parameter(parameter.Identifier.Name, parameter.Type.Accept(this, frame).ReadClass().Tag))];
-		string signature = $"{nodeIdentifier.Name}{Notation.Parameters(parameters.Select(parameter => parameter.Type))}";
+		Parameter[] parameters = [.. node.Parameters.Select(parameter => new Parameter(parameter.Identifier.Name, parameter.Tag.Accept(this, frame).ReadClass().Tag))];
+		string signature = $"{nodeIdentifier.Name}{Notation.Parameters(parameters.Select(parameter => parameter.Tag))}";
 		Class result = node.Result.Accept(this, frame).ReadClass();
 		bool isStatic = !(frame is Constructor);
 		if (!isStatic) parameters = [new Parameter(Keywords.This, type.Tag), .. parameters];
@@ -317,14 +317,14 @@ internal class Compiler(Runtime runtime, Module module) : IVisitor<Frame, Typed>
 		CircularBaseIssue.Ensure(type, node.Identifier.RangePosition);
 		foreach (DataNode data in node.Instances.OfType<DataNode>())
 		{
-			if (!type.Prototype.TryRegister(data.Identifier.Name, new Variable(data.Identifier.Name, Tag.Parse($"{data.Type}"), Value.Null, true))) throw new SymbolAlreadyDeclaredIssue(data.Identifier.Name, data.Identifier.RangePosition);
+			if (!type.Prototype.TryRegister(data.Identifier.Name, new Variable(data.Identifier.Name, Tag.Parse($"{data.Tag}"), Value.Null, true))) throw new SymbolAlreadyDeclaredIssue(data.Identifier.Name, data.Identifier.RangePosition);
 		}
 		HashSet<string> names = [];
 		foreach (ParameterNode parameter in node.Parameters)
 		{
 			if (!names.Add(parameter.Identifier.Name)) throw new SymbolAlreadyDeclaredIssue(parameter.Identifier.Name, parameter.Identifier.RangePosition);
 		}
-		Parameter[] parameters = [.. node.Parameters.Select(parameter => new Parameter(parameter.Identifier.Name, parameter.Type.Accept(this, frame).ReadClass().Tag))];
+		Parameter[] parameters = [.. node.Parameters.Select(parameter => new Parameter(parameter.Identifier.Name, parameter.Tag.Accept(this, frame).ReadClass().Tag))];
 		Constructor constructor = new(frame.Scope, type);
 		Func<OperationContent> content = () => constructor.Compile(parameters, body => constructor.Build(node.Base?.Accept(this, body), node.Instances.OfType<DataNode>().Select(data => data.Accept(this, body))));
 		ScriptOperation creation = new(parameters, type.Tag, content, module.Name, type.Name);
@@ -333,17 +333,17 @@ internal class Compiler(Runtime runtime, Module module) : IVisitor<Frame, Typed>
 		foreach (OperationNode operation in node.Statics.OfType<OperationNode>())
 		{
 			IdentifierNode nodeIdentifier = operation.Identifier;
-			if (node.Instances.OfType<DataNode>().Any(data => data.Identifier.Name == nodeIdentifier.Name)) throw new SymbolAlreadyDeclaredIssue($"{nodeIdentifier.Name}{Notation.Parameters(operation.Parameters.Select(parameter => parameter.Type))}", nodeIdentifier.RangePosition);
+			if (node.Instances.OfType<DataNode>().Any(data => data.Identifier.Name == nodeIdentifier.Name)) throw new SymbolAlreadyDeclaredIssue($"{nodeIdentifier.Name}{Notation.Parameters(operation.Parameters.Select(parameter => parameter.Tag))}", nodeIdentifier.RangePosition);
 			operation.Accept(this, frame);
 		}
 		foreach (DataNode data in node.Statics.OfType<DataNode>())
 		{
 			IdentifierNode nodeIdentifier = data.Identifier;
-			Class tag = data.Type.Accept(this, frame).ReadClass();
-			if (type.Prototype.Any(member => member.Name == nodeIdentifier.Name) || !type.TryRegister(nodeIdentifier.Name, new Variable(nodeIdentifier.Name, tag.Tag, Value.Null, true))) throw new SymbolAlreadyDeclaredIssue(nodeIdentifier.Name, nodeIdentifier.RangePosition);
+			Class type2 = data.Tag.Accept(this, frame).ReadClass();
+			if (type.Prototype.Any(member => member.Name == nodeIdentifier.Name) || !type.TryRegister(nodeIdentifier.Name, new Variable(nodeIdentifier.Name, type2.Tag, Value.Null, true))) throw new SymbolAlreadyDeclaredIssue(nodeIdentifier.Name, nodeIdentifier.RangePosition);
 			if (data.Value == null)
 			{
-				if (!tag.Tag.IsOptional()) throw new VariableNotInitializedIssue(nodeIdentifier.Name, nodeIdentifier.RangePosition);
+				if (!type2.Tag.IsOptional()) throw new VariableNotInitializedIssue(nodeIdentifier.Name, nodeIdentifier.RangePosition);
 				continue;
 			}
 			Body initializer = new(frame.Scope, type);
