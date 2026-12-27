@@ -281,7 +281,7 @@ public sealed class LexerTests
 	{
 		Token[] tokens = Lexer.Tokenize("ab cd\n\tef\r\ngh\ri");
 
-		tokens.Select(token => $"{token.Value} {token.RangePosition}").ShouldBe(
+		tokens.Select(token => $"{token.Value} {token.Range}").ShouldBe(
 		[
 			"ab from line 1 column 1 to line 1 column 2",
 			"cd from line 1 column 4 to line 1 column 5",
@@ -302,7 +302,7 @@ public sealed class LexerTests
 	{
 		Token[] tokens = Lexer.Tokenize("\"ab{c}\"");
 
-		tokens.Select(token => token.RangePosition.Begin.Column).ShouldBe([0u, 1u, 3u, 4u, 5u, 6u]);
+		tokens.Select(token => token.Range.Begin.Column).ShouldBe([0u, 1u, 3u, 4u, 5u, 6u]);
 	}
 
 	[Fact]

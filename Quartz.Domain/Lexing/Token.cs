@@ -18,11 +18,11 @@ public class Token(Token.Types type, string value, Range<Position> range)
 
 	public Types Type { get; } = type;
 	public string Value { get; } = value;
-	public Range<Position> RangePosition { get; } = range;
+	public Range<Position> Range { get; } = range;
 
 	public override string ToString()
 	{
-		return $"{Type} '{Value}' at {RangePosition.Begin}";
+		return $"{Type} '{Value}' at {Range.Begin}";
 	}
 
 	public bool Represents(params ReadOnlySpan<string> values)

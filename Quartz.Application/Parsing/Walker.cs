@@ -24,9 +24,9 @@ internal class Walker(Token[] tokens, Range<uint> range)
 		get
 		{
 			Position begin = Position.Zero;
-			if (tokens.Length > RangeIndex.Begin) begin = tokens[RangeIndex.Begin].RangePosition.Begin;
+			if (tokens.Length > RangeIndex.Begin) begin = tokens[RangeIndex.Begin].Range.Begin;
 			Position end = Position.Zero;
-			if (RangeIndex.End > 0) end = tokens[RangeIndex.End - 1].RangePosition.End;
+			if (RangeIndex.End > 0) end = tokens[RangeIndex.End - 1].Range.End;
 			return begin >> end;
 		}
 	}
@@ -97,7 +97,7 @@ internal class Walker(Token[] tokens, Range<uint> range)
 
 	public Token Leave()
 	{
-		if (Peek(out Token? token1)) throw new UnexpectedIssue(token1.Value, token1.RangePosition);
+		if (Peek(out Token? token1)) throw new UnexpectedIssue(token1.Value, token1.Range);
 		Token token2 = tokens[RangeIndex.End];
 		Index++;
 		return token2;

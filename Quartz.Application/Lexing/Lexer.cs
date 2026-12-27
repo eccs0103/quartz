@@ -39,10 +39,10 @@ public partial class Lexer
 			if (Openers.Count > 1)
 			{
 				Token hole = Openers.ElementAt(Openers.Count - 2);
-				return new UnmatchedBracketIssue(hole.Value, hole.RangePosition);
+				return new UnmatchedBracketIssue(hole.Value, hole.Range);
 			}
 			Token text = Openers.Peek();
-			return new UnexpectedCharacterIssue(text.Value[0], text.RangePosition);
+			return new UnexpectedCharacterIssue(text.Value[0], text.Range);
 		}
 	}
 

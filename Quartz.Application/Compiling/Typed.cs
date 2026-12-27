@@ -146,7 +146,7 @@ internal record Typed(Expression Content, Class Type, Frame Frame)
 		Local held = Frame.Allocate(Type);
 		Typed left = held.Read(Frame);
 		Expression decided = Expression.Call(Expression.Constant(node), new Func<Value, bool>(node.IsDecidedBy).Method, left.Box());
-		Typed combined = left.Call(new Site(Notation.Operator(node.Operator.Name), node.RangePosition, node.Operator.RangePosition), [right]);
+		Typed combined = left.Call(new Site(Notation.Operator(node.Operator.Name), node.Range, node.Operator.Range), [right]);
 		Typed decision = left.Unless(decided, combined);
 		return decision with { Content = Expression.Block(held.Initialize(this).Content, decision.Content) };
 	}

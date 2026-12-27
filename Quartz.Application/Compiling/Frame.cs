@@ -116,8 +116,8 @@ internal class Frame(Module scope, Frame? parent) : Container<string, Local>(sco
 	public Typed Construct(Class type, Typed[] arguments, InvocationNode node)
 	{
 		string name = $"{node.Target}";
-		Range<Position> position = node.Target.RangePosition;
-		Range<Position> range = node.RangePosition;
+		Range<Position> position = node.Target.Range;
+		Range<Position> range = node.Range;
 		if (!TryReadBody(out Body? body) || !body.Type.Inherits(type)) return Throw(new InaccessibleSymbolIssue(name, position));
 		Operator @operator = type.Constructor;
 		if (arguments.Any(argument => !IsExact(argument.Type)))

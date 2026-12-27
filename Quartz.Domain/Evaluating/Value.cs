@@ -183,12 +183,12 @@ public abstract class Value(Tag tag, object content)
 	{
 		if (Content is Class owner)
 		{
-			if (!owner.TryRead(member.Name, out Variable? field)) throw new SymbolNotFoundIssue(member.Name, "Member variable", member.RangePosition);
-			if (!reader.Inherits(owner)) throw new InaccessibleSymbolIssue(member.Name, member.RangePosition);
+			if (!owner.TryRead(member.Name, out Variable? field)) throw new SymbolNotFoundIssue(member.Name, "Member variable", member.Range);
+			if (!reader.Inherits(owner)) throw new InaccessibleSymbolIssue(member.Name, member.Range);
 			return field;
 		}
-		if (!(Content is Instance instance) || Tag.Class == null || !Tag.Class.Prototype.TryRead(member.Name, out Variable? declared) || !instance.TryRead(member.Name, out Variable? variable)) throw new SymbolNotFoundIssue(member.Name, "Member variable", member.RangePosition);
-		if (!reader.Prototype.TryRead(member.Name, out Variable? known) || known != declared) throw new InaccessibleSymbolIssue(member.Name, member.RangePosition);
+		if (!(Content is Instance instance) || Tag.Class == null || !Tag.Class.Prototype.TryRead(member.Name, out Variable? declared) || !instance.TryRead(member.Name, out Variable? variable)) throw new SymbolNotFoundIssue(member.Name, "Member variable", member.Range);
+		if (!reader.Prototype.TryRead(member.Name, out Variable? known) || known != declared) throw new InaccessibleSymbolIssue(member.Name, member.Range);
 		return variable;
 	}
 
