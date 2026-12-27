@@ -153,7 +153,7 @@ internal class Compiler(Runtime runtime, Module module) : IVisitor<Frame, Typed>
 	public Typed Visit(Frame frame, BlockNode node)
 	{
 		Frame block = frame.GetSubframe();
-		return block.Block(node.Statements.Select(statement => statement.Accept(this, block)));
+		return block.Enclose(node.Statements.Select(statement => statement.Accept(this, block)));
 	}
 
 	public Typed Visit(Frame frame, IfStatementNode node)
@@ -169,8 +169,8 @@ internal class Compiler(Runtime runtime, Module module) : IVisitor<Frame, Typed>
 	{
 		Loop loop = frame.GetLoop();
 		Typed condition = node.Condition.Accept(this, loop).Expect(Tag.Boolean, node.Condition.Range);
-		Typed body = node.Body.Accept(this, loop.GetSubframe());
-		return loop.Repeat(condition, body);
+		Frame iteration = loop.GetSubframe();
+		return loop.Repeat(condition, iteration.Enclose([node.Body.Accept(this, iteration)]));
 	}
 
 	public Typed Visit(Frame frame, ForStatementNode node)
@@ -178,14 +178,15 @@ internal class Compiler(Runtime runtime, Module module) : IVisitor<Frame, Typed>
 		Typed tag = node.Tag.Accept(this, frame);
 		if (!tag.TryReadClass(out Class? type)) return tag;
 		Typed generator = node.Collection.Accept(this, frame).Spread(node.Range);
-		Local held = frame.Allocate(generator.Type);
-		Loop loop = frame.GetLoop();
-		Typed next = held.Read(loop).Call(new Site("next", node.Range), []).Expect(Tag.Boolean, node.Range);
-		Typed current = held.Read(loop).Call(new Site("current", node.Range), []).Expect(type.Tag, node.Collection.Range);
-		Frame iteration = loop.GetSubframe();
-		Local variable = iteration.Declare(node.Identifier.Name, type, false);
-		Typed body = node.Body.Accept(this, iteration);
-		return frame.Block([held.Initialize(generator), loop.Repeat(next, iteration.Block([variable.Initialize(current), body]))]);
+		return generator.Hold((held) =>
+		{
+			Loop loop = frame.GetLoop();
+			Typed next = held.Call(new Site("next", node.Range), []).Expect(Tag.Boolean, node.Range);
+			Typed current = held.Call(new Site("current", node.Range), []).Expect(type.Tag, node.Collection.Range);
+			Frame iteration = loop.GetSubframe();
+			Local variable = iteration.Declare(node.Identifier.Name, type, false);
+			return loop.Repeat(next, iteration.Enclose([variable.Initialize(current), node.Body.Accept(this, iteration)]));
+		});
 	}
 
 	public Typed Visit(Frame frame, BreakStatementNode node)

@@ -58,6 +58,13 @@ internal record Typed(Expression Content, Class Type, Frame Frame)
 		return new Typed(Expression.Call(Box(), new Func<Value>(Value.Null.Unwrap).Method), Frame.Any, Frame);
 	}
 
+	public Typed Hold(Func<Typed, Typed> use)
+	{
+		ParameterExpression slot = Expression.Variable(Frame.Represent(Type));
+		Typed last = use.Invoke(new Typed(slot, Type, Frame));
+		return last with { Content = Expression.Block([slot], Expression.Assign(slot, Represent(slot.Type)), last.Content) };
+	}
+
 	public Typed Unless(Expression decided, Typed otherwise)
 	{
 		if (Type == otherwise.Type && IsExact) return new Typed(Expression.Condition(decided, Content, otherwise.Content), Type, Frame);
@@ -128,27 +135,20 @@ internal record Typed(Expression Content, Class Type, Frame Frame)
 
 	public Typed Order(string strict, Typed right, Range<Position> range)
 	{
-		Local held1 = Frame.Allocate(Type);
-		Local held2 = Frame.Allocate(right.Type);
-		Typed left = held1.Read(Frame);
-		Typed other = held2.Read(Frame);
-		Typed order = left.Call(new Site(Notation.Operator(strict), range), [other]);
-		Local held3 = Frame.Allocate(order.Type);
-		Typed result = held3.Read(Frame);
-		Typed equality = left.Call(new Site(Notation.Operator(Operators.Equal), range), [other]);
-		Typed decision = result.Unless(result.IsTrue(), result.Call(new Site(Notation.Operator(Keywords.Or), range), [equality]));
-		Expression content = Expression.Block(held1.Initialize(this).Content, held2.Initialize(right).Content, held3.Initialize(order).Content, decision.Content);
-		return decision with { Content = content };
+		return Hold(first => right.Hold(second => first.Call(new Site(Notation.Operator(strict), range), [second]).Hold((order) =>
+		{
+			Typed equality = first.Call(new Site(Notation.Operator(Operators.Equal), range), [second]);
+			return order.Unless(order.IsTrue(), order.Call(new Site(Notation.Operator(Keywords.Or), range), [equality]));
+		})));
 	}
 
 	public Typed Decide(LogicalOperatorNode node, Typed right)
 	{
-		Local held = Frame.Allocate(Type);
-		Typed left = held.Read(Frame);
-		Expression decided = Expression.Call(Expression.Constant(node), new Func<Value, bool>(node.IsDecidedBy).Method, left.Box());
-		Typed combined = left.Call(new Site(Notation.Operator(node.Operator.Name), node.Range, node.Operator.Range), [right]);
-		Typed decision = left.Unless(decided, combined);
-		return decision with { Content = Expression.Block(held.Initialize(this).Content, decision.Content) };
+		return Hold((left) =>
+		{
+			Expression decided = Expression.Call(Expression.Constant(node), new Func<Value, bool>(node.IsDecidedBy).Method, left.Box());
+			return left.Unless(decided, left.Call(new Site(Notation.Operator(node.Operator.Name), node.Range, node.Operator.Range), [right]));
+		});
 	}
 
 	public Typed Branch(Typed then, Typed otherwise)

@@ -12,7 +12,6 @@ namespace Quartz.Application.Compiling;
 
 internal class Frame(Module scope, Frame? parent) : Container<string, Local>(scope.Name, new Lazy<Layer<string, Local>?>(parent?.Items)), IRegistry<string, Local>
 {
-	protected List<ParameterExpression> Slots { get; } = parent?.Slots ?? [];
 	protected Frame? Parent { get; } = parent;
 	public Module Scope { get; } = scope;
 	public Class Any => ReadClass(Tag.Any);
@@ -76,17 +75,9 @@ internal class Frame(Module scope, Frame? parent) : Container<string, Local>(sco
 		return TryRead(name, out Local? local) && Items.Contains(local);
 	}
 
-	public Local Allocate(Class type)
-	{
-		ParameterExpression slot = Expression.Variable(Represent(type));
-		Slots.Add(slot);
-		return new Local(slot, type);
-	}
-
 	public Local Declare(string name, Class type, bool mutable)
 	{
 		ParameterExpression slot = Expression.Variable(Represent(type), name);
-		Slots.Add(slot);
 		Local local = new ReadOnlyLocal(slot, type, name);
 		if (mutable) local = new Local(slot, type);
 		TryRegister(name, local);
@@ -192,6 +183,12 @@ internal class Frame(Module scope, Frame? parent) : Container<string, Local>(sco
 	public Typed Block(IEnumerable<Typed> statements)
 	{
 		return Statement(Expression.Block([.. statements.Select(statement => statement.Content), Expression.Empty()]));
+	}
+
+	public Typed Enclose(IEnumerable<Typed> statements)
+	{
+		Typed block = Block(statements);
+		return Statement(Expression.Block(Items.Select(local => local.Slot).OfType<ParameterExpression>(), block.Content));
 	}
 
 	public Typed Throw(Issue issue)

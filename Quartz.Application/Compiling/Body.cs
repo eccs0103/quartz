@@ -27,14 +27,14 @@ internal class Body(Module scope, Class type) : Frame(scope, null)
 		ParameterExpression arguments = Expression.Parameter(typeof(Value[]));
 		ParameterExpression caller = Expression.Parameter(typeof(Module));
 		ParameterExpression range = Expression.Parameter(typeof(Range<Position>));
-		List<Expression> prologue = [Expression.Call(new Action<Range<Position>>(CallDepthIssue.Ensure).Method, range)];
+		List<Typed> prologue = [Statement(Expression.Call(new Action<Range<Position>>(CallDepthIssue.Ensure).Method, range))];
 		for (int index = 0; index < parameters.Length; index++)
 		{
 			Local parameter = Declare(parameters[index].Name, ReadClass(parameters[index].Tag), false);
-			prologue.Add(parameter.Initialize(Wrap(Expression.ArrayIndex(arguments, Expression.Constant(index)), parameters[index].Tag)).Content);
+			prologue.Add(parameter.Initialize(Wrap(Expression.ArrayIndex(arguments, Expression.Constant(index)), parameters[index].Tag)));
 		}
-		Typed body = statements.Invoke(this);
-		Expression content = Expression.Block(Slots, [.. prologue, body.Content, Expression.Label(Exit, Expression.Constant(Value.Null))]);
+		Typed body = Enclose([.. prologue, statements.Invoke(this)]);
+		Expression content = Expression.Block(body.Content, Expression.Label(Exit, Expression.Constant(Value.Null)));
 		// Not simplified: the JIT here is ≈70% of a many-small-programs run, but interpreting loop-free bodies first gives two run modes chosen by body shape (owner, 2026-12-19: breaks uniform).
 		return Expression.Lambda<OperationContent>(content, arguments, caller, range).Compile();
 	}
