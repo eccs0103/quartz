@@ -211,11 +211,7 @@ internal class Compiler(Runtime runtime, Module module) : IVisitor<Frame, Typed>
 		if (!frame.TryReadBody(out Body? context)) throw new InvalidOperationException("Operation outside a type.");
 		Class type = context.Type;
 		IdentifierNode nodeIdentifier = node.Identifier;
-		HashSet<string> names = [];
-		foreach (ParameterNode parameter in node.Parameters)
-		{
-			if (!names.Add(parameter.Identifier.Name)) throw new SymbolAlreadyDeclaredIssue(parameter.Identifier.Name, parameter.Identifier.Range);
-		}
+		SymbolAlreadyDeclaredIssue.Ensure(node.Parameters.Select(parameter => parameter.Identifier));
 		Parameter[] parameters = [.. node.Parameters.Select(parameter => new Parameter(parameter.Identifier.Name, parameter.Tag.Accept(this, frame).ReadClass().Tag))];
 		string signature = $"{nodeIdentifier.Name}{Notation.Parameters(parameters.Select(parameter => parameter.Tag))}";
 		Class result = node.Result.Accept(this, frame).ReadClass();
@@ -285,12 +281,8 @@ internal class Compiler(Runtime runtime, Module module) : IVisitor<Frame, Typed>
 			if (nodeType.Base?.Target is IdentifierNode designator) @base = Tag.Parse(designator.Name);
 			if (nodeIdentifier is TemplateNode nodeTemplate)
 			{
-				HashSet<string> generics = [];
-				foreach (IdentifierNode generic in nodeTemplate.Generics)
-				{
-					if (!generics.Add(generic.Name)) throw new SymbolAlreadyDeclaredIssue(generic.Name, generic.Range);
-				}
-				Template template = new(nodeTemplate.Target.Name, [.. generics], @base, typeof(Value), (scope, type, _) => nodeType.Accept(this, new Body(scope, type)), module);
+				SymbolAlreadyDeclaredIssue.Ensure(nodeTemplate.Generics);
+				Template template = new(nodeTemplate.Target.Name, [.. nodeTemplate.Generics.Select(generic => generic.Name)], @base, typeof(Value), (scope, type, _) => nodeType.Accept(this, new Body(scope, type)), module);
 				if (frame.IsVisible(template.Name) || !module.TryRegister(template.Name, template)) throw new SymbolAlreadyDeclaredIssue(nodeTemplate.Target.Name, nodeIdentifier.Range);
 				continue;
 			}
@@ -319,11 +311,7 @@ internal class Compiler(Runtime runtime, Module module) : IVisitor<Frame, Typed>
 		{
 			if (!type.Prototype.TryRegister(data.Identifier.Name, new Variable(data.Identifier.Name, Tag.Parse($"{data.Tag}"), Value.Null, true))) throw new SymbolAlreadyDeclaredIssue(data.Identifier.Name, data.Identifier.Range);
 		}
-		HashSet<string> names = [];
-		foreach (ParameterNode parameter in node.Parameters)
-		{
-			if (!names.Add(parameter.Identifier.Name)) throw new SymbolAlreadyDeclaredIssue(parameter.Identifier.Name, parameter.Identifier.Range);
-		}
+		SymbolAlreadyDeclaredIssue.Ensure(node.Parameters.Select(parameter => parameter.Identifier));
 		Parameter[] parameters = [.. node.Parameters.Select(parameter => new Parameter(parameter.Identifier.Name, parameter.Tag.Accept(this, frame).ReadClass().Tag))];
 		Constructor constructor = new(frame.Scope, type);
 		Func<OperationContent> content = () => constructor.Compile(parameters, body => constructor.Build(node.Base?.Accept(this, body), node.Instances.OfType<DataNode>().Select(data => data.Accept(this, body))));
