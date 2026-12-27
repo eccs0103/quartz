@@ -3,9 +3,9 @@ using Quartz.Shared.Helpers;
 
 namespace Quartz.Domain.Evaluating;
 
-public class ScriptOperation(Parameter[] parameters, Tag result, Lazy<OperationContent> content, string module, string title) : Operation(parameters, result)
+public class ScriptOperation(Parameter[] parameters, Tag result, Func<OperationContent> content, string module, string title) : Operation(parameters, result)
 {
-	private Lazy<OperationContent> Content { get; } = content;
+	private Lazy<OperationContent> Content { get; } = new(content);
 	private string Module { get; } = module;
 	private string Title { get; } = title;
 

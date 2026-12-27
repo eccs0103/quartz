@@ -10,9 +10,7 @@ public class DelegateOperation(Parameter[] parameters, Tag result, OperationCont
 		// A built-in asked for one oversized block (a huge repeat, pad or filled array); nothing else was allocated, so running on is safe.
 		try
 		{
-			Value result = content.Invoke(arguments, scope, range);
-			if (!Result.Accepts(result.Tag, scope)) throw new TypeMismatchIssue(Result.Describe(scope), result.Tag.Describe(scope), range);
-			return result;
+			return content.Invoke(arguments, scope, range).Expect(Result, scope, range);
 		}
 		catch (OutOfMemoryException)
 		{
