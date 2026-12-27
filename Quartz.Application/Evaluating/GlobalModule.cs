@@ -522,7 +522,7 @@ internal static class GlobalModule
 			{
 				string text = @this.Unbox<string>();
 				double start = arguments[0].Unbox<double>();
-				if (!double.IsInteger(start) || start < 0 || start > text.Length) throw new OutOfRangeIssue($"Index {Value.Format(start, "R")}", 0, text.Length + 1, range);
+				if (!double.IsInteger(start) || start < 0 || start > text.Length) throw new OutOfRangeIssue(start, text.Length + 1, range);
 				return Value.String(text.Substring((int) start));
 			});
 			type.DeclareOperation("slice", [new("start", Tag.Number), new("end", Tag.Number)], Tag.String, static (@this, arguments, scope, range) =>
@@ -530,7 +530,7 @@ internal static class GlobalModule
 				string text = @this.Unbox<string>();
 				double start = arguments[0].Unbox<double>();
 				double end = arguments[1].Unbox<double>();
-				if (!double.IsInteger(start) || start < 0 || start > text.Length) throw new OutOfRangeIssue($"Index {Value.Format(start, "R")}", 0, text.Length + 1, range);
+				if (!double.IsInteger(start) || start < 0 || start > text.Length) throw new OutOfRangeIssue(start, text.Length + 1, range);
 				if (!double.IsInteger(end) || end < start || end > text.Length) throw new OutOfRangeIssue($"Index {Value.Format(end, "R")}", (int) start, text.Length + 1, range);
 				return Value.String(text.Substring((int) start, (int) (end - start)));
 			});
@@ -732,7 +732,7 @@ internal static class GlobalModule
 			{
 				int length = (int) @this.RunOperation("length", [], scope, range).Unbox<double>();
 				double start = arguments[0].Unbox<double>();
-				if (!double.IsInteger(start) || start < 0 || start > length) throw new OutOfRangeIssue($"Index {Value.Format(start, "R")}", 0, length + 1, range);
+				if (!double.IsInteger(start) || start < 0 || start > length) throw new OutOfRangeIssue(start, length + 1, range);
 				IEnumerable<Value> elements = @this.RunOperation(Notation.Operator(Operators.Spread), [], scope, range).Unbox<Sequence>().ReadRest();
 				return Value.Array(generics[0].Tag, [.. elements.Skip((int) start)]);
 			});
@@ -741,7 +741,7 @@ internal static class GlobalModule
 				int length = (int) @this.RunOperation("length", [], scope, range).Unbox<double>();
 				double start = arguments[0].Unbox<double>();
 				double end = arguments[1].Unbox<double>();
-				if (!double.IsInteger(start) || start < 0 || start > length) throw new OutOfRangeIssue($"Index {Value.Format(start, "R")}", 0, length + 1, range);
+				if (!double.IsInteger(start) || start < 0 || start > length) throw new OutOfRangeIssue(start, length + 1, range);
 				if (!double.IsInteger(end) || end < start || end > length) throw new OutOfRangeIssue($"Index {Value.Format(end, "R")}", (int) start, length + 1, range);
 				IEnumerable<Value> elements = @this.RunOperation(Notation.Operator(Operators.Spread), [], scope, range).Unbox<Sequence>().ReadRest();
 				return Value.Array(generics[0].Tag, [.. elements.Skip((int) start).Take((int) (end - start))]);
@@ -785,7 +785,7 @@ internal static class GlobalModule
 				Value[] elements = @this.Unbox<Value[]>();
 				double start = arguments[1].Unbox<double>();
 				double end = arguments[2].Unbox<double>();
-				if (!double.IsInteger(start) || start < 0 || start > elements.Length) throw new OutOfRangeIssue($"Index {Value.Format(start, "R")}", 0, elements.Length + 1, range);
+				if (!double.IsInteger(start) || start < 0 || start > elements.Length) throw new OutOfRangeIssue(start, elements.Length + 1, range);
 				if (!double.IsInteger(end) || end < start || end > elements.Length) throw new OutOfRangeIssue($"Index {Value.Format(end, "R")}", (int) start, elements.Length + 1, range);
 				Array.Fill(elements, arguments[0], (int) start, (int) (end - start));
 				return Value.Null;
