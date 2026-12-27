@@ -22,7 +22,7 @@ internal class ClassBuilder
 		Operation constructor = new NativeOperation([], tag, root);
 		Parameter[] formals = [.. parameters.Select(parameter => new Parameter(parameter.Name, scope.TryRead(parameter.Tag, out Class? known) ? known.Tag : throw new SymbolNotFoundIssue(parameter.Tag.Name, "Type class", ~Position.Zero)))];
 		if (formals.Length > 0) constructor = new NativeOperation(formals, tag, identity);
-		type.Constructor.TryRegister(constructor.Name, constructor);
+		type.Constructor.TryRegister(new Tag(constructor.Name), constructor);
 	}
 
 	public void DeclareOperation(string name, Parameter[] parameters, Tag result, OperationConfigurator configurator)
@@ -32,36 +32,36 @@ internal class ClassBuilder
 			return configurator.Invoke(arguments[0], [.. arguments.AsSpan(1)], scope, range);
 		}
 		Operation operation = new DelegateOperation([new Parameter(Keywords.This, Type.Tag), .. parameters], result, SelfOperationWrapper);
-		if (!Type.Prototype.TryRegister(name, operation)) throw new SymbolAlreadyDeclaredIssue($"{name}{Notation.Parameters(parameters.Select(parameter => parameter.Tag))}", ~Position.Zero);
+		if (!Type.Prototype.TryRegister(new Tag(name), operation)) throw new SymbolAlreadyDeclaredIssue($"{name}{Notation.Parameters(parameters.Select(parameter => parameter.Tag))}", ~Position.Zero);
 	}
 
 	public void DeclareNative<TThis, TResult>(string name, Parameter[] parameters, Tag result, Expression<Func<TThis, TResult>> body)
 	{
 		Operation operation = new NativeOperation([new Parameter(Keywords.This, Type.Tag), .. parameters], result, body);
-		if (!Type.Prototype.TryRegister(name, operation)) throw new SymbolAlreadyDeclaredIssue($"{name}{Notation.Parameters(parameters.Select(parameter => parameter.Tag))}", ~Position.Zero);
+		if (!Type.Prototype.TryRegister(new Tag(name), operation)) throw new SymbolAlreadyDeclaredIssue($"{name}{Notation.Parameters(parameters.Select(parameter => parameter.Tag))}", ~Position.Zero);
 	}
 
 	public void DeclareNative<TThis, TFirst, TResult>(string name, Parameter[] parameters, Tag result, Expression<Func<TThis, TFirst, TResult>> body)
 	{
 		Operation operation = new NativeOperation([new Parameter(Keywords.This, Type.Tag), .. parameters], result, body);
-		if (!Type.Prototype.TryRegister(name, operation)) throw new SymbolAlreadyDeclaredIssue($"{name}{Notation.Parameters(parameters.Select(parameter => parameter.Tag))}", ~Position.Zero);
+		if (!Type.Prototype.TryRegister(new Tag(name), operation)) throw new SymbolAlreadyDeclaredIssue($"{name}{Notation.Parameters(parameters.Select(parameter => parameter.Tag))}", ~Position.Zero);
 	}
 
 	public void DeclareNative<TThis, TFirst, TSecond, TResult>(string name, Parameter[] parameters, Tag result, Expression<Func<TThis, TFirst, TSecond, TResult>> body)
 	{
 		Operation operation = new NativeOperation([new Parameter(Keywords.This, Type.Tag), .. parameters], result, body);
-		if (!Type.Prototype.TryRegister(name, operation)) throw new SymbolAlreadyDeclaredIssue($"{name}{Notation.Parameters(parameters.Select(parameter => parameter.Tag))}", ~Position.Zero);
+		if (!Type.Prototype.TryRegister(new Tag(name), operation)) throw new SymbolAlreadyDeclaredIssue($"{name}{Notation.Parameters(parameters.Select(parameter => parameter.Tag))}", ~Position.Zero);
 	}
 
 	public void DeclareNative<TThis, TFirst, TSecond, TThird, TResult>(string name, Parameter[] parameters, Tag result, Expression<Func<TThis, TFirst, TSecond, TThird, TResult>> body)
 	{
 		Operation operation = new NativeOperation([new Parameter(Keywords.This, Type.Tag), .. parameters], result, body);
-		if (!Type.Prototype.TryRegister(name, operation)) throw new SymbolAlreadyDeclaredIssue($"{name}{Notation.Parameters(parameters.Select(parameter => parameter.Tag))}", ~Position.Zero);
+		if (!Type.Prototype.TryRegister(new Tag(name), operation)) throw new SymbolAlreadyDeclaredIssue($"{name}{Notation.Parameters(parameters.Select(parameter => parameter.Tag))}", ~Position.Zero);
 	}
 
 	public void DeclareStatic(string name, Parameter[] parameters, Tag result, OperationContent content)
 	{
 		Operation operation = new DelegateOperation(parameters, result, content);
-		if (!Type.TryRegister(name, operation)) throw new SymbolAlreadyDeclaredIssue($"{name}{Notation.Parameters(parameters.Select(parameter => parameter.Tag))}", ~Position.Zero);
+		if (!Type.TryRegister(new Tag(name), operation)) throw new SymbolAlreadyDeclaredIssue($"{name}{Notation.Parameters(parameters.Select(parameter => parameter.Tag))}", ~Position.Zero);
 	}
 }

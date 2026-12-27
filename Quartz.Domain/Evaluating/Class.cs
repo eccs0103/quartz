@@ -2,7 +2,7 @@ using System.Diagnostics.CodeAnalysis;
 
 namespace Quartz.Domain.Evaluating;
 
-public class Class(Tag tag, Lazy<Class?> @base, Type representation, Module scope) : Container<string, Variable>(tag.Name), IContainer<Tag, Operation>, IContainer<string, Variable>
+public class Class(Tag tag, Lazy<Class?> @base, Type representation, Module scope) : Container<string, Variable>(tag.Name), IRegistry<Tag, Operation>, IRegistry<string, Variable>
 {
 	public Tag Tag => new(tag, this);
 	public Class? Base => @base.Value;
@@ -15,26 +15,26 @@ public class Class(Tag tag, Lazy<Class?> @base, Type representation, Module scop
 	{
 	}
 
-	public bool TryRegister(string name, Operation operation)
+	public bool TryRegister(Tag tag, Operation operation)
 	{
-		TryRegisterItem(name, new Variable(name, Value.Function(new Operator(name, scope))));
-		return TryReadItem(name, out Variable? variable) && variable.TryRead(out Operator? @operator) && @operator.TryRegister(operation.Name, operation);
+		Items.TryRegister(tag.Symbol, new Variable(tag.Symbol, Value.Function(new Operator(tag.Symbol, scope))));
+		return Items.TryRead(tag.Symbol, out Variable? variable) && variable.TryRead(out Operator? @operator) && @operator.TryRegister(new Tag(operation.Name), operation);
 	}
 
 	public bool TryRead(Tag tag, [NotNullWhen(true)] out Operation? operation)
 	{
 		operation = null;
-		return TryReadItem(tag.Symbol, out Variable? variable) && variable.TryRead(out Operator? @operator) && @operator.TryRead(tag, out operation);
+		return Items.TryRead(tag.Symbol, out Variable? variable) && variable.TryRead(out Operator? @operator) && @operator.TryRead(tag, out operation);
 	}
 
 	public bool TryRegister(string name, Variable variable)
 	{
-		return TryRegisterItem(name, variable);
+		return Items.TryRegister(name, variable);
 	}
 
 	public bool TryRead(string name, [NotNullWhen(true)] out Variable? variable)
 	{
-		return TryReadItem(name, out variable) && !variable.TryRead(out Operator? _);
+		return Items.TryRead(name, out variable) && !variable.TryRead(out Operator? _);
 	}
 
 	public bool Inherits(Class target)

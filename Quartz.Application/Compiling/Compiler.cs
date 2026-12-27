@@ -228,7 +228,7 @@ internal class Compiler(Runtime runtime, Module module) : IVisitor<Frame, Typed>
 			return body.Compile(parameters, statements => node.Body.Accept(this, statements));
 		};
 		ScriptOperation operation = new(parameters, result.Tag, content, module.Name, $"{type.Name}.{nodeIdentifier.Name}");
-		bool registered = isStatic ? type.TryRegister(nodeIdentifier.Name, operation) : type.Prototype.TryRegister(nodeIdentifier.Name, operation);
+		bool registered = isStatic ? type.TryRegister(new Tag(nodeIdentifier.Name), operation) : type.Prototype.TryRegister(new Tag(nodeIdentifier.Name), operation);
 		bool isGeneric = !isStatic && frame.Scope != module && frame.Scope.Any(generic => generic.Name == nodeIdentifier.Name);
 		if (isGeneric || !registered) throw new SymbolAlreadyDeclaredIssue(signature, nodeIdentifier.Range);
 		return frame.Empty();
@@ -270,7 +270,7 @@ internal class Compiler(Runtime runtime, Module module) : IVisitor<Frame, Typed>
 			}
 			if (!origin.TryRead(new Tag(member.Name), out Class? type)) throw new SymbolNotFoundIssue(member.Name, Types.Type, member.Range);
 			if (module.TryRead(new Tag(member.Name), out Class? known2) && known2 == type) continue;
-			if (!module.TryRegister(member.Name, type)) throw new SymbolAlreadyDeclaredIssue(member.Name, member.Range);
+			if (!module.TryRegister(new Tag(member.Name), type)) throw new SymbolAlreadyDeclaredIssue(member.Name, member.Range);
 		}
 		return frame.Empty();
 	}
@@ -294,7 +294,7 @@ internal class Compiler(Runtime runtime, Module module) : IVisitor<Frame, Typed>
 				if (frame.IsVisible(template.Name) || !module.TryRegister(template.Name, template)) throw new SymbolAlreadyDeclaredIssue(nodeTemplate.Target.Name, nodeIdentifier.Range);
 				continue;
 			}
-			if (frame.IsVisible(nodeIdentifier.Name) || !module.TryRegister(nodeIdentifier.Name, new Class(new Tag(nodeIdentifier.Name), @base, typeof(Value), module))) throw new SymbolAlreadyDeclaredIssue(nodeIdentifier.Name, nodeIdentifier.Range);
+			if (frame.IsVisible(nodeIdentifier.Name) || !module.TryRegister(new Tag(nodeIdentifier.Name), new Class(new Tag(nodeIdentifier.Name), @base, typeof(Value), module))) throw new SymbolAlreadyDeclaredIssue(nodeIdentifier.Name, nodeIdentifier.Range);
 		}
 		foreach (TypeNode nodeType in node.Types)
 		{
@@ -328,7 +328,7 @@ internal class Compiler(Runtime runtime, Module module) : IVisitor<Frame, Typed>
 		Constructor constructor = new(frame.Scope, type);
 		Func<OperationContent> content = () => constructor.Compile(parameters, body => constructor.Build(node.Base?.Accept(this, body), node.Instances.OfType<DataNode>().Select(data => data.Accept(this, body))));
 		ScriptOperation creation = new(parameters, type.Tag, content, module.Name, type.Name);
-		type.Constructor.TryRegister(creation.Name, creation);
+		type.Constructor.TryRegister(new Tag(creation.Name), creation);
 		foreach (OperationNode operation in node.Instances.OfType<OperationNode>()) operation.Accept(this, constructor);
 		foreach (OperationNode operation in node.Statics.OfType<OperationNode>())
 		{

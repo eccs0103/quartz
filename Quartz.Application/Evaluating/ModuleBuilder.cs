@@ -22,7 +22,7 @@ internal class ModuleBuilder(Module module)
 			return;
 		}
 		Class type = new(new Tag(name), @base, representation, module);
-		if (!module.TryRegister(name, type)) throw new SymbolAlreadyDeclaredIssue(name, ~Position.Zero);
+		if (!module.TryRegister(new Tag(name), type)) throw new SymbolAlreadyDeclaredIssue(name, ~Position.Zero);
 		Configure(module, type, []);
 	}
 }
