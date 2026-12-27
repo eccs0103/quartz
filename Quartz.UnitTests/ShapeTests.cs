@@ -1,6 +1,8 @@
 using System.Collections;
 using System.Reflection;
 using System.Runtime.CompilerServices;
+using System.Text.RegularExpressions;
+using Quartz.Application;
 using Quartz.Domain.Evaluating;
 using Quartz.Domain.Parsing;
 using Quartz.Shared.Helpers;
@@ -24,6 +26,19 @@ public class ShapeTests
 			found.AddRange(ReadMethods(type).Except(registry).Select(method => $"{type.Name}.{method.Name}"));
 		}
 		Assert.Equal(known, found.Order());
+	}
+
+	[Theory]
+	[InlineData(typeof(Quartz.Domain.Evaluating.Module), "Class", "Module", "Template")]
+	[InlineData(typeof(Class), "Operation", "Variable")]
+	[InlineData(typeof(Prototype), "Operation", "Variable")]
+	[InlineData(typeof(Operator), "Operation")]
+	[InlineData(typeof(Instance), "Variable")]
+	[InlineData(typeof(Template))]
+	public void Containers_RegisterOnlyWhatQuartzDeclares(Type container, params string[] kinds)
+	{
+		IEnumerable<string> found = container.GetInterfaces().Where(face => face.IsGenericType && face.GetGenericTypeDefinition() == typeof(IRegistry<,>)).Select(face => face.GetGenericArguments()[1].Name);
+		Assert.Equal(kinds, found.Order());
 	}
 
 	[Fact]
@@ -51,6 +66,43 @@ public class ShapeTests
 		Assert.All(properties.Where(property => property.PropertyType == typeof(Range<Position>) && property.GetMethod?.IsPublic == true), property => Assert.Equal("Range", property.Name));
 		Assert.All(properties.Where(property => property.PropertyType == typeof(Tag) || property.PropertyType == typeof(TagNode)).Where(property => property.GetMethod?.IsStatic == false), property => Assert.NotEqual("Type", property.Name));
 		Assert.All(types.Where(type => type.IsSubclassOf(typeof(Node))), type => Assert.EndsWith("Node", type.Name));
+	}
+
+	[Fact]
+	public void Compiler_HasOnlyVisits()
+	{
+		Type compiler = ReadType("Compiler");
+		Assert.All(ReadMethods(compiler), method => Assert.Equal("Visit", method.Name));
+	}
+
+	[Theory]
+	[InlineData("GlobalModule")]
+	[InlineData("EnvironmentModule")]
+	public void BuiltInModules_HaveNoHelpers(string name)
+	{
+		Assert.DoesNotContain(ReadMethods(ReadType(name)), method => method.IsPrivate);
+	}
+
+	[Fact]
+	public void Frames_KeepNothingBesideTheirLayer()
+	{
+		Type frame = ReadType("Frame");
+		IEnumerable<string> found = frame.Assembly.GetTypes().Where(type => type.IsAssignableTo(frame)).SelectMany(type => type.GetFields(Declared)).Where(field => IsCollection(field.FieldType) && field.FieldType.Assembly != frame.Assembly).Select(field => $"{field.DeclaringType?.Name}.{field.Name}");
+		Assert.Empty(found);
+	}
+
+	[Fact]
+	public void Parser_FollowsTheGrammar()
+	{
+		string grammar = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "grammar.ebnf"));
+		HashSet<string> rules = [.. Regex.Matches(grammar, @"^([\w ]+?)\s*=", RegexOptions.Multiline).Select(match => match.Groups[1].Value.Replace(" ", "").Replace("_", "").ToLowerInvariant())];
+		IEnumerable<string> found = ReadMethods(ReadType("Parser")).Select(method => method.Name).Where(name => name != "Parse" && !rules.Contains(name.Substring("Parse".Length).ToLowerInvariant()));
+		Assert.Empty(found);
+	}
+
+	private static Type ReadType(string name)
+	{
+		return typeof(Interpreter).Assembly.GetTypes().Single(type => type.Name == name);
 	}
 
 	private static IEnumerable<Type> ReadContainers()
