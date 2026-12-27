@@ -31,16 +31,16 @@ internal class Compiler(Runtime runtime, Module module) : IVisitor<Frame, Typed>
 	{
 		IdentifierNode nodeTarget = node.Target;
 		if (!frame.Scope.TryRead(nodeTarget.Name, out Template? template)) return frame.Throw(new SymbolNotFoundIssue(nodeTarget.Name, Types.Template, nodeTarget.Range));
-		Class[] generics = new Class[node.Generics.Length];
-		for (int index = 0; index < generics.Length; index++)
+		Class[] arguments = new Class[node.Generics.Length];
+		for (int index = 0; index < arguments.Length; index++)
 		{
 			Typed generic = node.Generics[index].Accept(this, frame);
 			if (!generic.TryReadClass(out Class? argument)) return generic;
-			generics[index] = argument;
+			arguments[index] = argument;
 		}
-		Tag tag = new(nodeTarget.Name, [.. generics.Select(generic => generic.Tag)]);
+		Tag tag = new(nodeTarget.Name, [.. arguments.Select(argument => argument.Tag)]);
 		if (frame.Scope.TryRead(tag, out Class? type1)) return frame.Constant(Tag.Type, type1);
-		Class type2 = template.Assemble(tag, generics, node.Range);
+		Class type2 = template.Assemble(tag, arguments, node.Range);
 		return frame.Constant(Tag.Type, type2);
 	}
 
