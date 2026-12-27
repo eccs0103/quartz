@@ -69,7 +69,7 @@ public abstract class Value(Tag tag, object content)
 		return new Value<Class>(Tag.Type, type);
 	}
 
-	public static Value Object(Tag tag, Instance instance)
+	public static Value Instance(Tag tag, Instance instance)
 	{
 		return new Value<Instance>(tag, instance);
 	}

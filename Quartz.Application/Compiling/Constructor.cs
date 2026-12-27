@@ -26,7 +26,7 @@ internal class Constructor(Module scope, Class type) : Body(scope, type)
 		Slots.Add(Slot);
 		Expression created = Expression.Invoke(Root, Expression.Constant(Type.Name));
 		if (parent != null) created = Expression.Call(parent.Box(), new Func<string, Instance>(Value.Null.Extend).Method, Expression.Constant(Type.Name));
-		Typed instance = new(Expression.Call(new Func<Tag, Instance, Value>(Value.Object).Method, Expression.Constant(Type.Tag), Slot), Type, this);
+		Typed instance = new(Expression.Call(new Func<Tag, Instance, Value>(Value.Instance).Method, Expression.Constant(Type.Tag), Slot), Type, this);
 		return Block([Statement(Expression.Assign(Slot, created)), .. data, Leave(instance)]);
 	}
 }

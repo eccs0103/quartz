@@ -17,7 +17,7 @@ internal class ClassBuilder
 	{
 		Type = type;
 		Tag tag = type.Tag;
-		Expression<Func<Value>> root = () => Value.Object(tag, new Instance(tag.Name, null));
+		Expression<Func<Value>> root = () => Value.Instance(tag, new Instance(tag.Name, null));
 		Expression<Func<Value, Value>> identity = static value => value;
 		Operation constructor = new NativeOperation([], tag, root);
 		Parameter[] formals = [.. parameters.Select(parameter => new Parameter(parameter.Name, scope.TryRead(parameter.Tag, out Class? known) ? known.Tag : throw new SymbolNotFoundIssue(parameter.Tag.Name, "Type class", ~Position.Zero)))];
