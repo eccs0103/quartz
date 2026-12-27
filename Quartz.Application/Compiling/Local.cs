@@ -26,11 +26,3 @@ internal class Local(Expression slot, Class type)
 		return value.Frame.Statement(Expression.Assign(Slot, accepted.Content));
 	}
 }
-
-internal class ReadOnlyLocal(Expression slot, Class type, string name) : Local(slot, type)
-{
-	public override Typed Write(Typed value, Range<Position> range)
-	{
-		return value.Fail(new ImmutableAssignmentIssue(name, range));
-	}
-}

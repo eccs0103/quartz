@@ -51,19 +51,3 @@ internal class OperationBinder(Site site, Module scope) : CallSiteBinder
 		return Scope.TryRead(tags[0], out Class? type) && type.Prototype.TryRead(new Tag(Site.Name, tags), out operation);
 	}
 }
-
-internal class SpreadBinder(Site site, Module scope) : OperationBinder(site, scope)
-{
-	protected override Expression Miss(ParameterExpression receiver, Value value, Tag[] tags)
-	{
-		return receiver;
-	}
-}
-
-internal class OperatorBinder(Site site, Module scope) : OperationBinder(site, scope)
-{
-	protected override Expression Miss(ParameterExpression receiver, Value value, Tag[] tags)
-	{
-		return Expression.Throw(Expression.Constant(new NoMatchingOverloadIssue(Site.Name, [.. tags.Skip(1).Select(tag => tag.Describe(Scope))], Site.Miss)), typeof(Value));
-	}
-}
