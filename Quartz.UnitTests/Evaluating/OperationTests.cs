@@ -44,6 +44,16 @@ public sealed class OperationTests
 		Script.Run($"{Imports}Developer() {{\nstatic add(left Number, right Number) Number return left + right;\nstatic main() Null Console.write(this.add(2, 3));\n}}").ShouldPrint("5");
 	}
 
+	[Theory]
+	[InlineData("result Number : Step.number(\"left\") + Step.number(\"right\");", "left", "right")]
+	[InlineData("Step.box(\"target\").take(Step.number(\"first\"), Step.number(\"second\"));", "target", "first", "second")]
+	[InlineData("result Number : Step.list(\"list\")[Step.number(\"index\")];", "list", "index")]
+	[InlineData("Step.list(\"list\")[Step.number(\"index\")] : Step.number(\"value\");", "list", "index", "value")]
+	public void Expression_RunsLeftToRight(string statement, params string[] lines)
+	{
+		Script.Run($"{Imports}Step() {{\nstatic make() Step return this();\nstatic box(name String) Step {{ Console.write(name); return Step.make(); }}\nstatic number(name String) Number {{ Console.write(name); return 0; }}\nstatic list(name String) MutableArray<Number> {{ Console.write(name); return MutableArray<Number>.filled(1, 0); }}\ntake(first Number, second Number) Null {{ }}\n}}\nDeveloper() {{\nstatic main() Null {{ {statement} }}\n}}").ShouldPrint(lines);
+	}
+
 	[Fact]
 	public void Operation_DeclaredAfterMain_IsCallable()
 	{

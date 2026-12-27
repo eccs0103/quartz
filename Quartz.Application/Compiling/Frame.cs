@@ -126,7 +126,7 @@ internal class Frame(Module scope, Frame? parent) : Container<string, Local>(sco
 			return callee.Dispatch(new OperatorBinder(new Site(name, range, position), Scope), arguments);
 		}
 		Tag[] tags = [.. arguments.Select(argument => argument.Type.Tag)];
-		if (!@operator.TryRead(new Tag(@operator.Name, tags), out Operation? operation)) return Throw(new NoMatchingOverloadIssue(name, [.. tags.Select(tag => tag.Describe(Scope))], position));
+		if (!@operator.TryRead(new Tag(@operator.Name, tags), out Operation? operation)) return Block(arguments).Fail(new NoMatchingOverloadIssue(name, [.. tags.Select(tag => tag.Describe(Scope))], position));
 		return Call(operation, arguments, range);
 	}
 
@@ -151,11 +151,6 @@ internal class Frame(Module scope, Frame? parent) : Container<string, Local>(sco
 	{
 		Local variable = Declare(name, type, true);
 		return variable.Initialize(value);
-	}
-
-	public Typed Sequence(IEnumerable<Typed> before, Typed last)
-	{
-		return last with { Content = Expression.Block([.. before.Select(item => item.Content), last.Content]) };
 	}
 
 	public Typed Constant(Tag tag, object value)

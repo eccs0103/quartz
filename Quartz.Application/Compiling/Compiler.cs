@@ -68,23 +68,20 @@ internal class Compiler(Runtime runtime, Module module) : IVisitor<Frame, Typed>
 
 	public Typed Visit(Frame frame, AssignmentNode node)
 	{
-		Typed value = node.Value.Accept(this, frame);
 		Node nodeTarget = node.Target;
-		if (nodeTarget is IdentifierNode nodeIdentifier) return frame.Write(nodeIdentifier.Name, value, nodeIdentifier.Range);
+		if (nodeTarget is IdentifierNode nodeIdentifier) return frame.Write(nodeIdentifier.Name, node.Value.Accept(this, frame), nodeIdentifier.Range);
 		if (nodeTarget is IndexNode nodeIndex)
 		{
-			Local held = frame.Allocate(value.Type);
 			Typed target = nodeIndex.Target.Accept(this, frame);
 			Typed index = nodeIndex.Index.Accept(this, frame);
-			return frame.Sequence([held.Initialize(value)], target.Call(new Site(Operators.Indexer, node.Range), [index, held.Read(frame)]));
+			return target.Call(new Site(Operators.Indexer, node.Range), [index, node.Value.Accept(this, frame)]);
 		}
 		if (nodeTarget is FieldNode nodeField)
 		{
-			Local held = frame.Allocate(value.Type);
 			Typed target = nodeField.Target.Accept(this, frame).Unwrap();
-			return frame.Sequence([held.Initialize(value)], target.WriteMember(nodeField.Member, held.Read(frame), node.Range));
+			return target.WriteMember(nodeField.Member, node.Value.Accept(this, frame), node.Range);
 		}
-		return value.Fail(new AssignmentTargetIssue(nodeTarget.Range));
+		return frame.Throw(new AssignmentTargetIssue(nodeTarget.Range));
 	}
 
 	public Typed Visit(Frame frame, ArrayNode node)
@@ -101,23 +98,20 @@ internal class Compiler(Runtime runtime, Module module) : IVisitor<Frame, Typed>
 
 	public Typed Visit(Frame frame, InvocationNode node)
 	{
-		Typed[] values = [.. node.Arguments.Select(argument => argument.Accept(this, frame).Unwrap())];
-		Local[] held = [.. values.Select(value => frame.Allocate(value.Type))];
-		IEnumerable<Typed> initializations = held.Zip(values, (local, value) => local.Initialize(value));
-		Typed[] arguments = [.. held.Select(local => local.Read(frame))];
+		Typed[] arguments = [.. node.Arguments.Select(argument => argument.Accept(this, frame).Unwrap())];
 		if (node.Target is FieldNode nodeField)
 		{
 			Typed target = nodeField.Target.Accept(this, frame).Unwrap();
-			return frame.Sequence(initializations, target.CallStatic(new Site(nodeField.Member.Name, node.Range), arguments));
+			return target.CallStatic(new Site(nodeField.Member.Name, node.Range), arguments);
 		}
 		if (node.Target is IdentifierNode nodeIdentifier)
 		{
-			if (!(nodeIdentifier is TemplateNode) && !frame.IsVisible(nodeIdentifier.Name)) return frame.Sequence(initializations, frame.Throw(new SymbolNotFoundIssue(nodeIdentifier.Name, Types.Type, nodeIdentifier.Range)));
+			if (!(nodeIdentifier is TemplateNode) && !frame.IsVisible(nodeIdentifier.Name)) return frame.Throw(new SymbolNotFoundIssue(nodeIdentifier.Name, Types.Type, nodeIdentifier.Range));
 			Typed designator = nodeIdentifier.Accept(this, frame);
-			if (!designator.TryReadClass(out Class? type)) return frame.Sequence(initializations, designator.Fail(new SymbolNotFoundIssue(nodeIdentifier.Name, Types.Type, nodeIdentifier.Range)));
-			return frame.Sequence(initializations, frame.Construct(type, arguments, node));
+			if (!designator.TryReadClass(out Class? type)) return designator.Fail(new SymbolNotFoundIssue(nodeIdentifier.Name, Types.Type, nodeIdentifier.Range));
+			return frame.Construct(type, arguments, node);
 		}
-		return frame.Sequence(initializations, frame.Throw(new NotCallableIssue($"{node.Target}", node.Target.Range)));
+		return frame.Throw(new NotCallableIssue($"{node.Target}", node.Target.Range));
 	}
 
 	public Typed Visit(Frame frame, FieldNode node)
