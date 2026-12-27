@@ -30,7 +30,7 @@ public class BinaryOperatorNode(IdentifierNode @operator, Node left, Node right,
 		string left = Format(binary.Left, current);
 		string right = Format(binary.Right, current);
 		string result = $"{left} {binary.Operator} {right}";
-		if (current < target) return $"{Brackets.OpenParen}{result}{Brackets.CloseParen}";
+		if (current < target) return $"{Brackets.OpenParenthesis}{result}{Brackets.CloseParenthesis}";
 		return result;
 	}
 

@@ -12,7 +12,7 @@ public class Parser
 {
 	private static Dictionary<string, string> Brackets { get; } = new()
 	{
-		{ Definitions.Brackets.OpenParen, Definitions.Brackets.CloseParen },
+		{ Definitions.Brackets.OpenParenthesis, Definitions.Brackets.CloseParenthesis },
 		{ Definitions.Brackets.OpenBrace, Definitions.Brackets.CloseBrace },
 		{ Definitions.Brackets.OpenBracket, Definitions.Brackets.CloseBracket },
 	};
@@ -114,7 +114,7 @@ public class Parser
 				members = statics;
 				subwalker.Index++;
 			}
-			if (subwalker.Peek(out Token? token6, 1) && token6.Represents(Types.Bracket, Definitions.Brackets.OpenParen))
+			if (subwalker.Peek(out Token? token6, 1) && token6.Represents(Types.Bracket, Definitions.Brackets.OpenParenthesis))
 			{
 				members.Add(ParseOperation(subwalker));
 				continue;
@@ -145,7 +145,7 @@ public class Parser
 
 	private ParameterNode[] ParseFormals(Walker walker, IdentifierNode identifier)
 	{
-		if (!walker.Peek(out Token? token) || !token.Represents(Types.Bracket, Definitions.Brackets.OpenParen)) throw new ExpectedIssue(Definitions.Brackets.OpenParen, ~identifier.Range.End);
+		if (!walker.Peek(out Token? token) || !token.Represents(Types.Bracket, Definitions.Brackets.OpenParenthesis)) throw new ExpectedIssue(Definitions.Brackets.OpenParenthesis, ~identifier.Range.End);
 		string open = token.Value;
 		if (!Brackets.TryGetValue(open, out string? close)) throw new UnmatchedBracketIssue(open, token.Range);
 		Walker subwalker = walker.GetSubwalker(open, close);
@@ -274,7 +274,7 @@ public class Parser
 		if (!walker.Peek(out Token? token1) || !token1.Represents(Types.Keyword, Definitions.Keywords.If)) throw new ExpectedIssue(Definitions.Keywords.If, walker.RangePosition);
 		walker.Index++;
 
-		if (!walker.Peek(out Token? token2) || !token2.Represents(Types.Bracket, Definitions.Brackets.OpenParen)) throw new ExpectedIssue(Definitions.Brackets.OpenParen, ~token1.Range.End);
+		if (!walker.Peek(out Token? token2) || !token2.Represents(Types.Bracket, Definitions.Brackets.OpenParenthesis)) throw new ExpectedIssue(Definitions.Brackets.OpenParenthesis, ~token1.Range.End);
 		string open = token2.Value;
 		if (!Brackets.TryGetValue(open, out string? close)) throw new UnmatchedBracketIssue(open, token2.Range);
 		Walker subwalker = walker.GetSubwalker(open, close);
@@ -294,7 +294,7 @@ public class Parser
 		if (!walker.Peek(out Token? token1) || !token1.Represents(Types.Keyword, Definitions.Keywords.While)) throw new ExpectedIssue(Definitions.Keywords.While, walker.RangePosition);
 		walker.Index++;
 
-		if (!walker.Peek(out Token? token2) || !token2.Represents(Types.Bracket, Definitions.Brackets.OpenParen)) throw new ExpectedIssue(Definitions.Brackets.OpenParen, ~token1.Range.End);
+		if (!walker.Peek(out Token? token2) || !token2.Represents(Types.Bracket, Definitions.Brackets.OpenParenthesis)) throw new ExpectedIssue(Definitions.Brackets.OpenParenthesis, ~token1.Range.End);
 		string open = token2.Value;
 		if (!Brackets.TryGetValue(open, out string? close)) throw new UnmatchedBracketIssue(open, token2.Range);
 		Walker subwalker = walker.GetSubwalker(open, close);
@@ -310,7 +310,7 @@ public class Parser
 		if (!walker.Peek(out Token? token1) || !token1.Represents(Types.Keyword, Definitions.Keywords.For)) throw new ExpectedIssue(Definitions.Keywords.For, walker.RangePosition);
 		walker.Index++;
 
-		if (!walker.Peek(out Token? token2) || !token2.Represents(Types.Bracket, Definitions.Brackets.OpenParen)) throw new ExpectedIssue(Definitions.Brackets.OpenParen, ~token1.Range.End);
+		if (!walker.Peek(out Token? token2) || !token2.Represents(Types.Bracket, Definitions.Brackets.OpenParenthesis)) throw new ExpectedIssue(Definitions.Brackets.OpenParenthesis, ~token1.Range.End);
 		string open = token2.Value;
 		if (!Brackets.TryGetValue(open, out string? close)) throw new UnmatchedBracketIssue(open, token2.Range);
 		Walker subwalker = walker.GetSubwalker(open, close);
@@ -464,7 +464,7 @@ public class Parser
 	private Node ParsePrimary(Walker walker)
 	{
 		Node node = ParseAtomic(walker);
-		while (walker.Peek(out Token? token) && (token.Represents(Types.Operator, Definitions.Operators.Dot) || token.Represents(Types.Bracket, Definitions.Brackets.OpenParen) || token.Represents(Types.Bracket, Definitions.Brackets.OpenBracket))) node = ParsePostfix(walker, node);
+		while (walker.Peek(out Token? token) && (token.Represents(Types.Operator, Definitions.Operators.Dot) || token.Represents(Types.Bracket, Definitions.Brackets.OpenParenthesis) || token.Represents(Types.Bracket, Definitions.Brackets.OpenBracket))) node = ParsePostfix(walker, node);
 		return node;
 	}
 
@@ -504,7 +504,7 @@ public class Parser
 		case Types.Bracket:
 		{
 			if (token1.Represents(Definitions.Brackets.Quote)) return ParseString(walker);
-			if (token1.Represents(Definitions.Brackets.OpenParen))
+			if (token1.Represents(Definitions.Brackets.OpenParenthesis))
 			{
 				string open = token1.Value;
 				if (!Brackets.TryGetValue(open, out string? close)) throw new UnmatchedBracketIssue(open, token1.Range);
@@ -644,7 +644,7 @@ public class Parser
 
 			return new FieldNode(node, member, node.Range >> member.Range);
 		}
-		if (token1.Represents(Types.Bracket, Definitions.Brackets.OpenParen)) return ParseInvocation(walker, node);
+		if (token1.Represents(Types.Bracket, Definitions.Brackets.OpenParenthesis)) return ParseInvocation(walker, node);
 		if (token1.Represents(Types.Bracket, Definitions.Brackets.OpenBracket))
 		{
 			string open = token1.Value;
@@ -670,7 +670,7 @@ public class Parser
 
 	private InvocationNode ParseInvocation(Walker walker, Node target)
 	{
-		if (!walker.Peek(out Token? token1) || !token1.Represents(Types.Bracket, Definitions.Brackets.OpenParen)) throw new ExpectedIssue(Definitions.Brackets.OpenParen, ~target.Range.End);
+		if (!walker.Peek(out Token? token1) || !token1.Represents(Types.Bracket, Definitions.Brackets.OpenParenthesis)) throw new ExpectedIssue(Definitions.Brackets.OpenParenthesis, ~target.Range.End);
 		string open = token1.Value;
 		if (!Brackets.TryGetValue(open, out string? close)) throw new UnmatchedBracketIssue(open, token1.Range);
 		Walker subwalker = walker.GetSubwalker(open, close);

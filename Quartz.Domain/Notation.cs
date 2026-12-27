@@ -25,7 +25,7 @@ public static class Notation
 
 	public static string Parameters<T>(IEnumerable<T> parameters)
 	{
-		return $"{Brackets.OpenParen}{List(parameters)}{Brackets.CloseParen}";
+		return $"{Brackets.OpenParenthesis}{List(parameters)}{Brackets.CloseParenthesis}";
 	}
 
 	public static string Operator(string name)

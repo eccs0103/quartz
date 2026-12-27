@@ -11,8 +11,8 @@ public class IfStatementNode(Node condition, Node then, Node? @else, Range<Posit
 
 	public override string ToString()
 	{
-		if (Else == null) return $"{Keywords.If} {Brackets.OpenParen}{Condition}{Brackets.CloseParen} {Then}";
-		return $"{Keywords.If} {Brackets.OpenParen}{Condition}{Brackets.CloseParen} {Then} {Keywords.Else} {Else}";
+		if (Else == null) return $"{Keywords.If} {Brackets.OpenParenthesis}{Condition}{Brackets.CloseParenthesis} {Then}";
+		return $"{Keywords.If} {Brackets.OpenParenthesis}{Condition}{Brackets.CloseParenthesis} {Then} {Keywords.Else} {Else}";
 	}
 
 	public override TReturn Accept<TContext, TReturn>(IVisitor<TContext, TReturn> visitor, TContext context)

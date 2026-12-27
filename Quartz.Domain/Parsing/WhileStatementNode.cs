@@ -10,7 +10,7 @@ public class WhileStatementNode(Node condition, Node body, Range<Position> range
 
 	public override string ToString()
 	{
-		return $"{Keywords.While} {Brackets.OpenParen}{Condition}{Brackets.CloseParen} {Body}";
+		return $"{Keywords.While} {Brackets.OpenParenthesis}{Condition}{Brackets.CloseParenthesis} {Body}";
 	}
 
 	public override TReturn Accept<TContext, TReturn>(IVisitor<TContext, TReturn> visitor, TContext context)

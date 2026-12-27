@@ -93,8 +93,8 @@ public static class Definitions
 
 	public static class Brackets
 	{
-		public const string OpenParen = "(";
-		public const string CloseParen = ")";
+		public const string OpenParenthesis = "(";
+		public const string CloseParenthesis = ")";
 		public const string OpenBrace = "{";
 		public const string CloseBrace = "}";
 		public const string OpenAngle = "<";

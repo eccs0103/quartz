@@ -12,7 +12,7 @@ public class ForStatementNode(IdentifierNode identifier, TagNode tag, Node colle
 
 	public override string ToString()
 	{
-		return $"{Keywords.For} {Brackets.OpenParen}{Identifier} {Tag} {Keywords.In} {Collection}{Brackets.CloseParen} {Body}";
+		return $"{Keywords.For} {Brackets.OpenParenthesis}{Identifier} {Tag} {Keywords.In} {Collection}{Brackets.CloseParenthesis} {Body}";
 	}
 
 	public override TReturn Accept<TContext, TReturn>(IVisitor<TContext, TReturn> visitor, TContext context)
