@@ -3,10 +3,10 @@ using Quartz.Shared.Helpers;
 
 namespace Quartz.Domain.Evaluating;
 
-public class Module(string name, string source, Module? parent) : Container(name), IContainer<string, Module>, IContainer<string, Template>, IContainer<Tag, Class>
+public class Module(string name, string source, Module? parent) : Container<string, Variable>(name), IContainer<string, Module>, IContainer<string, Template>, IContainer<Tag, Class>
 {
 	public string Source { get; } = source;
-	protected override Container? Layer => parent;
+	protected override Module? Layer => parent;
 
 	public Module(string name, Module? parent) : this(name, name, parent)
 	{
@@ -14,34 +14,36 @@ public class Module(string name, string source, Module? parent) : Container(name
 
 	public bool TryRegister(string name, Module module)
 	{
-		return TryRegisterValue(name, Value.Module(module));
+		return TryRegisterItem(name, new Variable(name, Value.Module(module)));
 	}
 
 	public bool TryRead(string name, [NotNullWhen(true)] out Module? module)
 	{
-		return TryReadValue(name, out module);
+		module = null;
+		return TryReadItem(name, out Variable? variable) && variable.TryRead(out module);
 	}
 
 	public bool TryRegister(string name, Template template)
 	{
-		return TryRegisterValue(name, Value.Template(template));
+		return TryRegisterItem(name, new Variable(name, Value.Template(template)));
 	}
 
 	public bool TryRead(string name, [NotNullWhen(true)] out Template? template)
 	{
-		return TryReadValue(name, out template);
+		template = null;
+		return TryReadItem(name, out Variable? variable) && variable.TryRead(out template);
 	}
 
 	public bool TryRegister(string name, Class type)
 	{
-		return TryRegisterValue(name, Value.Type(type));
+		return TryRegisterItem(name, new Variable(name, Value.Type(type)));
 	}
 
 	public bool TryRead(Tag tag, [NotNullWhen(true)] out Class? type)
 	{
 		type = tag.Class;
-		if (type != null || TryReadValue(tag.Name, out type)) return true;
-		if (!TryReadValue(tag.Symbol, out Template? template)) return false;
+		if (type != null || TryReadItem(tag.Name, out Variable? variable) && variable.TryRead(out type)) return true;
+		if (!TryRead(tag.Symbol, out Template? template)) return false;
 		Class[] arguments = new Class[tag.Arguments.Length];
 		for (int index = 0; index < arguments.Length; index++)
 		{

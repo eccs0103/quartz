@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using Quartz.Domain.Exceptions.Semantic;
 using Quartz.Shared.Helpers;
 
@@ -9,6 +10,18 @@ public class Variable(string name, Tag tag, Value value, bool mutable)
 	public Tag Tag { get; } = tag;
 	public Value Value { get; private set; } = value;
 	public bool Mutable { get; } = mutable;
+
+	public Variable(string name, Value value) : this(name, value.Tag, value, false)
+	{
+	}
+
+	public bool TryRead<T>([NotNullWhen(true)] out T? content)
+		where T : class
+	{
+		content = null;
+		if (Value is Value<T> typed) content = typed.Content;
+		return content != null;
+	}
 
 	public void Assign(Value newValue, Module scope, Range<Position> range)
 	{

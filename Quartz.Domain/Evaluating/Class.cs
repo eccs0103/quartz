@@ -2,7 +2,7 @@ using System.Diagnostics.CodeAnalysis;
 
 namespace Quartz.Domain.Evaluating;
 
-public class Class(Tag tag, Lazy<Class?> @base, Type representation, Module scope) : Container(tag.Name), IContainer<Tag, Operation>, IContainer<string, Variable>
+public class Class(Tag tag, Lazy<Class?> @base, Type representation, Module scope) : Container<string, Variable>(tag.Name), IContainer<Tag, Operation>, IContainer<string, Variable>
 {
 	public Tag Tag => new(tag, this);
 	public Class? Base => @base.Value;
@@ -17,12 +17,14 @@ public class Class(Tag tag, Lazy<Class?> @base, Type representation, Module scop
 
 	public bool TryRegister(string name, Operation operation)
 	{
-		return TryRegisterOverload(name, operation, scope);
+		TryRegisterItem(name, new Variable(name, Value.Function(new Operator(name, scope))));
+		return TryReadItem(name, out Variable? variable) && variable.TryRead(out Operator? @operator) && @operator.TryRegister(operation.Name, operation);
 	}
 
 	public bool TryRead(Tag tag, [NotNullWhen(true)] out Operation? operation)
 	{
-		return TryReadOverload(tag, out operation);
+		operation = null;
+		return TryReadItem(tag.Symbol, out Variable? variable) && variable.TryRead(out Operator? @operator) && @operator.TryRead(tag, out operation);
 	}
 
 	public bool TryRegister(string name, Variable variable)
@@ -32,7 +34,7 @@ public class Class(Tag tag, Lazy<Class?> @base, Type representation, Module scop
 
 	public bool TryRead(string name, [NotNullWhen(true)] out Variable? variable)
 	{
-		return TryReadVariable(name, out variable);
+		return TryReadItem(name, out variable) && !variable.TryRead(out Operator? _);
 	}
 
 	public bool Inherits(Class target)

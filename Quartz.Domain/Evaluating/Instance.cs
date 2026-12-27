@@ -2,7 +2,7 @@ using System.Diagnostics.CodeAnalysis;
 
 namespace Quartz.Domain.Evaluating;
 
-public class Instance(string name, Value? parent) : Container(name), IContainer<string, Variable>
+public class Instance(string name, Value? parent) : Container<string, Variable>(name), IContainer<string, Variable>
 {
 	public Value? Parent { get; } = parent;
 
@@ -13,6 +13,6 @@ public class Instance(string name, Value? parent) : Container(name), IContainer<
 
 	public bool TryRead(string name, [NotNullWhen(true)] out Variable? variable)
 	{
-		return TryReadVariable(name, out variable);
+		return TryReadItem(name, out variable);
 	}
 }
