@@ -192,16 +192,16 @@ public abstract class Value(Tag tag, object content)
 		return variable;
 	}
 
-	public Value RunOperation(string name, Value[] arguments, Module location, Range<Position> range)
+	public Value RunOperation(string name, Value[] arguments, Module scope, Range<Position> range)
 	{
 		// Not uniform: indexed loop instead of a Select spread, −19% allocations and −13% evaluate time per operation call.
 		Tag[] tags = new Tag[arguments.Length + 1];
 		tags[0] = Tag;
 		for (int index = 0; index < arguments.Length; index++) tags[index + 1] = arguments[index].Tag;
-		if (!location.TryRead(Tag, out Class? type)) throw new SymbolNotFoundIssue(Tag.Name, "Type class", range);
+		if (!scope.TryRead(Tag, out Class? type)) throw new SymbolNotFoundIssue(Tag.Name, "Type class", range);
 
-		if (!type.Prototype.TryRead(new Tag(name, tags), out Operation? operation)) throw new NoMatchingOverloadIssue($"{Tag.Name}.{name}", [.. tags.Skip(1).Select(tag => tag.Describe(location))], range);
-		return operation.Invoke([this, .. arguments], location, range);
+		if (!type.Prototype.TryRead(new Tag(name, tags), out Operation? operation)) throw new NoMatchingOverloadIssue($"{Tag.Name}.{name}", [.. tags.Skip(1).Select(tag => tag.Describe(scope))], range);
+		return operation.Invoke([this, .. arguments], scope, range);
 	}
 }
 

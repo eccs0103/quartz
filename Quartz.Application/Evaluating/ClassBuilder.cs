@@ -41,7 +41,7 @@ internal class ClassBuilder
 		if (!Type.Prototype.TryRegister(name, operation)) throw new SymbolAlreadyDeclaredIssue($"{name}{Notation.Parameters(parameters.Select(parameter => parameter.Tag))}", ~Position.Zero);
 	}
 
-	public void DeclareNative<TThis, TOther, TResult>(string name, Parameter[] parameters, Tag result, Expression<Func<TThis, TOther, TResult>> body)
+	public void DeclareNative<TThis, TFirst, TResult>(string name, Parameter[] parameters, Tag result, Expression<Func<TThis, TFirst, TResult>> body)
 	{
 		Operation operation = new NativeOperation([new Parameter(Keywords.This, Type.Tag), .. parameters], result, body);
 		if (!Type.Prototype.TryRegister(name, operation)) throw new SymbolAlreadyDeclaredIssue($"{name}{Notation.Parameters(parameters.Select(parameter => parameter.Tag))}", ~Position.Zero);

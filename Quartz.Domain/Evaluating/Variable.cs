@@ -23,10 +23,10 @@ public class Variable(string name, Tag tag, Value value, bool mutable)
 		return content != null;
 	}
 
-	public void Assign(Value newValue, Module scope, Range<Position> range)
+	public void Assign(Value value, Module scope, Range<Position> range)
 	{
 		if (!Mutable) throw new ImmutableAssignmentIssue(Name, range);
-		if (!Tag.Accepts(newValue.Tag, scope)) throw new TypeMismatchIssue(Tag.Describe(scope), newValue.Tag.Describe(scope), range);
-		Value = newValue;
+		if (!Tag.Accepts(value.Tag, scope)) throw new TypeMismatchIssue(Tag.Describe(scope), value.Tag.Describe(scope), range);
+		Value = value;
 	}
 }
