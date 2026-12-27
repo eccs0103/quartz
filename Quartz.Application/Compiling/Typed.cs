@@ -110,7 +110,7 @@ internal record Typed(Expression Content, Class Type, Frame Frame)
 		return Frame.Call(operation, arguments, site.Range);
 	}
 
-	public Typed Member(IdentifierNode member)
+	public Typed ReadMember(IdentifierNode member)
 	{
 		if (!Frame.TryReadBody(out Body? body)) throw new InvalidOperationException("Member outside an operation.");
 		Expression variable = Expression.Call(Box(), new Func<IdentifierNode, Class, Variable>(Value.Null.ReadData).Method, Expression.Constant(member), Expression.Constant(body.Type));

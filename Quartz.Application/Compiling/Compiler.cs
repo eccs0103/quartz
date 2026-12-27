@@ -123,7 +123,7 @@ internal class Compiler(Runtime runtime, Module module) : IVisitor<Frame, Typed>
 	public Typed Visit(Frame frame, FieldNode node)
 	{
 		Typed target = node.Target.Accept(this, frame).Unwrap();
-		return target.Member(node.Member);
+		return target.ReadMember(node.Member);
 	}
 
 	public Typed Visit(Frame frame, UnaryOperatorNode node)
