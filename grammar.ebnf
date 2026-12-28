@@ -28,13 +28,13 @@ Statement
 	| Block
 	| IfStatement
 	| WhileStatement
-	| ForStatement
-	| ReturnStatement
-	| ThrowStatement;
+	| ForStatement;
 
 SimpleStatement
 	= BreakStatement
 	| ContinueStatement
+	| ReturnStatement
+	| ThrowStatement
 	| Data
 	| Assignment
 	| Expression;
@@ -67,10 +67,10 @@ Tag
 	= Identifier, [ Template ], [ "?" ];
 
 ReturnStatement
-	= "return", [ Expression ], ";";
+	= "return", [ Expression ];
 
 ThrowStatement
-	= "throw", Expression, ";";
+	= "throw", Expression;
 
 Expression
 	= Disjunction;

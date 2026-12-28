@@ -189,8 +189,6 @@ public class Parser
 
 		if (token1.Represents(Types.Keyword, Definitions.Keywords.While)) return ParseWhileStatement(walker);
 		if (token1.Represents(Types.Keyword, Definitions.Keywords.For)) return ParseForStatement(walker);
-		if (token1.Represents(Types.Keyword, Definitions.Keywords.Return)) return ParseReturnStatement(walker);
-		if (token1.Represents(Types.Keyword, Definitions.Keywords.Throw)) return ParseThrowStatement(walker);
 
 		if (token1.Represents(Types.Bracket, Definitions.Brackets.OpenBrace)) return ParseBlock(walker);
 
@@ -208,6 +206,8 @@ public class Parser
 
 		if (token1.Represents(Types.Keyword, Definitions.Keywords.Break)) return ParseBreakStatement(walker);
 		if (token1.Represents(Types.Keyword, Definitions.Keywords.Continue)) return ParseContinueStatement(walker);
+		if (token1.Represents(Types.Keyword, Definitions.Keywords.Return)) return ParseReturnStatement(walker);
+		if (token1.Represents(Types.Keyword, Definitions.Keywords.Throw)) return ParseThrowStatement(walker);
 
 		if (token1.Represents(Types.Identifier) && walker.Peek(out Token? token2, 1) && token2.Represents(Types.Identifier)) return ParseData(walker);
 
@@ -347,19 +347,11 @@ public class Parser
 		if (!walker.Peek(out Token? token1) || !token1.Represents(Types.Keyword, Definitions.Keywords.Return)) throw new ExpectedIssue(Definitions.Keywords.Return, walker.RangePosition);
 		walker.Index++;
 
-		if (walker.Peek(out Token? token2) && token2.Represents(Types.Separator, Definitions.Separators.Semicolon))
-		{
-			walker.Index++;
-			return new ReturnStatementNode(null, token1.Range >> token2.Range);
-		}
+		if (walker.Peek(out Token? token2) && token2.Represents(Types.Separator, Definitions.Separators.Semicolon)) return new ReturnStatementNode(null, token1.Range);
 
 		Node expression = ParseExpression(walker);
 
-		if (!walker.Peek(out Token? token3)) throw new ExpectedIssue(Definitions.Separators.Semicolon, ~walker.RangePosition.End);
-		if (!token3.Represents(Types.Separator, Definitions.Separators.Semicolon)) throw new ExpectedIssue(Definitions.Separators.Semicolon, token3.Range);
-		walker.Index++;
-
-		return new ReturnStatementNode(expression, token1.Range >> token3.Range);
+		return new ReturnStatementNode(expression, token1.Range >> expression.Range);
 	}
 
 	private ThrowStatementNode ParseThrowStatement(Walker walker)
@@ -369,11 +361,7 @@ public class Parser
 
 		Node expression = ParseExpression(walker);
 
-		if (!walker.Peek(out Token? token2)) throw new ExpectedIssue(Definitions.Separators.Semicolon, ~walker.RangePosition.End);
-		if (!token2.Represents(Types.Separator, Definitions.Separators.Semicolon)) throw new ExpectedIssue(Definitions.Separators.Semicolon, token2.Range);
-		walker.Index++;
-
-		return new ThrowStatementNode(expression, token1.Range >> token2.Range);
+		return new ThrowStatementNode(expression, token1.Range >> expression.Range);
 	}
 
 	private Node ParseExpression(Walker walker)
