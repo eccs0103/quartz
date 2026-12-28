@@ -197,7 +197,7 @@ Template(value Template) from Any() {
 	to_string() String;
 }
 
-Iterator(value Iterator) from Any() {
+Iterator() from Any() {
 	static range(maximum Number) Sequence<Number>;
 	static range(minimum Number, maximum Number) Sequence<Number>;
 	static range(minimum Character, maximum Character) Sequence<Character>;

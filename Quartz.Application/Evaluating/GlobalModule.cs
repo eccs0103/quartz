@@ -824,7 +824,7 @@ internal static class GlobalModule
 				return Value.String(value.Name);
 			});
 		});
-		module.DeclareClass(Types.Iterator, [], [new("value", new Tag(Types.Iterator))], Tag.Any, typeof(Value), static (type, _) =>
+		module.DeclareClass(Types.Iterator, [], [], Tag.Any, typeof(Value), static (type, _) =>
 		{
 			type.DeclareStatic("range", [new("maximum", Tag.Number)], new Tag(Types.Sequence, [Tag.Number]), static (arguments, scope, range) =>
 			{

@@ -126,7 +126,7 @@ public sealed class ProgramTests : IDisposable
 
 		run.Exit.ShouldBe(0);
 		run.Output.ShouldBe($"{Path.Combine(Folder, "global.header.qrz")}\n{Path.Combine(Folder, "environment.header.qrz")}\n{Path.Combine(Folder, "generators.header.qrz")}\n{Path.Combine(Folder, "containers.header.qrz")}\n");
-		File.ReadAllText(Path.Combine(Folder, "environment.header.qrz")).ShouldStartWith("Console(value Console) from Any() {\n");
+		File.ReadAllText(Path.Combine(Folder, "environment.header.qrz")).ShouldStartWith("Console() from Any() {\n");
 	}
 
 	[Fact]

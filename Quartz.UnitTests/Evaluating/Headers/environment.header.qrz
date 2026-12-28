@@ -1,24 +1,24 @@
-Console(value Console) from Any() {
+Console() from Any() {
 	static read() String;
 	static read(message String) String;
 	static write() Null;
 	static write(value Any) Null;
 }
 
-Entropy(value Entropy) from Any() {
+Entropy() from Any() {
 	static seed() Number;
 }
 
-Clock(value Clock) from Any() {
+Clock() from Any() {
 	static now() Number;
 }
 
-Process(value Process) from Any() {
+Process() from Any() {
 	static arguments() Array<String>;
 	static exit(code Number) Null;
 }
 
-File(value File) from Any() {
+File() from Any() {
 	static read(path String) String;
 	static write(path String, text String) Null;
 }

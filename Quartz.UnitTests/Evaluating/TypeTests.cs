@@ -104,6 +104,12 @@ public sealed class TypeTests
 		Script.Run($"{Imports}Meters(value Number) from Number(value) {{\nstatic of(value Number) Meters return this(value);\n}}\nDeveloper() {{\nstatic main() Null {{ length Meters : Meters.of(5); Console.write(length + 1); Console.write(1 + length); Console.write(length.clamp(0, 3)); }}\n}}").ShouldPrint("6", "6", "3");
 	}
 
+	[Fact]
+	public void Child_OfToolType_CanBeBuilt()
+	{
+		Script.Run("from \"environment\" use { Console };\nScreen() from Console() {\nstatic new() Screen return this();\nto_string() String return \"screen\";\n}\nDeveloper() {\nstatic main() Null {\nConsole.write(Screen.new());\n}\n}").ShouldPrint("screen");
+	}
+
 	[Theory]
 	[InlineData("_x Foo : 1;", 12)]
 	[InlineData("static _x Foo : 1;", 19)]

@@ -9,7 +9,7 @@ internal static class EnvironmentModule
 {
 	public static void Declare(ModuleBuilder module, Runtime runtime)
 	{
-		module.DeclareClass(Types.Console, [], [new("value", new Tag(Types.Console))], Tag.Any, typeof(Value), static (type, _) =>
+		module.DeclareClass(Types.Console, [], [], Tag.Any, typeof(Value), static (type, _) =>
 		{
 			type.DeclareStatic("read", [], Tag.String, static (arguments, scope, range) =>
 			{
@@ -38,21 +38,21 @@ internal static class EnvironmentModule
 				return Value.Null;
 			});
 		});
-		module.DeclareClass(Types.Entropy, [], [new("value", new Tag(Types.Entropy))], Tag.Any, typeof(Value), static (type, _) =>
+		module.DeclareClass(Types.Entropy, [], [], Tag.Any, typeof(Value), static (type, _) =>
 		{
 			type.DeclareStatic("seed", [], Tag.Number, static (arguments, scope, range) =>
 			{
 				return Value.Number(RandomNumberGenerator.GetInt32(int.MaxValue));
 			});
 		});
-		module.DeclareClass(Types.Clock, [], [new("value", new Tag(Types.Clock))], Tag.Any, typeof(Value), static (type, _) =>
+		module.DeclareClass(Types.Clock, [], [], Tag.Any, typeof(Value), static (type, _) =>
 		{
 			type.DeclareStatic("now", [], Tag.Number, static (arguments, scope, range) =>
 			{
 				return Value.Number(DateTimeOffset.UtcNow.ToUnixTimeMilliseconds());
 			});
 		});
-		module.DeclareClass(Types.Process, [], [new("value", new Tag(Types.Process))], Tag.Any, typeof(Value), (type, _) =>
+		module.DeclareClass(Types.Process, [], [], Tag.Any, typeof(Value), (type, _) =>
 		{
 			type.DeclareStatic("arguments", [], new Tag(Types.Array, [Tag.String]), (arguments, scope, range) =>
 			{
@@ -66,7 +66,7 @@ internal static class EnvironmentModule
 				return Value.Null;
 			});
 		});
-		module.DeclareClass(Types.File, [], [new("value", new Tag(Types.File))], Tag.Any, typeof(Value), static (type, _) =>
+		module.DeclareClass(Types.File, [], [], Tag.Any, typeof(Value), static (type, _) =>
 		{
 			type.DeclareStatic("read", [new("path", Tag.String)], Tag.String, static (arguments, scope, range) =>
 			{
