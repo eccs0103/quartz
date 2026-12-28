@@ -99,6 +99,15 @@ public sealed class TypeTests
 		Script.Run($"{Imports}Integer(value Number) from Number(value) {{\nstatic of(value Number) Integer return this(value);\nto_string() String return \"integer\";\n}}\nDeveloper() {{\nstatic main() Null {{ number Number : Integer.of(3); Console.write(number.to_string()); }}\n}}").ShouldPrint("integer");
 	}
 
+	[Theory]
+	[InlineData("Console.write(Foo.name());")]
+	[InlineData("item Type : Foo;\nConsole.write(item.name());")]
+	[InlineData("item Any : Foo;\nConsole.write(item.name());")]
+	public void StaticOperation_OfTypeValue_IsFoundForEveryDeclaration(string code)
+	{
+		Script.Run($"{Imports}Foo() {{\nstatic name() String return \"static name\";\n}}\nDeveloper() {{\nstatic main() Null {{\n{code}\n}}\n}}").ShouldPrint("static name");
+	}
+
 	// Native may never stand in the way of a language feature. When a new feature turns this red, fix how a call finds its operation; if that cannot be done, the operations it breaks become boxed.
 	[Theory]
 	[InlineData("Number", "7", "true")]

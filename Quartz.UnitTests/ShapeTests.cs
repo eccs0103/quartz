@@ -109,6 +109,14 @@ public class ShapeTests
 		Assert.Empty(found);
 	}
 
+	// Early and late calls ask the same Site: two searches for one call gave two answers, by how the data was declared.
+	[Fact]
+	public void Calls_AreSearchedOnlyInSites()
+	{
+		IEnumerable<string> found = Directory.GetFiles(Path.Combine(AppContext.BaseDirectory, "Compiling"), "*.cs").Where(path => File.ReadAllText(path).Contains("out Operation? ")).Select(path => Path.GetFileName(path)).Order();
+		Assert.Equal(["ConstructorSite.cs", "Site.cs", "SpreadSite.cs"], found);
+	}
+
 	[Fact]
 	public void Contributing_IsOneTable()
 	{

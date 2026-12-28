@@ -28,6 +28,12 @@ internal class Emitter(Module scope)
 		return type.Representation;
 	}
 
+	public Typed Call(Site site, Typed[] values)
+	{
+		if (values.All(value => value.IsKnown)) return site.Resolve(values, this);
+		return new Typed(Expression.Dynamic(new SiteBinder(site, Scope), typeof(Value), values.Select(value => value.Box())), Any, this);
+	}
+
 	public Typed Call(Operation operation, Typed[] arguments, Range<Position> range)
 	{
 		if (!(operation is NativeOperation native))

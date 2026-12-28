@@ -15,6 +15,7 @@ internal record Typed(Expression Content, Class Type, Emitter Emitter)
 	private static Expression<Func<Value, bool>> Truth { get; } = value => value.Tag.Name == Types.Boolean && value.Unbox<bool>();
 
 	private bool IsExact => Emitter.IsExact(Type);
+	public bool IsKnown => IsExact && (Type.Name != Types.Type || TryReadClass(out Class? _));
 
 	public bool TryReadClass([NotNullWhen(true)] out Class? type)
 	{
@@ -100,21 +101,7 @@ internal record Typed(Expression Content, Class Type, Emitter Emitter)
 
 	public Typed Call(Site site, Typed[] arguments)
 	{
-		if (!IsExact || arguments.Any(argument => !argument.IsExact)) return Dispatch(new OperationBinder(site, Emitter.Scope), arguments);
-		Tag[] tags = [Type.Tag, .. arguments.Select(argument => argument.Type.Tag)];
-		string owner = Type.Name;
-		if (TryReadClass(out Class? type)) owner = type.Name;
-		if (!Type.Prototype.TryRead(new Tag(site.Name, tags), out Operation? operation)) return Emitter.Block([this, .. arguments]).Fail(site.Refuse(owner, [.. tags.Skip(1)], Emitter.Scope));
-		return Emitter.Call(operation, [this, .. arguments], site.Range);
-	}
-
-	public Typed CallStatic(Site site, Typed[] arguments)
-	{
-		if (!TryReadClass(out Class? owner)) return Call(site, arguments);
-		if (arguments.Any(argument => !argument.IsExact)) return Dispatch(new OperationBinder(site, Emitter.Scope), arguments);
-		Tag[] tags = [.. arguments.Select(argument => argument.Type.Tag)];
-		if (!owner.TryRead(new Tag(site.Name, tags), out Operation? operation)) return Call(site, arguments);
-		return Emitter.Call(operation, arguments, site.Range);
+		return Emitter.Call(site, [this, .. arguments]);
 	}
 
 	public Typed ReadMember(IdentifierNode member, Class context)
@@ -152,19 +139,5 @@ internal record Typed(Expression Content, Class Type, Emitter Emitter)
 	public Typed Branch(Typed then, Typed otherwise)
 	{
 		return Emitter.Statement(Expression.IfThenElse(IsTrue(), then.Content, otherwise.Content));
-	}
-
-	public Typed Spread(Range<Position> range)
-	{
-		Site site = new(Notation.Operator(Operators.Spread), range);
-		if (!IsExact) return Dispatch(new SpreadBinder(site, Emitter.Scope), []);
-		if (!Type.Prototype.TryRead(new Tag(site.Name, [Type.Tag]), out Operation? operation)) return this;
-		return Emitter.Call(operation, [this], site.Range);
-	}
-
-	public Typed Dispatch(OperationBinder binder, Typed[] arguments)
-	{
-		Expression call = Expression.Dynamic(binder, typeof(Value), [Box(), .. arguments.Select(argument => argument.Box())]);
-		return new Typed(call, Emitter.Any, Emitter);
 	}
 }

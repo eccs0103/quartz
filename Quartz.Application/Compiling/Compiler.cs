@@ -103,7 +103,7 @@ internal class Compiler(Runtime runtime, Module module) : IVisitor<Frame, Typed>
 		if (node.Target is FieldNode nodeField)
 		{
 			Typed target = nodeField.Target.Accept(this, frame).Unwrap();
-			return target.CallStatic(new Site(nodeField.Member.Name, node.Range), arguments);
+			return target.Call(new Site(nodeField.Member.Name, node.Range), arguments);
 		}
 		if (node.Target is IdentifierNode nodeIdentifier)
 		{
@@ -179,7 +179,7 @@ internal class Compiler(Runtime runtime, Module module) : IVisitor<Frame, Typed>
 	{
 		Typed tag = node.Tag.Accept(this, frame);
 		if (!tag.TryReadClass(out Class? type)) return tag;
-		Typed generator = node.Collection.Accept(this, frame).Spread(node.Range);
+		Typed generator = node.Collection.Accept(this, frame).Call(new SpreadSite(node.Range), []);
 		return generator.Hold((held) =>
 		{
 			Loop loop = frame.GetLoop();
