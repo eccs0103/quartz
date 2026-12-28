@@ -109,6 +109,22 @@ public class ShapeTests
 		Assert.Empty(found);
 	}
 
+	[Fact]
+	public void Contributing_IsOneTable()
+	{
+		string[] lines = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "CONTRIBUTING.md")).ReplaceLineEndings("\n").TrimEnd('\n').Split('\n');
+		Assert.Equal("# Contributing", lines[0]);
+		Assert.Equal(["", ""], [lines[1], lines[3]]);
+		Assert.Matches(@"^\| Shape +\| Test +\|$", lines[4]);
+		Assert.Matches(@"^\| -+ \| -+ \|$", lines[5]);
+		string[] rows = [.. lines.Skip(6)];
+		Assert.All(rows, row => Assert.Matches(@"^\| [^|]+\. +\| `\w+` +\|$", row));
+		string[] found = [.. rows.Select(row => row.Split('`')).Select(parts => parts[parts.Length - 2])];
+		IEnumerable<MethodInfo> tests = typeof(ShapeTests).Assembly.GetTypes().SelectMany(type => type.GetMethods(Declared)).Where(method => method.IsDefined(typeof(FactAttribute)));
+		Assert.Empty(found.Except(tests.Select(method => method.Name)));
+		Assert.Empty(tests.Where(method => method.DeclaringType == typeof(ShapeTests)).Select(method => method.Name).Except(found));
+	}
+
 	private static Type ReadType(string name)
 	{
 		return typeof(Interpreter).Assembly.GetTypes().Single(type => type.Name == name);

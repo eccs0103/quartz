@@ -1,17 +1,19 @@
 # Contributing
 
-## Shapes
+Quartz is built from a few shapes, and a new feature fits into them. When a test below is red, change the new code, not the test.
 
-Quartz is built from a few shapes. A new feature fits into them; it never bends one. `ShapeTests` checks the marked ones: when it is red, change the new code, not the test.
-
-| Shape                                                                                                                  | Checked                      |
-| ---------------------------------------------------------------------------------------------------------------------- | ---------------------------- |
-| Containers are folders, `Variable` and `Value` are files. A folder has a name and one `Layer`, and keeps nothing else. | `ShapeTests`                 |
-| A name that a layer does not hold is looked for in the next layer.                                                     | by eye                       |
-| A container registers and reads exactly the kinds that Quartz lets this type declare.                                  | `ShapeTests`                 |
-| `grammar.ebnf` is the source: each `Parse…` function has its rule there.                                               | `ShapeTests`                 |
-| `Compiler` has one `Visit` for each node and nothing else.                                                             | `ShapeTests`                 |
-| `Frame` keeps names, `Emitter` makes code, `Typed` is one value.                                                       | by eye                       |
-| Built-in modules are Quartz scripts written in C#: every body is complete, with no helper.                             | `ShapeTests`                 |
-| Everything runs left to right.                                                                                         | `Expression_RunsLeftToRight` |
-| Similar parts look alike: a change to one is a change to all.                                                          | by eye                       |
+| Shape                                                                                      | Test                                            |
+| ------------------------------------------------------------------------------------------ | ----------------------------------------------- |
+| A container has no functions beside those of its registry.                                 | `Containers_HaveNoFunctionsBesideTheirRegistry` |
+| A container registers and reads exactly the kinds that Quartz lets this type declare.      | `Containers_RegisterOnlyWhatQuartzDeclares`     |
+| A container is a folder: it has a name and one `Layer`, and keeps nothing else.            | `Containers_KeepNothingBesideTheirLayer`        |
+| Only `Layer` stores things, and it can only register, read and list them.                  | `Storage_IsOneLayer`                            |
+| Members and types of one kind have one name.                                               | `Names_FollowTheirFamily`                       |
+| `Compiler` has one `Visit` for each node and nothing else.                                 | `Compiler_HasOnlyVisits`                        |
+| Built-in modules are Quartz scripts written in C#: every body is complete, with no helper. | `BuiltInModules_HaveNoHelpers`                  |
+| A built-in body of one expression is native, unless it calls another Quartz operation.     | `BuiltInBodies_AreNativeWhenTheyCanBe`          |
+| A child type can replace every operation of a built-in type, native ones included.         | `Child_OfBuiltInType_ReplacesEveryOperation`    |
+| `Frame` keeps names in its layer and nothing else.                                         | `Frames_KeepNothingBesideTheirLayer`            |
+| `grammar.ebnf` is the source: each `Parse…` function has its rule there.                   | `Parser_FollowsTheGrammar`                      |
+| Everything runs left to right.                                                             | `Expression_RunsLeftToRight`                    |
+| This file is one table: each row is one rule and the test that guards it.                  | `Contributing_IsOneTable`                       |
