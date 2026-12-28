@@ -306,7 +306,8 @@ internal class Compiler(Runtime runtime, Module module) : IVisitor<Frame, Typed>
 		CircularBaseIssue.Ensure(type, node.Identifier.Range);
 		foreach (DataNode data in node.Instances.OfType<DataNode>())
 		{
-			if (!type.Prototype.TryRegister(data.Identifier.Name, new Variable(data.Identifier.Name, Tag.Parse($"{data.Tag}"), Value.Null, true))) throw new SymbolAlreadyDeclaredIssue(data.Identifier.Name, data.Identifier.Range);
+			Class type2 = data.Tag.Accept(this, frame).ReadClass();
+			if (!type.Prototype.TryRegister(data.Identifier.Name, new Variable(data.Identifier.Name, type2.Tag, Value.Null, true))) throw new SymbolAlreadyDeclaredIssue(data.Identifier.Name, data.Identifier.Range);
 		}
 		SymbolAlreadyDeclaredIssue.Ensure(node.Parameters.Select(parameter => parameter.Identifier));
 		Parameter[] parameters = [.. node.Parameters.Select(parameter => new Parameter(parameter.Identifier.Name, parameter.Tag.Accept(this, frame).ReadClass().Tag))];
@@ -323,18 +324,9 @@ internal class Compiler(Runtime runtime, Module module) : IVisitor<Frame, Typed>
 		}
 		foreach (DataNode data in node.Statics.OfType<DataNode>())
 		{
-			IdentifierNode nodeIdentifier = data.Identifier;
-			Class type2 = data.Tag.Accept(this, frame).ReadClass();
-			if (type.Prototype.Any(member => member.Name == nodeIdentifier.Name) || !type.TryRegister(nodeIdentifier.Name, new Variable(nodeIdentifier.Name, type2.Tag, Value.Null, true))) throw new SymbolAlreadyDeclaredIssue(nodeIdentifier.Name, nodeIdentifier.Range);
-			if (data.Value == null)
-			{
-				if (!type2.Tag.IsOptional()) throw new DataNotInitializedIssue(nodeIdentifier.Name, nodeIdentifier.Range);
-				continue;
-			}
-			Body initializer = new(frame.Scope, type);
+			Initializer initializer = new(frame.Scope, type);
 			initializer.Declare(Keywords.This, Value.Type(type));
-			AssignmentNode assignment = new(new FieldNode(new IdentifierNode(Keywords.This, nodeIdentifier.Range), nodeIdentifier, nodeIdentifier.Range), data.Value, data.Range);
-			initializer.Compile([], body => assignment.Accept(this, body)).Invoke([], frame.Scope, data.Range);
+			initializer.Compile([], body => data.Accept(this, body)).Invoke([], frame.Scope, data.Range);
 		}
 		return frame.Emitter.Empty();
 	}
