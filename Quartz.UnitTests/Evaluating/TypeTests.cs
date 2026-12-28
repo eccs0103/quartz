@@ -108,6 +108,15 @@ public sealed class TypeTests
 		Script.Run($"{Imports}Foo() {{\nstatic name() String return \"static name\";\n}}\nDeveloper() {{\nstatic main() Null {{\n{code}\n}}\n}}").ShouldPrint("static name");
 	}
 
+	[Theory]
+	[InlineData("Circle.to_string()")]
+	[InlineData("\"{Circle}\"")]
+	[InlineData("Circle")]
+	public void Text_OfTypeValue_IsItsStaticText(string expression)
+	{
+		Script.Run($"{Imports}Circle() {{\nstatic to_string() String return \"a round shape\";\nto_string() String return \"one circle\";\n}}\nDeveloper() {{\nstatic main() Null {{\nConsole.write({expression});\n}}\n}}").ShouldPrint("a round shape");
+	}
+
 	// Native may never stand in the way of a language feature. When a new feature turns this red, fix how a call finds its operation; if that cannot be done, the operations it breaks become boxed.
 	[Theory]
 	[InlineData("Number", "7", "true")]

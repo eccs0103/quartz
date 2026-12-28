@@ -199,7 +199,7 @@ public abstract class Value(Tag tag, object content)
 		tags[0] = Tag;
 		for (int index = 0; index < arguments.Length; index++) tags[index + 1] = arguments[index].Tag;
 		if (!scope.TryRead(Tag, out Class? type)) throw new SymbolNotFoundIssue(Tag.Name, Types.Type, range);
-
+		if (Content is Class owner && owner.TryRead(new Tag(name, [.. tags.Skip(1)]), out Operation? owned)) return owned.Invoke(arguments, scope, range);
 		if (!type.Prototype.TryRead(new Tag(name, tags), out Operation? operation)) throw new NoMatchingOverloadIssue($"{Tag.Name}.{name}", [.. tags.Skip(1).Select(tag => tag.Describe(scope))], range);
 		return operation.Invoke([this, .. arguments], scope, range);
 	}
