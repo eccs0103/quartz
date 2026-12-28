@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using Quartz.UnitTests.Fixtures;
 using Xunit;
 
@@ -96,6 +97,37 @@ public sealed class TypeTests
 	public void Child_OfBuiltInType_ReplacesOperation()
 	{
 		Script.Run($"{Imports}Integer(value Number) from Number(value) {{\nstatic of(value Number) Integer return this(value);\nto_string() String return \"integer\";\n}}\nDeveloper() {{\nstatic main() Null {{ number Number : Integer.of(3); Console.write(number.to_string()); }}\n}}").ShouldPrint("integer");
+	}
+
+	// Native may never stand in the way of a language feature. When a new feature turns this red, fix how a call finds its operation; if that cannot be done, the operations it breaks become boxed.
+	[Theory]
+	[InlineData("Number", "7", "true")]
+	[InlineData("Number", "7", "false")]
+	[InlineData("Boolean", "true", "true")]
+	[InlineData("Character", "'a'", "true")]
+	[InlineData("Character", "'a'", "false")]
+	[InlineData("String", "\"ab\"", "true")]
+	[InlineData("String", "\"ab\"", "false")]
+	public void Child_OfBuiltInType_ReplacesEveryOperation(string type, string value, string answer)
+	{
+		Dictionary<string, string> samples = new() { { "Number", "1" }, { "Character", "'b'" }, { "String", "\"b\"" } };
+		Dictionary<string, string> answers = new() { { "Number", "555" }, { "Character", "'Z'" }, { "String", "\"child\"" }, { "Boolean", answer }, { "Nullable<Number>", "555" }, { "Array<String>", "[\"child\"]" } };
+		string header = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Evaluating", "Headers", "global.header.qrz")).ReplaceLineEndings("\n");
+		string members = Regex.Match(header, $@"^{type}\(.*\{{\n((?:\t.*\n)+)\}}", RegexOptions.Multiline).Groups[1].Value;
+		List<string> operations = [];
+		List<string> calls = [];
+		List<string> expected = [];
+		foreach (Match match in Regex.Matches(members, @"^\t(\w+)\((.*)\) (\S+);$", RegexOptions.Multiline))
+		{
+			string name = match.Groups[1].Value;
+			string result = match.Groups[3].Value;
+			IEnumerable<string> arguments = Regex.Matches(match.Groups[2].Value, @"\w+ (\w+)").Select(parameter => samples[parameter.Groups[1].Value]);
+			operations.Add($"{name}({match.Groups[2].Value}) {result} return {answers[result]};");
+			calls.Add($"Console.write(item.{name}({string.Join(", ", arguments)}));");
+			expected.Add(answers[result].Replace("\"", "").Trim('\''));
+		}
+		Assert.NotEmpty(expected);
+		Script.Run($"{Imports}Child(value {type}) from {type}(value) {{\nstatic new(value {type}) Child return this(value);\n{string.Join("\n", operations)}\n}}\nDeveloper() {{\nstatic main() Null {{\nitem {type} : Child.new({value});\n{string.Join("\n", calls)}\n}}\n}}").ShouldPrint([.. expected]);
 	}
 
 	[Fact]

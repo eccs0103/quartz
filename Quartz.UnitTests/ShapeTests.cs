@@ -83,6 +83,15 @@ public class ShapeTests
 		Assert.DoesNotContain(ReadMethods(ReadType(name)), method => method.IsPrivate);
 	}
 
+	// A native body goes straight into the program, so it is faster. One that calls another Quartz operation stays boxed: a child may replace that operation, and only a boxed body gets the scope to find it.
+	[Fact]
+	public void BuiltInBodies_AreNativeWhenTheyCanBe()
+	{
+		string source = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "GlobalModule.cs")).ReplaceLineEndings("\n");
+		IEnumerable<string> found = Regex.Matches(source, @"DeclareOperation\((.+), static \(@this, arguments, scope, range\) =>\n\t+\{\n\t+return (.+);\n\t+\}\);").Where(match => !match.Groups[2].Value.Contains("scope")).Select(match => match.Groups[1].Value);
+		Assert.Empty(found);
+	}
+
 	[Fact]
 	public void Frames_KeepNothingBesideTheirLayer()
 	{
