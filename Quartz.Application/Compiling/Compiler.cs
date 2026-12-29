@@ -19,7 +19,7 @@ internal class Compiler(Runtime runtime, Module module) : IVisitor<Frame, Typed>
 
 	public Typed Visit(Frame frame, StringNode node)
 	{
-		return frame.Emitter.Concatenate(node.Parts.Select(part => part.Accept(this, frame).Unwrap().Text(part.Range)));
+		return frame.Emitter.Concatenate(node.Parts.Select(part => part.Accept(this, frame).Text(part.Range)));
 	}
 
 	public Typed Visit(Frame frame, IdentifierNode node)
@@ -79,7 +79,7 @@ internal class Compiler(Runtime runtime, Module module) : IVisitor<Frame, Typed>
 		if (nodeTarget is FieldNode nodeField)
 		{
 			if (!frame.TryReadBody(out Body? body)) throw new InvalidOperationException("Member outside an operation.");
-			Typed target = nodeField.Target.Accept(this, frame).Unwrap();
+			Typed target = nodeField.Target.Accept(this, frame);
 			return target.WriteMember(nodeField.Member, body.Type, node.Value.Accept(this, frame), node.Range);
 		}
 		return frame.Emitter.Throw(new AssignmentTargetIssue(nodeTarget.Range));
@@ -99,10 +99,10 @@ internal class Compiler(Runtime runtime, Module module) : IVisitor<Frame, Typed>
 
 	public Typed Visit(Frame frame, InvocationNode node)
 	{
-		Typed[] arguments = [.. node.Arguments.Select(argument => argument.Accept(this, frame).Unwrap())];
+		Typed[] arguments = [.. node.Arguments.Select(argument => argument.Accept(this, frame))];
 		if (node.Target is FieldNode nodeField)
 		{
-			Typed target = nodeField.Target.Accept(this, frame).Unwrap();
+			Typed target = nodeField.Target.Accept(this, frame);
 			return target.Call(new Site(nodeField.Member.Name, node.Range), arguments);
 		}
 		if (node.Target is IdentifierNode nodeIdentifier)
@@ -118,21 +118,21 @@ internal class Compiler(Runtime runtime, Module module) : IVisitor<Frame, Typed>
 	public Typed Visit(Frame frame, FieldNode node)
 	{
 		if (!frame.TryReadBody(out Body? body)) throw new InvalidOperationException("Member outside an operation.");
-		Typed target = node.Target.Accept(this, frame).Unwrap();
+		Typed target = node.Target.Accept(this, frame);
 		return target.ReadMember(node.Member, body.Type);
 	}
 
 	public Typed Visit(Frame frame, UnaryOperatorNode node)
 	{
-		Typed target = node.Target.Accept(this, frame).Unwrap();
+		Typed target = node.Target.Accept(this, frame);
 		return target.Call(new Site(Notation.Operator(node.Operator.Name), node.Range, node.Operator.Range), []);
 	}
 
 	public Typed Visit(Frame frame, BinaryOperatorNode node)
 	{
 		IdentifierNode nodeOperator = node.Operator;
-		Typed left = node.Left.Accept(this, frame).Unwrap();
-		Typed right = node.Right.Accept(this, frame).Unwrap();
+		Typed left = node.Left.Accept(this, frame);
+		Typed right = node.Right.Accept(this, frame);
 		if (nodeOperator.Name == Operators.NotEqual)
 		{
 			Typed equality = left.Call(new Site(Notation.Operator(Operators.Equal), node.Range), [right]);
@@ -147,8 +147,8 @@ internal class Compiler(Runtime runtime, Module module) : IVisitor<Frame, Typed>
 
 	public Typed Visit(Frame frame, LogicalOperatorNode node)
 	{
-		Typed left = node.Left.Accept(this, frame).Unwrap();
-		Typed right = node.Right.Accept(this, frame).Unwrap();
+		Typed left = node.Left.Accept(this, frame);
+		Typed right = node.Right.Accept(this, frame);
 		return left.Decide(node, right);
 	}
 

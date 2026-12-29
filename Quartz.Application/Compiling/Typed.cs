@@ -53,12 +53,6 @@ internal record Typed(Expression Content, Class Type, Emitter Emitter)
 		return Expression.Invoke(Truth, Box());
 	}
 
-	public Typed Unwrap()
-	{
-		if (IsExact) return this;
-		return new Typed(Expression.Call(Box(), new Func<Value>(Value.Null.Unwrap).Method), Emitter.Any, Emitter);
-	}
-
 	public Typed Hold(Func<Typed, Typed> use)
 	{
 		ParameterExpression slot = Expression.Variable(Emitter.Represent(Type));
