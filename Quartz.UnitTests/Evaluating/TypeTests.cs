@@ -117,6 +117,15 @@ public sealed class TypeTests
 		Script.Run($"{Imports}Circle() {{\nstatic to_string() String return \"a round shape\";\nto_string() String return \"one circle\";\n}}\nDeveloper() {{\nstatic main() Null {{\nConsole.write({expression});\n}}\n}}").ShouldPrint("a round shape");
 	}
 
+	[Theory]
+	[InlineData("Error")]
+	[InlineData("Any")]
+	[InlineData("Nullable<Error>")]
+	public void Error_StaysAnErrorForEveryDeclaration(string declared)
+	{
+		Script.Run($"{Imports}Developer() {{\nstatic main() Null {{\nitem {declared} : Error.new(\"boom\");\nlist Array<Error> : [Error.new(\"boom\")];\nConsole.write(item);\nConsole.write(item.message());\nConsole.write(list[0].message());\n}}\n}}").ShouldPrint("boom", "boom", "boom");
+	}
+
 	// Native may never stand in the way of a language feature. When a new feature turns this red, fix how a call finds its operation; if that cannot be done, the operations it breaks become boxed.
 	[Theory]
 	[InlineData("Number", "7", "true")]

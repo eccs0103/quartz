@@ -207,5 +207,6 @@ Iterator() from Any() {
 
 Error(value Error) from Any() {
 	static new(message String) Error;
+	to_string() String;
 	message() String;
 }

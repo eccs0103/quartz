@@ -630,8 +630,9 @@ internal static class GlobalModule
 				return Value.Sequence(new Tag(Types.Character), sequence);
 			});
 		});
-		module.DeclareClass(Types.Error, [], [new("value", Tag.Error)], Tag.Any, typeof(string), static (type, _) =>
+		module.DeclareClass(Types.Error, [], [new("value", Tag.Error)], Tag.Any, typeof(Value), static (type, _) =>
 		{
+			type.DeclareNative<string, string>("to_string", [], Tag.String, static @this => @this);
 			type.DeclareNative<string, string>("message", [], Tag.String, static @this => @this);
 			type.DeclareStatic("new", [new("message", Tag.String)], Tag.Error, static (arguments, scope, range) =>
 			{
