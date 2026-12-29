@@ -6,9 +6,11 @@ public class UnaryOperatorNode(IdentifierNode @operator, Node target, Range<Posi
 {
 	public Node Target { get; } = target;
 
+	protected override int Strength => 6;
+
 	public override string ToString()
 	{
-		return $"{Operator}{Target}";
+		return $"{Operator}{Format(Target, 7)}";
 	}
 
 	public override TReturn Accept<TContext, TReturn>(IVisitor<TContext, TReturn> visitor, TContext context)

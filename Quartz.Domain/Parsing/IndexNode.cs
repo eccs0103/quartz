@@ -10,7 +10,7 @@ public class IndexNode(Node target, Node index, Range<Position> range) : Node(ra
 
 	public override string ToString()
 	{
-		return $"{Target}{Brackets.OpenBracket}{Index}{Brackets.CloseBracket}";
+		return $"{Format(Target, 7)}{Brackets.OpenBracket}{Index}{Brackets.CloseBracket}";
 	}
 
 	public override TReturn Accept<TContext, TReturn>(IVisitor<TContext, TReturn> visitor, TContext context)

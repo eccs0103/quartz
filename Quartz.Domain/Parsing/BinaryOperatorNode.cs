@@ -8,30 +8,19 @@ public class BinaryOperatorNode(IdentifierNode @operator, Node left, Node right,
 	public Node Left { get; } = left;
 	public Node Right { get; } = right;
 
-	private static Dictionary<string, int> Precedence { get; } = new()
+	protected override int Strength => Strengths[Operator.Name];
+	private static Dictionary<string, int> Strengths { get; } = new()
 	{
-		{ Operators.Multiply, 3 }, { Operators.Divide, 3 }, { Operators.Modulo, 3 },
-		{ Operators.Plus, 2 }, { Operators.Minus, 2 },
-		{ Operators.Greater, 1 }, { Operators.Less, 1 }, { Operators.GreaterOrEqual, 1 }, { Operators.LessOrEqual, 1 },
-		{ Operators.Equal, 0 }, { Operators.NotEqual, 0 },
-		{ Keywords.And, -1 },
-		{ Keywords.Or, -2 }
+		{ Operators.Multiply, 5 }, { Operators.Divide, 5 }, { Operators.Modulo, 5 },
+		{ Operators.Plus, 4 }, { Operators.Minus, 4 },
+		{ Operators.Greater, 3 }, { Operators.Less, 3 }, { Operators.GreaterOrEqual, 3 }, { Operators.LessOrEqual, 3 }, { Operators.Equal, 3 }, { Operators.NotEqual, 3 },
+		{ Keywords.And, 2 },
+		{ Keywords.Or, 1 }
 	};
 
 	public override string ToString()
 	{
-		return Format(this, null);
-	}
-
-	private static string Format(Node node, int? target)
-	{
-		if (!(node is BinaryOperatorNode binary)) return $"{node}";
-		int current = Precedence.GetValueOrDefault(binary.Operator.Name, 0);
-		string left = Format(binary.Left, current);
-		string right = Format(binary.Right, current);
-		string result = $"{left} {binary.Operator} {right}";
-		if (current < target) return $"{Brackets.OpenParenthesis}{result}{Brackets.CloseParenthesis}";
-		return result;
+		return $"{Format(Left, Strength)} {Operator} {Format(Right, Strength + 1)}";
 	}
 
 	public override TReturn Accept<TContext, TReturn>(IVisitor<TContext, TReturn> visitor, TContext context)

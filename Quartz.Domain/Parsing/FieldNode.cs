@@ -10,7 +10,7 @@ public class FieldNode(Node target, IdentifierNode member, Range<Position> range
 
 	public override string ToString()
 	{
-		return $"{Target}{Operators.Dot}{Member}";
+		return $"{Format(Target, 7)}{Operators.Dot}{Member}";
 	}
 
 	public override TReturn Accept<TContext, TReturn>(IVisitor<TContext, TReturn> visitor, TContext context)
