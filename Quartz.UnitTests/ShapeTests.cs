@@ -117,6 +117,15 @@ public class ShapeTests
 		Assert.Equal(["ConstructorSite.cs", "Site.cs", "SpreadSite.cs"], found);
 	}
 
+	// The compiler finds the type of an unboxed value by its C# type alone: Error and String were both a string, and an Error became a String.
+	[Fact]
+	public void Representations_BelongToOneType()
+	{
+		string source = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "GlobalModule.cs"));
+		IEnumerable<string> found = Regex.Matches(source, @"DeclareClass\(.+ typeof\((\w+)\), static").Select(match => match.Groups[1].Value).Where(name => name != nameof(Value)).Order();
+		Assert.Equal(["bool", "char", "double", "string"], found);
+	}
+
 	[Fact]
 	public void Contributing_IsOneTable()
 	{

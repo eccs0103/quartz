@@ -14,6 +14,7 @@ Quartz is built from a few shapes, and a new feature fits into them. When a test
 | A built-in body of one expression is native, unless it calls another Quartz operation.        | `BuiltInBodies_AreNativeWhenTheyCanBe`          |
 | A child type can replace every operation of a built-in type, native ones included.            | `Child_OfBuiltInType_ReplacesEveryOperation`    |
 | Every call finds its operation in a `Site`, also when the types are known only while running. | `Calls_AreSearchedOnlyInSites`                  |
+| A value keeps the type it was created with: no two types share one C# type, except `Value`.   | `Representations_BelongToOneType`               |
 | `Frame` keeps names in its layer and nothing else.                                            | `Frames_KeepNothingBesideTheirLayer`            |
 | `grammar.ebnf` is the source: each `Parse…` function has its rule there.                      | `Parser_FollowsTheGrammar`                      |
 | Everything runs left to right.                                                                | `Expression_RunsLeftToRight`                    |
