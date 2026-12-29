@@ -165,6 +165,7 @@ public sealed class ArrayTests
 	[Theory]
 	[InlineData("Boolean", "[true, false]", "No overload for 'Boolean.[<]' matches arguments (Boolean)")]
 	[InlineData("Any", "[1, \"a\"]", "No overload for 'Number.[<]' matches arguments (String)")]
+	[InlineData("Type", "[Number, String]", "No overload for 'Number.[<]' matches arguments (Type)")]
 	[InlineData("Array<Number>", "[[1], [2]]", "No overload for 'Array<Number>.[<]' matches arguments (Array<Number>)")]
 	public void Sort_WithoutOrder_IsRefused(string type, string values, string message)
 	{

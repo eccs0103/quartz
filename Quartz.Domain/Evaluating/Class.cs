@@ -23,8 +23,9 @@ public class Class(Tag tag, Lazy<Class?> @base, Type representation, Module scop
 
 	public bool TryRead(Tag tag, [NotNullWhen(true)] out Operation? operation)
 	{
+		if (Items.TryRead(tag.Symbol, out Variable? variable) && variable.TryRead(out Operator? @operator) && @operator.TryRead(tag, out operation)) return true;
 		operation = null;
-		return Items.TryRead(tag.Symbol, out Variable? variable) && variable.TryRead(out Operator? @operator) && @operator.TryRead(tag, out operation);
+		return scope.TryRead(Tag.Type, out Class? type) && type.Prototype.TryRead(tag, out operation);
 	}
 
 	public bool TryRegister(string name, Variable variable)

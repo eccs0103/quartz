@@ -213,13 +213,14 @@ internal class Compiler(Runtime runtime, Module module) : IVisitor<Frame, Typed>
 		string signature = $"{nodeIdentifier.Name}{Notation.Parameters(parameters.Select(parameter => parameter.Tag))}";
 		Class result = node.Result.Accept(this, frame).ReadClass();
 		bool isStatic = !(frame is Constructor);
-		if (!isStatic) parameters = [new Parameter(Keywords.This, type.Tag), .. parameters];
-		Func<OperationContent> content = () =>
+		parameters = [new Parameter(Keywords.This, isStatic ? Tag.Type : type.Tag), .. parameters];
+		Func<OperationContent> content = () => new Body(frame.Scope, type).Compile(parameters, (body) =>
 		{
-			Body body = new(frame.Scope, type);
-			if (isStatic) body.Declare(Keywords.This, Value.Type(type));
-			return body.Compile(parameters, statements => node.Body.Accept(this, statements));
-		};
+			Frame statements = body.GetSubframe();
+			// Known while compiling, so this() and this.data of a static operation are found before it runs.
+			if (isStatic) statements.Declare(Keywords.This, Value.Type(type));
+			return node.Body.Accept(this, statements);
+		});
 		ScriptOperation operation = new(parameters, result.Tag, content, module.Name, $"{type.Name}.{nodeIdentifier.Name}");
 		bool registered = isStatic ? type.TryRegister(new Tag(nodeIdentifier.Name), operation) : type.Prototype.TryRegister(new Tag(nodeIdentifier.Name), operation);
 		bool isGeneric = !isStatic && frame.Scope != module && frame.Scope.Any(generic => generic.Name == nodeIdentifier.Name);

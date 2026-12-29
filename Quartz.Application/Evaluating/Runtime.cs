@@ -61,7 +61,7 @@ public class Runtime
 		Arguments = arguments;
 		Module workspace = new(Modules.Workspace, Global);
 		node.Accept(new Compiler(this, workspace), new Frame(workspace, null));
-		if (!workspace.TryRead(new Tag(Types.Developer), out Class? developer) || !developer.TryRead(new Tag("main", []), out Operation? main)) throw new SymbolNotFoundIssue("main", Types.Function, ~Position.Zero);
-		main.Invoke([], workspace, ~Position.Zero);
+		if (!workspace.TryRead(new Tag(Types.Developer), out Class? developer) || !developer.TryRead(new Tag("main", [Tag.Type]), out Operation? main)) throw new SymbolNotFoundIssue("main", Types.Function, ~Position.Zero);
+		main.Invoke([Value.Type(developer)], workspace, ~Position.Zero);
 	}
 }

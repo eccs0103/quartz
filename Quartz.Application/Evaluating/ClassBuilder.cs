@@ -59,9 +59,13 @@ internal class ClassBuilder
 		if (!Type.Prototype.TryRegister(new Tag(name), operation)) throw new SymbolAlreadyDeclaredIssue($"{name}{Notation.Parameters(parameters.Select(parameter => parameter.Tag))}", ~Position.Zero);
 	}
 
-	public void DeclareStatic(string name, Parameter[] parameters, Tag result, OperationContent content)
+	public void DeclareStatic(string name, Parameter[] parameters, Tag result, OperationConfigurator configurator)
 	{
-		Operation operation = new DelegateOperation(parameters, result, content);
+		Value SelfOperationWrapper(Value[] arguments, Module scope, Range<Position> range)
+		{
+			return configurator.Invoke(arguments[0], [.. arguments.AsSpan(1)], scope, range);
+		}
+		Operation operation = new DelegateOperation([new Parameter(Keywords.This, Tag.Type), .. parameters], result, SelfOperationWrapper);
 		if (!Type.TryRegister(new Tag(name), operation)) throw new SymbolAlreadyDeclaredIssue($"{name}{Notation.Parameters(parameters.Select(parameter => parameter.Tag))}", ~Position.Zero);
 	}
 }

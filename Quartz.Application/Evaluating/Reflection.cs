@@ -72,7 +72,8 @@ public static class Reflection
 
 	private static string FormatOperation(string name, Operation operation, bool @static)
 	{
-		if (@static) return $"{Keywords.Static} {name}{Notation.Parameters(operation.Parameters)} {operation.Result}";
-		return $"{name}{Notation.Parameters(operation.Parameters.Skip(1))} {operation.Result}";
+		string signature = $"{name}{Notation.Parameters(operation.Parameters.Skip(1))} {operation.Result}";
+		if (@static) return $"{Keywords.Static} {signature}";
+		return signature;
 	}
 }
