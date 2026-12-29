@@ -14,7 +14,7 @@
 		<None Include="..\README.md" Link="README.md" CopyToOutputDirectory="PreserveNewest" />
 		<None Include="..\CONTRIBUTING.md" Link="CONTRIBUTING.md" CopyToOutputDirectory="PreserveNewest" />
 		<None Include="..\grammar.ebnf" Link="grammar.ebnf" CopyToOutputDirectory="PreserveNewest" />
-		<None Include="..\Quartz.Application\Evaluating\GlobalModule.cs" Link="GlobalModule.cs" CopyToOutputDirectory="PreserveNewest" />
+		<None Include="..\Quartz.Application\Evaluating\*.cs" LinkBase="Evaluating" CopyToOutputDirectory="PreserveNewest" />
 		<None Include="..\Quartz.Application\Compiling\*.cs" LinkBase="Compiling" CopyToOutputDirectory="PreserveNewest" />
 		<None Include="Evaluating\Headers\*.qrz" CopyToOutputDirectory="PreserveNewest" />
 	</ItemGroup>

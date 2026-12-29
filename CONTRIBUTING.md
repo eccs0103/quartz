@@ -6,11 +6,13 @@ Quartz is built from a few shapes, and a new feature fits into them. When a test
 | --------------------------------------------------------------------------------------------- | ----------------------------------------------- |
 | A container has no functions beside those of its registry.                                    | `Containers_HaveNoFunctionsBesideTheirRegistry` |
 | A container registers and reads exactly the kinds that Quartz lets this type declare.         | `Containers_RegisterOnlyWhatQuartzDeclares`     |
+| Only a registry finds things by name; `Variable` opens its own value.                         | `Search_BelongsToRegistries`                    |
 | A container is a folder: it has a name and one `Layer`, and keeps nothing else.               | `Containers_KeepNothingBesideTheirLayer`        |
 | Only `Layer` stores things, and it can only register, read and list them.                     | `Storage_IsOneLayer`                            |
 | Members and types of one kind have one name.                                                  | `Names_FollowTheirFamily`                       |
 | `Compiler` has one `Visit` for each node and nothing else.                                    | `Compiler_HasOnlyVisits`                        |
 | Built-in modules are Quartz scripts written in C#: every body is complete, with no helper.    | `BuiltInModules_HaveNoHelpers`                  |
+| Built-in modules and builders never use the compiler.                                         | `BuiltInModules_NeverUseTheCompiler`            |
 | A built-in body of one expression is native, unless it calls another Quartz operation.        | `BuiltInBodies_AreNativeWhenTheyCanBe`          |
 | A child type can replace every operation of a built-in type, native ones included.            | `Child_OfBuiltInType_ReplacesEveryOperation`    |
 | Every call finds its operation in a `Site`, also when the types are known only while running. | `Calls_AreSearchedOnlyInSites`                  |

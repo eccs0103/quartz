@@ -41,6 +41,15 @@ public class ShapeTests
 		Assert.Equal(kinds, found.Order());
 	}
 
+	// Finding a thing by its name is the job of a registry: a class with a search of its own answers differently from the registry beside it. Variable has no names to search, it opens its own value.
+	[Fact]
+	public void Search_BelongsToRegistries()
+	{
+		IEnumerable<Type> types = new[] { typeof(Value).Assembly, typeof(Interpreter).Assembly }.SelectMany(assembly => assembly.GetTypes()).Where(type => !type.GetInterfaces().Append(type).Any(face => face.IsGenericType && face.GetGenericTypeDefinition() == typeof(IRegistry<,>)));
+		IEnumerable<string> found = types.Where(type => ReadMethods(type).Any(method => method.Name is "TryRead" or "TryRegister")).Select(type => type.Name);
+		Assert.Equal(["Variable"], found);
+	}
+
 	[Fact]
 	public void Containers_KeepNothingBesideTheirLayer()
 	{
@@ -83,11 +92,19 @@ public class ShapeTests
 		Assert.DoesNotContain(ReadMethods(ReadType(name)), method => method.IsPrivate);
 	}
 
+	// Built-in types describe the language, so they work without knowing how a script is compiled. Only Runtime starts the compiler.
+	[Fact]
+	public void BuiltInModules_NeverUseTheCompiler()
+	{
+		IEnumerable<string> found = Directory.GetFiles(Path.Combine(AppContext.BaseDirectory, "Evaluating"), "*.cs").Where(path => File.ReadAllText(path).Contains("Quartz.Application.Compiling")).Select(path => Path.GetFileName(path)).Order();
+		Assert.Equal(["Runtime.cs"], found);
+	}
+
 	// A native body goes straight into the program, so it is faster. One that calls another Quartz operation stays boxed: a child may replace that operation, and only a boxed body gets the scope to find it.
 	[Fact]
 	public void BuiltInBodies_AreNativeWhenTheyCanBe()
 	{
-		string source = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "GlobalModule.cs")).ReplaceLineEndings("\n");
+		string source = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Evaluating", "GlobalModule.cs")).ReplaceLineEndings("\n");
 		IEnumerable<string> found = Regex.Matches(source, @"DeclareOperation\((.+), static \(@this, arguments, scope, range\) =>\n\t+\{\n\t+return (.+);\n\t+\}\);").Where(match => !match.Groups[2].Value.Contains("scope")).Select(match => match.Groups[1].Value);
 		Assert.Empty(found);
 	}
@@ -121,7 +138,7 @@ public class ShapeTests
 	[Fact]
 	public void Representations_BelongToOneType()
 	{
-		string source = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "GlobalModule.cs"));
+		string source = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Evaluating", "GlobalModule.cs"));
 		IEnumerable<string> found = Regex.Matches(source, @"DeclareClass\(.+ typeof\((\w+)\), static").Select(match => match.Groups[1].Value).Where(name => name != nameof(Value)).Order();
 		Assert.Equal(["bool", "char", "double", "string"], found);
 	}
