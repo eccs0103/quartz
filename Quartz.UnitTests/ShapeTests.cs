@@ -46,8 +46,8 @@ public class ShapeTests
 	public void Search_BelongsToRegistries()
 	{
 		IEnumerable<Type> types = new[] { typeof(Value).Assembly, typeof(Interpreter).Assembly }.SelectMany(assembly => assembly.GetTypes()).Where(type => !type.GetInterfaces().Append(type).Any(face => face.IsGenericType && face.GetGenericTypeDefinition() == typeof(IRegistry<,>)));
-		IEnumerable<string> found = types.Where(type => ReadMethods(type).Any(method => method.Name is "TryRead" or "TryRegister")).Select(type => type.Name);
-		Assert.Equal(["Variable"], found);
+		IEnumerable<string> found = types.SelectMany(type => ReadMethods(type)).Where(method => method.GetParameters() is [ParameterInfo first, ..] parameters && (first.ParameterType == typeof(string) || first.ParameterType == typeof(Tag)) && parameters.Any(parameter => parameter.IsOut)).Select(method => $"{method.DeclaringType?.Name}.{method.Name}");
+		Assert.Empty(found);
 	}
 
 	[Fact]
