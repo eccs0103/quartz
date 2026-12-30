@@ -11,7 +11,7 @@ namespace Quartz.Application.Evaluating;
 
 internal static class GlobalModule
 {
-	public static void Declare(ModuleBuilder module)
+	public static void Declare(ModuleBuilder module, Runtime _)
 	{
 		module.DeclareClass(Types.Any, [], [], null, typeof(Value), static (type, _) =>
 		{

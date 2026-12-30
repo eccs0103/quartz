@@ -1,3 +1,4 @@
+using System.Reflection;
 using System.Text;
 
 namespace Quartz.Shared.Helpers;
@@ -27,6 +28,13 @@ public static class Source
 	{
 		if (Uri.TryCreate(address, UriKind.Absolute, out Uri? uri) && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps)) return ExternalFetch(uri);
 		return File.ReadAllText(address);
+	}
+
+	public static string Fetch(Assembly assembly, string name)
+	{
+		using Stream stream = assembly.GetManifestResourceStream(name) ?? throw new FileNotFoundException($"'{name}' is not embedded.");
+		using StreamReader reader = new(stream);
+		return reader.ReadToEnd();
 	}
 
 	private static string ExternalFetch(Uri address)

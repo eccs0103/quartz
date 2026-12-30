@@ -1,6 +1,5 @@
 using Quartz.Application.Evaluating;
 using Quartz.Application.Lexing;
-using Quartz.Application.Parsing;
 using Shouldly;
 using Xunit;
 
@@ -10,7 +9,7 @@ public sealed class ReflectionTests
 {
 	private static IEnumerable<Header> Generate()
 	{
-		return Reflection.Generate(new Runtime(new Lexer(), new Parser()));
+		return Reflection.Generate(new Runtime());
 	}
 
 	[Fact]

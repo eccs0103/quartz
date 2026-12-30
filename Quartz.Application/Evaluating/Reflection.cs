@@ -12,7 +12,7 @@ public static class Reflection
 {
 	public static IEnumerable<Header> Generate(Runtime runtime)
 	{
-		foreach (Module module in runtime.ReadModules())
+		foreach (Module module in runtime.Select(entry => entry.Value))
 		{
 			List<string> blocks = [];
 			foreach (object content in module.Select(variable => variable.Value.Content))

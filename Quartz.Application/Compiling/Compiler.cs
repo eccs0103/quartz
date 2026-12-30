@@ -251,7 +251,8 @@ internal class Compiler(Runtime runtime, Module module) : IVisitor<Frame, Typed>
 	{
 		ValueNode source = node.Source;
 		if (!(source.Value is string name)) throw new SymbolNotFoundIssue($"{source}", Types.Module, source.Range);
-		if (!runtime.TryReadModule(name, out Module? origin)) throw new SymbolNotFoundIssue(name, Types.Module, source.Range);
+		if (!runtime.TryRead(name, out Lazy<Module>? entry)) throw new SymbolNotFoundIssue(name, Types.Module, source.Range);
+		Module origin = entry.Value;
 		module.TryRegister($"{Modules.Mark}{name}", origin);
 		foreach (IdentifierNode member in node.Members)
 		{

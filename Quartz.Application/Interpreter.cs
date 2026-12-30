@@ -14,7 +14,7 @@ public class Interpreter(Interpreter.Options options)
 
 	private static Lexer Lexer { get; } = new();
 	private static Parser Parser { get; } = new();
-	private static Runtime Runtime { get; } = new(Lexer, Parser);
+	private static Runtime Runtime { get; } = new();
 	private const string Prompt = "prompt";
 
 	public Interpreter() : this(new Options())

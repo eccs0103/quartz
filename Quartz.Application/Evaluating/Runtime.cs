@@ -1,7 +1,6 @@
+using System.Collections;
 using System.Diagnostics.CodeAnalysis;
 using Quartz.Application.Compiling;
-using Quartz.Application.Lexing;
-using Quartz.Application.Parsing;
 using Quartz.Domain.Evaluating;
 using Quartz.Domain.Exceptions.Semantic;
 using Quartz.Domain.Parsing;
@@ -10,57 +9,45 @@ using static Quartz.Domain.Definitions;
 
 namespace Quartz.Application.Evaluating;
 
-internal delegate void ModuleConfigurator(ModuleBuilder module);
-
-public class Runtime
+public class Runtime : IRegistry<string, Lazy<Module>>, IEnumerable<Lazy<Module>>
 {
-	private Module Global { get; } = new(Modules.Global, null);
-	private Dictionary<string, Lazy<Module>> Registry { get; } = [];
+	private Layer<string, Lazy<Module>> Items { get; } = new(null);
+	private Module Global => Items.First().Value;
 	internal string[] Arguments { get; private set; } = [];
 
-	public Runtime(Lexer lexer, Parser parser)
+	public Runtime()
 	{
-		DeclareModule(Global, GlobalModule.Declare);
-		DeclareModule(new(Modules.Environment, Global), module => EnvironmentModule.Declare(module, this));
-		DeclareModule(new(Modules.Generators, Global), lexer, parser);
-		DeclareModule(new(Modules.Containers, Global), lexer, parser);
+		TryRegister(Modules.Global, new Lazy<Module>(() => new NativeModule(Modules.Global, null, GlobalModule.Declare, this)));
+		TryRegister(Modules.Environment, new Lazy<Module>(() => new NativeModule(Modules.Environment, Global, EnvironmentModule.Declare, this)));
+		TryRegister(Modules.Generators, new Lazy<Module>(() => new ScriptModule(Modules.Generators, Global, this)));
+		TryRegister(Modules.Containers, new Lazy<Module>(() => new ScriptModule(Modules.Containers, Global, this)));
 	}
 
-	private void DeclareModule(Module module, ModuleConfigurator configurator)
+	public IEnumerator<Lazy<Module>> GetEnumerator()
 	{
-		Registry.Add(module.Name, new Lazy<Module>(module));
-		configurator.Invoke(new ModuleBuilder(module));
+		return Items.GetEnumerator();
 	}
 
-	private void DeclareModule(Module module, Lexer lexer, Parser parser)
+	IEnumerator IEnumerable.GetEnumerator()
 	{
-		Registry.Add(module.Name, new Lazy<Module>(() =>
-		{
-			using Stream stream = typeof(Runtime).Assembly.GetManifestResourceStream($"{module.Name}.qrz") ?? throw new InvalidOperationException($"Module '{module.Name}' is not embedded.");
-			using StreamReader reader = new(stream);
-			parser.Parse(lexer.Tokenize(reader.ReadToEnd())).Accept(new Compiler(this, module), new Frame(module, null));
-			return module;
-		}));
+		return GetEnumerator();
 	}
 
-	internal bool TryReadModule(string name, [NotNullWhen(true)] out Module? module)
+	public bool TryRegister(string name, Lazy<Module> module)
+	{
+		return Items.TryRegister(name, module);
+	}
+
+	public bool TryRead(string name, [NotNullWhen(true)] out Lazy<Module>? module)
 	{
 		module = null;
-		if (name == Modules.Global || !Registry.TryGetValue(name, out Lazy<Module>? entry)) return false;
-		module = entry.Value;
-		return true;
-	}
-
-	internal IEnumerable<Module> ReadModules()
-	{
-		return Registry.Values.Select(entry => entry.Value);
+		return name != Modules.Global && Items.TryRead(name, out module);
 	}
 
 	public void Evaluate(ModuleNode node, string[] arguments)
 	{
 		Arguments = arguments;
-		Module workspace = new(Modules.Workspace, Global);
-		node.Accept(new Compiler(this, workspace), new Frame(workspace, null));
+		Module workspace = new ScriptModule(Modules.Workspace, Global, node, this);
 		if (!workspace.TryRead(new Tag(Types.Developer), out Class? developer) || !developer.TryRead(new Tag("main", [Tag.Type]), out Operation? main)) throw new SymbolNotFoundIssue("main", Types.Function, ~Position.Zero);
 		main.Invoke([Value.Type(developer)], workspace, ~Position.Zero);
 	}
