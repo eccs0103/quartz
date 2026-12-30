@@ -1,6 +1,5 @@
 using System.Globalization;
 using Quartz.Domain.Exceptions.Semantic;
-using Quartz.Domain.Parsing;
 using Quartz.Shared.Helpers;
 using static Quartz.Domain.Definitions;
 
@@ -148,16 +147,16 @@ public abstract class Value(Tag tag, object content)
 		throw new InvalidCastException($"Unable to convert '{Content}' from {Content.GetType().Name} to {typeof(T).Name}");
 	}
 
-	public Variable ReadData(IdentifierNode member, Class reader)
+	public Variable ReadData(string name, Class reader, Range<Position> range)
 	{
 		if (Content is Class owner)
 		{
-			if (!owner.TryRead(member.Name, out Variable? field)) throw new SymbolNotFoundIssue(member.Name, "Symbol", member.Range);
-			if (!reader.Inherits(owner)) throw new InaccessibleSymbolIssue(member.Name, member.Range);
+			if (!owner.TryRead(name, out Variable? field)) throw new SymbolNotFoundIssue(name, "Symbol", range);
+			if (!reader.Inherits(owner)) throw new InaccessibleSymbolIssue(name, range);
 			return field;
 		}
-		if (!(Content is Instance instance) || Tag.Class == null || !Tag.Class.Prototype.TryRead(member.Name, out Variable? declared) || !instance.TryRead(member.Name, out Variable? variable)) throw new SymbolNotFoundIssue(member.Name, "Symbol", member.Range);
-		if (!reader.Prototype.TryRead(member.Name, out Variable? known) || known != declared) throw new InaccessibleSymbolIssue(member.Name, member.Range);
+		if (!(Content is Instance instance) || Tag.Class == null || !Tag.Class.Prototype.TryRead(name, out Variable? declared) || !instance.TryRead(name, out Variable? variable)) throw new SymbolNotFoundIssue(name, "Symbol", range);
+		if (!reader.Prototype.TryRead(name, out Variable? known) || known != declared) throw new InaccessibleSymbolIssue(name, range);
 		return variable;
 	}
 

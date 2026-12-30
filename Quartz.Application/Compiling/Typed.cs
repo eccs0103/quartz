@@ -100,13 +100,13 @@ internal record Typed(Expression Content, Class Type, Emitter Emitter)
 
 	public Typed ReadMember(IdentifierNode member, Class context)
 	{
-		Expression variable = Expression.Call(Box(), new Func<IdentifierNode, Class, Variable>(Value.Null.ReadData).Method, Expression.Constant(member), Expression.Constant(context));
+		Expression variable = Expression.Call(Box(), new Func<string, Class, Range<Position>, Variable>(Value.Null.ReadData).Method, Expression.Constant(member.Name), Expression.Constant(context), Expression.Constant(member.Range));
 		return new Typed(Expression.Property(variable, nameof(Variable.Value)), Emitter.Any, Emitter);
 	}
 
 	public Typed WriteMember(IdentifierNode member, Class context, Typed value, Range<Position> range)
 	{
-		Expression variable = Expression.Call(Box(), new Func<IdentifierNode, Class, Variable>(Value.Null.ReadData).Method, Expression.Constant(member), Expression.Constant(context));
+		Expression variable = Expression.Call(Box(), new Func<string, Class, Range<Position>, Variable>(Value.Null.ReadData).Method, Expression.Constant(member.Name), Expression.Constant(context), Expression.Constant(member.Range));
 		// Not uniform: no Variable instance exists while compiling, and C# has no open-instance method group (17 of 18 sites use a delegate's .Method).
 		Expression assignment = Expression.Call(variable, nameof(Variable.Assign), [], value.Box(), Expression.Constant(Emitter.Scope), Expression.Constant(range));
 		return Emitter.Statement(assignment);
