@@ -16,8 +16,6 @@ public class Interpreter(Interpreter.Options options)
 	private static Parser Parser { get; } = new();
 	private static Runtime Runtime { get; } = new(Lexer, Parser);
 	private const string Prompt = "prompt";
-	private bool LogLexing { get; } = options.LogLexing;
-	private bool LogParsing { get; } = options.LogParsing;
 
 	public Interpreter() : this(new Options())
 	{
@@ -31,12 +29,12 @@ public class Interpreter(Interpreter.Options options)
 			Console.ForegroundColor = ConsoleColor.Cyan;
 			Token[] tokens = Lexer.Tokenize(input);
 #if DEBUG
-			if (LogLexing && tokens.Length > 0) Console.WriteLine(string.Join<Token>(Environment.NewLine, tokens));
+			if (options.LogLexing && tokens.Length > 0) Console.WriteLine(string.Join<Token>(Environment.NewLine, tokens));
 #endif
 			Console.ForegroundColor = ConsoleColor.Magenta;
 			ModuleNode tree = Parser.Parse(tokens);
 #if DEBUG
-			if (LogParsing && tokens.Length > 0) Console.WriteLine(tree);
+			if (options.LogParsing && tokens.Length > 0) Console.WriteLine(tree);
 #endif
 			Console.ForegroundColor = ConsoleColor.Yellow;
 			Runtime.Evaluate(tree, arguments);
