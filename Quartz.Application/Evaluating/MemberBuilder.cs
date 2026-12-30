@@ -19,11 +19,7 @@ internal class MemberBuilder<T>(T owner, Tag self)
 
 	public void DeclareOperation(string name, Parameter[] parameters, Tag result, OperationConfigurator configurator)
 	{
-		Value SelfOperationWrapper(Value[] arguments, Module scope, Range<Position> range)
-		{
-			return configurator.Invoke(arguments[0], [.. arguments.AsSpan(1)], scope, range);
-		}
-		Operation operation = new DelegateOperation([new Parameter(Keywords.This, self), .. parameters], result, SelfOperationWrapper);
+		Operation operation = new DelegateOperation([new Parameter(Keywords.This, self), .. parameters], result, (arguments, scope, range) => configurator.Invoke(arguments[0], [.. arguments.AsSpan(1)], scope, range));
 		if (!owner.TryRegister(new Tag(name), operation)) throw new SymbolAlreadyDeclaredIssue($"{name}{Notation.Parameters(parameters.Select(parameter => parameter.Tag))}", ~Position.Zero);
 	}
 
