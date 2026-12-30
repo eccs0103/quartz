@@ -298,6 +298,10 @@ internal class Compiler(Runtime runtime, Module module) : IVisitor<Frame, Typed>
 			if (!module.TryRead(new Tag(nodeIdentifier.Name), out Class? type)) throw new SymbolNotFoundIssue(nodeIdentifier.Name, Types.Type, nodeIdentifier.Range);
 			nodeType.Accept(this, new Body(module, type));
 		}
+		foreach (TypeNode nodeType in node.Types)
+		{
+			if (module.TryRead(new Tag(nodeType.Identifier.Name), out Class? type)) SymbolAlreadyDeclaredIssue.Ensure(type, nodeType.Instances.OfType<DataNode>().Select(data => data.Identifier));
+		}
 		return frame.Emitter.Empty();
 	}
 

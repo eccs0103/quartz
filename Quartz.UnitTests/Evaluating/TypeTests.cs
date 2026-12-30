@@ -80,6 +80,11 @@ public sealed class TypeTests
 	{
 		Script.Run($"{Imports}{Counter}BigCounter(size Number) from Counter(size) {{\nstatic start(size Number) BigCounter return this(size);\n_count Number : size;\n}}\nDeveloper() {{\nstatic main() Null BigCounter.start(1);\n}}").ShouldFail("Symbol '_count' is already declared", 10, 1);
 	}
+	[Fact]
+	public void Child_DataNamedLikeParentData_IsRefusedWhenNeverBuilt()
+	{
+		Script.Run($"{Imports}{Counter}BigCounter(size Number) from Counter(size) {{\nstatic start(size Number) BigCounter return this(size);\n_count Number : size;\n}}\nDeveloper() {{\nstatic main() Null ;\n}}").ShouldFail("Symbol '_count' is already declared", 10, 1);
+	}
 
 	[Fact]
 	public void Parent_CannotBuildChild()

@@ -1,3 +1,4 @@
+using Quartz.Domain.Evaluating;
 using Quartz.Domain.Parsing;
 using Quartz.Shared.Helpers;
 
@@ -13,6 +14,15 @@ public class SymbolAlreadyDeclaredIssue(string name, Range<Position> range) : Se
 		foreach (IdentifierNode node in declared)
 		{
 			if (!names.Add(node.Name)) throw new SymbolAlreadyDeclaredIssue(node.Name, node.Range);
+		}
+	}
+
+	public static void Ensure(Class type, IEnumerable<IdentifierNode> declared)
+	{
+		if (type.Base == null) return;
+		foreach (IdentifierNode node in declared)
+		{
+			if (type.Base.Prototype.TryRead(node.Name, out Variable? _)) throw new SymbolAlreadyDeclaredIssue(node.Name, node.Range);
 		}
 	}
 }
