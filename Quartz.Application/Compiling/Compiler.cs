@@ -161,10 +161,9 @@ internal class Compiler(Runtime runtime, Module module) : IVisitor<Frame, Typed>
 	public Typed Visit(Frame frame, IfStatementNode node)
 	{
 		Typed condition = node.Condition.Accept(this, frame).Expect(Tag.Boolean, node.Condition.Range);
-		Typed then = node.Then.Accept(this, frame);
-		Typed otherwise = frame.Emitter.Empty();
-		if (node.Else != null) otherwise = node.Else.Accept(this, frame);
-		return condition.Branch(then, otherwise);
+		Frame then = frame.GetSubframe();
+		Frame otherwise = frame.GetSubframe();
+		return condition.Branch(then.Enclose([node.Then.Accept(this, then)]), otherwise.Enclose([node.Else?.Accept(this, otherwise) ?? frame.Emitter.Empty()]));
 	}
 
 	public Typed Visit(Frame frame, WhileStatementNode node)
@@ -187,7 +186,8 @@ internal class Compiler(Runtime runtime, Module module) : IVisitor<Frame, Typed>
 			Typed current = held.Call(new Site("current", node.Range), []).Expect(type.Tag, node.Collection.Range);
 			Frame iteration = loop.GetSubframe();
 			Local variable = iteration.Declare(node.Identifier.Name, type, false);
-			return loop.Repeat(next, iteration.Enclose([variable.Initialize(current), node.Body.Accept(this, iteration)]));
+			Frame body = iteration.GetSubframe();
+			return loop.Repeat(next, iteration.Enclose([variable.Initialize(current), body.Enclose([node.Body.Accept(this, body)])]));
 		});
 	}
 
@@ -219,7 +219,7 @@ internal class Compiler(Runtime runtime, Module module) : IVisitor<Frame, Typed>
 			Frame statements = body.GetSubframe();
 			// Known while compiling, so this() and this.data of a static operation are found before it runs.
 			if (isStatic) statements.Declare(Keywords.This, Value.Type(type));
-			return node.Body.Accept(this, statements);
+			return statements.Enclose([node.Body.Accept(this, statements)]);
 		});
 		ScriptOperation operation = new(parameters, result.Tag, content, module.Name, $"{type.Name}.{nodeIdentifier.Name}");
 		bool registered = isStatic ? type.TryRegister(new Tag(nodeIdentifier.Name), operation) : type.Prototype.TryRegister(new Tag(nodeIdentifier.Name), operation);

@@ -42,6 +42,28 @@ public sealed class ControlFlowTests
 		Script.RunMain("if (true) { x Number : 1; }\nConsole.write(x);").ShouldFail("Symbol 'x' not found", 4, 15);
 	}
 
+	// One instruction without braces is a body of one instruction. The spaces stand where the braces were, so an error names the same place.
+	[Theory]
+	[InlineData("from \"environment\" use { Console };\nDeveloper() { static main() Null { x Number : 0; if (true) BODY y Number : 9; Console.write(x); Console.write(y); } }")]
+	[InlineData("from \"environment\" use { Console };\nDeveloper() { static main() Null { x Number : 0; if (false) BODY y Number : 9; Console.write(x); Console.write(y); } }")]
+	[InlineData("from \"environment\" use { Console };\nDeveloper() { static main() Null { x Number : 0; if (false) { } else BODY y Number : 9; Console.write(x); Console.write(y); } }")]
+	[InlineData("from \"environment\" use { Console };\nDeveloper() { static main() Null { x Number : 0; if (false) { } else if (true) BODY y Number : 9; Console.write(x); Console.write(y); } }")]
+	[InlineData("from \"environment\" use { Console };\nDeveloper() { static main() Null { x Number : 0; if (true) if (true) BODY y Number : 9; Console.write(x); Console.write(y); } }")]
+	[InlineData("from \"environment\" use { Console };\nDeveloper() { static main() Null { x Number : 0; steps Sequence<Number> : Iterator.range(2); while (steps.next()) BODY y Number : 9; Console.write(x); Console.write(y); } }")]
+	[InlineData("from \"environment\" use { Console };\nDeveloper() { static main() Null { x Number : 0; for (i Number in Iterator.range(2)) BODY y Number : 9; Console.write(x); Console.write(y); } }")]
+	[InlineData("from \"environment\" use { Console };\nFoo() { static new() Foo return this(); static run(x Number) Null BODY }\nDeveloper() { static main() Null Console.write(Foo.run(0)); }")]
+	[InlineData("from \"environment\" use { Console };\nFoo() { static new() Foo return this(); run(x Number) Null BODY }\nDeveloper() { static main() Null Console.write(Foo.new().run(0)); }")]
+	[InlineData("from \"environment\" use { Console };\nDeveloper() { static main() Null BODY }")]
+	public void Body_WithoutBraces_IsABodyOfOneInstruction(string code)
+	{
+		string[] instructions = [";", "y Number : 1;", "i Number : 1;", "x : x + 1;", "Console.write(x);", "return;", "throw Error.new(\"stop\");", "break;", "continue;", "{ y Number : 1; }", "if (x = 0) y Number : 1;", "while (false) y Number : 1;", "for (y Number in [1]) Console.write(y);", "unknown : 1;"];
+		foreach (string instruction in instructions)
+		{
+			Outcome expected = Script.Run(code.Replace("BODY", $"{{ {instruction} }}"));
+			Script.Run(code.Replace("BODY", $"  {instruction}  ")).ShouldBe(expected);
+		}
+	}
+
 	[Fact]
 	public void While_CountsUntilFalse()
 	{

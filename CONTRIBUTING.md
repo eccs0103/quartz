@@ -22,4 +22,5 @@ Quartz is built from a few shapes, and a new feature fits into them. When a test
 | `Frame` keeps names in its layer and nothing else.                                            | `Frames_KeepNothingBesideTheirLayer`            |
 | `grammar.ebnf` is the source: each `Parse…` function has its rule there.                      | `Parser_FollowsTheGrammar`                      |
 | Everything runs left to right.                                                                | `Expression_RunsLeftToRight`                    |
+| A body without braces is a body of one instruction.                                           | `Body_WithoutBraces_IsABodyOfOneInstruction`    |
 | This file is one table: each row is one rule and the test that guards it.                     | `Contributing_IsOneTable`                       |
