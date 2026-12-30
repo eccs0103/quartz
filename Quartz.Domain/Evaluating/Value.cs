@@ -120,13 +120,6 @@ public abstract class Value(Tag tag, object content)
 		return number.ToString(format, CultureInfo.InvariantCulture);
 	}
 
-	public Value<T> As<T>()
-		where T : notnull
-	{
-		if (this is Value<T> value) return value;
-		return new Value<T>(Tag, Unbox<T>());
-	}
-
 	public Value Expect(Tag tag, Module scope, Range<Position> range)
 	{
 		if (!tag.Accepts(Tag, scope)) throw new TypeMismatchIssue(tag.Describe(scope), Tag.Describe(scope), range);

@@ -250,8 +250,8 @@ internal class Compiler(Runtime runtime, Module module) : IVisitor<Frame, Typed>
 	public Typed Visit(Frame frame, ImportNode node)
 	{
 		ValueNode source = node.Source;
-		if (!(source.Value is string name)) throw new SymbolNotFoundIssue($"{source}", "Module", source.Range);
-		if (!runtime.TryReadModule(name, out Module? origin)) throw new SymbolNotFoundIssue(name, "Module", source.Range);
+		if (!(source.Value is string name)) throw new SymbolNotFoundIssue($"{source}", Types.Module, source.Range);
+		if (!runtime.TryReadModule(name, out Module? origin)) throw new SymbolNotFoundIssue(name, Types.Module, source.Range);
 		module.TryRegister($"{Modules.Mark}{name}", origin);
 		foreach (IdentifierNode member in node.Members)
 		{

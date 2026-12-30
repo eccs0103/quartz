@@ -19,8 +19,8 @@ internal static class EnvironmentModule
 			});
 			type.DeclareStatic("read", [new("message", Tag.String)], Tag.String, static (@this, arguments, scope, range) =>
 			{
-				Value<string> message = arguments[0].As<string>();
-				Console.Write(message.Content);
+				string message = arguments[0].Unbox<string>();
+				Console.Write(message);
 				string? input = Console.ReadLine();
 				if (input == null) throw new EndOfInputIssue(range);
 				return Value.String(input);
@@ -33,8 +33,8 @@ internal static class EnvironmentModule
 			type.DeclareStatic("write", [new("value", Tag.Any)], Tag.Null, static (@this, arguments, scope, range) =>
 			{
 				Value value = arguments[0];
-				Value text = value.RunOperation("to_string", [], scope, range).As<string>();
-				Console.WriteLine(text.Content);
+				string text = value.RunOperation("to_string", [], scope, range).Unbox<string>();
+				Console.WriteLine(text);
 				return Value.Null;
 			});
 		});

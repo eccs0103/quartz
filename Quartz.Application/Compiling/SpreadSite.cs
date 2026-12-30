@@ -9,7 +9,9 @@ internal record SpreadSite(Range<Position> Range) : Site(Notation.Operator(Opera
 {
 	public override Typed Resolve(Typed[] values, Emitter emitter)
 	{
-		if (!values[0].Type.Prototype.TryRead(new Tag(Name, [values[0].Type.Tag]), out Operation? operation)) return values[0];
+		IRegistry<Tag, Operation> registry = values[0].Type.Prototype;
+		if (values[0].TryReadClass(out Class? owner)) registry = owner;
+		if (!registry.TryRead(new Tag(Name, [values[0].Type.Tag]), out Operation? operation)) return values[0];
 		return emitter.Call(operation, values, Range);
 	}
 }

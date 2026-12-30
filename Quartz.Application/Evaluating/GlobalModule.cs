@@ -226,7 +226,7 @@ internal static class GlobalModule
 			{
 				string text = @this.Unbox<string>();
 				Sequence sequence = new(text.Select(character => Value.Character(character)));
-				return Value.Sequence(new Tag(Types.Character), sequence);
+				return Value.Sequence(Tag.Character, sequence);
 			});
 			type.DeclareOperation(Operators.Indexer, [new("index", Tag.Number)], Tag.Character, static (@this, arguments, scope, range) =>
 			{
@@ -345,26 +345,26 @@ internal static class GlobalModule
 			type.DeclareOperation("split", [new("separator", Tag.Character)], new Tag(Types.Array, [Tag.String]), static (@this, arguments, scope, range) =>
 			{
 				string[] parts = @this.Unbox<string>().Split(arguments[0].Unbox<char>());
-				return Value.Array(new Tag(Types.String), [.. parts.Select(part => Value.String(part))]);
+				return Value.Array(Tag.String, [.. parts.Select(part => Value.String(part))]);
 			});
 			type.DeclareOperation("split", [new("separator", Tag.String)], new Tag(Types.Array, [Tag.String]), static (@this, arguments, scope, range) =>
 			{
 				string[] parts = @this.Unbox<string>().Split(arguments[0].Unbox<string>());
-				return Value.Array(new Tag(Types.String), [.. parts.Select(part => Value.String(part))]);
+				return Value.Array(Tag.String, [.. parts.Select(part => Value.String(part))]);
 			});
 			type.DeclareOperation("split", [new("separator", Tag.Character), new("count", Tag.Number)], new Tag(Types.Array, [Tag.String]), static (@this, arguments, scope, range) =>
 			{
 				double count = arguments[1].Unbox<double>();
 				if (!double.IsInteger(count) || count < 0 || count >= int.MaxValue) throw new OutOfRangeIssue($"Count {Value.Format(count, "R")}", 0, int.MaxValue, range);
 				string[] parts = @this.Unbox<string>().Split(arguments[0].Unbox<char>(), (int) count);
-				return Value.Array(new Tag(Types.String), [.. parts.Select(part => Value.String(part))]);
+				return Value.Array(Tag.String, [.. parts.Select(part => Value.String(part))]);
 			});
 			type.DeclareOperation("split", [new("separator", Tag.String), new("count", Tag.Number)], new Tag(Types.Array, [Tag.String]), static (@this, arguments, scope, range) =>
 			{
 				double count = arguments[1].Unbox<double>();
 				if (!double.IsInteger(count) || count < 0 || count >= int.MaxValue) throw new OutOfRangeIssue($"Count {Value.Format(count, "R")}", 0, int.MaxValue, range);
 				string[] parts = @this.Unbox<string>().Split(arguments[0].Unbox<string>(), (int) count);
-				return Value.Array(new Tag(Types.String), [.. parts.Select(part => Value.String(part))]);
+				return Value.Array(Tag.String, [.. parts.Select(part => Value.String(part))]);
 			});
 			type.DeclareOperation("to_number", [], Tag.Number, static (@this, arguments, scope, range) =>
 			{
@@ -594,21 +594,21 @@ internal static class GlobalModule
 			{
 				double maximum = arguments[0].Unbox<double>();
 				Sequence sequence = new(Enumerable.InfiniteSequence(0L, 1L).Select(count => (double) count).TakeWhile(number => number < maximum).Select(number => Value.Number(number)));
-				return Value.Sequence(new Tag(Types.Number), sequence);
+				return Value.Sequence(Tag.Number, sequence);
 			});
 			type.DeclareStatic("range", [new("minimum", Tag.Number), new("maximum", Tag.Number)], new Tag(Types.Sequence, [Tag.Number]), static (@this, arguments, scope, range) =>
 			{
 				double minimum = arguments[0].Unbox<double>();
 				double maximum = arguments[1].Unbox<double>();
 				Sequence sequence = new(Enumerable.InfiniteSequence(0L, 1L).Select(count => minimum + count).TakeWhile(number => number < maximum).Select(number => Value.Number(number)));
-				return Value.Sequence(new Tag(Types.Number), sequence);
+				return Value.Sequence(Tag.Number, sequence);
 			});
 			type.DeclareStatic("range", [new("minimum", Tag.Character), new("maximum", Tag.Character)], new Tag(Types.Sequence, [Tag.Character]), static (@this, arguments, scope, range) =>
 			{
 				char minimum = arguments[0].Unbox<char>();
 				char maximum = arguments[1].Unbox<char>();
 				Sequence sequence = new(Enumerable.InfiniteSequence(0L, 1L).Select(count => minimum + count).TakeWhile(code => code < maximum).Select(code => Value.Character((char) code)));
-				return Value.Sequence(new Tag(Types.Character), sequence);
+				return Value.Sequence(Tag.Character, sequence);
 			});
 			type.DeclareStatic("range", [new("minimum", Tag.Number), new("maximum", Tag.Number), new("step", Tag.Number)], new Tag(Types.Sequence, [Tag.Number]), static (@this, arguments, scope, range) =>
 			{
@@ -617,7 +617,7 @@ internal static class GlobalModule
 				double step = arguments[2].Unbox<double>();
 				if (step == 0 || !double.IsFinite(step)) throw new InvalidArgumentIssue("step", "must be a finite number other than 0", range);
 				Sequence sequence = new(Enumerable.InfiniteSequence(0L, 1L).Select(count => minimum + count * step).TakeWhile(number => (step > 0 && number < maximum) || (step < 0 && number > maximum)).Select(number => Value.Number(number)));
-				return Value.Sequence(new Tag(Types.Number), sequence);
+				return Value.Sequence(Tag.Number, sequence);
 			});
 			type.DeclareStatic("range", [new("minimum", Tag.Character), new("maximum", Tag.Character), new("step", Tag.Number)], new Tag(Types.Sequence, [Tag.Character]), static (@this, arguments, scope, range) =>
 			{
@@ -627,7 +627,7 @@ internal static class GlobalModule
 				if (!double.IsInteger(step)) throw new InvalidArgumentIssue("step", "must be a whole number", range);
 				if (step == 0 || !double.IsFinite(step)) throw new InvalidArgumentIssue("step", "must be a finite number other than 0", range);
 				Sequence sequence = new(Enumerable.InfiniteSequence(0L, 1L).Select(count => minimum + count * step).TakeWhile(code => (step > 0 && code < maximum) || (step < 0 && code > maximum)).Select(code => Value.Character((char) code)));
-				return Value.Sequence(new Tag(Types.Character), sequence);
+				return Value.Sequence(Tag.Character, sequence);
 			});
 		});
 		module.DeclareClass(Types.Error, [], [new("value", Tag.Error)], Tag.Any, typeof(Value), static (type, _) =>
