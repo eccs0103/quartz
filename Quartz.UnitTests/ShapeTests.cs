@@ -119,12 +119,14 @@ public class ShapeTests
 		Assert.Equal(["Runtime.cs"], found);
 	}
 
-	// A native body goes straight into the program, so it is faster. One that calls another Quartz operation stays boxed: a child may replace that operation, and only a boxed body gets the scope to find it.
+	// A script runs like any other script, so only what Quartz cannot say itself is native. There a native body goes straight into the program; a body stays boxed when it calls another Quartz operation (a child may replace that one), throws, has a function of its own or gives null.
 	[Fact]
-	public void BuiltInBodies_AreNativeWhenTheyCanBe()
+	public void BuiltIns_AreScriptsThenNative()
 	{
-		string source = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Evaluating", "GlobalModule.cs")).ReplaceLineEndings("\n");
-		IEnumerable<string> found = Regex.Matches(source, @"DeclareOperation\((.+), static \(@this, arguments, scope, range\) =>\n\t+\{\n\t+return (.+);\n\t+\}\);").Where(match => !match.Groups[2].Value.Contains("scope")).Select(match => match.Groups[1].Value);
+		string folder = Path.Combine(AppContext.BaseDirectory, "Evaluating");
+		Dictionary<string, string> modules = Directory.GetFiles(folder, "*.cs").Where(path => File.ReadAllText(path).Contains("Declare(ModuleBuilder")).ToDictionary(path => Path.GetFileName(path), path => File.ReadAllText(path).ReplaceLineEndings("\n"));
+		Assert.Equal(["EnvironmentModule.cs", "GlobalModule.cs"], modules.Keys.Order());
+		IEnumerable<string> found = modules.Values.SelectMany(source => Regex.Matches(source, @"DeclareOperation\((.+), \[.*\], .+ =>\n\t+\{\n((?:\t{4}.*\n)+)\t+\}\);")).Where(match => !Regex.IsMatch(match.Groups[2].Value, "scope|throw|=>|return Value.Null;")).Select(match => match.Groups[1].Value);
 		Assert.Empty(found);
 	}
 
