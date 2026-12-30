@@ -86,6 +86,16 @@ public sealed class TypeTests
 		Script.Run($"{Imports}{Counter}BigCounter(size Number) from Counter(size) {{\nstatic start(size Number) BigCounter return this(size);\n_count Number : size;\n}}\nDeveloper() {{\nstatic main() Null ;\n}}").ShouldFail("Symbol '_count' is already declared", 10, 1);
 	}
 
+	[Theory]
+	[InlineData("A() from Missing() { }", "Type 'Missing' not found")]
+	[InlineData("Box<C>() { }\nA() from Box() { }", "Expected type 'Type', but got 'Template'")]
+	[InlineData("Box<C>() { }\nA() from Box<Number, Number>() { }", "'Box' expects 1 argument(s), but got 2")]
+	[InlineData("A() { count Number; }", "Data 'count' must be initialized")]
+	public void Type_WrongDeclaration_IsRefusedWhenNeverUsed(string types, string message)
+	{
+		Script.Run($"{types}\nDeveloper() {{\nstatic main() Null ;\n}}").ShouldFail(message);
+	}
+
 	[Fact]
 	public void Parent_CannotBuildChild()
 	{

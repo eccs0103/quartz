@@ -310,9 +310,11 @@ internal class Compiler(Runtime runtime, Module module) : IVisitor<Frame, Typed>
 		if (!frame.TryReadBody(out Body? context)) throw new InvalidOperationException("Type outside a module.");
 		Class type = context.Type;
 		CircularBaseIssue.Ensure(type, node.Identifier.Range);
+		if (node.Base?.Target is IdentifierNode designator) new TagNode(designator, designator.Range).Accept(this, frame).ReadClass();
 		foreach (DataNode data in node.Instances.OfType<DataNode>())
 		{
 			Class type2 = data.Tag.Accept(this, frame).ReadClass();
+			if (data.Value == null && !type2.Tag.IsOptional()) throw new DataNotInitializedIssue(data.Identifier.Name, data.Identifier.Range);
 			if (!type.Prototype.TryRegister(data.Identifier.Name, new Variable(data.Identifier.Name, type2.Tag, Value.Null, true))) throw new SymbolAlreadyDeclaredIssue(data.Identifier.Name, data.Identifier.Range);
 		}
 		SymbolAlreadyDeclaredIssue.Ensure(node.Parameters.Select(parameter => parameter.Identifier));
