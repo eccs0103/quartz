@@ -13,12 +13,11 @@ public class Runtime : IRegistry<string, Lazy<Module>>, IEnumerable<Lazy<Module>
 {
 	private Layer<string, Lazy<Module>> Items { get; } = new(null);
 	private Module Global => Items.First().Value;
-	internal string[] Arguments { get; private set; } = [];
 
-	public Runtime()
+	public Runtime(string[] arguments)
 	{
-		TryRegister(Modules.Global, new Lazy<Module>(() => new NativeModule(Modules.Global, null, GlobalModule.Declare, this)));
-		TryRegister(Modules.Environment, new Lazy<Module>(() => new NativeModule(Modules.Environment, Global, EnvironmentModule.Declare, this)));
+		TryRegister(Modules.Global, new Lazy<Module>(() => new NativeModule(Modules.Global, null, GlobalModule.Declare, arguments)));
+		TryRegister(Modules.Environment, new Lazy<Module>(() => new NativeModule(Modules.Environment, Global, EnvironmentModule.Declare, arguments)));
 		TryRegister(Modules.Generators, new Lazy<Module>(() => new ScriptModule(Modules.Generators, Global, this)));
 		TryRegister(Modules.Containers, new Lazy<Module>(() => new ScriptModule(Modules.Containers, Global, this)));
 	}
@@ -44,9 +43,8 @@ public class Runtime : IRegistry<string, Lazy<Module>>, IEnumerable<Lazy<Module>
 		return name != Modules.Global && Items.TryRead(name, out module);
 	}
 
-	public void Evaluate(ModuleNode node, string[] arguments)
+	public void Evaluate(ModuleNode node)
 	{
-		Arguments = arguments;
 		Module workspace = new ScriptModule(Modules.Workspace, Global, node, this);
 		if (!workspace.TryRead(new Tag(Types.Developer), out Class? developer) || !developer.TryRead(new Tag("main", [Tag.Type]), out Operation? main)) throw new SymbolNotFoundIssue("main", Types.Function, ~Position.Zero);
 		main.Invoke([Value.Type(developer)], workspace, ~Position.Zero);

@@ -9,7 +9,7 @@ public sealed class ReflectionTests
 {
 	private static IEnumerable<Header> Generate()
 	{
-		return Reflection.Generate(new Runtime());
+		return Reflection.Generate(new Runtime([]));
 	}
 
 	[Fact]

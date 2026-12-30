@@ -7,7 +7,7 @@ namespace Quartz.Application.Evaluating;
 
 internal static class EnvironmentModule
 {
-	public static void Declare(ModuleBuilder module, Runtime runtime)
+	public static void Declare(ModuleBuilder module, string[] arguments)
 	{
 		module.DeclareClass(Types.Console, [], [], Tag.Any, typeof(Value), static (type, _) =>
 		{
@@ -48,9 +48,9 @@ internal static class EnvironmentModule
 		});
 		module.DeclareClass(Types.Process, [], [], Tag.Any, typeof(Value), (type, _) =>
 		{
-			type.Static.DeclareOperation("arguments", [], new Tag(Types.Array, [Tag.String]), (@this, arguments, scope, range) =>
+			type.Static.DeclareOperation("arguments", [], new Tag(Types.Array, [Tag.String]), (@this, _, scope, range) =>
 			{
-				return Value.Array(Tag.String, [.. runtime.Arguments.Select(argument => Value.String(argument))]);
+				return Value.Array(Tag.String, [.. arguments.Select(argument => Value.String(argument))]);
 			});
 			type.Static.DeclareOperation("exit", [new("code", Tag.Number)], Tag.Null, static (@this, arguments, scope, range) =>
 			{

@@ -54,9 +54,9 @@ public sealed class InterpreterTests
 	[Fact]
 	public void Run_WithLogging_Runs()
 	{
-		Interpreter interpreter = new(new Interpreter.Options(true, true));
+		Interpreter interpreter = new(new Interpreter.Options(true, true), []);
 
-		(bool success, string _) = Capture(() => interpreter.Run("Developer() { static main() Null { } }", "script.qrz", []), string.Empty);
+		(bool success, string _) = Capture(() => interpreter.Run("Developer() { static main() Null { } }", "script.qrz"), string.Empty);
 
 		success.ShouldBeTrue();
 	}
@@ -70,7 +70,7 @@ public sealed class InterpreterTests
 			string path = Path.Combine(folder, "script.qrz");
 			File.WriteAllText(path, "from \"environment\" use { Console };\nDeveloper() { static main() Null Console.write(\"from file\"); }");
 
-			Capture(() => new Interpreter().RunScriptMode(path, []), string.Empty).ShouldBe((true, "from file\n"));
+			Capture(() => new Interpreter([]).RunScriptMode(path), string.Empty).ShouldBe((true, "from file\n"));
 		}
 		finally
 		{
@@ -87,7 +87,7 @@ public sealed class InterpreterTests
 			string path = Path.Combine(folder, "script.qrz");
 			File.WriteAllText(path, "Developer() { static main() Null missing(); }");
 
-			Capture(() => new Interpreter().RunScriptMode(path, []), string.Empty).ShouldBe((false, $"Error: Type 'missing' not found\n    at {path}, Developer.main (line 1 column 34)\n"));
+			Capture(() => new Interpreter([]).RunScriptMode(path), string.Empty).ShouldBe((false, $"Error: Type 'missing' not found\n    at {path}, Developer.main (line 1 column 34)\n"));
 		}
 		finally
 		{
@@ -100,7 +100,7 @@ public sealed class InterpreterTests
 	{
 		string path = Path.Combine(Path.GetTempPath(), $"{Guid.NewGuid()}.qrz");
 
-		(bool success, string output) = Capture(() => new Interpreter().RunScriptMode(path, []), string.Empty);
+		(bool success, string output) = Capture(() => new Interpreter([]).RunScriptMode(path), string.Empty);
 
 		success.ShouldBeFalse();
 		output.ShouldStartWith($"Unable to read code at '{path}': ");
@@ -114,7 +114,7 @@ public sealed class InterpreterTests
 
 		(bool _, string output) = Capture(() =>
 		{
-			new Interpreter().RunInteractiveMode();
+			new Interpreter([]).RunInteractiveMode();
 			return true;
 		}, input);
 
@@ -128,7 +128,7 @@ public sealed class InterpreterTests
 
 		(bool _, string output) = Capture(() =>
 		{
-			new Interpreter().RunInteractiveMode();
+			new Interpreter([]).RunInteractiveMode();
 			return true;
 		}, input);
 
@@ -144,7 +144,7 @@ public sealed class InterpreterTests
 		{
 			Directory.SetCurrentDirectory(folder);
 
-			(bool success, string output) = Capture(() => new Interpreter().WriteHeader(), string.Empty);
+			(bool success, string output) = Capture(() => new Interpreter([]).WriteHeader(), string.Empty);
 
 			success.ShouldBeTrue();
 			output.ShouldBe($"{Path.Combine(folder, "global.header.qrz")}\n{Path.Combine(folder, "environment.header.qrz")}\n{Path.Combine(folder, "generators.header.qrz")}\n{Path.Combine(folder, "containers.header.qrz")}\n");
@@ -167,7 +167,7 @@ public sealed class InterpreterTests
 			Directory.CreateDirectory(Path.Combine(folder, "global.header.qrz"));
 			Directory.SetCurrentDirectory(folder);
 
-			(bool success, string output) = Capture(() => new Interpreter().WriteHeader(), string.Empty);
+			(bool success, string output) = Capture(() => new Interpreter([]).WriteHeader(), string.Empty);
 
 			success.ShouldBeFalse();
 			output.ShouldStartWith("Unable to write headers: ");

@@ -8,20 +8,20 @@ using Quartz.Shared.Helpers;
 
 namespace Quartz.Application;
 
-public class Interpreter(Interpreter.Options options)
+public class Interpreter(Interpreter.Options options, string[] arguments)
 {
 	public record Options(bool LogLexing = false, bool LogParsing = false);
 
 	private static Lexer Lexer { get; } = new();
 	private static Parser Parser { get; } = new();
-	private static Runtime Runtime { get; } = new();
+	private Runtime Runtime { get; } = new(arguments);
 	private const string Prompt = "prompt";
 
-	public Interpreter() : this(new Options())
+	public Interpreter(string[] arguments) : this(new Options(), arguments)
 	{
 	}
 
-	public bool Run(string input, string name, string[] arguments)
+	public bool Run(string input, string name)
 	{
 		ConsoleColor foreground = Console.ForegroundColor;
 		try
@@ -37,7 +37,7 @@ public class Interpreter(Interpreter.Options options)
 			if (options.LogParsing && tokens.Length > 0) Console.WriteLine(tree);
 #endif
 			Console.ForegroundColor = ConsoleColor.Yellow;
-			Runtime.Evaluate(tree, arguments);
+			Runtime.Evaluate(tree);
 			return true;
 		}
 		catch (Issue issue)
@@ -77,14 +77,14 @@ public class Interpreter(Interpreter.Options options)
 
 	public void RunInteractiveMode()
 	{
-		foreach (string program in Source.ReadPrograms()) Run(program, Prompt, []);
+		foreach (string program in Source.ReadPrograms()) Run(program, Prompt);
 	}
 
-	public bool RunScriptMode(string path, string[] arguments)
+	public bool RunScriptMode(string path)
 	{
 		try
 		{
-			return Run(Source.Fetch(path), path, arguments);
+			return Run(Source.Fetch(path), path);
 		}
 		catch (Exception exception)
 		{

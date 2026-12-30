@@ -29,23 +29,21 @@ internal class Program
 
 	private static void Dispatch(string[] arguments)
 	{
-		Interpreter interpreter = new();
-
 		if (arguments.Length == 0)
 		{
-			interpreter.RunInteractiveMode();
+			new Interpreter([]).RunInteractiveMode();
 			return;
 		}
 
 		if (arguments.Length >= 2 && arguments[0] == PathOption)
 		{
-			if (!interpreter.RunScriptMode(arguments[1], [.. arguments.Skip(2)])) Environment.ExitCode = 1;
+			if (!new Interpreter([.. arguments.Skip(2)]).RunScriptMode(arguments[1])) Environment.ExitCode = 1;
 			return;
 		}
 
 		if (arguments.Length == 1 && arguments[0] == HeaderOption)
 		{
-			if (!interpreter.WriteHeader()) Environment.ExitCode = 1;
+			if (!new Interpreter([]).WriteHeader()) Environment.ExitCode = 1;
 			return;
 		}
 

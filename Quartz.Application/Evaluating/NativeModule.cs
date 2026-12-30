@@ -2,12 +2,12 @@ using Quartz.Domain.Evaluating;
 
 namespace Quartz.Application.Evaluating;
 
-internal delegate void ModuleConfigurator(ModuleBuilder module, Runtime runtime);
+internal delegate void ModuleConfigurator(ModuleBuilder module, string[] arguments);
 
 internal class NativeModule : Module
 {
-	public NativeModule(string name, Module? parent, ModuleConfigurator configurator, Runtime runtime) : base(name, parent)
+	public NativeModule(string name, Module? parent, ModuleConfigurator configurator, string[] arguments) : base(name, parent)
 	{
-		configurator.Invoke(new ModuleBuilder(this), runtime);
+		configurator.Invoke(new ModuleBuilder(this), arguments);
 	}
 }
