@@ -44,12 +44,12 @@ public abstract class Value(Tag tag, object content)
 
 	public static Value Array(Tag content, Value[] elements)
 	{
-		return new Value<Value[]>(new Tag(Types.Array, [content]), elements);
+		return new Value<Elements>(new Tag(Types.Array, [content]), new Elements(elements));
 	}
 
 	public static Value MutableArray(Tag content, Value[] elements)
 	{
-		return new Value<Value[]>(new Tag(Types.MutableArray, [content]), elements);
+		return new Value<Elements>(new Tag(Types.MutableArray, [content]), new Elements(elements));
 	}
 
 	public static Value Array(Value[] elements)
@@ -137,30 +137,6 @@ public abstract class Value(Tag tag, object content)
 		if (Content == Empty) return Null;
 		if (!Tag.TryReadInner(out Tag? inner)) return this;
 		return new Value<object>(inner, Content);
-	}
-
-	public Value ReadElement(double index, Range<Position> range)
-	{
-		Value[] elements = Unbox<Value[]>();
-		if (!double.IsInteger(index) || index < 0 || index >= elements.Length) throw new OutOfRangeIssue(index, elements.Length, range);
-		return elements[(int) index];
-	}
-
-	public Value WriteElement(double index, Value value, Range<Position> range)
-	{
-		Value[] elements = Unbox<Value[]>();
-		if (!double.IsInteger(index) || index < 0 || index >= elements.Length) throw new OutOfRangeIssue(index, elements.Length, range);
-		elements[(int) index] = value;
-		return Null;
-	}
-
-	public Value Swap(double first, double second, Range<Position> range)
-	{
-		Value[] elements = Unbox<Value[]>();
-		if (!double.IsInteger(first) || first < 0 || first >= elements.Length) throw new OutOfRangeIssue(first, elements.Length, range);
-		if (!double.IsInteger(second) || second < 0 || second >= elements.Length) throw new OutOfRangeIssue(second, elements.Length, range);
-		(elements[(int) first], elements[(int) second]) = (elements[(int) second], elements[(int) first]);
-		return Null;
 	}
 
 	public T Unbox<T>()

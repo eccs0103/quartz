@@ -405,17 +405,17 @@ internal static class GlobalModule
 		{
 			type.DeclareOperation(Notation.Operator(Operators.Spread), [], new Tag(Types.Sequence, [generics[0].Tag]), (@this, arguments, scope, range) =>
 			{
-				Value[] elements = @this.Unbox<Value[]>();
+				Elements elements = @this.Unbox<Elements>();
 				return Value.Sequence(generics[0].Tag, new Sequence(elements));
 			});
-			type.DeclareOperation<Value, double, Range<Position>, Value>(Operators.Indexer, [new("index", Tag.Number)], generics[0].Tag, static (@this, index, range) => @this.ReadElement(index, range));
+			type.DeclareOperation<Elements, double, Range<Position>, Value>(Operators.Indexer, [new("index", Tag.Number)], generics[0].Tag, static (@this, index, range) => @this.Read(index, range));
 			type.DeclareOperation("to_string", [], Tag.String, static (@this, arguments, scope, range) =>
 			{
 				IEnumerable<Value> elements = @this.RunOperation(Notation.Operator(Operators.Spread), [], scope, range).Unbox<Sequence>().ReadRest();
 				IEnumerable<string> strings = elements.Select(value => value.RunOperation("to_string", [], scope, range).Unbox<string>());
 				return Value.String(Notation.Collection(strings));
 			});
-			type.DeclareOperation<Value, double>("length", [], Tag.Number, static @this => @this.Unbox<Value[]>().Length);
+			type.DeclareOperation<Elements, double>("length", [], Tag.Number, static @this => @this.Length);
 			type.DeclareOperation("contains", [new("value", generics[0].Tag)], Tag.Boolean, static (@this, arguments, scope, range) =>
 			{
 				IEnumerable<Value> elements = @this.RunOperation(Notation.Operator(Operators.Spread), [], scope, range).Unbox<Sequence>().ReadRest();
@@ -489,15 +489,11 @@ internal static class GlobalModule
 		});
 		module.DeclareClass(Types.MutableArray, ["C"], [new("value", new Tag(Types.MutableArray, [new Tag("C")]))], new Tag(Types.Array, [new Tag("C")]), typeof(Value), static (type, generics) =>
 		{
-			type.DeclareOperation<Value, double, Value, Range<Position>, Value>(Operators.Indexer, [new("index", Tag.Number), new("value", generics[0].Tag)], Tag.Null, static (@this, index, value, range) => @this.WriteElement(index, value, range));
-			type.DeclareOperation("reverse", [], Tag.Null, static (@this, arguments, scope, range) =>
-			{
-				Array.Reverse(@this.Unbox<Value[]>());
-				return Value.Null;
-			});
+			type.DeclareOperation<Elements, double, Value, Range<Position>, Value>(Operators.Indexer, [new("index", Tag.Number), new("value", generics[0].Tag)], Tag.Null, static (@this, index, value, range) => @this.Write(index, value, range));
+			type.DeclareOperation<Elements, Value>("reverse", [], Tag.Null, static @this => @this.Reverse());
 			type.DeclareOperation("sort", [], Tag.Null, static (@this, arguments, scope, range) =>
 			{
-				Value[] elements = @this.Unbox<Value[]>();
+				Elements elements = @this.Unbox<Elements>();
 				PriorityQueue<Value, Value> queue = new(Comparer<Value>.Create((left, right) =>
 				{
 					// nan is neither less nor greater than any number, which breaks the sort; C# order puts it first.
@@ -507,30 +503,25 @@ internal static class GlobalModule
 					return 0;
 				}));
 				queue.EnqueueRange(elements.Select(element => (element, element)));
-				for (int index = 0; index < elements.Length; index++) elements[index] = queue.Dequeue();
+				for (int index = 0; index < elements.Length; index++) elements.Write(index, queue.Dequeue(), range);
 				return Value.Null;
 			});
-			type.DeclareOperation("fill", [new("value", generics[0].Tag)], Tag.Null, static (@this, arguments, scope, range) =>
-			{
-				Array.Fill(@this.Unbox<Value[]>(), arguments[0]);
-				return Value.Null;
-			});
+			type.DeclareOperation<Elements, Value, Value>("fill", [new("value", generics[0].Tag)], Tag.Null, static (@this, value) => @this.Fill(value));
 			type.DeclareOperation("fill", [new("value", generics[0].Tag), new("start", Tag.Number)], Tag.Null, static (@this, arguments, scope, range) =>
 			{
-				Value[] elements = @this.Unbox<Value[]>();
+				Elements elements = @this.Unbox<Elements>();
 				return @this.RunOperation("fill", [arguments[0], arguments[1], Value.Number(elements.Length)], scope, range);
 			});
 			type.DeclareOperation("fill", [new("value", generics[0].Tag), new("start", Tag.Number), new("end", Tag.Number)], Tag.Null, static (@this, arguments, scope, range) =>
 			{
-				Value[] elements = @this.Unbox<Value[]>();
+				Elements elements = @this.Unbox<Elements>();
 				double start = arguments[1].Unbox<double>();
 				double end = arguments[2].Unbox<double>();
 				if (!double.IsInteger(start) || start < 0 || start > elements.Length) throw new OutOfRangeIssue(start, elements.Length + 1, range);
 				if (!double.IsInteger(end) || end < start || end > elements.Length) throw new OutOfRangeIssue($"Index {Value.Format(end, "R")}", (int) start, elements.Length + 1, range);
-				Array.Fill(elements, arguments[0], (int) start, (int) (end - start));
-				return Value.Null;
+				return elements.Fill(arguments[0], (int) start, (int) (end - start));
 			});
-			type.DeclareOperation<Value, double, double, Range<Position>, Value>("swap", [new("first", Tag.Number), new("second", Tag.Number)], Tag.Null, static (@this, first, second, range) => @this.Swap(first, second, range));
+			type.DeclareOperation<Elements, double, double, Range<Position>, Value>("swap", [new("first", Tag.Number), new("second", Tag.Number)], Tag.Null, static (@this, first, second, range) => @this.Swap(first, second, range));
 			type.Static.DeclareOperation("filled", [new("length", Tag.Number), new("value", generics[0].Tag)], new Tag(Types.MutableArray, [generics[0].Tag]), (@this, arguments, scope, range) =>
 			{
 				double length = arguments[0].Unbox<double>();
