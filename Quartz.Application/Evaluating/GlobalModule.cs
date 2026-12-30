@@ -21,14 +21,7 @@ internal static class GlobalModule
 				Value isEqual = @this.RunOperation("is_equal", [other], scope, range);
 				return isEqual;
 			});
-			type.DeclareOperation("is_equal", [new("other", Tag.Any)], Tag.Boolean, static (@this, arguments, scope, range) =>
-			{
-				Value other = arguments[0];
-				object left = @this.Unbox<object>();
-				object right = other.Unbox<object>();
-				bool result = left.Equals(right);
-				return Value.Boolean(result);
-			});
+			type.DeclareOperation<Value, Value, bool>("is_equal", [new("other", Tag.Any)], Tag.Boolean, static (@this, other) => @this.Unbox<object>().Equals(other.Unbox<object>()));
 			type.DeclareOperation<Value, string>("to_string", [], Tag.String, static @this => $"[instance {@this.Tag}]");
 		});
 		module.DeclareClass(Types.Null, [], [new("value", Tag.Null)], Tag.Any, typeof(Value), static (type, _) =>
@@ -48,11 +41,7 @@ internal static class GlobalModule
 			type.DeclareOperation<bool, bool>(Notation.Operator(Operators.Not), [], Tag.Boolean, static @this => !@this);
 			type.DeclareOperation<bool, bool, bool>(Notation.Operator(Keywords.And), [new("other", Tag.Boolean)], Tag.Boolean, static (@this, other) => @this && other);
 			type.DeclareOperation<bool, bool, bool>(Notation.Operator(Keywords.Or), [new("other", Tag.Boolean)], Tag.Boolean, static (@this, other) => @this || other);
-			type.DeclareOperation("to_string", [], Tag.String, static (@this, arguments, scope, range) =>
-			{
-				if (@this.Unbox<bool>()) return Value.String(Keywords.True);
-				return Value.String(Keywords.False);
-			});
+			type.DeclareOperation<bool, string>("to_string", [], Tag.String, static @this => @this ? Keywords.True : Keywords.False);
 		});
 		module.DeclareClass(Types.Number, [], [new("value", Tag.Number)], Tag.Any, typeof(double), static (type, _) =>
 		{
@@ -79,12 +68,7 @@ internal static class GlobalModule
 			type.DeclareOperation<double, bool>("is_finite", [], Tag.Boolean, static @this => double.IsFinite(@this));
 			type.DeclareOperation<double, Range<Position>, Value>("to_character", [], Tag.Character, static (@this, range) => Value.Character(@this, range));
 			type.DeclareOperation<double, double>("absolute", [], Tag.Number, static @this => Abs(@this));
-			type.DeclareOperation("sign", [], Tag.Number, static (@this, arguments, scope, range) =>
-			{
-				double value = @this.Unbox<double>();
-				if (double.IsNaN(value)) return Value.Number(double.NaN);
-				return Value.Number(Sign(value));
-			});
+			type.DeclareOperation<double, double>("sign", [], Tag.Number, static @this => double.IsNaN(@this) ? double.NaN : Sign(@this));
 			type.DeclareOperation<double, double>("floor", [], Tag.Number, static @this => Floor(@this));
 			type.DeclareOperation<double, double>("ceiling", [], Tag.Number, static @this => Ceiling(@this));
 			type.DeclareOperation<double, double>("round", [], Tag.Number, static @this => Round(@this, MidpointRounding.AwayFromZero));
@@ -96,12 +80,7 @@ internal static class GlobalModule
 				return Value.Number(Round(value, (int) digits, MidpointRounding.AwayFromZero));
 			});
 			type.DeclareOperation<double, double>("truncate", [], Tag.Number, static @this => Truncate(@this));
-			type.DeclareOperation("snap", [new("step", Tag.Number)], Tag.Number, static (@this, arguments, scope, range) =>
-			{
-				double value = @this.Unbox<double>();
-				double step = arguments[0].Unbox<double>();
-				return Value.Number(Round(value / step, MidpointRounding.AwayFromZero) * step);
-			});
+			type.DeclareOperation<double, double, double>("snap", [new("step", Tag.Number)], Tag.Number, static (@this, step) => Round(@this / step, MidpointRounding.AwayFromZero) * step);
 			type.DeclareOperation<double, double>("square_root", [], Tag.Number, static @this => Sqrt(@this));
 			type.DeclareOperation<double, double>("cube_root", [], Tag.Number, static @this => Cbrt(@this));
 			type.DeclareOperation<double, double, double>("power", [new("exponent", Tag.Number)], Tag.Number, static (@this, exponent) => Pow(@this, exponent));
@@ -130,35 +109,11 @@ internal static class GlobalModule
 				if (!(maximum >= minimum)) throw new InvalidArgumentIssue("maximum", "must not be less than 'minimum'", range);
 				return Value.Number(Min(Max(value, minimum), maximum));
 			});
-			type.DeclareOperation("wrap", [new("length", Tag.Number)], Tag.Number, static (@this, arguments, scope, range) =>
-			{
-				double value = @this.Unbox<double>();
-				double length = arguments[0].Unbox<double>();
-				return Value.Number((value % length + length) % length);
-			});
-			type.DeclareOperation("wrap", [new("start", Tag.Number), new("length", Tag.Number)], Tag.Number, static (@this, arguments, scope, range) =>
-			{
-				double value = @this.Unbox<double>();
-				double start = arguments[0].Unbox<double>();
-				double length = arguments[1].Unbox<double>();
-				return Value.Number(((value - start) % length + length) % length + start);
-			});
+			type.DeclareOperation<double, double, double>("wrap", [new("length", Tag.Number)], Tag.Number, static (@this, length) => (@this % length + length) % length);
+			type.DeclareOperation<double, double, double, double>("wrap", [new("start", Tag.Number), new("length", Tag.Number)], Tag.Number, static (@this, start, length) => ((@this - start) % length + length) % length + start);
 			type.DeclareOperation<double, double, double, double>("interpolate", [new("end", Tag.Number), new("amount", Tag.Number)], Tag.Number, static (@this, end, amount) => double.Lerp(@this, end, amount));
-			type.DeclareOperation("ratio", [new("minimum", Tag.Number), new("maximum", Tag.Number)], Tag.Number, static (@this, arguments, scope, range) =>
-			{
-				double value = @this.Unbox<double>();
-				double minimum = arguments[0].Unbox<double>();
-				double maximum = arguments[1].Unbox<double>();
-				return Value.Number((value - minimum) / (maximum - minimum));
-			});
-			type.DeclareOperation("rescale", [new("from_minimum", Tag.Number), new("from_maximum", Tag.Number), new("to_minimum", Tag.Number), new("to_maximum", Tag.Number)], Tag.Number, static (@this, arguments, scope, range) =>
-			{
-				double value = @this.Unbox<double>();
-				double minimum = arguments[0].Unbox<double>();
-				double maximum = arguments[1].Unbox<double>();
-				double ratio = (value - minimum) / (maximum - minimum);
-				return Value.Number(double.Lerp(arguments[2].Unbox<double>(), arguments[3].Unbox<double>(), ratio));
-			});
+			type.DeclareOperation<double, double, double, double>("ratio", [new("minimum", Tag.Number), new("maximum", Tag.Number)], Tag.Number, static (@this, minimum, maximum) => (@this - minimum) / (maximum - minimum));
+			type.DeclareOperation<double, double, double, double, double, double>("rescale", [new("from_minimum", Tag.Number), new("from_maximum", Tag.Number), new("to_minimum", Tag.Number), new("to_maximum", Tag.Number)], Tag.Number, static (@this, minimum, maximum, minimum2, maximum2) => double.Lerp(minimum2, maximum2, (@this - minimum) / (maximum - minimum)));
 			type.Static.DeclareOperation<Value, double>("pi", [], Tag.Number, static @this => PI);
 			type.Static.DeclareOperation<Value, double>("e", [], Tag.Number, static @this => E);
 			type.Static.DeclareOperation<Value, double>("tau", [], Tag.Number, static @this => Tau);
@@ -286,11 +241,7 @@ internal static class GlobalModule
 				if (!double.IsInteger(end) || end < start || end > text.Length) throw new OutOfRangeIssue($"Index {Value.Format(end, "R")}", (int) start, text.Length + 1, range);
 				return Value.String(text.Substring((int) start, (int) (end - start)));
 			});
-			type.DeclareOperation("replace", [new("pattern", Tag.Character), new("replacement", Tag.Character)], Tag.String, static (@this, arguments, scope, range) =>
-			{
-				string result = @this.Unbox<string>().Replace(arguments[0].Unbox<char>(), arguments[1].Unbox<char>());
-				return Value.String(result);
-			});
+			type.DeclareOperation<string, char, char, string>("replace", [new("pattern", Tag.Character), new("replacement", Tag.Character)], Tag.String, static (@this, pattern, replacement) => @this.Replace(pattern, replacement));
 			type.DeclareOperation("replace", [new("pattern", Tag.String), new("replacement", Tag.String)], Tag.String, static (@this, arguments, scope, range) =>
 			{
 				string pattern = arguments[0].Unbox<string>();
@@ -403,11 +354,7 @@ internal static class GlobalModule
 		});
 		module.DeclareClass(Types.Array, ["C"], [new("value", new Tag(Types.Array, [new Tag("C")]))], Tag.Any, typeof(Value), static (type, generics) =>
 		{
-			type.DeclareOperation(Notation.Operator(Operators.Spread), [], new Tag(Types.Sequence, [generics[0].Tag]), (@this, arguments, scope, range) =>
-			{
-				Elements elements = @this.Unbox<Elements>();
-				return Value.Sequence(generics[0].Tag, new Sequence(elements));
-			});
+			type.DeclareOperation<Elements, Value>(Notation.Operator(Operators.Spread), [], new Tag(Types.Sequence, [generics[0].Tag]), @this => Value.Sequence(generics[0].Tag, new Sequence(@this)));
 			type.DeclareOperation<Elements, double, Range<Position>, Value>(Operators.Indexer, [new("index", Tag.Number)], generics[0].Tag, static (@this, index, range) => @this.Read(index, range));
 			type.DeclareOperation("to_string", [], Tag.String, static (@this, arguments, scope, range) =>
 			{
@@ -541,19 +488,11 @@ internal static class GlobalModule
 		});
 		module.DeclareClass(Types.Type, [], [new("value", Tag.Type)], Tag.Any, typeof(Value), static (type, _) =>
 		{
-			type.DeclareOperation("to_string", [], Tag.String, static (@this, arguments, scope, range) =>
-			{
-				Class value = @this.Unbox<Class>();
-				return Value.String(value.Name);
-			});
+			type.DeclareOperation<Class, string>("to_string", [], Tag.String, static @this => @this.Name);
 		});
 		module.DeclareClass(Types.Template, [], [new("value", Tag.Template)], Tag.Any, typeof(Value), static (type, _) =>
 		{
-			type.DeclareOperation("to_string", [], Tag.String, static (@this, arguments, scope, range) =>
-			{
-				Template value = @this.Unbox<Template>();
-				return Value.String(value.Name);
-			});
+			type.DeclareOperation<Template, string>("to_string", [], Tag.String, static @this => @this.Name);
 		});
 		module.DeclareClass(Types.Iterator, [], [], Tag.Any, typeof(Value), static (type, _) =>
 		{

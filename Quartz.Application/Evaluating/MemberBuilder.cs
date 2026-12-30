@@ -46,4 +46,10 @@ internal class MemberBuilder<T>(T owner, Tag self)
 		Operation operation = new NativeOperation([new Parameter(Keywords.This, self), .. parameters], result, body);
 		if (!owner.TryRegister(new Tag(name), operation)) throw new SymbolAlreadyDeclaredIssue($"{name}{Notation.Parameters(parameters.Select(parameter => parameter.Tag))}", ~Position.Zero);
 	}
+
+	public void DeclareOperation<TThis, TFirst, TSecond, TThird, TFourth, TResult>(string name, Parameter[] parameters, Tag result, Expression<Func<TThis, TFirst, TSecond, TThird, TFourth, TResult>> body)
+	{
+		Operation operation = new NativeOperation([new Parameter(Keywords.This, self), .. parameters], result, body);
+		if (!owner.TryRegister(new Tag(name), operation)) throw new SymbolAlreadyDeclaredIssue($"{name}{Notation.Parameters(parameters.Select(parameter => parameter.Tag))}", ~Position.Zero);
+	}
 }
