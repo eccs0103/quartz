@@ -59,17 +59,17 @@ public class Tag(string symbol, Tag[] arguments, string? name, Class? type) : IE
 		int start = 0;
 		for (int cursor = 0; cursor < content.Length; cursor++)
 		{
-			if (content[cursor] == Brackets.OpenAngle[0])
+			if (content.AsSpan(cursor).StartsWith(Brackets.OpenAngle))
 			{
 				depth++;
 				continue;
 			}
-			if (content[cursor] == Brackets.CloseAngle[0])
+			if (content.AsSpan(cursor).StartsWith(Brackets.CloseAngle))
 			{
 				depth--;
 				continue;
 			}
-			if (content[cursor] == Separators.Comma[0] && depth == 0)
+			if (depth == 0 && content.AsSpan(cursor).StartsWith(Separators.Comma))
 			{
 				arguments.Add(Parse(content.Substring(start, cursor - start).Trim()));
 				start = cursor + 1;
