@@ -235,4 +235,10 @@ public sealed class ArrayTests
 	{
 		Script.Run("from \"environment\" use { Console };\nBox(size Number) {\n_size Number : size;\nstatic of(size Number) Box return this(size);\n}\nDeveloper() {\nstatic main() Null {\nboxes MutableArray<Box> : MutableArray<Box>.filled(3, Box.of(1));\nConsole.write(boxes.length());\nConsole.write(boxes.slice(1).length());\n}\n}").ShouldPrint("3", "2");
 	}
+
+	[Fact]
+	public void Child_WithWrongLength_FailsAsQuartz()
+	{
+		Script.Run("Shelf() from Array<Number>([10, 20]) {\nstatic new() Shelf return this();\nlength() Number return 5;\n}\nDeveloper() {\nstatic main() Null {\nshelf Shelf : Shelf.new();\nshelf.last_index_of(10);\n}\n}").ShouldFail("Index 4 is out of range [0 - 2)");
+	}
 }
