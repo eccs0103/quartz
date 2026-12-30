@@ -94,6 +94,23 @@ public class ShapeTests
 		Assert.DoesNotContain(ReadMethods(ReadType(name)), method => method.IsPrivate);
 	}
 
+	// The four modules are declared alike: a module is built by C# or read from a script, and nothing else is special about it.
+	[Fact]
+	public void Modules_AreNativeOrScript()
+	{
+		Type[] modules = [.. typeof(Interpreter).Assembly.GetTypes().Where(type => type.IsSubclassOf(typeof(Quartz.Domain.Evaluating.Module))).OrderBy(type => type.Name)];
+		Assert.Equal(["NativeModule", "ScriptModule"], modules.Select(type => type.Name));
+		Assert.All(modules, type => Assert.Empty(ReadMethods(type)));
+	}
+
+	// A static operation is an operation too: it is declared through Static, under the same name.
+	[Fact]
+	public void Builders_OnlyDeclare()
+	{
+		IEnumerable<string> found = typeof(Interpreter).Assembly.GetTypes().Where(type => type.Name.Split('`')[0].EndsWith("Builder")).SelectMany(type => ReadMethods(type)).Select(method => method.Name).Distinct().Order();
+		Assert.Equal(["DeclareClass", "DeclareData", "DeclareOperation"], found);
+	}
+
 	// Built-in types describe the language, so they work without knowing how a script is compiled. Only Runtime starts the compiler.
 	[Fact]
 	public void BuiltInModules_NeverUseTheCompiler()
