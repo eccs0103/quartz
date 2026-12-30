@@ -29,11 +29,11 @@ internal static class GlobalModule
 				bool result = left.Equals(right);
 				return Value.Boolean(result);
 			});
-			type.DeclareNative<Value, string>("to_string", [], Tag.String, static @this => $"[instance {@this.Tag}]");
+			type.DeclareOperation<Value, string>("to_string", [], Tag.String, static @this => $"[instance {@this.Tag}]");
 		});
 		module.DeclareClass(Types.Null, [], [new("value", Tag.Null)], Tag.Any, typeof(Value), static (type, _) =>
 		{
-			type.DeclareNative<Value, string>("to_string", [], Tag.String, static @this => Keywords.Null);
+			type.DeclareOperation<Value, string>("to_string", [], Tag.String, static @this => Keywords.Null);
 		});
 		module.DeclareClass(Types.Nullable, ["C"], [new("value", new Tag(Types.Nullable, [new Tag("C")]))], Tag.Any, typeof(Value), static (type, generics) =>
 		{
@@ -41,13 +41,13 @@ internal static class GlobalModule
 			{
 				return @this.RunOperation("to_string", [], scope, range);
 			});
-			type.DeclareNative<Value, Value>("get_value", [], generics[0].Tag, static @this => @this.Unwrap());
+			type.DeclareOperation<Value, Value>("get_value", [], generics[0].Tag, static @this => @this.Unwrap());
 		});
 		module.DeclareClass(Types.Boolean, [], [new("value", Tag.Boolean)], Tag.Any, typeof(bool), static (type, _) =>
 		{
-			type.DeclareNative<bool, bool>(Notation.Operator(Operators.Not), [], Tag.Boolean, static @this => !@this);
-			type.DeclareNative<bool, bool, bool>(Notation.Operator(Keywords.And), [new("other", Tag.Boolean)], Tag.Boolean, static (@this, other) => @this && other);
-			type.DeclareNative<bool, bool, bool>(Notation.Operator(Keywords.Or), [new("other", Tag.Boolean)], Tag.Boolean, static (@this, other) => @this || other);
+			type.DeclareOperation<bool, bool>(Notation.Operator(Operators.Not), [], Tag.Boolean, static @this => !@this);
+			type.DeclareOperation<bool, bool, bool>(Notation.Operator(Keywords.And), [new("other", Tag.Boolean)], Tag.Boolean, static (@this, other) => @this && other);
+			type.DeclareOperation<bool, bool, bool>(Notation.Operator(Keywords.Or), [new("other", Tag.Boolean)], Tag.Boolean, static (@this, other) => @this || other);
 			type.DeclareOperation("to_string", [], Tag.String, static (@this, arguments, scope, range) =>
 			{
 				if (@this.Unbox<bool>()) return Value.String(Keywords.True);
@@ -56,16 +56,16 @@ internal static class GlobalModule
 		});
 		module.DeclareClass(Types.Number, [], [new("value", Tag.Number)], Tag.Any, typeof(double), static (type, _) =>
 		{
-			type.DeclareNative<double, double>(Notation.Operator(Operators.Plus), [], Tag.Number, static @this => +@this);
-			type.DeclareNative<double, double, double>(Notation.Operator(Operators.Plus), [new("other", Tag.Number)], Tag.Number, static (@this, other) => @this + other);
-			type.DeclareNative<double, double>(Notation.Operator(Operators.Minus), [], Tag.Number, static @this => -@this);
-			type.DeclareNative<double, double, double>(Notation.Operator(Operators.Minus), [new("other", Tag.Number)], Tag.Number, static (@this, other) => @this - other);
-			type.DeclareNative<double, double, double>(Notation.Operator(Operators.Multiply), [new("other", Tag.Number)], Tag.Number, static (@this, other) => @this * other);
-			type.DeclareNative<double, double, double>(Notation.Operator(Operators.Divide), [new("other", Tag.Number)], Tag.Number, static (@this, other) => @this / other);
-			type.DeclareNative<double, double, double>(Notation.Operator(Operators.Modulo), [new("other", Tag.Number)], Tag.Number, static (@this, other) => @this % other);
-			type.DeclareNative<double, double, bool>(Notation.Operator(Operators.Less), [new("other", Tag.Number)], Tag.Boolean, static (@this, other) => @this < other);
-			type.DeclareNative<double, double, bool>(Notation.Operator(Operators.Greater), [new("other", Tag.Number)], Tag.Boolean, static (@this, other) => @this > other);
-			type.DeclareNative<double, string>("to_string", [], Tag.String, static @this => Value.Format(@this, "R"));
+			type.DeclareOperation<double, double>(Notation.Operator(Operators.Plus), [], Tag.Number, static @this => +@this);
+			type.DeclareOperation<double, double, double>(Notation.Operator(Operators.Plus), [new("other", Tag.Number)], Tag.Number, static (@this, other) => @this + other);
+			type.DeclareOperation<double, double>(Notation.Operator(Operators.Minus), [], Tag.Number, static @this => -@this);
+			type.DeclareOperation<double, double, double>(Notation.Operator(Operators.Minus), [new("other", Tag.Number)], Tag.Number, static (@this, other) => @this - other);
+			type.DeclareOperation<double, double, double>(Notation.Operator(Operators.Multiply), [new("other", Tag.Number)], Tag.Number, static (@this, other) => @this * other);
+			type.DeclareOperation<double, double, double>(Notation.Operator(Operators.Divide), [new("other", Tag.Number)], Tag.Number, static (@this, other) => @this / other);
+			type.DeclareOperation<double, double, double>(Notation.Operator(Operators.Modulo), [new("other", Tag.Number)], Tag.Number, static (@this, other) => @this % other);
+			type.DeclareOperation<double, double, bool>(Notation.Operator(Operators.Less), [new("other", Tag.Number)], Tag.Boolean, static (@this, other) => @this < other);
+			type.DeclareOperation<double, double, bool>(Notation.Operator(Operators.Greater), [new("other", Tag.Number)], Tag.Boolean, static (@this, other) => @this > other);
+			type.DeclareOperation<double, string>("to_string", [], Tag.String, static @this => Value.Format(@this, "R"));
 			type.DeclareOperation("to_string", [new("digits", Tag.Number)], Tag.String, static (@this, arguments, scope, range) =>
 			{
 				double digits = arguments[0].Unbox<double>();
@@ -75,19 +75,19 @@ internal static class GlobalModule
 				string result = Value.Format(value, $"F{digits}");
 				return Value.String(result);
 			});
-			type.DeclareNative<double, bool>("is_integer", [], Tag.Boolean, static @this => double.IsInteger(@this));
-			type.DeclareNative<double, bool>("is_finite", [], Tag.Boolean, static @this => double.IsFinite(@this));
-			type.DeclareNative<double, Range<Position>, Value>("to_character", [], Tag.Character, static (@this, range) => Value.Character(@this, range));
-			type.DeclareNative<double, double>("absolute", [], Tag.Number, static @this => Abs(@this));
+			type.DeclareOperation<double, bool>("is_integer", [], Tag.Boolean, static @this => double.IsInteger(@this));
+			type.DeclareOperation<double, bool>("is_finite", [], Tag.Boolean, static @this => double.IsFinite(@this));
+			type.DeclareOperation<double, Range<Position>, Value>("to_character", [], Tag.Character, static (@this, range) => Value.Character(@this, range));
+			type.DeclareOperation<double, double>("absolute", [], Tag.Number, static @this => Abs(@this));
 			type.DeclareOperation("sign", [], Tag.Number, static (@this, arguments, scope, range) =>
 			{
 				double value = @this.Unbox<double>();
 				if (double.IsNaN(value)) return Value.Number(double.NaN);
 				return Value.Number(Sign(value));
 			});
-			type.DeclareNative<double, double>("floor", [], Tag.Number, static @this => Floor(@this));
-			type.DeclareNative<double, double>("ceiling", [], Tag.Number, static @this => Ceiling(@this));
-			type.DeclareNative<double, double>("round", [], Tag.Number, static @this => Round(@this, MidpointRounding.AwayFromZero));
+			type.DeclareOperation<double, double>("floor", [], Tag.Number, static @this => Floor(@this));
+			type.DeclareOperation<double, double>("ceiling", [], Tag.Number, static @this => Ceiling(@this));
+			type.DeclareOperation<double, double>("round", [], Tag.Number, static @this => Round(@this, MidpointRounding.AwayFromZero));
 			type.DeclareOperation("round", [new("digits", Tag.Number)], Tag.Number, static (@this, arguments, scope, range) =>
 			{
 				double value = @this.Unbox<double>();
@@ -95,33 +95,33 @@ internal static class GlobalModule
 				if (!double.IsInteger(digits) || digits < 0 || digits > 15) throw new OutOfRangeIssue($"Digits {Value.Format(digits, "R")}", 0, 16, range);
 				return Value.Number(Round(value, (int) digits, MidpointRounding.AwayFromZero));
 			});
-			type.DeclareNative<double, double>("truncate", [], Tag.Number, static @this => Truncate(@this));
+			type.DeclareOperation<double, double>("truncate", [], Tag.Number, static @this => Truncate(@this));
 			type.DeclareOperation("snap", [new("step", Tag.Number)], Tag.Number, static (@this, arguments, scope, range) =>
 			{
 				double value = @this.Unbox<double>();
 				double step = arguments[0].Unbox<double>();
 				return Value.Number(Round(value / step, MidpointRounding.AwayFromZero) * step);
 			});
-			type.DeclareNative<double, double>("square_root", [], Tag.Number, static @this => Sqrt(@this));
-			type.DeclareNative<double, double>("cube_root", [], Tag.Number, static @this => Cbrt(@this));
-			type.DeclareNative<double, double, double>("power", [new("exponent", Tag.Number)], Tag.Number, static (@this, exponent) => Pow(@this, exponent));
-			type.DeclareNative<double, double>("exponential", [], Tag.Number, static @this => Exp(@this));
-			type.DeclareNative<double, double>("logarithm", [], Tag.Number, static @this => Log(@this));
-			type.DeclareNative<double, double, double>("logarithm", [new("base", Tag.Number)], Tag.Number, static (@this, @base) => Log(@this, @base));
-			type.DeclareNative<double, double>("sine", [], Tag.Number, static @this => Sin(@this));
-			type.DeclareNative<double, double>("cosine", [], Tag.Number, static @this => Cos(@this));
-			type.DeclareNative<double, double>("tangent", [], Tag.Number, static @this => Tan(@this));
-			type.DeclareNative<double, double>("arcsine", [], Tag.Number, static @this => Asin(@this));
-			type.DeclareNative<double, double>("arccosine", [], Tag.Number, static @this => Acos(@this));
-			type.DeclareNative<double, double>("arctangent", [], Tag.Number, static @this => Atan(@this));
-			type.DeclareNative<double, double, double>("arctangent", [new("horizontal", Tag.Number)], Tag.Number, static (@this, horizontal) => Atan2(@this, horizontal));
-			type.DeclareNative<double, double>("hyperbolic_sine", [], Tag.Number, static @this => Sinh(@this));
-			type.DeclareNative<double, double>("hyperbolic_cosine", [], Tag.Number, static @this => Cosh(@this));
-			type.DeclareNative<double, double>("hyperbolic_tangent", [], Tag.Number, static @this => Tanh(@this));
-			type.DeclareNative<double, double>("to_degrees", [], Tag.Number, static @this => double.RadiansToDegrees(@this));
-			type.DeclareNative<double, double>("to_radians", [], Tag.Number, static @this => double.DegreesToRadians(@this));
-			type.DeclareNative<double, double, double>("minimum", [new("other", Tag.Number)], Tag.Number, static (@this, other) => Min(@this, other));
-			type.DeclareNative<double, double, double>("maximum", [new("other", Tag.Number)], Tag.Number, static (@this, other) => Max(@this, other));
+			type.DeclareOperation<double, double>("square_root", [], Tag.Number, static @this => Sqrt(@this));
+			type.DeclareOperation<double, double>("cube_root", [], Tag.Number, static @this => Cbrt(@this));
+			type.DeclareOperation<double, double, double>("power", [new("exponent", Tag.Number)], Tag.Number, static (@this, exponent) => Pow(@this, exponent));
+			type.DeclareOperation<double, double>("exponential", [], Tag.Number, static @this => Exp(@this));
+			type.DeclareOperation<double, double>("logarithm", [], Tag.Number, static @this => Log(@this));
+			type.DeclareOperation<double, double, double>("logarithm", [new("base", Tag.Number)], Tag.Number, static (@this, @base) => Log(@this, @base));
+			type.DeclareOperation<double, double>("sine", [], Tag.Number, static @this => Sin(@this));
+			type.DeclareOperation<double, double>("cosine", [], Tag.Number, static @this => Cos(@this));
+			type.DeclareOperation<double, double>("tangent", [], Tag.Number, static @this => Tan(@this));
+			type.DeclareOperation<double, double>("arcsine", [], Tag.Number, static @this => Asin(@this));
+			type.DeclareOperation<double, double>("arccosine", [], Tag.Number, static @this => Acos(@this));
+			type.DeclareOperation<double, double>("arctangent", [], Tag.Number, static @this => Atan(@this));
+			type.DeclareOperation<double, double, double>("arctangent", [new("horizontal", Tag.Number)], Tag.Number, static (@this, horizontal) => Atan2(@this, horizontal));
+			type.DeclareOperation<double, double>("hyperbolic_sine", [], Tag.Number, static @this => Sinh(@this));
+			type.DeclareOperation<double, double>("hyperbolic_cosine", [], Tag.Number, static @this => Cosh(@this));
+			type.DeclareOperation<double, double>("hyperbolic_tangent", [], Tag.Number, static @this => Tanh(@this));
+			type.DeclareOperation<double, double>("to_degrees", [], Tag.Number, static @this => double.RadiansToDegrees(@this));
+			type.DeclareOperation<double, double>("to_radians", [], Tag.Number, static @this => double.DegreesToRadians(@this));
+			type.DeclareOperation<double, double, double>("minimum", [new("other", Tag.Number)], Tag.Number, static (@this, other) => Min(@this, other));
+			type.DeclareOperation<double, double, double>("maximum", [new("other", Tag.Number)], Tag.Number, static (@this, other) => Max(@this, other));
 			type.DeclareOperation("clamp", [new("minimum", Tag.Number), new("maximum", Tag.Number)], Tag.Number, static (@this, arguments, scope, range) =>
 			{
 				double value = @this.Unbox<double>();
@@ -143,7 +143,7 @@ internal static class GlobalModule
 				double length = arguments[1].Unbox<double>();
 				return Value.Number(((value - start) % length + length) % length + start);
 			});
-			type.DeclareNative<double, double, double, double>("interpolate", [new("end", Tag.Number), new("amount", Tag.Number)], Tag.Number, static (@this, end, amount) => double.Lerp(@this, end, amount));
+			type.DeclareOperation<double, double, double, double>("interpolate", [new("end", Tag.Number), new("amount", Tag.Number)], Tag.Number, static (@this, end, amount) => double.Lerp(@this, end, amount));
 			type.DeclareOperation("ratio", [new("minimum", Tag.Number), new("maximum", Tag.Number)], Tag.Number, static (@this, arguments, scope, range) =>
 			{
 				double value = @this.Unbox<double>();
@@ -159,58 +159,40 @@ internal static class GlobalModule
 				double ratio = (value - minimum) / (maximum - minimum);
 				return Value.Number(double.Lerp(arguments[2].Unbox<double>(), arguments[3].Unbox<double>(), ratio));
 			});
-			type.DeclareStatic("pi", [], Tag.Number, static (@this, arguments, scope, range) =>
-			{
-				return Value.Number(PI);
-			});
-			type.DeclareStatic("e", [], Tag.Number, static (@this, arguments, scope, range) =>
-			{
-				return Value.Number(E);
-			});
-			type.DeclareStatic("tau", [], Tag.Number, static (@this, arguments, scope, range) =>
-			{
-				return Value.Number(Tau);
-			});
-			type.DeclareStatic("maximum_value", [], Tag.Number, static (@this, arguments, scope, range) =>
-			{
-				return Value.Number(double.MaxValue);
-			});
-			type.DeclareStatic("minimum_value", [], Tag.Number, static (@this, arguments, scope, range) =>
-			{
-				return Value.Number(double.MinValue);
-			});
-			type.DeclareStatic("epsilon", [], Tag.Number, static (@this, arguments, scope, range) =>
-			{
-				return Value.Number(double.BitIncrement(1) - 1);
-			});
+			type.Static.DeclareOperation<Value, double>("pi", [], Tag.Number, static @this => PI);
+			type.Static.DeclareOperation<Value, double>("e", [], Tag.Number, static @this => E);
+			type.Static.DeclareOperation<Value, double>("tau", [], Tag.Number, static @this => Tau);
+			type.Static.DeclareOperation<Value, double>("maximum_value", [], Tag.Number, static @this => double.MaxValue);
+			type.Static.DeclareOperation<Value, double>("minimum_value", [], Tag.Number, static @this => double.MinValue);
+			type.Static.DeclareOperation<Value, double>("epsilon", [], Tag.Number, static @this => double.BitIncrement(1) - 1);
 		});
 		module.DeclareClass(Types.Character, [], [new("value", Tag.Character)], Tag.Any, typeof(char), static (type, _) =>
 		{
-			type.DeclareNative<char, double, Range<Position>, Value>(Notation.Operator(Operators.Plus), [new("offset", Tag.Number)], Tag.Character, static (@this, offset, range) => Value.Character(@this + offset, range));
-			type.DeclareNative<char, char, string>(Notation.Operator(Operators.Plus), [new("other", Tag.Character)], Tag.String, static (@this, other) => string.Concat(@this.ToString(), other.ToString()));
-			type.DeclareNative<char, string, string>(Notation.Operator(Operators.Plus), [new("other", Tag.String)], Tag.String, static (@this, other) => @this.ToString() + other);
-			type.DeclareNative<char, double, Range<Position>, Value>(Notation.Operator(Operators.Minus), [new("offset", Tag.Number)], Tag.Character, static (@this, offset, range) => Value.Character(@this - offset, range));
-			type.DeclareNative<char, char, double>(Notation.Operator(Operators.Minus), [new("other", Tag.Character)], Tag.Number, static (@this, other) => @this - other);
-			type.DeclareNative<char, char, bool>(Notation.Operator(Operators.Less), [new("other", Tag.Character)], Tag.Boolean, static (@this, other) => @this < other);
-			type.DeclareNative<char, char, bool>(Notation.Operator(Operators.Greater), [new("other", Tag.Character)], Tag.Boolean, static (@this, other) => @this > other);
-			type.DeclareNative<char, string>("to_string", [], Tag.String, static @this => @this.ToString());
-			type.DeclareNative<char, double>("to_number", [], Tag.Number, static @this => (double) @this);
-			type.DeclareNative<char, bool>("is_digit", [], Tag.Boolean, static @this => char.IsDigit(@this));
-			type.DeclareNative<char, bool>("is_letter", [], Tag.Boolean, static @this => char.IsLetter(@this));
-			type.DeclareNative<char, bool>("is_letter_or_digit", [], Tag.Boolean, static @this => char.IsLetterOrDigit(@this));
-			type.DeclareNative<char, bool>("is_whitespace", [], Tag.Boolean, static @this => char.IsWhiteSpace(@this));
-			type.DeclareNative<char, bool>("is_upper", [], Tag.Boolean, static @this => char.IsUpper(@this));
-			type.DeclareNative<char, bool>("is_lower", [], Tag.Boolean, static @this => char.IsLower(@this));
-			type.DeclareNative<char, char>("to_upper", [], Tag.Character, static @this => char.ToUpperInvariant(@this));
-			type.DeclareNative<char, char>("to_lower", [], Tag.Character, static @this => char.ToLowerInvariant(@this));
+			type.DeclareOperation<char, double, Range<Position>, Value>(Notation.Operator(Operators.Plus), [new("offset", Tag.Number)], Tag.Character, static (@this, offset, range) => Value.Character(@this + offset, range));
+			type.DeclareOperation<char, char, string>(Notation.Operator(Operators.Plus), [new("other", Tag.Character)], Tag.String, static (@this, other) => string.Concat(@this.ToString(), other.ToString()));
+			type.DeclareOperation<char, string, string>(Notation.Operator(Operators.Plus), [new("other", Tag.String)], Tag.String, static (@this, other) => @this.ToString() + other);
+			type.DeclareOperation<char, double, Range<Position>, Value>(Notation.Operator(Operators.Minus), [new("offset", Tag.Number)], Tag.Character, static (@this, offset, range) => Value.Character(@this - offset, range));
+			type.DeclareOperation<char, char, double>(Notation.Operator(Operators.Minus), [new("other", Tag.Character)], Tag.Number, static (@this, other) => @this - other);
+			type.DeclareOperation<char, char, bool>(Notation.Operator(Operators.Less), [new("other", Tag.Character)], Tag.Boolean, static (@this, other) => @this < other);
+			type.DeclareOperation<char, char, bool>(Notation.Operator(Operators.Greater), [new("other", Tag.Character)], Tag.Boolean, static (@this, other) => @this > other);
+			type.DeclareOperation<char, string>("to_string", [], Tag.String, static @this => @this.ToString());
+			type.DeclareOperation<char, double>("to_number", [], Tag.Number, static @this => (double) @this);
+			type.DeclareOperation<char, bool>("is_digit", [], Tag.Boolean, static @this => char.IsDigit(@this));
+			type.DeclareOperation<char, bool>("is_letter", [], Tag.Boolean, static @this => char.IsLetter(@this));
+			type.DeclareOperation<char, bool>("is_letter_or_digit", [], Tag.Boolean, static @this => char.IsLetterOrDigit(@this));
+			type.DeclareOperation<char, bool>("is_whitespace", [], Tag.Boolean, static @this => char.IsWhiteSpace(@this));
+			type.DeclareOperation<char, bool>("is_upper", [], Tag.Boolean, static @this => char.IsUpper(@this));
+			type.DeclareOperation<char, bool>("is_lower", [], Tag.Boolean, static @this => char.IsLower(@this));
+			type.DeclareOperation<char, char>("to_upper", [], Tag.Character, static @this => char.ToUpperInvariant(@this));
+			type.DeclareOperation<char, char>("to_lower", [], Tag.Character, static @this => char.ToLowerInvariant(@this));
 			type.DeclareOperation("repeat", [new("count", Tag.Number)], Tag.String, static (@this, arguments, scope, range) =>
 			{
 				double count = arguments[0].Unbox<double>();
 				if (!double.IsInteger(count) || count < 0 || count >= int.MaxValue) throw new OutOfRangeIssue($"Count {Value.Format(count, "R")}", 0, int.MaxValue, range);
 				return Value.String(new string(@this.Unbox<char>(), (int) count));
 			});
-			type.DeclareNative<char, char, char>("minimum", [new("other", Tag.Character)], Tag.Character, static (@this, other) => (char) Min(@this, other));
-			type.DeclareNative<char, char, char>("maximum", [new("other", Tag.Character)], Tag.Character, static (@this, other) => (char) Max(@this, other));
+			type.DeclareOperation<char, char, char>("minimum", [new("other", Tag.Character)], Tag.Character, static (@this, other) => (char) Min(@this, other));
+			type.DeclareOperation<char, char, char>("maximum", [new("other", Tag.Character)], Tag.Character, static (@this, other) => (char) Max(@this, other));
 			type.DeclareOperation("clamp", [new("minimum", Tag.Character), new("maximum", Tag.Character)], Tag.Character, static (@this, arguments, scope, range) =>
 			{
 				char value = @this.Unbox<char>();
@@ -235,27 +217,27 @@ internal static class GlobalModule
 				if (!double.IsInteger(index) || index < 0 || index >= text.Length) throw new OutOfRangeIssue(index, text.Length, range);
 				return Value.Character(text[(int) index]);
 			});
-			type.DeclareNative<string, char, string>(Notation.Operator(Operators.Plus), [new("other", Tag.Character)], Tag.String, static (@this, other) => @this + other);
-			type.DeclareNative<string, string, string>(Notation.Operator(Operators.Plus), [new("other", Tag.String)], Tag.String, static (@this, other) => @this + other);
-			type.DeclareNative<string, string, bool>(Notation.Operator(Operators.Less), [new("other", Tag.String)], Tag.Boolean, static (@this, other) => string.CompareOrdinal(@this, other) < 0);
-			type.DeclareNative<string, string, bool>(Notation.Operator(Operators.Greater), [new("other", Tag.String)], Tag.Boolean, static (@this, other) => string.CompareOrdinal(@this, other) > 0);
-			type.DeclareNative<Value, Value>("to_string", [], Tag.String, static @this => @this);
-			type.DeclareNative<string, double>("length", [], Tag.Number, static @this => @this.Length);
-			type.DeclareNative<string, bool>("is_empty", [], Tag.Boolean, static @this => @this.Length == 0);
-			type.DeclareNative<string, bool>("is_whitespace", [], Tag.Boolean, static @this => string.IsNullOrWhiteSpace(@this));
-			type.DeclareNative<string, string>("to_upper", [], Tag.String, static @this => @this.ToUpperInvariant());
-			type.DeclareNative<string, string>("to_lower", [], Tag.String, static @this => @this.ToLowerInvariant());
-			type.DeclareNative<string, string>("trim", [], Tag.String, static @this => @this.Trim());
-			type.DeclareNative<string, char, string>("trim", [new("value", Tag.Character)], Tag.String, static (@this, value) => @this.Trim(value));
-			type.DeclareNative<string, string>("trim_start", [], Tag.String, static @this => @this.TrimStart());
-			type.DeclareNative<string, char, string>("trim_start", [new("value", Tag.Character)], Tag.String, static (@this, value) => @this.TrimStart(value));
-			type.DeclareNative<string, string>("trim_end", [], Tag.String, static @this => @this.TrimEnd());
-			type.DeclareNative<string, char, string>("trim_end", [new("value", Tag.Character)], Tag.String, static (@this, value) => @this.TrimEnd(value));
-			type.DeclareNative<string, string, bool>("contains", [new("value", Tag.String)], Tag.Boolean, static (@this, value) => @this.Contains(value, StringComparison.Ordinal));
-			type.DeclareNative<string, char, bool>("starts_with", [new("value", Tag.Character)], Tag.Boolean, static (@this, value) => @this.StartsWith(value));
-			type.DeclareNative<string, string, bool>("starts_with", [new("value", Tag.String)], Tag.Boolean, static (@this, value) => @this.StartsWith(value, StringComparison.Ordinal));
-			type.DeclareNative<string, char, bool>("ends_with", [new("value", Tag.Character)], Tag.Boolean, static (@this, value) => @this.EndsWith(value));
-			type.DeclareNative<string, string, bool>("ends_with", [new("value", Tag.String)], Tag.Boolean, static (@this, value) => @this.EndsWith(value, StringComparison.Ordinal));
+			type.DeclareOperation<string, char, string>(Notation.Operator(Operators.Plus), [new("other", Tag.Character)], Tag.String, static (@this, other) => @this + other);
+			type.DeclareOperation<string, string, string>(Notation.Operator(Operators.Plus), [new("other", Tag.String)], Tag.String, static (@this, other) => @this + other);
+			type.DeclareOperation<string, string, bool>(Notation.Operator(Operators.Less), [new("other", Tag.String)], Tag.Boolean, static (@this, other) => string.CompareOrdinal(@this, other) < 0);
+			type.DeclareOperation<string, string, bool>(Notation.Operator(Operators.Greater), [new("other", Tag.String)], Tag.Boolean, static (@this, other) => string.CompareOrdinal(@this, other) > 0);
+			type.DeclareOperation<Value, Value>("to_string", [], Tag.String, static @this => @this);
+			type.DeclareOperation<string, double>("length", [], Tag.Number, static @this => @this.Length);
+			type.DeclareOperation<string, bool>("is_empty", [], Tag.Boolean, static @this => @this.Length == 0);
+			type.DeclareOperation<string, bool>("is_whitespace", [], Tag.Boolean, static @this => string.IsNullOrWhiteSpace(@this));
+			type.DeclareOperation<string, string>("to_upper", [], Tag.String, static @this => @this.ToUpperInvariant());
+			type.DeclareOperation<string, string>("to_lower", [], Tag.String, static @this => @this.ToLowerInvariant());
+			type.DeclareOperation<string, string>("trim", [], Tag.String, static @this => @this.Trim());
+			type.DeclareOperation<string, char, string>("trim", [new("value", Tag.Character)], Tag.String, static (@this, value) => @this.Trim(value));
+			type.DeclareOperation<string, string>("trim_start", [], Tag.String, static @this => @this.TrimStart());
+			type.DeclareOperation<string, char, string>("trim_start", [new("value", Tag.Character)], Tag.String, static (@this, value) => @this.TrimStart(value));
+			type.DeclareOperation<string, string>("trim_end", [], Tag.String, static @this => @this.TrimEnd());
+			type.DeclareOperation<string, char, string>("trim_end", [new("value", Tag.Character)], Tag.String, static (@this, value) => @this.TrimEnd(value));
+			type.DeclareOperation<string, string, bool>("contains", [new("value", Tag.String)], Tag.Boolean, static (@this, value) => @this.Contains(value, StringComparison.Ordinal));
+			type.DeclareOperation<string, char, bool>("starts_with", [new("value", Tag.Character)], Tag.Boolean, static (@this, value) => @this.StartsWith(value));
+			type.DeclareOperation<string, string, bool>("starts_with", [new("value", Tag.String)], Tag.Boolean, static (@this, value) => @this.StartsWith(value, StringComparison.Ordinal));
+			type.DeclareOperation<string, char, bool>("ends_with", [new("value", Tag.Character)], Tag.Boolean, static (@this, value) => @this.EndsWith(value));
+			type.DeclareOperation<string, string, bool>("ends_with", [new("value", Tag.String)], Tag.Boolean, static (@this, value) => @this.EndsWith(value, StringComparison.Ordinal));
 			type.DeclareOperation("index_of", [new("value", Tag.String)], new Tag(Types.Nullable, [Tag.Number]), static (@this, arguments, scope, range) =>
 			{
 				int found = @this.Unbox<string>().IndexOf(arguments[0].Unbox<string>(), StringComparison.Ordinal);
@@ -371,50 +353,44 @@ internal static class GlobalModule
 				if (!double.TryParse(@this.Unbox<string>(), NumberStyles.Float, CultureInfo.InvariantCulture, out double result)) throw new InvalidCastIssue(Types.String, Types.Number, range);
 				return Value.Number(result);
 			});
-			type.DeclareStatic("empty", [], Tag.String, static (@this, arguments, scope, range) =>
-			{
-				return Value.String(string.Empty);
-			});
-			type.DeclareStatic("new_line", [], Tag.String, static (@this, arguments, scope, range) =>
-			{
-				return Value.String("\n");
-			});
-			type.DeclareStatic("join", [new("separator", Tag.Character), new("values", new Tag(Types.Array, [Tag.Boolean]))], Tag.String, static (@this, arguments, scope, range) =>
+			type.Static.DeclareOperation<Value, string>("empty", [], Tag.String, static @this => string.Empty);
+			type.Static.DeclareOperation<Value, string>("new_line", [], Tag.String, static @this => "\n");
+			type.Static.DeclareOperation("join", [new("separator", Tag.Character), new("values", new Tag(Types.Array, [Tag.Boolean]))], Tag.String, static (@this, arguments, scope, range) =>
 			{
 				string separator = arguments[0].Unbox<char>().ToString();
 				return Value.String(string.Join(separator, arguments[1].RunOperation(Notation.Operator(Operators.Spread), [], scope, range).Unbox<Sequence>().ReadRest().Select(value => value.RunOperation("to_string", [], scope, range).Unbox<string>())));
 			});
-			type.DeclareStatic("join", [new("separator", Tag.String), new("values", new Tag(Types.Array, [Tag.Boolean]))], Tag.String, static (@this, arguments, scope, range) =>
+			type.Static.DeclareOperation("join", [new("separator", Tag.String), new("values", new Tag(Types.Array, [Tag.Boolean]))], Tag.String, static (@this, arguments, scope, range) =>
 			{
 				string separator = arguments[0].Unbox<string>();
 				return Value.String(string.Join(separator, arguments[1].RunOperation(Notation.Operator(Operators.Spread), [], scope, range).Unbox<Sequence>().ReadRest().Select(value => value.RunOperation("to_string", [], scope, range).Unbox<string>())));
 			});
-			type.DeclareStatic("join", [new("separator", Tag.Character), new("values", new Tag(Types.Array, [Tag.Number]))], Tag.String, static (@this, arguments, scope, range) =>
+			type.Static.DeclareOperation("join", [new("separator", Tag.Character), new("values", new Tag(Types.Array, [Tag.Number]))], Tag.String, static (@this, arguments, scope, range) =>
 			{
 				string separator = arguments[0].Unbox<char>().ToString();
 				return Value.String(string.Join(separator, arguments[1].RunOperation(Notation.Operator(Operators.Spread), [], scope, range).Unbox<Sequence>().ReadRest().Select(value => value.RunOperation("to_string", [], scope, range).Unbox<string>())));
 			});
-			type.DeclareStatic("join", [new("separator", Tag.String), new("values", new Tag(Types.Array, [Tag.Number]))], Tag.String, static (@this, arguments, scope, range) =>
+			type.Static.DeclareOperation("join", [new("separator", Tag.String), new("values", new Tag(Types.Array, [Tag.Number]))], Tag.String, static (@this, arguments, scope, range) =>
 			{
 				string separator = arguments[0].Unbox<string>();
 				return Value.String(string.Join(separator, arguments[1].RunOperation(Notation.Operator(Operators.Spread), [], scope, range).Unbox<Sequence>().ReadRest().Select(value => value.RunOperation("to_string", [], scope, range).Unbox<string>())));
 			});
-			type.DeclareStatic("join", [new("separator", Tag.Character), new("values", new Tag(Types.Array, [Tag.Character]))], Tag.String, static (@this, arguments, scope, range) =>
+			type.Static.DeclareOperation("join", [new("separator", Tag.Character), new("values", new Tag(Types.Array, [Tag.Character]))], Tag.String, static (@this, arguments, scope, range) =>
 			{
 				string separator = arguments[0].Unbox<char>().ToString();
 				return Value.String(string.Join(separator, arguments[1].RunOperation(Notation.Operator(Operators.Spread), [], scope, range).Unbox<Sequence>().ReadRest().Select(value => value.RunOperation("to_string", [], scope, range).Unbox<string>())));
 			});
-			type.DeclareStatic("join", [new("separator", Tag.String), new("values", new Tag(Types.Array, [Tag.Character]))], Tag.String, static (@this, arguments, scope, range) =>
+			type.Static.DeclareOperation("join", [new("separator", Tag.String), new("values", new Tag(Types.Array, [Tag.Character]))], Tag.String, static (@this, arguments, scope, range) =>
 			{
 				string separator = arguments[0].Unbox<string>();
 				return Value.String(string.Join(separator, arguments[1].RunOperation(Notation.Operator(Operators.Spread), [], scope, range).Unbox<Sequence>().ReadRest().Select(value => value.RunOperation("to_string", [], scope, range).Unbox<string>())));
 			});
-			type.DeclareStatic("join", [new("separator", Tag.Character), new("values", new Tag(Types.Array, [Tag.String]))], Tag.String, static (@this, arguments, scope, range) =>
+			type.Static.DeclareOperation("join", [new("separator", Tag.Character), new("values", new Tag(Types.Array, [Tag.String]))], Tag.String, static (@this, arguments, scope, range) =>
 			{
 				string separator = arguments[0].Unbox<char>().ToString();
 				return Value.String(string.Join(separator, arguments[1].RunOperation(Notation.Operator(Operators.Spread), [], scope, range).Unbox<Sequence>().ReadRest().Select(value => value.RunOperation("to_string", [], scope, range).Unbox<string>())));
 			});
-			type.DeclareStatic("join", [new("separator", Tag.String), new("values", new Tag(Types.Array, [Tag.String]))], Tag.String, static (@this, arguments, scope, range) =>
+			type.Static.DeclareOperation("join", [new("separator", Tag.String), new("values", new Tag(Types.Array, [Tag.String]))], Tag.String, static (@this, arguments, scope, range) =>
 			{
 				string separator = arguments[0].Unbox<string>();
 				return Value.String(string.Join(separator, arguments[1].RunOperation(Notation.Operator(Operators.Spread), [], scope, range).Unbox<Sequence>().ReadRest().Select(value => value.RunOperation("to_string", [], scope, range).Unbox<string>())));
@@ -422,8 +398,8 @@ internal static class GlobalModule
 		});
 		module.DeclareClass(Types.Sequence, ["C"], [], Tag.Any, typeof(Value), static (type, generics) =>
 		{
-			type.DeclareNative<Sequence, bool>("next", [], Tag.Boolean, static @this => @this.Next());
-			type.DeclareNative<Sequence, Range<Position>, Value>("current", [], generics[0].Tag, static (@this, range) => @this.ReadCurrent(range));
+			type.DeclareOperation<Sequence, bool>("next", [], Tag.Boolean, static @this => @this.Next());
+			type.DeclareOperation<Sequence, Range<Position>, Value>("current", [], generics[0].Tag, static (@this, range) => @this.ReadCurrent(range));
 		});
 		module.DeclareClass(Types.Array, ["C"], [new("value", new Tag(Types.Array, [new Tag("C")]))], Tag.Any, typeof(Value), static (type, generics) =>
 		{
@@ -432,14 +408,14 @@ internal static class GlobalModule
 				Value[] elements = @this.Unbox<Value[]>();
 				return Value.Sequence(generics[0].Tag, new Sequence(elements));
 			});
-			type.DeclareNative<Value, double, Range<Position>, Value>(Operators.Indexer, [new("index", Tag.Number)], generics[0].Tag, static (@this, index, range) => @this.ReadElement(index, range));
+			type.DeclareOperation<Value, double, Range<Position>, Value>(Operators.Indexer, [new("index", Tag.Number)], generics[0].Tag, static (@this, index, range) => @this.ReadElement(index, range));
 			type.DeclareOperation("to_string", [], Tag.String, static (@this, arguments, scope, range) =>
 			{
 				IEnumerable<Value> elements = @this.RunOperation(Notation.Operator(Operators.Spread), [], scope, range).Unbox<Sequence>().ReadRest();
 				IEnumerable<string> strings = elements.Select(value => value.RunOperation("to_string", [], scope, range).Unbox<string>());
 				return Value.String(Notation.Collection(strings));
 			});
-			type.DeclareNative<Value, double>("length", [], Tag.Number, static @this => @this.Unbox<Value[]>().Length);
+			type.DeclareOperation<Value, double>("length", [], Tag.Number, static @this => @this.Unbox<Value[]>().Length);
 			type.DeclareOperation("contains", [new("value", generics[0].Tag)], Tag.Boolean, static (@this, arguments, scope, range) =>
 			{
 				IEnumerable<Value> elements = @this.RunOperation(Notation.Operator(Operators.Spread), [], scope, range).Unbox<Sequence>().ReadRest();
@@ -513,7 +489,7 @@ internal static class GlobalModule
 		});
 		module.DeclareClass(Types.MutableArray, ["C"], [new("value", new Tag(Types.MutableArray, [new Tag("C")]))], new Tag(Types.Array, [new Tag("C")]), typeof(Value), static (type, generics) =>
 		{
-			type.DeclareNative<Value, double, Value, Range<Position>, Value>(Operators.Indexer, [new("index", Tag.Number), new("value", generics[0].Tag)], Tag.Null, static (@this, index, value, range) => @this.WriteElement(index, value, range));
+			type.DeclareOperation<Value, double, Value, Range<Position>, Value>(Operators.Indexer, [new("index", Tag.Number), new("value", generics[0].Tag)], Tag.Null, static (@this, index, value, range) => @this.WriteElement(index, value, range));
 			type.DeclareOperation("reverse", [], Tag.Null, static (@this, arguments, scope, range) =>
 			{
 				Array.Reverse(@this.Unbox<Value[]>());
@@ -554,8 +530,8 @@ internal static class GlobalModule
 				Array.Fill(elements, arguments[0], (int) start, (int) (end - start));
 				return Value.Null;
 			});
-			type.DeclareNative<Value, double, double, Range<Position>, Value>("swap", [new("first", Tag.Number), new("second", Tag.Number)], Tag.Null, static (@this, first, second, range) => @this.Swap(first, second, range));
-			type.DeclareStatic("filled", [new("length", Tag.Number), new("value", generics[0].Tag)], new Tag(Types.MutableArray, [generics[0].Tag]), (@this, arguments, scope, range) =>
+			type.DeclareOperation<Value, double, double, Range<Position>, Value>("swap", [new("first", Tag.Number), new("second", Tag.Number)], Tag.Null, static (@this, first, second, range) => @this.Swap(first, second, range));
+			type.Static.DeclareOperation("filled", [new("length", Tag.Number), new("value", generics[0].Tag)], new Tag(Types.MutableArray, [generics[0].Tag]), (@this, arguments, scope, range) =>
 			{
 				double length = arguments[0].Unbox<double>();
 				if (!double.IsInteger(length) || length < 0 || length >= int.MaxValue) throw new OutOfRangeIssue($"Length {Value.Format(length, "R")}", 0, int.MaxValue, range);
@@ -563,7 +539,7 @@ internal static class GlobalModule
 				Array.Fill(result, arguments[1]);
 				return Value.MutableArray(generics[0].Tag, result);
 			});
-			type.DeclareStatic("copy", [new("values", new Tag(Types.Array, [generics[0].Tag]))], new Tag(Types.MutableArray, [generics[0].Tag]), (@this, arguments, scope, range) =>
+			type.Static.DeclareOperation("copy", [new("values", new Tag(Types.Array, [generics[0].Tag]))], new Tag(Types.MutableArray, [generics[0].Tag]), (@this, arguments, scope, range) =>
 			{
 				IEnumerable<Value> elements = arguments[0].RunOperation(Notation.Operator(Operators.Spread), [], scope, range).Unbox<Sequence>().ReadRest();
 				return Value.MutableArray(generics[0].Tag, [.. elements]);
@@ -590,27 +566,27 @@ internal static class GlobalModule
 		});
 		module.DeclareClass(Types.Iterator, [], [], Tag.Any, typeof(Value), static (type, _) =>
 		{
-			type.DeclareStatic("range", [new("maximum", Tag.Number)], new Tag(Types.Sequence, [Tag.Number]), static (@this, arguments, scope, range) =>
+			type.Static.DeclareOperation("range", [new("maximum", Tag.Number)], new Tag(Types.Sequence, [Tag.Number]), static (@this, arguments, scope, range) =>
 			{
 				double maximum = arguments[0].Unbox<double>();
 				Sequence sequence = new(Enumerable.InfiniteSequence(0L, 1L).Select(count => (double) count).TakeWhile(number => number < maximum).Select(number => Value.Number(number)));
 				return Value.Sequence(Tag.Number, sequence);
 			});
-			type.DeclareStatic("range", [new("minimum", Tag.Number), new("maximum", Tag.Number)], new Tag(Types.Sequence, [Tag.Number]), static (@this, arguments, scope, range) =>
+			type.Static.DeclareOperation("range", [new("minimum", Tag.Number), new("maximum", Tag.Number)], new Tag(Types.Sequence, [Tag.Number]), static (@this, arguments, scope, range) =>
 			{
 				double minimum = arguments[0].Unbox<double>();
 				double maximum = arguments[1].Unbox<double>();
 				Sequence sequence = new(Enumerable.InfiniteSequence(0L, 1L).Select(count => minimum + count).TakeWhile(number => number < maximum).Select(number => Value.Number(number)));
 				return Value.Sequence(Tag.Number, sequence);
 			});
-			type.DeclareStatic("range", [new("minimum", Tag.Character), new("maximum", Tag.Character)], new Tag(Types.Sequence, [Tag.Character]), static (@this, arguments, scope, range) =>
+			type.Static.DeclareOperation("range", [new("minimum", Tag.Character), new("maximum", Tag.Character)], new Tag(Types.Sequence, [Tag.Character]), static (@this, arguments, scope, range) =>
 			{
 				char minimum = arguments[0].Unbox<char>();
 				char maximum = arguments[1].Unbox<char>();
 				Sequence sequence = new(Enumerable.InfiniteSequence(0L, 1L).Select(count => minimum + count).TakeWhile(code => code < maximum).Select(code => Value.Character((char) code)));
 				return Value.Sequence(Tag.Character, sequence);
 			});
-			type.DeclareStatic("range", [new("minimum", Tag.Number), new("maximum", Tag.Number), new("step", Tag.Number)], new Tag(Types.Sequence, [Tag.Number]), static (@this, arguments, scope, range) =>
+			type.Static.DeclareOperation("range", [new("minimum", Tag.Number), new("maximum", Tag.Number), new("step", Tag.Number)], new Tag(Types.Sequence, [Tag.Number]), static (@this, arguments, scope, range) =>
 			{
 				double minimum = arguments[0].Unbox<double>();
 				double maximum = arguments[1].Unbox<double>();
@@ -619,7 +595,7 @@ internal static class GlobalModule
 				Sequence sequence = new(Enumerable.InfiniteSequence(0L, 1L).Select(count => minimum + count * step).TakeWhile(number => (step > 0 && number < maximum) || (step < 0 && number > maximum)).Select(number => Value.Number(number)));
 				return Value.Sequence(Tag.Number, sequence);
 			});
-			type.DeclareStatic("range", [new("minimum", Tag.Character), new("maximum", Tag.Character), new("step", Tag.Number)], new Tag(Types.Sequence, [Tag.Character]), static (@this, arguments, scope, range) =>
+			type.Static.DeclareOperation("range", [new("minimum", Tag.Character), new("maximum", Tag.Character), new("step", Tag.Number)], new Tag(Types.Sequence, [Tag.Character]), static (@this, arguments, scope, range) =>
 			{
 				char minimum = arguments[0].Unbox<char>();
 				char maximum = arguments[1].Unbox<char>();
@@ -632,12 +608,9 @@ internal static class GlobalModule
 		});
 		module.DeclareClass(Types.Error, [], [new("value", Tag.Error)], Tag.Any, typeof(Value), static (type, _) =>
 		{
-			type.DeclareNative<string, string>("to_string", [], Tag.String, static @this => @this);
-			type.DeclareNative<string, string>("message", [], Tag.String, static @this => @this);
-			type.DeclareStatic("new", [new("message", Tag.String)], Tag.Error, static (@this, arguments, scope, range) =>
-			{
-				return Value.Error(arguments[0].Unbox<string>());
-			});
+			type.DeclareOperation<string, string>("to_string", [], Tag.String, static @this => @this);
+			type.DeclareOperation<string, string>("message", [], Tag.String, static @this => @this);
+			type.Static.DeclareOperation<Value, string, Value>("new", [new("message", Tag.String)], Tag.Error, static (@this, message) => Value.Error(message));
 		});
 	}
 }

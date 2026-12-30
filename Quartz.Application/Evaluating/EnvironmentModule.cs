@@ -11,13 +11,13 @@ internal static class EnvironmentModule
 	{
 		module.DeclareClass(Types.Console, [], [], Tag.Any, typeof(Value), static (type, _) =>
 		{
-			type.DeclareStatic("read", [], Tag.String, static (@this, arguments, scope, range) =>
+			type.Static.DeclareOperation("read", [], Tag.String, static (@this, arguments, scope, range) =>
 			{
 				string? input = Console.ReadLine();
 				if (input == null) throw new EndOfInputIssue(range);
 				return Value.String(input);
 			});
-			type.DeclareStatic("read", [new("message", Tag.String)], Tag.String, static (@this, arguments, scope, range) =>
+			type.Static.DeclareOperation("read", [new("message", Tag.String)], Tag.String, static (@this, arguments, scope, range) =>
 			{
 				string message = arguments[0].Unbox<string>();
 				Console.Write(message);
@@ -25,12 +25,12 @@ internal static class EnvironmentModule
 				if (input == null) throw new EndOfInputIssue(range);
 				return Value.String(input);
 			});
-			type.DeclareStatic("write", [], Tag.Null, static (@this, arguments, scope, range) =>
+			type.Static.DeclareOperation("write", [], Tag.Null, static (@this, arguments, scope, range) =>
 			{
 				Console.WriteLine();
 				return Value.Null;
 			});
-			type.DeclareStatic("write", [new("value", Tag.Any)], Tag.Null, static (@this, arguments, scope, range) =>
+			type.Static.DeclareOperation("write", [new("value", Tag.Any)], Tag.Null, static (@this, arguments, scope, range) =>
 			{
 				Value value = arguments[0];
 				string text = value.RunOperation("to_string", [], scope, range).Unbox<string>();
@@ -40,25 +40,19 @@ internal static class EnvironmentModule
 		});
 		module.DeclareClass(Types.Entropy, [], [], Tag.Any, typeof(Value), static (type, _) =>
 		{
-			type.DeclareStatic("seed", [], Tag.Number, static (@this, arguments, scope, range) =>
-			{
-				return Value.Number(RandomNumberGenerator.GetInt32(int.MaxValue));
-			});
+			type.Static.DeclareOperation<Value, double>("seed", [], Tag.Number, static @this => RandomNumberGenerator.GetInt32(int.MaxValue));
 		});
 		module.DeclareClass(Types.Clock, [], [], Tag.Any, typeof(Value), static (type, _) =>
 		{
-			type.DeclareStatic("now", [], Tag.Number, static (@this, arguments, scope, range) =>
-			{
-				return Value.Number(DateTimeOffset.UtcNow.ToUnixTimeMilliseconds());
-			});
+			type.Static.DeclareOperation<Value, double>("now", [], Tag.Number, static @this => DateTimeOffset.UtcNow.ToUnixTimeMilliseconds());
 		});
 		module.DeclareClass(Types.Process, [], [], Tag.Any, typeof(Value), (type, _) =>
 		{
-			type.DeclareStatic("arguments", [], new Tag(Types.Array, [Tag.String]), (@this, arguments, scope, range) =>
+			type.Static.DeclareOperation("arguments", [], new Tag(Types.Array, [Tag.String]), (@this, arguments, scope, range) =>
 			{
 				return Value.Array(Tag.String, [.. runtime.Arguments.Select(argument => Value.String(argument))]);
 			});
-			type.DeclareStatic("exit", [new("code", Tag.Number)], Tag.Null, static (@this, arguments, scope, range) =>
+			type.Static.DeclareOperation("exit", [new("code", Tag.Number)], Tag.Null, static (@this, arguments, scope, range) =>
 			{
 				double code = arguments[0].Unbox<double>();
 				if (!double.IsInteger(code) || code < int.MinValue || code >= int.MaxValue) throw new OutOfRangeIssue($"Code {Value.Format(code, "R")}", int.MinValue, int.MaxValue, range);
@@ -68,7 +62,7 @@ internal static class EnvironmentModule
 		});
 		module.DeclareClass(Types.File, [], [], Tag.Any, typeof(Value), static (type, _) =>
 		{
-			type.DeclareStatic("read", [new("path", Tag.String)], Tag.String, static (@this, arguments, scope, range) =>
+			type.Static.DeclareOperation("read", [new("path", Tag.String)], Tag.String, static (@this, arguments, scope, range) =>
 			{
 				string path = arguments[0].Unbox<string>();
 				if (!File.Exists(path)) throw new FileIssue(path, "was not found", range);
@@ -81,7 +75,7 @@ internal static class EnvironmentModule
 					throw new FileIssue(path, "cannot be read", range);
 				}
 			});
-			type.DeclareStatic("write", [new("path", Tag.String), new("text", Tag.String)], Tag.Null, static (@this, arguments, scope, range) =>
+			type.Static.DeclareOperation("write", [new("path", Tag.String), new("text", Tag.String)], Tag.Null, static (@this, arguments, scope, range) =>
 			{
 				string path = arguments[0].Unbox<string>();
 				try
