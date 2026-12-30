@@ -1,4 +1,3 @@
-using System.Collections;
 using System.Diagnostics.CodeAnalysis;
 using Quartz.Application.Compiling;
 using Quartz.Domain.Evaluating;
@@ -9,27 +8,16 @@ using static Quartz.Domain.Definitions;
 
 namespace Quartz.Application.Evaluating;
 
-public class Runtime : IRegistry<string, Lazy<Module>>, IEnumerable<Lazy<Module>>
+public class Runtime : Container<string, Lazy<Module>>, IRegistry<string, Lazy<Module>>
 {
-	private Layer<string, Lazy<Module>> Items { get; } = new(null);
 	private Module Global => Items.First().Value;
 
-	public Runtime(string[] arguments)
+	public Runtime(string[] arguments) : base(nameof(Runtime))
 	{
 		TryRegister(Modules.Global, new Lazy<Module>(() => new NativeModule(Modules.Global, null, GlobalModule.Declare, arguments)));
 		TryRegister(Modules.Environment, new Lazy<Module>(() => new NativeModule(Modules.Environment, Global, EnvironmentModule.Declare, arguments)));
 		TryRegister(Modules.Generators, new Lazy<Module>(() => new ScriptModule(Modules.Generators, Global, this)));
 		TryRegister(Modules.Containers, new Lazy<Module>(() => new ScriptModule(Modules.Containers, Global, this)));
-	}
-
-	public IEnumerator<Lazy<Module>> GetEnumerator()
-	{
-		return Items.GetEnumerator();
-	}
-
-	IEnumerator IEnumerable.GetEnumerator()
-	{
-		return GetEnumerator();
 	}
 
 	public bool TryRegister(string name, Lazy<Module> module)

@@ -3,6 +3,7 @@ using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Text.RegularExpressions;
 using Quartz.Application;
+using Quartz.Application.Evaluating;
 using Quartz.Domain.Evaluating;
 using Quartz.Domain.Parsing;
 using Quartz.Shared.Helpers;
@@ -18,7 +19,7 @@ public class ShapeTests
 	[Fact]
 	public void Containers_HaveNoFunctionsBesideTheirRegistry()
 	{
-		string[] known = ["Class.Inherits", "Module.IsExtended", "Template.Assemble"];
+		string[] known = ["Class.Inherits", "Module.IsExtended", "Runtime.Evaluate", "Template.Assemble"];
 		List<string> found = [];
 		foreach (Type type in ReadContainers())
 		{
@@ -35,6 +36,7 @@ public class ShapeTests
 	[InlineData(typeof(Operator), "Operation")]
 	[InlineData(typeof(Instance), "Variable")]
 	[InlineData(typeof(Template))]
+	[InlineData(typeof(Runtime), "Lazy`1")]
 	public void Containers_RegisterOnlyWhatQuartzDeclares(Type container, params string[] kinds)
 	{
 		IEnumerable<string> found = container.GetInterfaces().Where(face => face.IsGenericType && face.GetGenericTypeDefinition() == typeof(IRegistry<,>)).Select(face => face.GetGenericArguments()[1].Name);
@@ -166,7 +168,7 @@ public class ShapeTests
 
 	private static IEnumerable<Type> ReadContainers()
 	{
-		return typeof(Value).Assembly.GetTypes().Where(type => type.BaseType is Type { IsGenericType: true } parent && parent.GetGenericTypeDefinition() == typeof(Container<,>));
+		return new[] { typeof(Value).Assembly, typeof(Interpreter).Assembly }.SelectMany(assembly => assembly.GetTypes()).Where(type => type != ReadType("Frame") && type.BaseType is Type { IsGenericType: true } parent && parent.GetGenericTypeDefinition() == typeof(Container<,>));
 	}
 
 	private static IEnumerable<MethodInfo> ReadMethods(Type type)
