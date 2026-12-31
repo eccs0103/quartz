@@ -214,14 +214,14 @@ internal class Compiler(Runtime runtime, Module module) : IVisitor<Frame, Typed>
 		Class result = node.Result.Accept(this, frame).ReadClass();
 		bool isStatic = !(frame is Constructor);
 		parameters = [new Parameter(Keywords.This, isStatic ? Tag.Type : type.Tag), .. parameters];
-		Func<OperationContent> content = () => new Body(frame.Scope, type).Compile(parameters, (body) =>
+		Func<OperationContent> content = () => new Body(frame.Scope, type, result.Tag).Compile(parameters, (body) =>
 		{
 			Frame statements = body.GetSubframe();
 			// Known while compiling, so this() and this.data of a static operation are found before it runs.
 			if (isStatic) statements.Declare(Keywords.This, Value.Type(type));
 			return statements.Enclose([node.Body.Accept(this, statements)]);
 		});
-		ScriptOperation operation = new(parameters, result.Tag, content, module.Name, $"{type.Name}.{nodeIdentifier.Name}");
+		ScriptOperation operation = new(parameters, result.Tag, content, module.Name, $"{type.Name}.{nodeIdentifier.Name}", node.Result.Range);
 		bool registered = isStatic ? type.TryRegister(new Tag(nodeIdentifier.Name), operation) : type.Prototype.TryRegister(new Tag(nodeIdentifier.Name), operation);
 		bool isGeneric = !isStatic && frame.Scope != module && frame.Scope.Any(generic => generic.Name == nodeIdentifier.Name);
 		if (isGeneric || !registered) throw new SymbolAlreadyDeclaredIssue(signature, nodeIdentifier.Range);
@@ -237,7 +237,7 @@ internal class Compiler(Runtime runtime, Module module) : IVisitor<Frame, Typed>
 	{
 		Typed value = frame.Emitter.Constant(Tag.Null, Value.Empty);
 		if (node.Value != null) value = node.Value.Accept(this, frame);
-		return frame.Return(value);
+		return frame.Return(value, node.Value?.Range ?? node.Range);
 	}
 
 	public Typed Visit(Frame frame, ThrowStatementNode node)
@@ -280,7 +280,7 @@ internal class Compiler(Runtime runtime, Module module) : IVisitor<Frame, Typed>
 			if (nodeIdentifier is TemplateNode nodeTemplate)
 			{
 				SymbolAlreadyDeclaredIssue.Ensure(nodeTemplate.Generics);
-				Template template = new(nodeTemplate.Target.Name, [.. nodeTemplate.Generics.Select(generic => generic.Name)], @base, typeof(Value), (scope, type, _) => nodeType.Accept(this, new Body(scope, type)), module);
+				Template template = new(nodeTemplate.Target.Name, [.. nodeTemplate.Generics.Select(generic => generic.Name)], @base, typeof(Value), (scope, type, _) => nodeType.Accept(this, new Body(scope, type, type.Tag)), module);
 				if (frame.IsVisible(template.Name) || !module.TryRegister(template.Name, template)) throw new SymbolAlreadyDeclaredIssue(nodeTemplate.Target.Name, nodeIdentifier.Range);
 				continue;
 			}
@@ -295,7 +295,7 @@ internal class Compiler(Runtime runtime, Module module) : IVisitor<Frame, Typed>
 			IdentifierNode nodeIdentifier = nodeType.Identifier;
 			if (nodeIdentifier is TemplateNode) continue;
 			if (!module.TryRead(new Tag(nodeIdentifier.Name), out Class? type)) throw new SymbolNotFoundIssue(nodeIdentifier.Name, Types.Type, nodeIdentifier.Range);
-			nodeType.Accept(this, new Body(module, type));
+			nodeType.Accept(this, new Body(module, type, type.Tag));
 		}
 		foreach (TypeNode nodeType in node.Types)
 		{
@@ -320,7 +320,7 @@ internal class Compiler(Runtime runtime, Module module) : IVisitor<Frame, Typed>
 		Parameter[] parameters = [.. node.Parameters.Select(parameter => new Parameter(parameter.Identifier.Name, parameter.Tag.Accept(this, frame).ReadClass().Tag))];
 		Constructor constructor = new(frame.Scope, type);
 		Func<OperationContent> content = () => constructor.Compile(parameters, body => constructor.Build(node.Base?.Accept(this, body), node.Instances.OfType<DataNode>().Select(data => data.Accept(this, body))));
-		ScriptOperation creation = new(parameters, type.Tag, content, module.Name, type.Name);
+		ScriptOperation creation = new(parameters, type.Tag, content, module.Name, type.Name, node.Range);
 		type.Constructor.TryRegister(new Tag(creation.Name), creation);
 		foreach (OperationNode operation in node.Instances.OfType<OperationNode>()) operation.Accept(this, constructor);
 		foreach (OperationNode operation in node.Statics.OfType<OperationNode>())

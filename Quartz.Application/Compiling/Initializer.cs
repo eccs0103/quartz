@@ -3,7 +3,7 @@ using Quartz.Domain.Evaluating;
 
 namespace Quartz.Application.Compiling;
 
-internal class Initializer(Module scope, Class type) : Body(scope, type)
+internal class Initializer(Module scope, Class type) : Body(scope, type, type.Tag)
 {
 	public override bool IsDeclared(string name)
 	{

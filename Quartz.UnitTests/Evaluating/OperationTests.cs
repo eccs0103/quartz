@@ -29,7 +29,7 @@ public sealed class OperationTests
 	[Fact]
 	public void Main_WithResultOtherThanNull_ResultIsChecked()
 	{
-		Script.Run("Developer() { static main() Number { return \"x\"; } }").ShouldFail("Expected type 'Number', but got 'String'", 1, 1);
+		Script.Run("Developer() { static main() Number { return \"x\"; } }").ShouldFail("Expected type 'Number', but got 'String'", 1, 45);
 	}
 
 	[Fact]
@@ -128,13 +128,13 @@ public sealed class OperationTests
 	}
 
 	[Theory]
-	[InlineData("static helper() Number { }", "Expected type 'Number', but got 'Null'")]
-	[InlineData("static helper() Number { return; }", "Expected type 'Number', but got 'Null'")]
-	[InlineData("static helper() Number { return \"x\"; }", "Expected type 'Number', but got 'String'")]
-	[InlineData("static helper() Null { return 1; }", "Expected type 'Null', but got 'Number'")]
-	public void Operation_WrongResult_IsRefusedAtCall(string code, string message)
+	[InlineData("static helper() Number { }", "Expected type 'Number', but got 'Null'", 17)]
+	[InlineData("static helper() Number { return; }", "Expected type 'Number', but got 'Null'", 26)]
+	[InlineData("static helper() Number { return \"x\"; }", "Expected type 'Number', but got 'String'", 33)]
+	[InlineData("static helper() Null { return 1; }", "Expected type 'Null', but got 'Number'", 31)]
+	public void Operation_WrongResult_IsRefusedAtReturn(string code, string message, int column)
 	{
-		Script.Run($"Developer() {{\n{code}\nstatic main() Null this.helper();\n}}").ShouldFail(message, 3, 20);
+		Script.Run($"Developer() {{\n{code}\nstatic main() Null this.helper();\n}}").ShouldFail(message, 2, column);
 	}
 
 	[Fact]

@@ -106,9 +106,9 @@ internal class Frame(Module scope, Frame? parent) : Container<string, Local>(sco
 		return Emitter.Statement(Expression.Block(Items.Select(local => local.Slot).OfType<ParameterExpression>(), block.Content));
 	}
 
-	public Typed Return(Typed value)
+	public Typed Return(Typed value, Range<Position> range)
 	{
 		if (!TryReadBody(out Body? body)) throw new InvalidOperationException("Return outside an operation.");
-		return body.Leave(value);
+		return body.Leave(value.Expect(body.Result, range));
 	}
 }
