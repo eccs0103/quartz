@@ -219,9 +219,9 @@ internal class Compiler(Runtime runtime, Module module) : IVisitor<Frame, Typed>
 			Frame statements = body.GetSubframe();
 			// Known while compiling, so this() and this.data of a static operation are found before it runs.
 			if (isStatic) statements.Declare(Keywords.This, Value.Type(type));
-			return statements.Enclose([node.Body.Accept(this, statements)]);
+			return statements.Enclose([node.Body.Accept(this, statements), statements.Return(statements.Emitter.Constant(Tag.Null, Value.Empty), node.Result.Range)]);
 		});
-		ScriptOperation operation = new(parameters, result.Tag, content, module.Name, $"{type.Name}.{nodeIdentifier.Name}", node.Result.Range);
+		ScriptOperation operation = new(parameters, result.Tag, content, module.Name, $"{type.Name}.{nodeIdentifier.Name}");
 		bool registered = isStatic ? type.TryRegister(new Tag(nodeIdentifier.Name), operation) : type.Prototype.TryRegister(new Tag(nodeIdentifier.Name), operation);
 		bool isGeneric = !isStatic && frame.Scope != module && frame.Scope.Any(generic => generic.Name == nodeIdentifier.Name);
 		if (isGeneric || !registered) throw new SymbolAlreadyDeclaredIssue(signature, nodeIdentifier.Range);
@@ -320,7 +320,7 @@ internal class Compiler(Runtime runtime, Module module) : IVisitor<Frame, Typed>
 		Parameter[] parameters = [.. node.Parameters.Select(parameter => new Parameter(parameter.Identifier.Name, parameter.Tag.Accept(this, frame).ReadClass().Tag))];
 		Constructor constructor = new(frame.Scope, type);
 		Func<OperationContent> content = () => constructor.Compile(parameters, body => constructor.Build(node.Base?.Accept(this, body), node.Instances.OfType<DataNode>().Select(data => data.Accept(this, body))));
-		ScriptOperation creation = new(parameters, type.Tag, content, module.Name, type.Name, node.Range);
+		ScriptOperation creation = new(parameters, type.Tag, content, module.Name, type.Name);
 		type.Constructor.TryRegister(new Tag(creation.Name), creation);
 		foreach (OperationNode operation in node.Instances.OfType<OperationNode>()) operation.Accept(this, constructor);
 		foreach (OperationNode operation in node.Statics.OfType<OperationNode>())
