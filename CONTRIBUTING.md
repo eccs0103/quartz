@@ -12,7 +12,7 @@ Quartz is built from a few shapes, and a new feature fits into them. When a test
 | Members and types of one kind have one name.                                                  | `Names_FollowTheirFamily`                       |
 | `Compiler` has one `Visit` for each node and nothing else.                                    | `Compiler_HasOnlyVisits`                        |
 | Built-in modules are Quartz scripts written in C#: every body is complete, with no helper.    | `BuiltInModules_HaveNoHelpers`                  |
-| A module is a `NativeModule` or a `ScriptModule`, and both only have a constructor.           | `Modules_AreNativeOrScript`                     |
+| A module is a `NativeModule`, `ScriptModule` or `Substitution`: only a constructor.           | `Modules_HaveOnlyAConstructor`                  |
 | Builders only declare: `DeclareClass`, `DeclareData` and `DeclareOperation`, static ones too. | `Builders_OnlyDeclare`                          |
 | Built-in modules and builders never use the compiler.                                         | `BuiltInModules_NeverUseTheCompiler`            |
 | A built-in module is a script if it can be; in a native one, native operations are preferred. | `BuiltIns_AreScriptsThenNative`                 |

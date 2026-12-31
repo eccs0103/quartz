@@ -7,7 +7,7 @@ public class Class(Tag tag, Lazy<Class?> @base, Type representation, Module scop
 	public Tag Tag => new(tag, this);
 	public Class? Base => @base.Value;
 	public Type Representation { get; } = representation;
-	public string Source => scope.Source;
+	public string Source => scope.Name;
 	public Operator Constructor { get; } = new(tag.Name, scope);
 	public Prototype Prototype { get; } = new(tag.Name, @base, scope);
 

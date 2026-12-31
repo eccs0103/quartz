@@ -97,6 +97,12 @@ public sealed class TypeTests
 	}
 
 	[Fact]
+	public void Child_AsGeneric_KeepsItsOperations()
+	{
+		Script.Run($"{Imports}from \"containers\" use {{ List }};\nPage(value Number) from Number(value) {{\nstatic new(value Number) Page return this(value);\nis_integer() Boolean return false;\n}}\nDeveloper() {{\nstatic main() Null {{\nlist List<Page> : List<Page>.new();\nlist.add(Page.new(5));\nConsole.write(list.get(Page.new(0)));\n}}\n}}").ShouldFail("Index 0 is out of range [0 - 1)");
+	}
+
+	[Fact]
 	public void Parent_CannotBuildChild()
 	{
 		Script.Run($"{Imports}Parent() {{\nstatic child() Child return Child();\n}}\nChild() from Parent() {{ }}\nDeveloper() {{\nstatic main() Null Parent.child();\n}}").ShouldFail("Symbol 'Child' is not accessible", 3, 29);

@@ -94,12 +94,12 @@ public class ShapeTests
 		Assert.DoesNotContain(ReadMethods(ReadType(name)), method => method.IsPrivate);
 	}
 
-	// The four modules are declared alike: a module is built by C# or read from a script, and nothing else is special about it.
+	// Every module is made alike: built by C#, read from a script or filled by a template, and nothing else is special about it.
 	[Fact]
-	public void Modules_AreNativeOrScript()
+	public void Modules_HaveOnlyAConstructor()
 	{
-		Type[] modules = [.. typeof(Interpreter).Assembly.GetTypes().Where(type => type.IsSubclassOf(typeof(Quartz.Domain.Evaluating.Module))).OrderBy(type => type.Name)];
-		Assert.Equal(["NativeModule", "ScriptModule"], modules.Select(type => type.Name));
+		Type[] modules = [.. typeof(Interpreter).Assembly.GetTypes().Concat(typeof(Quartz.Domain.Evaluating.Module).Assembly.GetTypes()).Where(type => type.IsSubclassOf(typeof(Quartz.Domain.Evaluating.Module))).OrderBy(type => type.Name)];
+		Assert.Equal(["NativeModule", "ScriptModule", "Substitution"], modules.Select(type => type.Name));
 		Assert.All(modules, type => Assert.Empty(ReadMethods(type)));
 	}
 

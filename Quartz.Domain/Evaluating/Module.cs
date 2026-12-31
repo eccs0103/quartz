@@ -3,14 +3,8 @@ using Quartz.Shared.Helpers;
 
 namespace Quartz.Domain.Evaluating;
 
-public class Module(string name, string source, Module? parent) : Container<string, Variable>(name, new Lazy<Layer<string, Variable>?>(parent?.Items)), IRegistry<string, Module>, IRegistry<string, Template>, IRegistry<Tag, Class>
+public abstract class Module(string name, Module? parent) : Container<string, Variable>(name, new Lazy<Layer<string, Variable>?>(parent?.Items)), IRegistry<string, Module>, IRegistry<string, Template>, IRegistry<Tag, Class>
 {
-	public string Source { get; } = source;
-
-	public Module(string name, Module? parent) : this(name, name, parent)
-	{
-	}
-
 	public bool TryRegister(string name, Module module)
 	{
 		return Items.TryRegister(name, new Variable(name, Value.Module(module)));
