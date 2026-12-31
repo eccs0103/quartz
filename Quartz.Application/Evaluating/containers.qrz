@@ -73,11 +73,11 @@ Set<C>() {
 			buckets MutableArray<Number> : MutableArray<Number>.filled(size, nan);
 			nexts MutableArray<Number> : MutableArray<Number>.filled(size, nan);
 			values MutableArray<Nullable<C>> : MutableArray<Nullable<C>>.filled(size, null);
-			for (index Number in Iterator.range(this._length)) {
-				values[index] : this._values[index];
-				bucket Number : this._values[index].hash().wrap(size);
-				nexts[index] : buckets[bucket];
-				buckets[bucket] : index;
+			for (position Number in Iterator.range(this._length)) {
+				values[position] : this._values[position];
+				home Number : this._values[position].hash().wrap(size);
+				nexts[position] : buckets[home];
+				buckets[home] : position;
 			}
 			this._buckets : buckets;
 			this._nexts : nexts;
