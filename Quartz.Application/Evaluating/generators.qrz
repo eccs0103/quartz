@@ -142,18 +142,18 @@ Permutation(minimum Number, length Number, step Number, offset Number) from Sequ
 	_length Number : length;
 	_step Number : step;
 	_offset Number : offset;
-	_index Number : -1;
+	_passed Number : 0;
 
 	static new(minimum Number, length Number, step Number, offset Number) Permutation return this(minimum, length, step, offset);
 
 	next() Boolean {
-		if (this._index < this._length) this._index : this._index + 1;
-		return this._index < this._length;
+		if (this._passed <= this._length) this._passed : this._passed + 1;
+		return this._passed <= this._length;
 	}
 
 	// @BlameCaller
 	current() Number {
-		if (this._index < 0 or this._index >= this._length) throw Error.new("Sequence has no current value: call next() first");
-		return this._minimum + (this._step * this._index + this._offset) % this._length;
+		if (this._passed = 0 or this._passed > this._length) throw Error.new("Sequence has no current value: call next() first");
+		return this._minimum + (this._step * (this._passed - 1) + this._offset) % this._length;
 	}
 }

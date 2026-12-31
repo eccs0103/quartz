@@ -336,19 +336,19 @@ LinkedList<C>() {
 Walk<C>(values MutableArray<Nullable<C>>, length Number) from Sequence<C>() {
 	_values MutableArray<Nullable<C>> : values;
 	_length Number : length;
-	_index Number : -1;
+	_passed Number : 0;
 
 	static new(values MutableArray<Nullable<C>>, length Number) Walk<C> return this(values, length);
 
 	next() Boolean {
-		if (this._index < this._length) this._index : this._index + 1;
-		return this._index < this._length;
+		if (this._passed <= this._length) this._passed : this._passed + 1;
+		return this._passed <= this._length;
 	}
 
 	// @BlameCaller
 	current() C {
-		if (this._index < 0 or this._index >= this._length) throw Error.new("Sequence has no current value: call next() first");
-		return this._values[this._index];
+		if (this._passed = 0 or this._passed > this._length) throw Error.new("Sequence has no current value: call next() first");
+		return this._values[this._passed - 1];
 	}
 }
 
