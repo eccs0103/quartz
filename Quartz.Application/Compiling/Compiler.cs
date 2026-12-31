@@ -253,7 +253,6 @@ internal class Compiler(Runtime runtime, Module module) : IVisitor<Frame, Typed>
 		if (!(source.Value is string name)) throw new SymbolNotFoundIssue($"{source}", Types.Module, source.Range);
 		if (!runtime.TryRead(name, out Lazy<Module>? entry)) throw new SymbolNotFoundIssue(name, Types.Module, source.Range);
 		Module origin = entry.Value;
-		module.TryRegister($"{Modules.Mark}{name}", origin);
 		foreach (IdentifierNode member in node.Members)
 		{
 			if (origin.All(variable => variable.Name != member.Name)) throw new SymbolNotFoundIssue(member.Name, Types.Type, member.Range);

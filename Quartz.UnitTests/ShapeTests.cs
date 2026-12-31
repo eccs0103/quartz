@@ -103,6 +103,14 @@ public class ShapeTests
 		Assert.All(modules, type => Assert.Empty(ReadMethods(type)));
 	}
 
+	// A built-in module finds the children that a script gives to a type only through the parent they share.
+	[Fact]
+	public void Modules_AreListedInTheirParent()
+	{
+		Quartz.Domain.Evaluating.Module[] modules = [.. new Runtime([]).Select(entry => entry.Value)];
+		Assert.Equal(modules.Skip(1), modules[0].Select(variable => variable.Value.Content).OfType<Quartz.Domain.Evaluating.Module>());
+	}
+
 	// A static operation is an operation too: it is declared through Static, under the same name.
 	[Fact]
 	public void Builders_OnlyDeclare()

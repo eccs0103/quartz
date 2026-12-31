@@ -14,7 +14,6 @@ public class Interpreter(Interpreter.Options options, string[] arguments)
 
 	private static Lexer Lexer { get; } = new();
 	private static Parser Parser { get; } = new();
-	private Runtime Runtime { get; } = new(arguments);
 	private const string Prompt = "prompt";
 
 	public Interpreter(string[] arguments) : this(new Options(), arguments)
@@ -37,7 +36,7 @@ public class Interpreter(Interpreter.Options options, string[] arguments)
 			if (options.LogParsing && tokens.Length > 0) Console.WriteLine(tree);
 #endif
 			Console.ForegroundColor = ConsoleColor.Yellow;
-			Runtime.Evaluate(tree);
+			new Runtime(arguments).Evaluate(tree);
 			return true;
 		}
 		catch (Issue issue)
@@ -61,7 +60,7 @@ public class Interpreter(Interpreter.Options options, string[] arguments)
 	{
 		try
 		{
-			foreach ((string name, string content) in Reflection.Generate(Runtime))
+			foreach ((string name, string content) in Reflection.Generate(new Runtime(arguments)))
 			{
 				File.WriteAllText(name, content);
 				Console.WriteLine(Path.GetFullPath(name));

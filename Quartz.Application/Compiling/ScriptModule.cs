@@ -10,6 +10,7 @@ internal class ScriptModule : Module
 {
 	public ScriptModule(string name, Module? parent, ModuleNode node, Runtime runtime) : base(name, parent)
 	{
+		parent?.TryRegister(name, this);
 		node.Accept(new Compiler(runtime, this), new Frame(this, null));
 	}
 

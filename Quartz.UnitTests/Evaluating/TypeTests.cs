@@ -102,6 +102,14 @@ public sealed class TypeTests
 		Script.Run($"{Imports}from \"containers\" use {{ List }};\nPage(value Number) from Number(value) {{\nstatic new(value Number) Page return this(value);\nis_integer() Boolean return false;\n}}\nDeveloper() {{\nstatic main() Null {{\nlist List<Page> : List<Page>.new();\nlist.add(Page.new(5));\nConsole.write(list.get(Page.new(0)));\n}}\n}}").ShouldFail("Index 0 is out of range [0 - 1)");
 	}
 
+	[Theory]
+	[InlineData("list List<Number> : List<Number>.new();\nlist.add(Meters.new(3));\nConsole.write(list.get(0));")]
+	[InlineData("stack Stack<Number> : Stack<Number>.new();\nstack.push(Meters.new(3));\nConsole.write(stack.pop());")]
+	public void Child_InsideBuiltInTemplate_KeepsItsOperations(string statements)
+	{
+		Script.Run($"{Imports}from \"containers\" use {{ List, Stack }};\nMeters(value Number) from Number(value) {{\nstatic new(value Number) Meters return this(value);\nto_string() String return \"meters\";\n}}\nDeveloper() {{\nstatic main() Null {{\n{statements}\n}}\n}}").ShouldPrint("meters");
+	}
+
 	[Fact]
 	public void Parent_CannotBuildChild()
 	{

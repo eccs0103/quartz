@@ -8,6 +8,7 @@ internal class NativeModule : Module
 {
 	public NativeModule(string name, Module? parent, ModuleConfigurator configurator, string[] arguments) : base(name, parent)
 	{
+		parent?.TryRegister(name, this);
 		configurator.Invoke(new ModuleBuilder(this), arguments);
 	}
 }
