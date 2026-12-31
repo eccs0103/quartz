@@ -132,45 +132,69 @@ Map<K, V>() {
 }
 
 Stack<C>() {
-	_items List<C> : List<C>.new();
+	_values MutableArray<Nullable<C>> : MutableArray<Nullable<C>>.filled(4, null);
+	_length Number : 0;
 
 	static new() Stack<C> return this();
 
-	push(value C) Null this._items.add(value);
+	push(value C) Null {
+		if (this._length = this._values.length()) {
+			larger MutableArray<Nullable<C>> : MutableArray<Nullable<C>>.filled(this._length * 2, null);
+			for (index Number in Iterator.range(this._length)) larger[index] : this._values[index];
+			this._values : larger;
+		}
+		this._values[this._length] : value;
+		this._length : this._length + 1;
+	}
 
 	// @BlameCaller
 	pop() C {
-		if (this._items.length() = 0) throw Error.new("Stack is empty");
-		return this._items.remove(this._items.length() - 1);
+		if (this._length = 0) throw Error.new("Stack is empty");
+		this._length : this._length - 1;
+		value C : this._values[this._length];
+		this._values[this._length] : null;
+		return value;
 	}
 
 	peek() Nullable<C> {
-		if (this._items.length() = 0) return null;
-		return this._items.get(this._items.length() - 1);
+		if (this._length = 0) return null;
+		return this._values[this._length - 1];
 	}
 
-	length() Number return this._items.length();
+	length() Number return this._length;
 }
 
 Queue<C>() {
-	_items List<C> : List<C>.new();
+	_values MutableArray<Nullable<C>> : MutableArray<Nullable<C>>.filled(4, null);
+	_start Number : 0;
+	_length Number : 0;
 
 	static new() Queue<C> return this();
 
-	enqueue(value C) Null this._items.add(value);
+	enqueue(value C) Null {
+		if (this._length = this._values.length()) {
+			larger MutableArray<Nullable<C>> : MutableArray<Nullable<C>>.filled(this._length * 2, null);
+			for (index Number in Iterator.range(this._length)) larger[index] : this._values[(this._start + index) % this._length];
+			this._values : larger;
+			this._start : 0;
+		}
+		this._values[(this._start + this._length) % this._values.length()] : value;
+		this._length : this._length + 1;
+	}
 
 	// @BlameCaller
 	dequeue() C {
-		if (this._items.length() = 0) throw Error.new("Queue is empty");
-		return this._items.remove(0);
+		if (this._length = 0) throw Error.new("Queue is empty");
+		value C : this._values[this._start];
+		this._values[this._start] : null;
+		this._start : (this._start + 1) % this._values.length();
+		this._length : this._length - 1;
+		return value;
 	}
 
-	peek() Nullable<C> {
-		if (this._items.length() = 0) return null;
-		return this._items.get(0);
-	}
+	peek() Nullable<C> return this._values[this._start];
 
-	length() Number return this._items.length();
+	length() Number return this._length;
 }
 
 LinkedNode<C>(content C, next Nullable<LinkedNode<C>>) {

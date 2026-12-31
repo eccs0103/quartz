@@ -70,6 +70,12 @@ public sealed class ContainerTests
 	}
 
 	[Fact]
+	public void Queue_GrowsWhileGoingRound_KeepsOrder()
+	{
+		Run("queue Queue<Number> : Queue<Number>.new();\nfor (index Number in Iterator.range(4)) queue.enqueue(index);\nqueue.dequeue();\nqueue.dequeue();\nfor (index Number in Iterator.range(4, 10)) queue.enqueue(index);\nwhile (queue.length() > 0) Console.write(queue.dequeue());").ShouldPrint("2", "3", "4", "5", "6", "7", "8", "9");
+	}
+
+	[Fact]
 	public void Queue_EmptyDequeue_IsRefused()
 	{
 		Run("Queue<Number>.new().dequeue();").ShouldFail("Queue is empty");
