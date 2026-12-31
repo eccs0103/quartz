@@ -148,7 +148,7 @@ public sealed class DeclarationTests
 
 	[Theory]
 	[InlineData("10 : 20;")]
-		public void Assign_ToNonVariable_IsRefused(string code)
+	public void Assign_ToNonVariable_IsRefused(string code)
 	{
 		Script.RunMain(code).ShouldFail("Assignment target must be data or an element", 3, 1);
 	}

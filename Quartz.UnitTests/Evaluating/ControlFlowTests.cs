@@ -1,5 +1,5 @@
-using Shouldly;
 using Quartz.UnitTests.Fixtures;
+using Shouldly;
 using Xunit;
 
 namespace Quartz.UnitTests.Evaluating;
