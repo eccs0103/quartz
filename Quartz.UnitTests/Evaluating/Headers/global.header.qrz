@@ -10,7 +10,6 @@ Null(value Null) from Any() {
 
 Nullable<C>(value Nullable<C>) from Any() {
 	to_string() String;
-	get_value() C;
 }
 
 Boolean(value Boolean) from Any() {

@@ -131,13 +131,6 @@ public abstract class Value(Tag tag, object content)
 		return new Instance(name, this);
 	}
 
-	public Value Unwrap()
-	{
-		if (Content == Empty) return Null;
-		if (!Tag.TryReadInner(out Tag? inner)) return this;
-		return new Value<object>(inner, Content);
-	}
-
 	public T Unbox<T>()
 		where T : notnull
 	{

@@ -28,13 +28,12 @@ internal static class GlobalModule
 		{
 			type.DeclareOperation<Value, string>("to_string", [], Tag.String, static @this => Keywords.Null);
 		});
-		module.DeclareClass(Types.Nullable, ["C"], [new("value", new Tag(Types.Nullable, [new Tag("C")]))], Tag.Any, typeof(Value), static (type, generics) =>
+		module.DeclareClass(Types.Nullable, ["C"], [new("value", new Tag(Types.Nullable, [new Tag("C")]))], Tag.Any, typeof(Value), static (type, _) =>
 		{
 			type.DeclareOperation("to_string", [], Tag.String, static (@this, arguments, scope, range) =>
 			{
 				return @this.RunOperation("to_string", [], scope, range);
 			});
-			type.DeclareOperation<Value, Value>("get_value", [], generics[0].Tag, static @this => @this.Unwrap());
 		});
 		module.DeclareClass(Types.Boolean, [], [new("value", Tag.Boolean)], Tag.Any, typeof(bool), static (type, _) =>
 		{
