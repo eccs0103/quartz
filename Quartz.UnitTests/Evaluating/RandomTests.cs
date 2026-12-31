@@ -123,6 +123,18 @@ public sealed class RandomTests
 	}
 
 	[Fact]
+	public void Seed_NegativeSeed_GivesOtherNumbers()
+	{
+		Script.Write("Random.new(1).number() = Random.new(-1).number()").ShouldPrint("false");
+	}
+
+	[Fact]
+	public void Seed_NearSeeds_GiveBothBooleans()
+	{
+		Script.RunMain("count Number : 0;\nfor (seed Number in Iterator.range(100)) if (Random.new(seed).boolean()) count : count + 1;\nConsole.write(count > 25 and count < 75);").ShouldPrint("true");
+	}
+
+	[Fact]
 	public void Seed_Fraction_IsRefused()
 	{
 		Script.Write("Random.new(1.5)").ShouldFailCalledFrom("Argument 'seed' must be a whole number", 3, 15);

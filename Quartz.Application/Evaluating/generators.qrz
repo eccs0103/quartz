@@ -1,12 +1,12 @@
 from "environment" use { Entropy };
 
 Random(seed Number) {
-	_state1 Number : seed.absolute() % 4294967086 + 1;
-	_state2 Number : seed.absolute() % 4294967086 + 1;
-	_state3 Number : seed.absolute() % 4294967086 + 1;
-	_state4 Number : seed.absolute() % 4294944442 + 1;
-	_state5 Number : seed.absolute() % 4294944442 + 1;
-	_state6 Number : seed.absolute() % 4294944442 + 1;
+	_state1 Number : (seed.wrap(4294967086) + 1) * 16807 % 4294967087;
+	_state2 Number : (seed.wrap(4294967086) + 1) * 39373 % 4294967087;
+	_state3 Number : (seed.wrap(4294967086) + 1) * 40014 % 4294967087;
+	_state4 Number : (seed.wrap(4294944442) + 1) * 40692 % 4294944443;
+	_state5 Number : (seed.wrap(4294944442) + 1) * 48271 % 4294944443;
+	_state6 Number : (seed.wrap(4294944442) + 1) * 69621 % 4294944443;
 	static _shared Random : this(Entropy.seed());
 
 	static shared() Random return this._shared;
