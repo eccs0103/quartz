@@ -52,6 +52,26 @@ public sealed class ContainerTests
 	}
 
 	[Fact]
+	public void Map_ManyKeys_KeepsEach()
+	{
+		Run("map Map<Number, Number> : Map<Number, Number>.new();\nfor (key Number in Iterator.range(100)) map.set(key, key * 2);\nfor (key Number in Iterator.range(50)) map.remove(key * 2);\nsum Number : 0;\nfor (entry Pair<Number, Number> in map.entries()) sum : sum + entry.value();\nConsole.write(map.length());\nConsole.write(sum);\nConsole.write(map.get(99));\nConsole.write(map.get(98));").ShouldPrint("50", "5000", "198", "null");
+	}
+
+	[Fact]
+	public void Set_ManyValues_KeepsEach()
+	{
+		Run("set Set<String> : Set<String>.new();\nfor (key Number in Iterator.range(100)) set.add(\"k{key}\");\nfor (key Number in Iterator.range(50)) set.remove(\"k{key * 2}\");\nConsole.write(set.length());\nConsole.write(set.contains(\"k99\"));\nConsole.write(set.contains(\"k98\"));").ShouldPrint("50", "true", "false");
+	}
+
+	[Theory]
+	[InlineData("")]
+	[InlineData("hash() Number return this._x; ")]
+	public void Set_OwnEquality_FindsEqualValue(string hash)
+	{
+		Script.Run($"from \"environment\" use {{ Console }};\nfrom \"containers\" use {{ Set }};\nPoint(x Number) {{ _x Number : x; static new(x Number) Point return this(x); x() Number return this._x; {hash}is_equal(other Point) Boolean return this._x = other.x(); }}\nDeveloper() {{ static main() Null {{\nset Set<Point> : Set<Point>.new();\nfor (x Number in Iterator.range(20)) set.add(Point.new(x));\nfound Number : 0;\nfor (x Number in Iterator.range(20)) if (set.contains(Point.new(x))) found : found + 1;\nConsole.write(found);\n}} }}").ShouldPrint("20");
+	}
+
+	[Fact]
 	public void Stack_GivesLastFirst()
 	{
 		Run("stack Stack<Number> : Stack<Number>.new();\nConsole.write(stack.peek());\nstack.push(1);\nstack.push(2);\nConsole.write(stack.peek());\nConsole.write(stack.pop());\nConsole.write(stack.pop());\nConsole.write(stack.length());").ShouldPrint("null", "2", "2", "1", "0");

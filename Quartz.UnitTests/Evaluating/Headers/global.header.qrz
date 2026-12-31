@@ -1,6 +1,7 @@
 Any() {
 	[=](other Any) Boolean;
 	is_equal(other Any) Boolean;
+	hash() Number;
 	to_string() String;
 }
 

@@ -59,76 +59,171 @@ List<C>() {
 }
 
 Set<C>() {
-	_items List<C> : List<C>.new();
+	_buckets MutableArray<Number> : MutableArray<Number>.filled(5, nan);
+	_nexts MutableArray<Number> : MutableArray<Number>.filled(5, nan);
+	_values MutableArray<Nullable<C>> : MutableArray<Nullable<C>>.filled(5, null);
+	_length Number : 0;
 
 	static new() Set<C> return this();
 
 	add(value C) Boolean {
-		if (this._items.contains(value)) return false;
-		this._items.add(value);
+		if (this.contains(value)) return false;
+		if (this._length = this._values.length()) {
+			size Number : this._length * 2 + 1;
+			buckets MutableArray<Number> : MutableArray<Number>.filled(size, nan);
+			nexts MutableArray<Number> : MutableArray<Number>.filled(size, nan);
+			values MutableArray<Nullable<C>> : MutableArray<Nullable<C>>.filled(size, null);
+			for (index Number in Iterator.range(this._length)) {
+				values[index] : this._values[index];
+				bucket Number : this._values[index].hash().wrap(size);
+				nexts[index] : buckets[bucket];
+				buckets[bucket] : index;
+			}
+			this._buckets : buckets;
+			this._nexts : nexts;
+			this._values : values;
+		}
+		bucket Number : value.hash().wrap(this._buckets.length());
+		this._values[this._length] : value;
+		this._nexts[this._length] : this._buckets[bucket];
+		this._buckets[bucket] : this._length;
+		this._length : this._length + 1;
 		return true;
 	}
 
 	remove(value C) Boolean {
-		for (index Number in Iterator.range(this._items.length())) {
-			if (this._items.get(index) = value) {
-				this._items.remove(index);
-				return true;
+		bucket Number : value.hash().wrap(this._buckets.length());
+		previous Number : nan;
+		index Number : this._buckets[bucket];
+		while (index != nan) {
+			if (this._values[index] = value) break;
+			previous : index;
+			index : this._nexts[index];
+		}
+		if (index = nan) return false;
+		if (previous = nan) this._buckets[bucket] : this._nexts[index];
+		else this._nexts[previous] : this._nexts[index];
+		this._length : this._length - 1;
+		last Number : this._length;
+		if (index != last) {
+			home Number : this._values[last].hash().wrap(this._buckets.length());
+			if (this._buckets[home] = last) this._buckets[home] : index;
+			else {
+				before Number : this._buckets[home];
+				while (this._nexts[before] != last) before : this._nexts[before];
+				this._nexts[before] : index;
 			}
+			this._values[index] : this._values[last];
+			this._nexts[index] : this._nexts[last];
+		}
+		this._values[last] : null;
+		return true;
+	}
+
+	contains(value C) Boolean {
+		index Number : this._buckets[value.hash().wrap(this._buckets.length())];
+		while (index != nan) {
+			if (this._values[index] = value) return true;
+			index : this._nexts[index];
 		}
 		return false;
 	}
 
-	contains(value C) Boolean return this._items.contains(value);
+	length() Number return this._length;
 
-	length() Number return this._items.length();
-
-	values() Sequence<C> return this._items.values();
+	values() Sequence<C> return Walk<C>.new(this._values, this._length);
 }
 
 Map<K, V>() {
-	_entries List<Pair<K, V>> : List<Pair<K, V>>.new();
+	_buckets MutableArray<Number> : MutableArray<Number>.filled(5, nan);
+	_nexts MutableArray<Number> : MutableArray<Number>.filled(5, nan);
+	_entries MutableArray<Nullable<Pair<K, V>>> : MutableArray<Nullable<Pair<K, V>>>.filled(5, null);
+	_length Number : 0;
 
 	static new() Map<K, V> return this();
 
 	get(key K) Nullable<V> {
-		for (index Number in Iterator.range(this._entries.length())) {
-			entry Pair<K, V> : this._entries.get(index);
+		index Number : this._buckets[key.hash().wrap(this._buckets.length())];
+		while (index != nan) {
+			entry Pair<K, V> : this._entries[index];
 			if (entry.key() = key) return entry.value();
+			index : this._nexts[index];
 		}
 		return null;
 	}
 
 	set(key K, value V) Null {
-		for (index Number in Iterator.range(this._entries.length())) {
-			if (this._entries.get(index).key() = key) {
-				this._entries.set(index, Pair<K, V>.new(key, value));
+		index Number : this._buckets[key.hash().wrap(this._buckets.length())];
+		while (index != nan) {
+			if (this._entries[index].key() = key) {
+				this._entries[index] : Pair<K, V>.new(key, value);
 				return;
 			}
+			index : this._nexts[index];
 		}
-		this._entries.add(Pair<K, V>.new(key, value));
+		if (this._length = this._entries.length()) {
+			size Number : this._length * 2 + 1;
+			buckets MutableArray<Number> : MutableArray<Number>.filled(size, nan);
+			nexts MutableArray<Number> : MutableArray<Number>.filled(size, nan);
+			entries MutableArray<Nullable<Pair<K, V>>> : MutableArray<Nullable<Pair<K, V>>>.filled(size, null);
+			for (position Number in Iterator.range(this._length)) {
+				entries[position] : this._entries[position];
+				home Number : this._entries[position].key().hash().wrap(size);
+				nexts[position] : buckets[home];
+				buckets[home] : position;
+			}
+			this._buckets : buckets;
+			this._nexts : nexts;
+			this._entries : entries;
+		}
+		bucket Number : key.hash().wrap(this._buckets.length());
+		this._entries[this._length] : Pair<K, V>.new(key, value);
+		this._nexts[this._length] : this._buckets[bucket];
+		this._buckets[bucket] : this._length;
+		this._length : this._length + 1;
 	}
 
 	remove(key K) Boolean {
-		for (index Number in Iterator.range(this._entries.length())) {
-			if (this._entries.get(index).key() = key) {
-				this._entries.remove(index);
-				return true;
-			}
+		bucket Number : key.hash().wrap(this._buckets.length());
+		previous Number : nan;
+		index Number : this._buckets[bucket];
+		while (index != nan) {
+			if (this._entries[index].key() = key) break;
+			previous : index;
+			index : this._nexts[index];
 		}
-		return false;
+		if (index = nan) return false;
+		if (previous = nan) this._buckets[bucket] : this._nexts[index];
+		else this._nexts[previous] : this._nexts[index];
+		this._length : this._length - 1;
+		last Number : this._length;
+		if (index != last) {
+			home Number : this._entries[last].key().hash().wrap(this._buckets.length());
+			if (this._buckets[home] = last) this._buckets[home] : index;
+			else {
+				before Number : this._buckets[home];
+				while (this._nexts[before] != last) before : this._nexts[before];
+				this._nexts[before] : index;
+			}
+			this._entries[index] : this._entries[last];
+			this._nexts[index] : this._nexts[last];
+		}
+		this._entries[last] : null;
+		return true;
 	}
 
 	contains(key K) Boolean {
-		for (index Number in Iterator.range(this._entries.length())) {
-			if (this._entries.get(index).key() = key) return true;
+		index Number : this._buckets[key.hash().wrap(this._buckets.length())];
+		while (index != nan) {
+			if (this._entries[index].key() = key) return true;
+			index : this._nexts[index];
 		}
 		return false;
 	}
 
-	length() Number return this._entries.length();
+	length() Number return this._length;
 
-	entries() Sequence<Pair<K, V>> return this._entries.values();
+	entries() Sequence<Pair<K, V>> return Walk<Pair<K, V>>.new(this._entries, this._length);
 }
 
 Stack<C>() {

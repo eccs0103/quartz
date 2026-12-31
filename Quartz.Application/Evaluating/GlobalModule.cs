@@ -22,6 +22,12 @@ internal static class GlobalModule
 				return isEqual;
 			});
 			type.DeclareOperation<Value, Value, bool>("is_equal", [new("other", Tag.Any)], Tag.Boolean, static (@this, other) => @this.Unbox<object>().Equals(other.Unbox<object>()));
+			type.DeclareOperation("hash", [], Tag.Number, static (@this, arguments, scope, range) =>
+			{
+				// A type with its own is_equal and no hash of its own: one shared hash keeps equal values together, only slower.
+				if (scope.TryRead(@this.Tag, out Class? type) && type.Prototype.TryRead(new Tag("is_equal", [@this.Tag, @this.Tag]), out Operation? equality) && equality is ScriptOperation) return Value.Number(0);
+				return Value.Number(@this.Unbox<object>().GetHashCode());
+			});
 			type.DeclareOperation<Value, string>("to_string", [], Tag.String, static @this => $"[instance {@this.Tag}]");
 		});
 		module.DeclareClass(Types.Null, [], [new("value", Tag.Null)], Tag.Any, typeof(Value), static (type, _) =>
