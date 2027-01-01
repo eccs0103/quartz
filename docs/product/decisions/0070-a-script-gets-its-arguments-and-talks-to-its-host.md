@@ -2,7 +2,7 @@
 status: accepted
 date: 2026-12-21
 supersedes: [0027]
-related: [0026, 0041, 0061, 0068]
+related: [0026, 0041, 0061, 0075]
 ---
 
 # A script gets its arguments and talks to its host

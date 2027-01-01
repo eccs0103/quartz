@@ -1,8 +1,7 @@
 ---
-status: accepted
+status: superseded by 0075
 date: 2026-12-21
 supersedes: [0054]
-related: [0046, 0070]
 ---
 
 # Quartz ships four modules

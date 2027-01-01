@@ -2,7 +2,7 @@
 
 > For people who want to write small programs in a simple, strictly typed language, Quartz is a custom-built programming language that runs scripts from a prompt, files or the web, and catches type and `null` mistakes at the line that causes them.
 
-Updated 2026-12-24 · [Decisions](decisions/README.md) · [Roadmap](ROADMAP.md) · [Glossary](GLOSSARY.md)
+Updated 2027-01-01 · [Decisions](decisions/README.md) · [Roadmap](ROADMAP.md) · [Glossary](GLOSSARY.md)
 
 ## Target users
 
@@ -49,7 +49,7 @@ Updated 2026-12-24 · [Decisions](decisions/README.md) · [Roadmap](ROADMAP.md) 
 14. Built-in names are full words; an operation lives on its value, `16.square_root()`; a type holds only constants and builders ([0038](decisions/0038-built-in-names-are-full-words-and-an-operation-lives-on-the-value-it-acts-on.md)).
 15. `nan` and `infinity` are words of the language, and `nan = nan` is `true` ([0025](decisions/0025-nan-and-infinity-are-words-of-the-language-and-nan-equals-nan.md)).
 16. The prompt runs a whole program when an empty line ends it ([0026](decisions/0026-the-prompt-runs-a-whole-program-when-an-empty-line-ends-it.md)).
-17. Four modules: the core, `environment` (the host), and `generators` and `containers` written in Quartz like any script ([0068](decisions/0068-quartz-ships-four-modules.md)).
+17. Four modules: the core, `environment` (the host), and `generators` and `containers` written in Quartz like any script; a body is a block or one `return`, never a lone `;` ([0075](decisions/0075-quartz-ships-four-modules-without-a-linkedlist.md)).
 18. `and` and `or` are the only logic operators, always stop early, and a type joins them through `[and]` and `[or]` ([0033](decisions/0033-a-type-takes-part-in-and-and-or-through-operations-named-and-and-or.md)).
 19. `a != b` always means `!(a = b)`, and `=` cannot be overridden ([0031](decisions/0031-a-not-equal-b-is-not-a-equal-b-and-equality-cannot-be-overridden.md)).
 20. `Iterator.range` stops before its end, `[from, to)`, and a fractional step never drifts ([0032](decisions/0032-a-range-stops-before-its-end.md)).
