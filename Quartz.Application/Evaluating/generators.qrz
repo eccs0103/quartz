@@ -45,7 +45,9 @@ Random(seed Number) {
 		return this.number() * (maximum - minimum) + minimum;
 	}
 
-	boolean() Boolean return this.number() < 0.5;
+	boolean() Boolean {
+		return this.number() < 0.5;
+	}
 
 	// @BlameCaller
 	boolean(factor Number) Boolean {

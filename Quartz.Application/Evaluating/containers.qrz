@@ -296,7 +296,9 @@ Queue<C>() {
 		return value;
 	}
 
-	peek() Nullable<C> return this._values[this._start];
+	peek() Nullable<C> {
+		return this._values[this._start];
+	}
 
 	// @Getter
 	length() Number return this._length;
