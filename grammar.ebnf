@@ -1,8 +1,8 @@
 Module
-	= { Import }, { Type };
+	= { Import, ";" }, { Type };
 
 Import
-	= "from", '"', Literal, '"', "use", "{", Members, "}", ";";
+	= "from", '"', Literal, '"', "use", "{", Members, "}";
 
 Members
 	= Identifier, { ",", Identifier };

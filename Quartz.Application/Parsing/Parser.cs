@@ -26,7 +26,13 @@ public class Parser
 	private ModuleNode ParseModule(Walker walker)
 	{
 		List<ImportNode> imports = [];
-		while (walker.Peek(out Token? token) && token.Represents(Types.Keyword, Definitions.Keywords.From)) imports.Add(ParseImport(walker));
+		while (walker.Peek(out Token? token1) && token1.Represents(Types.Keyword, Definitions.Keywords.From))
+		{
+			ImportNode import = ParseImport(walker);
+			if (!walker.Peek(out Token? token2) || !token2.Represents(Types.Separator, Definitions.Separators.Semicolon)) throw new ExpectedIssue(Definitions.Separators.Semicolon, ~import.Range.End);
+			walker.Index++;
+			imports.Add(import);
+		}
 
 		List<TypeNode> types = [];
 		while (walker.InRange) types.Add(ParseType(walker));
@@ -59,10 +65,7 @@ public class Parser
 		IdentifierNode[] members = [.. ParseMembers(subwalker)];
 		Token token7 = subwalker.Leave();
 
-		if (!walker.Peek(out Token? token8) || !token8.Represents(Types.Separator, Definitions.Separators.Semicolon)) throw new ExpectedIssue(Definitions.Separators.Semicolon, ~token7.Range.End);
-		walker.Index++;
-
-		return new ImportNode(source, members, token1.Range >> token8.Range);
+		return new ImportNode(source, members, token1.Range >> token7.Range);
 	}
 
 	private IEnumerable<IdentifierNode> ParseMembers(Walker walker)
