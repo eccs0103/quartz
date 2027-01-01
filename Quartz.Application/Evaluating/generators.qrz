@@ -9,6 +9,7 @@ Random(seed Number) {
 	_state6 Number : (seed.wrap(4294944442) + 1) * 69621 % 4294944443;
 	static _shared Random : this(Entropy.seed());
 
+	// @Getter
 	static shared() Random return this._shared;
 
 	// @BlameCaller

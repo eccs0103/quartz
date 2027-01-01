@@ -4,8 +4,10 @@ Pair<K, V>(key K, value V) {
 
 	static new(key K, value V) Pair<K, V> return this(key, value);
 
+	// @Getter
 	key() K return this._key;
 
+	// @Getter
 	value() V return this._value;
 }
 
@@ -46,6 +48,7 @@ List<C>() {
 		return value;
 	}
 
+	// @Getter
 	length() Number return this._length;
 
 	contains(value C) Boolean {
@@ -55,6 +58,7 @@ List<C>() {
 		return false;
 	}
 
+	// @Getter
 	values() Sequence<C> return Walk<C>.new(this._values, this._length);
 }
 
@@ -129,8 +133,10 @@ Set<C>() {
 		return false;
 	}
 
+	// @Getter
 	length() Number return this._length;
 
+	// @Getter
 	values() Sequence<C> return Walk<C>.new(this._values, this._length);
 }
 
@@ -221,8 +227,10 @@ Map<K, V>() {
 		return false;
 	}
 
+	// @Getter
 	length() Number return this._length;
 
+	// @Getter
 	entries() Sequence<Pair<K, V>> return Walk<Pair<K, V>>.new(this._entries, this._length);
 }
 
@@ -256,6 +264,7 @@ Stack<C>() {
 		return this._values[this._length - 1];
 	}
 
+	// @Getter
 	length() Number return this._length;
 }
 
@@ -289,6 +298,7 @@ Queue<C>() {
 
 	peek() Nullable<C> return this._values[this._start];
 
+	// @Getter
 	length() Number return this._length;
 }
 
