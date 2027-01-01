@@ -292,47 +292,6 @@ Queue<C>() {
 	length() Number return this._length;
 }
 
-LinkedNode<C>(content C, next Nullable<LinkedNode<C>>) {
-	_content C : content;
-	_next Nullable<LinkedNode<C>> : next;
-
-	static of(content C) LinkedNode<C> return this(content, null);
-
-	static of(content C, next LinkedNode<C>) LinkedNode<C> return this(content, next);
-
-	content() C return this._content;
-
-	next() Nullable<LinkedNode<C>> return this._next;
-}
-
-LinkedList<C>() {
-	_first Nullable<LinkedNode<C>> : null;
-	_length Number : 0;
-
-	static new() LinkedList<C> return this();
-
-	first() Nullable<LinkedNode<C>> return this._first;
-
-	add_first(value C) Null {
-		if (this._first = null) this._first : LinkedNode<C>.of(value);
-		else this._first : LinkedNode<C>.of(value, this._first);
-		this._length : this._length + 1;
-	}
-
-	// @BlameCaller
-	remove_first() C {
-		if (this._first = null) throw Error.new("LinkedList is empty");
-		value C : this._first.content();
-		this._first : this._first.next();
-		this._length : this._length - 1;
-		return value;
-	}
-
-	length() Number return this._length;
-
-	values() Sequence<C> return LinkedWalk<C>.new(this._first);
-}
-
 Walk<C>(values MutableArray<Nullable<C>>, length Number) from Sequence<C>() {
 	_values MutableArray<Nullable<C>> : values;
 	_length Number : length;
@@ -349,25 +308,5 @@ Walk<C>(values MutableArray<Nullable<C>>, length Number) from Sequence<C>() {
 	current() C {
 		if (this._passed = 0 or this._passed > this._length) throw Error.new("Sequence has no current value: call next() first");
 		return this._values[this._passed - 1];
-	}
-}
-
-LinkedWalk<C>(first Nullable<LinkedNode<C>>) from Sequence<C>() {
-	_next Nullable<LinkedNode<C>> : first;
-	_current Nullable<LinkedNode<C>> : null;
-
-	static new(first Nullable<LinkedNode<C>>) LinkedWalk<C> return this(first);
-
-	next() Boolean {
-		this._current : this._next;
-		if (this._current = null) return false;
-		this._next : this._current.next();
-		return true;
-	}
-
-	// @BlameCaller
-	current() C {
-		if (this._current = null) throw Error.new("Sequence has no current value: call next() first");
-		return this._current.content();
 	}
 }

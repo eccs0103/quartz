@@ -50,30 +50,8 @@ Queue<C>() from Any() {
 	length() Number;
 }
 
-LinkedNode<C>(content C, next Nullable<LinkedNode<C>>) from Any() {
-	static of(content C) LinkedNode<C>;
-	static of(content C, next LinkedNode<C>) LinkedNode<C>;
-	content() C;
-	next() Nullable<LinkedNode<C>>;
-}
-
-LinkedList<C>() from Any() {
-	static new() LinkedList<C>;
-	first() Nullable<LinkedNode<C>>;
-	add_first(value C) Null;
-	remove_first() C;
-	length() Number;
-	values() Sequence<C>;
-}
-
 Walk<C>(values MutableArray<Nullable<C>>, length Number) from Sequence<C>() {
 	static new(values MutableArray<Nullable<C>>, length Number) Walk<C>;
-	next() Boolean;
-	current() C;
-}
-
-LinkedWalk<C>(first Nullable<LinkedNode<C>>) from Sequence<C>() {
-	static new(first Nullable<LinkedNode<C>>) LinkedWalk<C>;
 	next() Boolean;
 	current() C;
 }

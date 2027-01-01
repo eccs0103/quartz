@@ -7,7 +7,7 @@ public sealed class ContainerTests
 {
 	private static Outcome Run(string body)
 	{
-		return Script.Run($"from \"environment\" use {{ Console }}; from \"containers\" use {{ Pair, List, Set, Map, Stack, Queue, LinkedList, LinkedNode }};\nDeveloper() {{ static main() Null {{\n{body}\n}} }}");
+		return Script.Run($"from \"environment\" use {{ Console }}; from \"containers\" use {{ Pair, List, Set, Map, Stack, Queue }};\nDeveloper() {{ static main() Null {{\n{body}\n}} }}");
 	}
 
 	[Fact]
@@ -102,18 +102,6 @@ public sealed class ContainerTests
 	}
 
 	[Fact]
-	public void LinkedList_AddsFirstAndWalks()
-	{
-		Run("linked LinkedList<Number> : LinkedList<Number>.new();\nlinked.add_first(1);\nlinked.add_first(2);\nlinked.add_first(3);\nConsole.write(linked.remove_first());\nfor (item Number in linked.values()) Console.write(item);\nConsole.write(linked.length());\nConsole.write(linked.first().content());").ShouldPrint("3", "2", "1", "2", "2");
-	}
-
-	[Fact]
-	public void LinkedList_EmptyRemove_IsRefused()
-	{
-		Run("LinkedList<Number>.new().remove_first();").ShouldFail("LinkedList is empty");
-	}
-
-	[Fact]
 	public void Containers_HoldTheirContentType()
 	{
 		Run("list List<Number> : List<Number>.new();\nlist.add(\"a\");").ShouldFail("No overload for 'List<Number>.add' matches arguments (String)");
@@ -134,20 +122,20 @@ public sealed class ContainerTests
 	}
 
 	[Fact]
-	public void LinkedList_ScriptsOwnNode_IsAnotherType()
+	public void List_ScriptsOwnWalk_IsAnotherType()
 	{
-		Script.Run("from \"environment\" use { Console };\nfrom \"containers\" use { LinkedList, List };\nLinkedNode<C>() { static new() LinkedNode<C> return this(); hello() String return \"mine\"; }\nDeveloper() { static main() Null {\nlist LinkedList<Number> : LinkedList<Number>.new(); list.add_first(5);\nmine LinkedNode<Number> : list.first();\n} }").ShouldFail("Expected type 'LinkedNode<Number>', but got 'LinkedNode<Number> from \"containers\"'", 6, 27);
+		Script.Run("from \"environment\" use { Console };\nfrom \"containers\" use { List };\nWalk<C>() { static new() Walk<C> return this(); hello() String return \"mine\"; }\nDeveloper() { static main() Null {\nlist List<Number> : List<Number>.new(); list.add(5);\nmine Walk<Number> : list.values();\n} }").ShouldFail("Expected type 'Walk<Number>', but got 'Walk<Number> from \"containers\"'", 6, 21);
 	}
 
 	[Fact]
 	public void List_OfScriptsOwnNode_HoldsIt()
 	{
-		Script.Run("from \"environment\" use { Console };\nfrom \"containers\" use { LinkedList, List };\nLinkedNode<C>() { static new() LinkedNode<C> return this(); hello() String return \"mine\"; }\nDeveloper() { static main() Null {\nnodes List<LinkedNode<Number>> : List<LinkedNode<Number>>.new(); nodes.add(LinkedNode<Number>.new()); Console.write(nodes.get(0).hello());\n} }").ShouldPrint("mine");
+		Script.Run("from \"environment\" use { Console };\nfrom \"containers\" use { List };\nWalk<C>() { static new() Walk<C> return this(); hello() String return \"mine\"; }\nDeveloper() { static main() Null {\nnodes List<Walk<Number>> : List<Walk<Number>>.new(); nodes.add(Walk<Number>.new()); Console.write(nodes.get(0).hello());\n} }").ShouldPrint("mine");
 	}
 
 	[Fact]
 	public void Array_OfAnotherTypeWithTheSameName_IsRefused()
 	{
-		Script.Run("from \"environment\" use { Console };\nfrom \"containers\" use { LinkedList, List };\nLinkedNode<C>() { static new() LinkedNode<C> return this(); hello() String return \"mine\"; }\nDeveloper() { static main() Null {\nlist LinkedList<Number> : LinkedList<Number>.new(); list.add_first(5);\nnodes Array<LinkedNode<Number>> : [list.first()];\n} }").ShouldFail("Expected type 'Array<LinkedNode<Number>>', but got 'Array<LinkedNode<Number> from \"containers\">'", 6, 35);
+		Script.Run("from \"environment\" use { Console };\nfrom \"containers\" use { List };\nWalk<C>() { static new() Walk<C> return this(); hello() String return \"mine\"; }\nDeveloper() { static main() Null {\nlist List<Number> : List<Number>.new(); list.add(5);\nnodes Array<Walk<Number>> : [list.values()];\n} }").ShouldFail("Expected type 'Array<Walk<Number>>', but got 'Array<Walk<Number> from \"containers\">'", 6, 29);
 	}
 }
