@@ -7,7 +7,7 @@ namespace Quartz.UnitTests.Evaluating;
 public sealed class TypeTests
 {
 	private const string Imports = "from \"environment\" use { Console };\n";
-	private const string Counter = "Counter(count Number) {\nstatic start(count Number) Counter return this(count);\n_count Number : count;\ncount() Number return this._count;\nincrease() Null this._count : this._count + 1;\n}\n";
+	private const string Counter = "Counter(count Number) {\nstatic start(count Number) Counter return this(count);\n_count Number : count;\ncount() Number return this._count;\nincrease() Null return this._count : this._count + 1;\n}\n";
 
 	[Fact]
 	public void Builder_MakesValue()
@@ -24,49 +24,49 @@ public sealed class TypeTests
 	[Fact]
 	public void Type_UsedAboveItsDeclaration_Works()
 	{
-		Script.Run($"{Imports}Developer() {{\nstatic main() Null Console.write(Counter.start(7).count());\n}}\n{Counter}").ShouldPrint("7");
+		Script.Run($"{Imports}Developer() {{\nstatic main() Null return Console.write(Counter.start(7).count());\n}}\n{Counter}").ShouldPrint("7");
 	}
 
 	[Fact]
 	public void Constructor_OutsideType_IsRefused()
 	{
-		Script.Run($"{Imports}{Counter}Developer() {{\nstatic main() Null Counter(3);\n}}").ShouldFail("Symbol 'Counter' is not accessible", 9, 20);
+		Script.Run($"{Imports}{Counter}Developer() {{\nstatic main() Null return Counter(3);\n}}").ShouldFail("Symbol 'Counter' is not accessible", 9, 27);
 	}
 
 	[Fact]
 	public void Data_OutsideType_IsRefused()
 	{
-		Script.Run($"{Imports}{Counter}Developer() {{\nstatic main() Null Console.write(Counter.start(1)._count);\n}}").ShouldFail("Symbol '_count' is not accessible", 9, 51);
+		Script.Run($"{Imports}{Counter}Developer() {{\nstatic main() Null return Console.write(Counter.start(1)._count);\n}}").ShouldFail("Symbol '_count' is not accessible", 9, 58);
 	}
 
 	[Fact]
 	public void DataWrite_OutsideType_IsRefused()
 	{
-		Script.Run($"{Imports}{Counter}Developer() {{\nstatic main() Null Counter.start(1)._count : 5;\n}}").ShouldFail("Symbol '_count' is not accessible", 9, 37);
+		Script.Run($"{Imports}{Counter}Developer() {{\nstatic main() Null return Counter.start(1)._count : 5;\n}}").ShouldFail("Symbol '_count' is not accessible", 9, 44);
 	}
 
 	[Fact]
 	public void DataWrite_WrongType_IsRefused()
 	{
-		Script.Run($"{Imports}Box() {{\nstatic make() Box return this();\nvalue Number : 1;\nbreak_it() Null this.value : \"a\";\n}}\nDeveloper() {{\nstatic main() Null Box.make().break_it();\n}}").ShouldFail("Expected type 'Number', but got 'String'", 5, 17);
+		Script.Run($"{Imports}Box() {{\nstatic make() Box return this();\nvalue Number : 1;\nbreak_it() Null return this.value : \"a\";\n}}\nDeveloper() {{\nstatic main() Null return Box.make().break_it();\n}}").ShouldFail("Expected type 'Number', but got 'String'", 5, 24);
 	}
 
 	[Fact]
 	public void This_InStatic_IsTheType()
 	{
-		Script.Run($"{Imports}Pair() {{\nstatic make() Pair return this();\nstatic twice() Pair return this.make();\nname() String return \"pair\";\n}}\nDeveloper() {{\nstatic main() Null Console.write(Pair.twice().name());\n}}").ShouldPrint("pair");
+		Script.Run($"{Imports}Pair() {{\nstatic make() Pair return this();\nstatic twice() Pair return this.make();\nname() String return \"pair\";\n}}\nDeveloper() {{\nstatic main() Null return Console.write(Pair.twice().name());\n}}").ShouldPrint("pair");
 	}
 
 	[Fact]
 	public void Data_WithoutValue_MustBeOptional()
 	{
-		Script.Run($"{Imports}Box() {{\nstatic make() Box return this();\nvalue Number;\n}}\nDeveloper() {{\nstatic main() Null Box.make();\n}}").ShouldFail("Data 'value' must be initialized", 4, 1);
+		Script.Run($"{Imports}Box() {{\nstatic make() Box return this();\nvalue Number;\n}}\nDeveloper() {{\nstatic main() Null return Box.make();\n}}").ShouldFail("Data 'value' must be initialized", 4, 1);
 	}
 
 	[Fact]
 	public void Data_Optional_StartsNull()
 	{
-		Script.Run($"{Imports}Box() {{\nstatic make() Box return this();\nvalue Number?;\nread() Number? return this.value;\n}}\nDeveloper() {{\nstatic main() Null Console.write(Box.make().read());\n}}").ShouldPrint("null");
+		Script.Run($"{Imports}Box() {{\nstatic make() Box return this();\nvalue Number?;\nread() Number? return this.value;\n}}\nDeveloper() {{\nstatic main() Null return Console.write(Box.make().read());\n}}").ShouldPrint("null");
 	}
 
 	[Fact]
@@ -78,7 +78,7 @@ public sealed class TypeTests
 	[Fact]
 	public void Child_DataNamedLikeParentData_IsRefused()
 	{
-		Script.Run($"{Imports}{Counter}BigCounter(size Number) from Counter(size) {{\nstatic start(size Number) BigCounter return this(size);\n_count Number : size;\n}}\nDeveloper() {{\nstatic main() Null BigCounter.start(1);\n}}").ShouldFail("Symbol '_count' is already declared", 10, 1);
+		Script.Run($"{Imports}{Counter}BigCounter(size Number) from Counter(size) {{\nstatic start(size Number) BigCounter return this(size);\n_count Number : size;\n}}\nDeveloper() {{\nstatic main() Null return BigCounter.start(1);\n}}").ShouldFail("Symbol '_count' is already declared", 10, 1);
 	}
 	[Fact]
 	public void Child_DataNamedLikeParentData_IsRefusedWhenNeverBuilt()
@@ -113,7 +113,7 @@ public sealed class TypeTests
 	[Fact]
 	public void Parent_CannotBuildChild()
 	{
-		Script.Run($"{Imports}Parent() {{\nstatic child() Child return Child();\n}}\nChild() from Parent() {{ }}\nDeveloper() {{\nstatic main() Null Parent.child();\n}}").ShouldFail("Symbol 'Child' is not accessible", 3, 29);
+		Script.Run($"{Imports}Parent() {{\nstatic child() Child return Child();\n}}\nChild() from Parent() {{ }}\nDeveloper() {{\nstatic main() Null return Parent.child();\n}}").ShouldFail("Symbol 'Child' is not accessible", 3, 29);
 	}
 
 	[Fact]
@@ -203,7 +203,7 @@ public sealed class TypeTests
 	[InlineData("static _x Foo : 1;", 19)]
 	public void Data_OfUnknownType_FailsBeforeRunning(string data, int column)
 	{
-		Script.Run($"{Imports}Box() {{ {data} }}\nDeveloper() {{\nstatic main() Null Console.write(1);\n}}").ShouldFail("Type 'Foo' not found", 2, column);
+		Script.Run($"{Imports}Box() {{ {data} }}\nDeveloper() {{\nstatic main() Null return Console.write(1);\n}}").ShouldFail("Type 'Foo' not found", 2, column);
 	}
 
 	[Fact]
@@ -251,7 +251,7 @@ public sealed class TypeTests
 	[Fact]
 	public void StaticData_OutsideType_IsRefused()
 	{
-		Script.Run("Box() {\nstatic _size Number : 1;\n}\nDeveloper() {\nstatic main() Null Box._size;\n}").ShouldFail("Symbol '_size' is not accessible", 5, 24);
+		Script.Run("Box() {\nstatic _size Number : 1;\n}\nDeveloper() {\nstatic main() Null return Box._size;\n}").ShouldFail("Symbol '_size' is not accessible", 5, 31);
 	}
 
 	[Fact]
@@ -275,7 +275,7 @@ public sealed class TypeTests
 	[Fact]
 	public void StaticOperation_BareName_IsNotFound()
 	{
-		Script.Run($"{Imports}Box() {{\nstatic size() Number return 1;\nstatic show() Null Console.write(size);\n}}\nDeveloper() {{\nstatic main() Null Box.show();\n}}").ShouldFail("Symbol 'size' not found", 4, 34);
+		Script.Run($"{Imports}Box() {{\nstatic size() Number return 1;\nstatic show() Null return Console.write(size);\n}}\nDeveloper() {{\nstatic main() Null return Box.show();\n}}").ShouldFail("Symbol 'size' not found", 4, 41);
 	}
 
 	[Fact]
@@ -301,6 +301,6 @@ public sealed class TypeTests
 	[Fact]
 	public void Operation_SameNameAsGeneric_IsRefused()
 	{
-		Script.Run("Box<C>(content C) {\nstatic of(content C) Box<C> return this(content);\nC() String return \"operation\";\n}\nDeveloper() {\nstatic main() Null Box<Number>.of(7);\n}").ShouldFail("Symbol 'C()' is already declared", 3, 1);
+		Script.Run("Box<C>(content C) {\nstatic of(content C) Box<C> return this(content);\nC() String return \"operation\";\n}\nDeveloper() {\nstatic main() Null return Box<Number>.of(7);\n}").ShouldFail("Symbol 'C()' is already declared", 3, 1);
 	}
 }

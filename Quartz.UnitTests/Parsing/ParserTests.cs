@@ -150,7 +150,7 @@ public sealed class ParserTests
 	[Theory]
 	[InlineData("main() { }", "Expected identifier for type at line 2 column 8")]
 	[InlineData("main()", "Expected identifier for type at line 2 column 6")]
-	[InlineData("main() Null", "Expected statement at line 2 column 11")]
+	[InlineData("main() Null", "Expected { at line 2 column 11")]
 	[InlineData("main(x) Null { }", "Expected identifier for type at line 2 column 6")]
 	[InlineData("main(x Number,) Null { }", "Expected identifier at line 2 column 14")]
 	[InlineData("main(x Number y Number) Null { }", "Unexpected y at line 2 column 15")]
@@ -158,7 +158,7 @@ public sealed class ParserTests
 	[InlineData("main( Null { }", "Expected ) at line 2 column 14")]
 	[InlineData("main() Array<Number Null { }", "Expected > at line 2 column 21")]
 	[InlineData("main() Array<Number] Null { }", "Expected > at line 2 column 20")]
-	[InlineData("main() Null? ? { }", "Unexpected ? at line 2 column 14")]
+	[InlineData("main() Null? ? { }", "Expected { at line 2 column 14")]
 	public void Parse_BrokenOperation_IsRefused(string code, string message)
 	{
 		Fail($"T() {{\n{code}\n}}").ShouldBe(message);

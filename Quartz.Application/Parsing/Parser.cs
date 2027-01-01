@@ -138,7 +138,7 @@ public class Parser
 
 		TagNode result = ParseTag(walker);
 
-		Node body = ParseStatement(walker);
+		Node body = ParseBody(walker);
 
 		return new OperationNode(identifier, parameters, result, body, identifier.Range >> body.Range);
 	}
@@ -173,6 +173,14 @@ public class Parser
 		TagNode type = ParseTag(walker);
 
 		return new ParameterNode(type, identifier, identifier.Range >> type.Range);
+	}
+
+	private Node ParseBody(Walker walker)
+	{
+		if (!walker.Peek(out Token? token)) throw new ExpectedIssue(Definitions.Brackets.OpenBrace, ~walker.RangePosition.End);
+		if (!token.Represents(Types.Bracket, Definitions.Brackets.OpenBrace) && !token.Represents(Types.Keyword, Definitions.Keywords.Return) && !token.Represents(Types.Separator, Definitions.Separators.Semicolon)) throw new ExpectedIssue(Definitions.Brackets.OpenBrace, token.Range);
+
+		return ParseStatement(walker);
 	}
 
 	private Node ParseStatement(Walker walker)

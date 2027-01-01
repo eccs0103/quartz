@@ -68,7 +68,7 @@ public sealed class InterpreterTests
 		try
 		{
 			string path = Path.Combine(folder, "script.qrz");
-			File.WriteAllText(path, "from \"environment\" use { Console };\nDeveloper() { static main() Null Console.write(\"from file\"); }");
+			File.WriteAllText(path, "from \"environment\" use { Console };\nDeveloper() { static main() Null return Console.write(\"from file\"); }");
 
 			Capture(() => new Interpreter([]).RunScriptMode(path), string.Empty).ShouldBe((true, "from file\n"));
 		}
@@ -85,9 +85,9 @@ public sealed class InterpreterTests
 		try
 		{
 			string path = Path.Combine(folder, "script.qrz");
-			File.WriteAllText(path, "Developer() { static main() Null missing(); }");
+			File.WriteAllText(path, "Developer() { static main() Null return missing(); }");
 
-			Capture(() => new Interpreter([]).RunScriptMode(path), string.Empty).ShouldBe((false, $"Error: Type 'missing' not found\n    at {path}, Developer.main (line 1 column 34)\n"));
+			Capture(() => new Interpreter([]).RunScriptMode(path), string.Empty).ShouldBe((false, $"Error: Type 'missing' not found\n    at {path}, Developer.main (line 1 column 41)\n"));
 		}
 		finally
 		{
@@ -110,7 +110,7 @@ public sealed class InterpreterTests
 	[Fact]
 	public void RunInteractiveMode_RunsEachProgram()
 	{
-		string input = "from \"environment\" use { Console };\nDeveloper() { static main() Null Console.write(1); }\n\nDeveloper() { static main() Null Console.write(2); }\n\nfrom \"environment\" use { Console };\nDeveloper() { static main() Null Console.write(3); }\n";
+		string input = "from \"environment\" use { Console };\nDeveloper() { static main() Null return Console.write(1); }\n\nDeveloper() { static main() Null return Console.write(2); }\n\nfrom \"environment\" use { Console };\nDeveloper() { static main() Null return Console.write(3); }\n";
 
 		(bool _, string output) = Capture(() =>
 		{
@@ -118,13 +118,13 @@ public sealed class InterpreterTests
 			return true;
 		}, input);
 
-		output.ShouldBe("1\nError: Symbol 'Console' not found\n    at prompt, Developer.main (line 1 column 34)\n3\n");
+		output.ShouldBe("1\nError: Symbol 'Console' not found\n    at prompt, Developer.main (line 1 column 41)\n3\n");
 	}
 
 	[Fact]
 	public void RunInteractiveMode_ProgramReadsFollowingLines()
 	{
-		string input = "from \"environment\" use { Console };\nDeveloper() { static main() Null Console.write(Console.read()); }\n";
+		string input = "from \"environment\" use { Console };\nDeveloper() { static main() Null return Console.write(Console.read()); }\n";
 
 		(bool _, string output) = Capture(() =>
 		{
@@ -132,7 +132,7 @@ public sealed class InterpreterTests
 			return true;
 		}, input);
 
-		output.ShouldBe("Error: No input left to read\n    at prompt, Developer.main (line 2 column 48)\n");
+		output.ShouldBe("Error: No input left to read\n    at prompt, Developer.main (line 2 column 55)\n");
 	}
 
 	[Fact]

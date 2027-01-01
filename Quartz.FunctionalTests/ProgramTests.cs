@@ -31,10 +31,10 @@ public sealed class ProgramTests : IDisposable
 	[Fact]
 	public void Prompt_RunsEachProgramEndedByEmptyLine()
 	{
-		Run run = Command.Start([], "from \"environment\" use { Console };\nDeveloper() { static main() Null Console.write(1); }\n\nDeveloper() { static main() Null missing(); }\n\nfrom \"environment\" use { Console };\nDeveloper() { static main() Null Console.write(3); }", Folder);
+		Run run = Command.Start([], "from \"environment\" use { Console };\nDeveloper() { static main() Null return Console.write(1); }\n\nDeveloper() { static main() Null return missing(); }\n\nfrom \"environment\" use { Console };\nDeveloper() { static main() Null return Console.write(3); }", Folder);
 
 		run.Exit.ShouldBe(0);
-		run.Output.ShouldBe("1\nError: Type 'missing' not found\n    at prompt, Developer.main (line 1 column 34)\n3\n");
+		run.Output.ShouldBe("1\nError: Type 'missing' not found\n    at prompt, Developer.main (line 1 column 41)\n3\n");
 	}
 
 	[Fact]
@@ -50,7 +50,7 @@ public sealed class ProgramTests : IDisposable
 	[Fact]
 	public void Path_File_RunsMain()
 	{
-		Run run = Command.Start(["--path", Save("from \"environment\" use { Console };\nDeveloper() { static main() Null Console.write(\"from file\"); }")], string.Empty, Folder);
+		Run run = Command.Start(["--path", Save("from \"environment\" use { Console };\nDeveloper() { static main() Null return Console.write(\"from file\"); }")], string.Empty, Folder);
 
 		run.Exit.ShouldBe(0);
 		run.Output.ShouldBe("from file\n");
@@ -59,7 +59,7 @@ public sealed class ProgramTests : IDisposable
 	[Fact]
 	public void Path_RelativeFile_IsReadFromCurrentFolder()
 	{
-		Save("from \"environment\" use { Console };\nDeveloper() { static main() Null Console.write(\"relative\"); }");
+		Save("from \"environment\" use { Console };\nDeveloper() { static main() Null return Console.write(\"relative\"); }");
 
 		Command.Start(["--path", "script.qrz"], string.Empty, Folder).Output.ShouldBe("relative\n");
 	}
@@ -67,7 +67,7 @@ public sealed class ProgramTests : IDisposable
 	[Fact]
 	public void Path_ReadsInput()
 	{
-		Run run = Command.Start(["--path", Save("from \"environment\" use { Console };\nDeveloper() { static main() Null Console.write(\"Hi {Console.read()}\"); }")], "Ada\n", Folder);
+		Run run = Command.Start(["--path", Save("from \"environment\" use { Console };\nDeveloper() { static main() Null return Console.write(\"Hi {Console.read()}\"); }")], "Ada\n", Folder);
 
 		run.Output.ShouldBe("Hi Ada\n");
 	}
@@ -75,11 +75,11 @@ public sealed class ProgramTests : IDisposable
 	[Fact]
 	public void Path_FailingScript_ExitsWithOne()
 	{
-		string path = Save("Developer() { static main() Null missing(); }");
+		string path = Save("Developer() { static main() Null return missing(); }");
 		Run run = Command.Start(["--path", path], string.Empty, Folder);
 
 		run.Exit.ShouldBe(1);
-		run.Output.ShouldBe($"Error: Type 'missing' not found\n    at {path}, Developer.main (line 1 column 34)\n");
+		run.Output.ShouldBe($"Error: Type 'missing' not found\n    at {path}, Developer.main (line 1 column 41)\n");
 	}
 
 	[Fact]
@@ -107,7 +107,7 @@ public sealed class ProgramTests : IDisposable
 		Task serving = Task.Run(async () =>
 		{
 			HttpListenerContext context = await listener.GetContextAsync();
-			byte[] body = Encoding.UTF8.GetBytes("from \"environment\" use { Console };\nDeveloper() { static main() Null Console.write(\"from web\"); }");
+			byte[] body = Encoding.UTF8.GetBytes("from \"environment\" use { Console };\nDeveloper() { static main() Null return Console.write(\"from web\"); }");
 			await context.Response.OutputStream.WriteAsync(body);
 			context.Response.Close();
 		});
@@ -159,7 +159,7 @@ public sealed class ProgramTests : IDisposable
 	[Fact]
 	public void Output_IsUtf8WithoutMark()
 	{
-		Run run = Command.Start(["--path", Save("from \"environment\" use { Console };\nDeveloper() { static main() Null Console.write(\"héllo ✓\"); }")], string.Empty, Folder);
+		Run run = Command.Start(["--path", Save("from \"environment\" use { Console };\nDeveloper() { static main() Null return Console.write(\"héllo ✓\"); }")], string.Empty, Folder);
 
 		run.Bytes.ShouldBe(Encoding.UTF8.GetBytes($"héllo ✓{Environment.NewLine}"));
 	}
@@ -167,7 +167,7 @@ public sealed class ProgramTests : IDisposable
 	[Fact]
 	public void Input_IsUtf8()
 	{
-		Run run = Command.Start(["--path", Save("from \"environment\" use { Console };\nDeveloper() { static main() Null Console.write(Console.read().length()); }")], "✓é\n", Folder);
+		Run run = Command.Start(["--path", Save("from \"environment\" use { Console };\nDeveloper() { static main() Null return Console.write(Console.read().length()); }")], "✓é\n", Folder);
 
 		run.Output.ShouldBe("2\n");
 	}
@@ -175,18 +175,18 @@ public sealed class ProgramTests : IDisposable
 	[Fact]
 	public void DeepRecursion_IsReportedNotCrash()
 	{
-		string path = Save("Developer() {\nstatic down(n Number) Number return this.down(n + 1);\nstatic main() Null this.down(0);\n}");
+		string path = Save("Developer() {\nstatic down(n Number) Number return this.down(n + 1);\nstatic main() Null return this.down(0);\n}");
 		Run run = Command.Start(["--path", path], string.Empty, Folder);
 
 		run.Exit.ShouldBe(1);
 		run.Output.ShouldStartWith($"Error: Call stack is too deep\n    at {path}, Developer.down (line 2 column 37)\n    [previous line repeated ");
-		run.Output.ShouldEndWith($" more times]\n    at {path}, Developer.main (line 3 column 20)\n");
+		run.Output.ShouldEndWith($" more times]\n    at {path}, Developer.main (line 3 column 27)\n");
 	}
 
 	[Fact]
 	public void Path_WithArguments_GivesThemToProcess()
 	{
-		Run run = Command.Start(["--path", Save("from \"environment\" use { Console, Process };\nDeveloper() { static main() Null Console.write(Process.arguments()); }"), "a", "b c"], string.Empty, Folder);
+		Run run = Command.Start(["--path", Save("from \"environment\" use { Console, Process };\nDeveloper() { static main() Null return Console.write(Process.arguments()); }"), "a", "b c"], string.Empty, Folder);
 
 		run.Exit.ShouldBe(0);
 		run.Output.ShouldBe("[a, b c]\n");

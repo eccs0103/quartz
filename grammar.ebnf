@@ -12,7 +12,7 @@ Type
 	| Operation ) }, "}";
 
 Operation
-	= Identifier, Formals, Tag, Statement;
+	= Identifier, Formals, Tag, Body;
 
 Formals
 	= "(", [ Parameters ], ")";
@@ -22,6 +22,10 @@ Parameters
 
 Parameter
 	= Identifier, Tag;
+
+Body
+	= Block
+	| ( [ ReturnStatement ], ";" );
 
 Statement
 	= ( [ SimpleStatement ], ";" )

@@ -51,9 +51,6 @@ public sealed class ControlFlowTests
 	[InlineData("from \"environment\" use { Console };\nDeveloper() { static main() Null { x Number : 0; if (true) if (true) BODY y Number : 9; Console.write(x); Console.write(y); } }")]
 	[InlineData("from \"environment\" use { Console };\nDeveloper() { static main() Null { x Number : 0; steps Sequence<Number> : Iterator.range(2); while (steps.next()) BODY y Number : 9; Console.write(x); Console.write(y); } }")]
 	[InlineData("from \"environment\" use { Console };\nDeveloper() { static main() Null { x Number : 0; for (i Number in Iterator.range(2)) BODY y Number : 9; Console.write(x); Console.write(y); } }")]
-	[InlineData("from \"environment\" use { Console };\nFoo() { static new() Foo return this(); static run(x Number) Null BODY }\nDeveloper() { static main() Null Console.write(Foo.run(0)); }")]
-	[InlineData("from \"environment\" use { Console };\nFoo() { static new() Foo return this(); run(x Number) Null BODY }\nDeveloper() { static main() Null Console.write(Foo.new().run(0)); }")]
-	[InlineData("from \"environment\" use { Console };\nDeveloper() { static main() Null BODY }")]
 	public void Body_WithoutBraces_IsABodyOfOneInstruction(string code)
 	{
 		string[] instructions = [";", "y Number : 1;", "i Number : 1;", "x : x + 1;", "Console.write(x);", "return;", "throw Error.new(\"stop\");", "break;", "continue;", "{ y Number : 1; }", "if (x = 0) y Number : 1;", "while (false) y Number : 1;", "for (y Number in [1]) Console.write(y);", "unknown : 1;"];
@@ -223,13 +220,13 @@ public sealed class ControlFlowTests
 	[Fact]
 	public void Throw_InsideOperation_NamesThrowLine()
 	{
-		Script.Run("Developer() {\nstatic check(value Number) Number {\nif (value < 0) throw Error.new(\"Negative\");\nreturn value;\n}\nstatic main() Null this.check(-1);\n}").ShouldFail("Negative", 3, 16);
+		Script.Run("Developer() {\nstatic check(value Number) Number {\nif (value < 0) throw Error.new(\"Negative\");\nreturn value;\n}\nstatic main() Null return this.check(-1);\n}").ShouldFail("Negative", 3, 16);
 	}
 
 	[Fact]
 	public void Throw_ChildOfError_UsesItsMessage()
 	{
-		Script.Run("Loud(message String) from Error(Error.new(message)) {\nstatic of(message String) Loud return this(message);\nmessage() String return \"LOUD\";\n}\nDeveloper() {\nstatic main() Null throw Loud.of(\"quiet\");\n}").ShouldFail("LOUD", 6, 20);
+		Script.Run("Loud(message String) from Error(Error.new(message)) {\nstatic of(message String) Loud return this(message);\nmessage() String return \"LOUD\";\n}\nDeveloper() {\nstatic main() Null { throw Loud.of(\"quiet\"); }\n}").ShouldFail("LOUD", 6, 22);
 	}
 
 	[Theory]
@@ -250,12 +247,12 @@ public sealed class ControlFlowTests
 	[Fact]
 	public void Throw_ListsCallsFromThrowOutward()
 	{
-		Script.Run("Developer() {\nstatic check(value Number) Number {\nif (value < 0) throw Error.new(\"Negative\");\nreturn value;\n}\nstatic main() Null this.check(-1);\n}").Output.ShouldBe("Error: Negative\n    at script.qrz, Developer.check (line 3 column 16)\n    at script.qrz, Developer.main (line 6 column 20)\n");
+		Script.Run("Developer() {\nstatic check(value Number) Number {\nif (value < 0) throw Error.new(\"Negative\");\nreturn value;\n}\nstatic main() Null return this.check(-1);\n}").Output.ShouldBe("Error: Negative\n    at script.qrz, Developer.check (line 3 column 16)\n    at script.qrz, Developer.main (line 6 column 27)\n");
 	}
 
 	[Fact]
 	public void Throw_InRecursion_CollapsesRepeatedCalls()
 	{
-		Script.Run("Developer() {\nstatic down(count Number) Null {\nif (count = 0) throw Error.new(\"Bottom\");\nthis.down(count - 1);\n}\nstatic main() Null this.down(3);\n}").Output.ShouldBe("Error: Bottom\n    at script.qrz, Developer.down (line 3 column 16)\n    at script.qrz, Developer.down (line 4 column 1)\n    [previous line repeated 2 more times]\n    at script.qrz, Developer.main (line 6 column 20)\n");
+		Script.Run("Developer() {\nstatic down(count Number) Null {\nif (count = 0) throw Error.new(\"Bottom\");\nthis.down(count - 1);\n}\nstatic main() Null return this.down(3);\n}").Output.ShouldBe("Error: Bottom\n    at script.qrz, Developer.down (line 3 column 16)\n    at script.qrz, Developer.down (line 4 column 1)\n    [previous line repeated 2 more times]\n    at script.qrz, Developer.main (line 6 column 27)\n");
 	}
 }
