@@ -20,10 +20,10 @@ A simplified, custom-built programming language.
 
 ## Examples
 
-Here are some concise examples demonstrating the core features of the Quartz language.
+Each example shows one part of the language; the last one is a whole program. `quartz --header` lists every built-in type and operation.
 
 ### 1. Hello, world!
-The most basic program to print a message to the console.
+Running a program: it starts at `Developer.main()`.
 ```quartz
 from "environment" use { Console };
 
@@ -34,183 +34,260 @@ Developer() {
 }
 ```
 
-### 2. Variables and types
-Declaring variables of different types, including nullable types that can hold `null`.
+### 2. Data
+Keeping values. Data never changes its type, and only a `Nullable` one may be empty.
 ```quartz
 from "environment" use { Console };
 
 Developer() {
 	static main() Null {
-		// Basic types with initial values
-		message String : "Hello from a variable";
-		answer Number : 42;
-		is_active Boolean : true;
+		product String : "Coffee";
+		in_stock Boolean : true;
+		price Number : 4.5;
+		price : 5;
+		discount Nullable<Number>;
 
-		Console.write(message);
-
-		// Nullable type
-		version Nullable<Number>;
-		Console.write(version); // null
-		version : 1.1;
-		Console.write(version); // 1.1
+		Console.write(product); // Coffee
+		Console.write(in_stock); // true
+		Console.write(price); // 5
+		Console.write(discount); // null
 	}
 }
 ```
 
-### 3. Data inside texts
-Any data written in `{}` inside a text becomes part of it; `\{` writes a real brace.
+### 3. Texts
+Putting data into a text with `{}`; `\{` writes a real brace.
 ```quartz
 from "environment" use { Console };
 
 Developer() {
 	static main() Null {
-		first_name String : "John";
-		last_name String : "Doe";
-		full_name String : "{first_name} {last_name}";
-
-		Console.write("Full name: {full_name}"); // Full name: John Doe
-		Console.write("{first_name} has {full_name.length()} characters"); // John has 8 characters
+		name String : "Ada";
+		unread Number : 3;
+		Console.write("Hello {name}, you have {unread} new messages"); // Hello Ada, you have 3 new messages
 	}
 }
 ```
 
-### 4. Control flow
-Executing code based on conditions.
+### 4. Conditions
+Choosing what to run.
 ```quartz
 from "environment" use { Console };
 
 Developer() {
 	static main() Null {
 		temperature Number : 25;
-		if (temperature > 30) {
-			Console.write("It's a hot day!");
-		} else if (temperature > 20) {
-			Console.write("It's a pleasant day.");
-		} else {
-			Console.write("It's a cool day.");
-		}
+		if (temperature > 30) Console.write("It's a hot day!");
+		else if (temperature > 20) Console.write("It's a pleasant day."); // It's a pleasant day.
+		else Console.write("It's a cool day.");
 	}
 }
 ```
 
 ### 5. Loops
-Repeating a block of code and iterating over a sequence.
+Repeating: `while` a condition holds, or `for` each value of a sequence.
 ```quartz
 from "environment" use { Console };
 
 Developer() {
 	static main() Null {
-		// While loop
-		counter Number : 1;
-		while (counter <= 5) {
-			Console.write(counter);
-			counter : counter + 1;
+		savings Number : 100;
+		years Number : 0;
+		while (savings < 200) {
+			savings : savings * 1.1;
+			years : years + 1;
 		}
+		Console.write(years); // 8
 
-		// For loop
-		sum Number : 0;
-		for (i Number in Iterator.range(1, 11)) {
-			sum : sum + i;
+		for (day Number in Iterator.range(1, 4)) {
+			Console.write("Day {day}"); // Day 1, Day 2, Day 3
 		}
-		Console.write("Sum of 1 to 10 is: {sum}"); // 55
 	}
 }
 ```
 
-### 6. Operations & return values
-Defining reusable blocks of code. Operations live in types, take parameters and return values; a `static` one belongs to its type, and inside it `this` is that type.
+### 6. Operations
+Naming a piece of work to use it again. `this` calls an operation of the same type.
 ```quartz
 from "environment" use { Console };
 
 Developer() {
-	// Example of an operation returning a value
-	static add(a Number, b Number) Number {
-		return a + b;
-	}
-
-	// Example of an operation returning nothing
-	static greet(name String) Null {
-		Console.write("Hello, {name}!");
+	static to_fahrenheit(celsius Number) Number {
+		return celsius * 9 / 5 + 32;
 	}
 
 	static main() Null {
-		this.greet("Alice");
-		result Number : this.add(5, 3);
-		Console.write("5 + 3 = {result}"); // 8
+		Console.write(this.to_fahrenheit(25)); // 77
+		Console.write(this.to_fahrenheit(100)); // 212
 	}
 }
 ```
 
 ### 7. Arrays
-Working with ordered collections of data.
+Keeping values in order. An `Array` is read-only; a `MutableArray` can change its elements.
 ```quartz
 from "environment" use { Console };
 
 Developer() {
 	static main() Null {
-		// Create an array that can change
-		numbers MutableArray<Number> : MutableArray<Number>.copy([10, 20, 30, 40, 50]);
+		days Array<String> : ["Monday", "Tuesday", "Wednesday"];
+		Console.write(days[0]); // Monday
 
-		// Access an element by its zero-based index
-		Console.write("Element at index 2: {numbers[2]}"); // 30
-
-		// Modify an element
-		numbers[2] : 35;
-		Console.write("New element at index 2: {numbers[2]}"); // 35
+		hours MutableArray<Number> : MutableArray<Number>.copy([8, 8, 6]);
+		hours[2] : 7;
+		Console.write(hours); // [8, 8, 7]
 	}
 }
 ```
 
-### 8. Bubble sort
-A classic programming task demonstrating loops, conditionals, and a custom function to sort arrays.
+### 8. Types
+Keeping data together with its operations. The data is private; a `static` builder makes the value.
 ```quartz
 from "environment" use { Console };
 
+Account(balance Number) {
+	_balance Number : balance;
+
+	static new(balance Number) Account return this(balance);
+
+	balance() Number return this._balance;
+
+	deposit(amount Number) Null {
+		this._balance : this._balance + amount;
+	}
+}
+
 Developer() {
-	static swap(array MutableArray<Number>, index_1 Number, index_2 Number) Null {
-		temporary Number : array[index_1];
-		array[index_1]: array[index_2];
-		array[index_2]: temporary;
+	static main() Null {
+		account Account : Account.new(100);
+		account.deposit(50);
+		Console.write(account.balance()); // 150
+	}
+}
+```
+
+### 9. Child types
+Extending any type, built-in ones included. A child keeps the operations of its parent and can replace them.
+```quartz
+from "environment" use { Console };
+
+Price(value Number) from Number(value) {
+	static new(value Number) Price return this(value);
+
+	to_string() String {
+		return "${this.to_string(2)}";
+	}
+}
+
+Developer() {
+	static main() Null {
+		price Price : Price.new(4.5);
+		Console.write(price); // $4.50
+		Console.write(price * 2); // 9
+	}
+}
+```
+
+### 10. Template types
+Writing a type once for any content.
+```quartz
+from "environment" use { Console };
+
+Change<C>(before C, after C) {
+	_before C : before;
+	_after C : after;
+
+	static new(before C, after C) Change<C> return this(before, after);
+
+	describe() String {
+		return "{this._before} -> {this._after}";
+	}
+}
+
+Developer() {
+	static main() Null {
+		Console.write(Change<Number>.new(4.5, 5).describe()); // 4.5 -> 5
+		Console.write(Change<String>.new("draft", "published").describe()); // draft -> published
+	}
+}
+```
+
+### 11. Errors
+Stopping a script that cannot go on.
+```quartz
+Developer() {
+	static discount(price Number, percent Number) Number {
+		if (percent > 100) throw Error.new("A discount of {percent}% is too big");
+		return price - price * percent / 100;
 	}
 
-	static bubble_sort(array MutableArray<Number>) Null {
-		for (index_1 Number in Iterator.range(0, array.length())) {
-			for (index_2 Number in Iterator.range(index_1 + 1, array.length())) {
-				if (array[index_1] > array[index_2]) this.swap(array, index_1, index_2);
+	static main() Null {
+		this.discount(20, 150); // Error: A discount of 150% is too big
+	}
+}
+```
+
+### 12. Leaderboard
+A whole program: a game collects its players in a `List`, sorts them with a bubble sort and prints their places.
+```quartz
+from "environment" use { Console };
+from "containers" use { List };
+
+Player(name String, score Number) {
+	_name String : name;
+	_score Number : score;
+
+	static new(name String, score Number) Player return this(name, score);
+
+	is_ahead_of(other Player) Boolean {
+		return this._score > other._score;
+	}
+
+	to_string() String {
+		return "{this._name}: {this._score}";
+	}
+}
+
+Leaderboard() {
+	_players List<Player> : List<Player>.new();
+
+	static new() Leaderboard return this();
+
+	add(player Player) Null {
+		this._players.add(player);
+	}
+
+	sort() Null {
+		for (index_1 Number in Iterator.range(this._players.length())) {
+			for (index_2 Number in Iterator.range(index_1 + 1, this._players.length())) {
+				player_1 Player : this._players.get(index_1);
+				player_2 Player : this._players.get(index_2);
+				if (!player_2.is_ahead_of(player_1)) continue;
+				this._players.set(index_1, player_2);
+				this._players.set(index_2, player_1);
 			}
 		}
 	}
 
-	static main() Null {
-		array MutableArray<Number> : MutableArray<Number>.copy([8, 15, 32, 4, 0, -5]);
-		Console.write(array);
-		this.bubble_sort(array);
-		Console.write(array);
+	print() Null {
+		for (index Number in Iterator.range(this._players.length())) {
+			Console.write("{index + 1}. {this._players.get(index)}");
+		}
 	}
 }
-```
-
-### 9. Standard library
-Math on numbers, a shared `Random`, and everyday operations on texts and arrays. An operation is called on the value it acts on. A search that finds nothing gives `null`.
-```quartz
-from "environment" use { Console };
-from "generators" use { Random };
 
 Developer() {
 	static main() Null {
-		parts Array<String> : "Ada, Linus, Grace".split(", ");
-		Console.write(String.join(" | ", parts).to_upper()); // ADA | LINUS | GRACE
+		leaderboard Leaderboard : Leaderboard.new();
+		leaderboard.add(Player.new("Ada", 70));
+		leaderboard.add(Player.new("Linus", 95));
+		leaderboard.add(Player.new("Grace", 85));
 
-		numbers MutableArray<Number> : MutableArray<Number>.copy([8, 15, 32, 4, 0, -5]);
-		numbers.sort();
-		Console.write(numbers); // [-5, 0, 4, 8, 15, 32]
-		Console.write(numbers[2].maximum(7)); // 7
-		Console.write(numbers.index_of(32)); // 5
-		Console.write(numbers.index_of(7)); // null
-
-		Console.write(2.square_root().to_string(3)); // 1.414
-		Console.write(0 / 0 = nan); // true
-		Console.write(Random.shared().integer(1, 6)); // 1 to 6
+		leaderboard.sort();
+		leaderboard.print();
+		// 1. Linus: 95
+		// 2. Grace: 85
+		// 3. Ada: 70
 	}
 }
 ```

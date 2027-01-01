@@ -10,6 +10,10 @@
 	</PropertyGroup>
 
 	<ItemGroup>
+		<None Include="..\Quartz.Presentation\Quartz.Presentation.csproj" Link="Quartz.Presentation.csproj" CopyToOutputDirectory="PreserveNewest" />
+	</ItemGroup>
+
+	<ItemGroup>
 		<ProjectReference Include="..\Quartz.Presentation\Quartz.Presentation.csproj" />
 	</ItemGroup>
 

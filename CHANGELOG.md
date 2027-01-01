@@ -1,3 +1,30 @@
+## 0.10.0 (01.01.2027)
+- Added types written in scripts: `Counter(count Number) { … }` holds private data and operations. Its values are made by its own builders, such as `static start(count Number) Counter return this(count);`.
+- Added `this`: the value inside an operation, the type inside a `static` one. A type reaches its own data and operations only through it, such as `this._count`.
+- Added child types: `BigCounter(size Number) from Counter(size * 10) { … }`. Any type can be a parent, `Number` and `String` included, and a child can replace its operations.
+- Added template types, such as `Node<C>(content C) { … }`, used as `Node<Number>`.
+- Added `throw` and the built-in type `Error`: `throw Error.new("Negative");` stops the script with that message. Nothing catches an error yet.
+- Added the `containers` module, with collections that grow: `List`, `Set`, `Map`, `Stack`, `Queue` and `Pair`.
+- Added to the console's module, now `environment`: `File` (`read`, `write`), `Clock.now()`, `Process` (`arguments`, `exit`) and `Entropy.seed()`.
+- Added script arguments: `quartz --path script.qrz a b` gives `[a, b]` in `Process.arguments()`.
+- Added `Random.new(seed)`, which gives the same numbers every run.
+- Added `hash()` on every value: a number that is the same for equal values while a script runs.
+- An error now shows its type and message, then every call that led to it with its script, line and column, starting where it happened.
+- A refused call now names the type and lists only the arguments: `No overload for 'Number.clamp' matches arguments (String, Number)`.
+- A wrong result is now reported at its `return` instead of at the call.
+- Writing an element, such as `list()[index()] : value()`, now runs left to right. Previously `value()` ran first.
+- Fixed `\0` followed by digits: `"\012"` is now three characters. Previously it was one.
+- Long-running scripts are faster: bubble sort of 1,000 numbers takes about 0.4 seconds instead of 2.2, and a loop of 1,000,000 steps about 0.3 instead of 0.9.
+- `--header` now writes four files, one per module, and shows types as scripts write them, with `static`, parentheses and `Nullable<Type>`. `Type?` still works in scripts.
+- **Breaking:** A script now starts at `Developer.main()`. Put `main` and your other operations into `Developer() { … }`, mark them `static`, and call them through `this`, such as `this.add(2, 3)`.
+- **Breaking:** Data can no longer stand outside a type. Move it into a type as `static` data, such as `static _count Number : 0;`.
+- **Breaking:** The `system` module is gone. Import `Console` from `"environment"` and `Random` from `"generators"`.
+- **Breaking:** An `Array`, such as `[1, 2, 3]`, can no longer be changed. Use `MutableArray<Number>.copy([1, 2, 3])` to write, `sort`, `reverse`, `fill` or `swap`, and `MutableArray<Number>.filled(3, 0)` instead of `Array<Number>.filled(3, 0)`.
+- **Breaking:** Removed `ImmutableArray`. Write `Array` instead.
+- **Breaking:** The body of an operation is now a block. Write `{ Console.write(1); }` instead of a bare `Console.write(1);`. Only a single `return` may stand without braces, meant for getters, setters and builders, such as `count() Number return this._count;`.
+- **Breaking:** A lone `;` is refused. Remove it, or write `{ }` for an empty body.
+- **Breaking:** `static`, `this` and `throw` are now keywords. Rename any data, parameters or operations with these names.
+
 ## 0.9.0 (15.12.2026)
 - Added data inside texts: `"Hello {name}, you are {age}"` writes each value in braces as text, any expression included, such as `{age + 1}` or `{String.join(", ", numbers)}`. Empty braces `{}` add nothing.
 - Added `nan` and `infinity` as words of the language. `nan = nan` is `true`, so `value = nan` checks for not-a-number; `-infinity` is written with a minus.

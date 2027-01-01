@@ -12,6 +12,10 @@
 	</PropertyGroup>
 
 	<ItemGroup>
+		<TrimmerRootAssembly Include="Quartz.Domain" />
+	</ItemGroup>
+
+	<ItemGroup>
 		<ProjectReference Include="..\Quartz.Application\Quartz.Application.csproj" />
 		<ProjectReference Include="..\Quartz.Shared\Quartz.Shared.csproj" />
 	</ItemGroup>

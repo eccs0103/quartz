@@ -16,34 +16,31 @@ public sealed class ReadmeTests
 
 	[Theory]
 	[InlineData(1, new[] { "Hello, world!" })]
-	[InlineData(2, new[] { "Hello from a variable", "null", "1.1" })]
-	[InlineData(3, new[] { "Full name: John Doe", "John has 8 characters" })]
+	[InlineData(2, new[] { "Coffee", "true", "5", "null" })]
+	[InlineData(3, new[] { "Hello Ada, you have 3 new messages" })]
 	[InlineData(4, new[] { "It's a pleasant day." })]
-	[InlineData(5, new[] { "1", "2", "3", "4", "5", "Sum of 1 to 10 is: 55" })]
-	[InlineData(6, new[] { "Hello, Alice!", "5 + 3 = 8" })]
-	[InlineData(7, new[] { "Element at index 2: 30", "New element at index 2: 35" })]
-	[InlineData(8, new[] { "[8, 15, 32, 4, 0, -5]", "[-5, 0, 4, 8, 15, 32]" })]
+	[InlineData(5, new[] { "8", "Day 1", "Day 2", "Day 3" })]
+	[InlineData(6, new[] { "77", "212" })]
+	[InlineData(7, new[] { "Monday", "[8, 8, 7]" })]
+	[InlineData(8, new[] { "150" })]
+	[InlineData(9, new[] { "$4.50", "9" })]
+	[InlineData(10, new[] { "4.5 -> 5", "draft -> published" })]
+	[InlineData(12, new[] { "1. Linus: 95", "2. Grace: 85", "3. Ada: 70" })]
 	public void Example_PrintsWhatItPromises(int number, string[] lines)
 	{
 		Script.Run(Example(number)).ShouldPrint(lines);
 	}
 
 	[Fact]
-	public void Example_StandardLibrary_PrintsWhatItPromises()
+	public void Example_Errors_StopsWithItsMessage()
 	{
-		Outcome outcome = Script.Run(Example(9));
-
-		outcome.Success.ShouldBeTrue(outcome.Output);
-		string[] lines = outcome.Output.TrimEnd('\n').Split('\n');
-		lines.Length.ShouldBe(8);
-		lines.Take(7).ShouldBe(["ADA | LINUS | GRACE", "[-5, 0, 4, 8, 15, 32]", "7", "5", "null", "1.414", "true"]);
-		new[] { "1", "2", "3", "4", "5", "6" }.ShouldContain(lines[lines.Length - 1]);
+		Script.Run(Example(11)).ShouldFail("A discount of 150% is too big", 3, 22);
 	}
 
 	[Fact]
-	public void Readme_HasNineExamples()
+	public void Readme_HasTwelveExamples()
 	{
-		Should.Throw<ArgumentOutOfRangeException>(() => Example(10));
-		Example(9).ShouldNotBeEmpty();
+		Should.Throw<ArgumentOutOfRangeException>(() => Example(13));
+		Example(12).ShouldNotBeEmpty();
 	}
 }

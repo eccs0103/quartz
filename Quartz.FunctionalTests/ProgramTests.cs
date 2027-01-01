@@ -200,4 +200,13 @@ public sealed class ProgramTests : IDisposable
 		run.Exit.ShouldBe(3);
 		run.Output.ShouldBe("before\n");
 	}
+
+	// Compiled scripts find members of Quartz.Domain by name, and trimming removes the ones it does not see used.
+	[Fact]
+	public void Publish_KeepsDomainWhole()
+	{
+		string project = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Quartz.Presentation.csproj"));
+
+		project.ShouldContain("<TrimmerRootAssembly Include=\"Quartz.Domain\" />");
+	}
 }
