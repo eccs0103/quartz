@@ -79,7 +79,7 @@ internal class Emitter(Module scope)
 
 	public Typed Statement(Expression content)
 	{
-		return new Typed(content, ReadClass(Tag.Null), this);
+		return new Typed(Expression.Block(content, Expression.Constant(Value.Null, typeof(Value))), ReadClass(Tag.Null), this);
 	}
 
 	public Typed Empty()

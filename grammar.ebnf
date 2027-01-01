@@ -67,7 +67,8 @@ Tag
 	= Identifier, [ Template ], [ "?" ];
 
 ReturnStatement
-	= "return", [ Expression ];
+	= "return", [ Assignment
+	| Expression ];
 
 ThrowStatement
 	= "throw", Expression;

@@ -349,6 +349,8 @@ public class Parser
 
 		if (walker.Peek(out Token? token2) && token2.Represents(Types.Separator, Definitions.Separators.Semicolon)) return new ReturnStatementNode(null, token1.Range);
 
+		if (walker.Attempt(() => ParseAssignment(walker), out AssignmentNode? assignment)) return new ReturnStatementNode(assignment, token1.Range >> assignment.Range);
+
 		Node expression = ParseExpression(walker);
 
 		return new ReturnStatementNode(expression, token1.Range >> expression.Range);

@@ -144,6 +144,30 @@ public sealed class OperationTests
 	}
 
 	[Theory]
+	[InlineData("return this._x : 5;", "5 [0]")]
+	[InlineData("return this._items[0] : 5;", "1 [5]")]
+	[InlineData("{ x Number : 2; return x : 5; }", "1 [0]")]
+	public void Return_Assignment_StoresAndGivesNull(string body, string printed)
+	{
+		Script.Run($"{Imports}Developer() {{\nstatic _x Number : 1;\nstatic _items MutableArray<Number> : MutableArray<Number>.filled(1, 0);\nstatic helper() Null {body}\nstatic main() Null {{ Console.write(this.helper()); Console.write(\"{{this._x}} {{this._items}}\"); }}\n}}").ShouldPrint("null", printed);
+	}
+
+	[Fact]
+	public void Return_AssignmentAsAnotherType_IsRefused()
+	{
+		Script.Run("Developer() {\nstatic _x Number : 1;\nstatic helper() Number return this._x : 5;\nstatic main() Null { this.helper(); }\n}").ShouldFail("Expected type 'Number', but got 'Null'");
+	}
+
+	[Theory]
+	[InlineData("Console.write(x : 3);")]
+	[InlineData("if (x : 3) { }")]
+	[InlineData("return (x : 3);")]
+	public void Assignment_InsideAnExpression_IsRefused(string code)
+	{
+		Script.RunMain($"x Number : 1;\n{code}").ShouldFail("Unexpected :");
+	}
+
+	[Theory]
 	[InlineData("static helper(x Number) Null { }\nstatic main() Null this.helper(\"a\");", "No overload for 'Developer.helper' matches arguments (String)", 3, 20)]
 	[InlineData("static helper(x Number) Null { }\nstatic main() Null this.helper();", "No overload for 'Developer.helper' matches arguments ()", 3, 20)]
 	[InlineData("static helper(x Number) Null { }\nstatic main() Null this.helper(1, 2);", "No overload for 'Developer.helper' matches arguments (Number, Number)", 3, 20)]
