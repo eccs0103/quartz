@@ -83,7 +83,7 @@ public sealed class TypeTests
 	[Fact]
 	public void Child_DataNamedLikeParentData_IsRefusedWhenNeverBuilt()
 	{
-		Script.Run($"{Imports}{Counter}BigCounter(size Number) from Counter(size) {{\nstatic start(size Number) BigCounter return this(size);\n_count Number : size;\n}}\nDeveloper() {{\nstatic main() Null ;\n}}").ShouldFail("Symbol '_count' is already declared", 10, 1);
+		Script.Run($"{Imports}{Counter}BigCounter(size Number) from Counter(size) {{\nstatic start(size Number) BigCounter return this(size);\n_count Number : size;\n}}\nDeveloper() {{\nstatic main() Null {{ }}\n}}").ShouldFail("Symbol '_count' is already declared", 10, 1);
 	}
 
 	[Theory]
@@ -93,7 +93,7 @@ public sealed class TypeTests
 	[InlineData("A() { count Number; }", "Data 'count' must be initialized")]
 	public void Type_WrongDeclaration_IsRefusedWhenNeverUsed(string types, string message)
 	{
-		Script.Run($"{types}\nDeveloper() {{\nstatic main() Null ;\n}}").ShouldFail(message);
+		Script.Run($"{types}\nDeveloper() {{\nstatic main() Null {{ }}\n}}").ShouldFail(message);
 	}
 
 	[Fact]

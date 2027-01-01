@@ -206,9 +206,9 @@ public sealed class ControlFlowTests
 	}
 
 	[Fact]
-	public void EmptyStatementsAndBlocks_AreAllowed()
+	public void EmptyBlocks_AreAllowed()
 	{
-		Script.RunMain(";;{}{ ; }\nif (true) ; else ;\nwhile (false) ;\nfor (x Number in [1]) ;\nConsole.write(\"ok\");").ShouldPrint("ok");
+		Script.RunMain("{}{ {} }\nif (true) {} else {}\nwhile (false) {}\nfor (x Number in [1]) {}\nConsole.write(\"ok\");").ShouldPrint("ok");
 	}
 
 	[Fact]

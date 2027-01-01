@@ -159,7 +159,6 @@ public sealed class OperationTests
 	}
 
 	[Theory]
-	[InlineData(";")]
 	[InlineData("{ }")]
 	[InlineData("return;")]
 	[InlineData("return null;")]

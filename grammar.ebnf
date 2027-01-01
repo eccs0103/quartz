@@ -12,7 +12,8 @@ Type
 	| Operation ) }, "}";
 
 Operation
-	= Identifier, Formals, Tag, Body;
+	= Identifier, Formals, Tag, ( Block
+	| ( ReturnStatement, ";" ) );
 
 Formals
 	= "(", [ Parameters ], ")";
@@ -23,12 +24,11 @@ Parameters
 Parameter
 	= Identifier, Tag;
 
-Body
-	= Block
-	| ( [ ReturnStatement ], ";" );
+Block
+	= "{", { Statement }, "}";
 
 Statement
-	= ( [ SimpleStatement ], ";" )
+	= ( SimpleStatement, ";" )
 	| Block
 	| IfStatement
 	| WhileStatement
@@ -54,9 +54,6 @@ Data
 
 Assignment
 	= Primary, ":", Expression;
-
-Block
-	= "{", { Statement }, "}";
 
 IfStatement
 	= "if", "(", Expression, ")", Statement, [ "else", Statement ];

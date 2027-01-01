@@ -51,7 +51,7 @@ public sealed class ParserTests
 	[Fact]
 	public void Parse_ImportsThenTypes()
 	{
-		Parse("from \"system\" use { Console, Math };\nfrom \"system\" use { Random };\nCounter(count Number) from Base(count) { limit Number : 3; static main() Null ; flag Boolean; }\nEmpty() { }").ShouldBe("from \"system\" use { Console, Math }\nfrom \"system\" use { Random }\nCounter(count Number) from Base(count) {\n  limit Number: 3\n  flag Boolean\n  static main() Null {\n  }\n}\nEmpty() {\n}");
+		Parse("from \"system\" use { Console, Math };\nfrom \"system\" use { Random };\nCounter(count Number) from Base(count) { limit Number : 3; static main() Null { } flag Boolean; }\nEmpty() { }").ShouldBe("from \"system\" use { Console, Math }\nfrom \"system\" use { Random }\nCounter(count Number) from Base(count) {\n  limit Number: 3\n  flag Boolean\n  static main() Null {\n  }\n}\nEmpty() {\n}");
 	}
 
 	[Theory]
@@ -138,7 +138,7 @@ public sealed class ParserTests
 	[Fact]
 	public void Parse_Operation_WithGenericTypes()
 	{
-		Parse("T() { sum(values Array<Number>, pairs Array<Array<String?>>) Sequence<Number> ; }").ShouldBe("T() {\n  sum(values Array<Number>, pairs Array<Array<Nullable<String>>>) Sequence<Number> {\n  }\n}");
+		Parse("T() { sum(values Array<Number>, pairs Array<Array<String?>>) Sequence<Number> { } }").ShouldBe("T() {\n  sum(values Array<Number>, pairs Array<Array<Nullable<String>>>) Sequence<Number> {\n  }\n}");
 	}
 
 	[Fact]
@@ -159,6 +159,8 @@ public sealed class ParserTests
 	[InlineData("main() Array<Number Null { }", "Expected > at line 2 column 21")]
 	[InlineData("main() Array<Number] Null { }", "Expected > at line 2 column 20")]
 	[InlineData("main() Null? ? { }", "Expected { at line 2 column 14")]
+	[InlineData("main() Null;", "Expected { at line 2 column 12")]
+	[InlineData("main() Number return 1", "Expected ; at line 2 column 22")]
 	public void Parse_BrokenOperation_IsRefused(string code, string message)
 	{
 		Fail($"T() {{\n{code}\n}}").ShouldBe(message);
@@ -167,12 +169,6 @@ public sealed class ParserTests
 	#endregion
 
 	#region Statement
-
-	[Fact]
-	public void Parse_EmptyStatement_IsEmptyBlock()
-	{
-		Body(";;").ShouldBe("{\n  {\n  }\n  {\n  }\n}");
-	}
 
 	[Fact]
 	public void Parse_NestedBlocks()
@@ -225,6 +221,9 @@ public sealed class ParserTests
 	[InlineData("main() Null { return 1 2; }", "Expected ; at line 2 column 24")]
 	[InlineData("main() Null { throw Error.new(\"no\") }", "Expected ; at line 2 column 35")]
 	[InlineData("main() Null { throw; }", "Unexpected ; at line 2 column 20")]
+	[InlineData("main() Null { ; }", "Unexpected ; at line 2 column 15")]
+	[InlineData("main() Null { f();; }", "Unexpected ; at line 2 column 19")]
+	[InlineData("main() Null { if (true); }", "Unexpected ; at line 2 column 24")]
 	[InlineData("x Array<Number", "Expected > at line 2 column 14")]
 	[InlineData("main() Null { x Number : ; }", "Unexpected ; at line 2 column 26")]
 	[InlineData("main() Null { if true { } }", "Expected ( at line 2 column 16")]
