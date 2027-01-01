@@ -40,8 +40,7 @@ SimpleStatement
 	| ReturnStatement
 	| ThrowStatement
 	| Data
-	| Assignment
-	| Expression;
+	| Action;
 
 BreakStatement
 	= "break";
@@ -51,9 +50,6 @@ ContinueStatement
 
 Data
 	= Identifier, Tag, [ ":", Expression ];
-
-Assignment
-	= Primary, ":", Expression;
 
 IfStatement
 	= "if", "(", Expression, ")", Statement, [ "else", Statement ];
@@ -68,8 +64,14 @@ Tag
 	= Identifier, [ Template ], [ "?" ];
 
 ReturnStatement
-	= "return", [ Assignment
-	| Expression ];
+	= "return", [ Action ];
+
+Action
+	= Assignment
+	| Expression;
+
+Assignment
+	= Primary, ":", Expression;
 
 ThrowStatement
 	= "throw", Expression;

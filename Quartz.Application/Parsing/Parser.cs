@@ -234,9 +234,7 @@ public class Parser
 
 		if (token1.Represents(Types.Identifier) && walker.Peek(out Token? token2, 1) && token2.Represents(Types.Identifier)) return ParseData(walker);
 
-		if (walker.Attempt(() => ParseAssignment(walker), out AssignmentNode? assignment)) return assignment;
-
-		return ParseExpression(walker);
+		return ParseAction(walker);
 	}
 
 	private BreakStatementNode ParseBreakStatement(Walker walker)
@@ -265,16 +263,6 @@ public class Parser
 
 		Node value = ParseExpression(walker);
 		return new DataNode(type, identifier, value, identifier.Range >> value.Range);
-	}
-
-	private AssignmentNode ParseAssignment(Walker walker)
-	{
-		Node target = ParsePrimary(walker);
-		if (!walker.Peek(out Token? token) || !token.Represents(Types.Operator, Definitions.Operators.Colon)) throw new ExpectedIssue(Definitions.Operators.Colon, ~target.Range.End);
-		walker.Index++;
-
-		Node value = ParseExpression(walker);
-		return new AssignmentNode(target, value, target.Range >> value.Range);
 	}
 
 	private IfStatementNode ParseIfStatement(Walker walker)
@@ -357,11 +345,26 @@ public class Parser
 
 		if (walker.Peek(out Token? token2) && token2.Represents(Types.Separator, Definitions.Separators.Semicolon)) return new ReturnStatementNode(null, token1.Range);
 
-		if (walker.Attempt(() => ParseAssignment(walker), out AssignmentNode? assignment)) return new ReturnStatementNode(assignment, token1.Range >> assignment.Range);
+		Node action = ParseAction(walker);
 
-		Node expression = ParseExpression(walker);
+		return new ReturnStatementNode(action, token1.Range >> action.Range);
+	}
 
-		return new ReturnStatementNode(expression, token1.Range >> expression.Range);
+	private Node ParseAction(Walker walker)
+	{
+		if (walker.Attempt(() => ParseAssignment(walker), out AssignmentNode? assignment)) return assignment;
+
+		return ParseExpression(walker);
+	}
+
+	private AssignmentNode ParseAssignment(Walker walker)
+	{
+		Node target = ParsePrimary(walker);
+		if (!walker.Peek(out Token? token) || !token.Represents(Types.Operator, Definitions.Operators.Colon)) throw new ExpectedIssue(Definitions.Operators.Colon, ~target.Range.End);
+		walker.Index++;
+
+		Node value = ParseExpression(walker);
+		return new AssignmentNode(target, value, target.Range >> value.Range);
 	}
 
 	private ThrowStatementNode ParseThrowStatement(Walker walker)
